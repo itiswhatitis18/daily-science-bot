@@ -1,0 +1,4 @@
+.env
+out/*.mp4
+__pycache__/
+plan_partial.json

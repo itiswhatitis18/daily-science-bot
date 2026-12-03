@@ -1,0 +1,54 @@
+# SERIES BIBLE: [CHANNEL NAME]
+
+Edit this file first. Everything the AI writes follows it. The better this file,
+the better every one of your 200 videos.
+
+## Channel promise
+One everyday thing, its surprising origin story, in about 45 seconds.
+Tagline idea: "The hidden story behind everyday things."
+
+## Audience
+Curious people aged 16-40 who scroll short videos and like learning one
+satisfying thing. Smart but not experts. Mostly India-based, English-speaking.
+Prefer examples they recognize (trains, phones, chai, cricket, UPI) when true.
+
+## Tone
+Curious, warm, a little playful. Like a friend who just learned something
+fascinating. Simple words, short sentences. No jargon, no lecture voice.
+
+## Banned phrases and habits
+"In today's video", "Did you know", "Let's dive in", "Hi guys", "Welcome back",
+"game-changer", "mind-blowing", "Without further ado", rhetorical clickbait
+that the video does not pay off.
+
+## Script structure (every video)
+1. Hook (first beat, under 12 words): a surprising claim or question.
+2. Tension: why this matters, or what most people get wrong.
+3. Story in 3-4 beats: one idea per beat, with one simple analogy.
+4. Payoff: the "oh, that is why" moment.
+5. Loop: a last line that makes people rewatch or follow for the next story.
+
+Length: 110-140 words of narration in total (about 45-55 seconds).
+
+## Accuracy rules
+Only state facts you are confident are true. Prefer well-documented history
+over popular legends. If a story is disputed, say "the story goes" or skip it.
+Never invent quotes, dates or numbers.
+
+## Visual rules
+Each beat has a "visual": a short, concrete stock-footage search query
+(e.g. "zipper close up", "old train station", "salt crystals macro").
+Avoid abstract queries like "innovation" or "success".
+
+## Example script (STYLE REFERENCE ONLY - replace with 2-3 you love)
+Topic: The zipper
+
+1. Your zipper was a flop for twenty years.
+2. In 1893, inventor Whitcomb Judson showed off a "clasp locker" for shoes. It jammed, popped open, and barely sold.
+3. Then engineer Gideon Sundback rebuilt it in 1913 with tiny interlocking teeth.
+4. Each tooth pulls the next into place, like two combs locking together.
+5. In 1923, B.F. Goodrich put it on boots and called them Zippers. The name stuck.
+6. Clothes took longer to catch on. Buttons felt fine, until the zip finally won them over.
+7. So which everyday thing in your pocket was once a failure?
+
+(Fact-check this before ever posting it. It is here to show tone and pacing.)
