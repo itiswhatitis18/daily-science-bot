@@ -1,4 +1,7 @@
 .env
-out/*.mp4
 __pycache__/
-plan_partial.json
+*.pyc
+out/*.mp4
+out/*.mp3
+out/*.ass
+out/tmp*/
