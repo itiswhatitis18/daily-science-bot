@@ -5,7 +5,6 @@ Usage:
   python make_video.py --day 5
 """
 import os
-import sys
 import json
 import random
 import asyncio
@@ -22,6 +21,7 @@ PAD = 0.2  # seconds of silence after each beat
 VOICE = os.environ.get("TTS_VOICE", "en-US-AndrewNeural")
 RATE = os.environ.get("TTS_RATE", "+0%")
 MUSIC_VOLUME = float(os.environ.get("MUSIC_VOLUME", "0.08"))
+HEADERS = {"User-Agent": "DailyScienceExplainerBot/1.0 (github-actions)"}
 
 
 def run(cmd, cwd=None):
@@ -55,42 +55,90 @@ def make_voice(text, tmp, i):
     return wav
 
 
-# ---------- stock footage ----------
-def _search(query, used):
-    key = os.environ.get("PEXELS_API_KEY")
-    if not key:
-        return []
-    r = requests.get(
-        "https://api.pexels.com/videos/search",
-        headers={"Authorization": key},
-        params={"query": query, "orientation": "portrait", "per_page": 15},
-        timeout=30,
-    )
-    r.raise_for_status()
-    return [v for v in r.json().get("videos", []) if v["id"] not in used]
-
-
-def fetch_clip(query, dest, used):
-    vids = []
-    for q in (query, " ".join(query.split()[:2])):
-        vids = _search(q, used)
-        if vids:
-            break
-    if not vids:
-        return False
-    v = random.choice(vids[:6])
-    used.add(v["id"])
-    files = [f for f in v["video_files"]
-             if f.get("file_type") == "video/mp4" and f.get("width") and f.get("height")]
-    if not files:
-        return False
-    f = min(files, key=lambda f: abs(f["height"] - H))
-    with requests.get(f["link"], stream=True, timeout=90) as r:
+# ---------- stock footage (NASA primary -> Wikimedia fallback) ----------
+def _download_stream(url, dest):
+    with requests.get(url, headers=HEADERS, stream=True, timeout=60) as r:
         r.raise_for_status()
         with open(dest, "wb") as fh:
             for chunk in r.iter_content(1 << 16):
                 fh.write(chunk)
-    return True
+    return Path(dest).stat().st_size > 10_000
+
+
+def _search_nasa(query, dest, used):
+    r = requests.get(
+        "https://images-api.nasa.gov/search",
+        params={"q": query, "media_type": "video", "page_size": 10},
+        headers=HEADERS,
+        timeout=20,
+    )
+    r.raise_for_status()
+    items = r.json().get("collection", {}).get("items", [])
+    candidates = []
+    for it in items:
+        data = (it.get("data") or [{}])[0]
+        nid = data.get("nasa_id")
+        if nid and nid not in used and it.get("href"):
+            candidates.append((nid, it["href"]))
+    random.shuffle(candidates)
+    for nid, manifest_url in candidates[:5]:
+        try:
+            m = requests.get(manifest_url, headers=HEADERS, timeout=15)
+            if m.status_code != 200:
+                continue
+            mp4s = [u for u in m.json() if isinstance(u, str) and u.lower().endswith(".mp4")]
+            chosen = next((u for u in mp4s if "~medium" in u or "~mobile" in u), mp4s[0] if mp4s else None)
+            if chosen and _download_stream(chosen, dest):
+                used.add(nid)
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _search_wikimedia(query, dest, used):
+    r = requests.get(
+        "https://commons.wikimedia.org/w/api.php",
+        params={
+            "action": "query",
+            "format": "json",
+            "generator": "search",
+            "gsrsearch": f"filetype:video {query}",
+            "gsrnamespace": 6,
+            "gsrlimit": 8,
+            "prop": "imageinfo",
+            "iiprop": "url|size",
+        },
+        headers=HEADERS,
+        timeout=20,
+    )
+    r.raise_for_status()
+    pages = list((r.json().get("query") or {}).get("pages", {}).values())
+    random.shuffle(pages)
+    for page in pages[:5]:
+        title = page.get("title")
+        info = (page.get("imageinfo") or [{}])[0]
+        url = info.get("url")
+        if title and title not in used and url and 10_000 < info.get("size", 0) < 35_000_000:
+            try:
+                if _download_stream(url, dest):
+                    used.add(title)
+                    return True
+            except Exception:
+                continue
+    return False
+
+
+def fetch_clip(query, dest, used):
+    words = query.split()
+    queries = list(dict.fromkeys([query, " ".join(words[:2]), words[0] if words else "science"]))
+    for q in queries:
+        if q and _search_nasa(q, dest, used):
+            return True
+    for q in queries:
+        if q and _search_wikimedia(q, dest, used):
+            return True
+    return False
 
 
 # ---------- video pieces ----------
@@ -123,7 +171,7 @@ PlayResY: {H}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Arial,84,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,2,2,60,60,520,1
+Style: Default,Liberation Sans,84,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,2,2,60,60,520,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -172,7 +220,7 @@ def assemble(seg_files, wav_files, ass_text, out_path, tmp):
     cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
             str(out_path)]
-    run(cmd, cwd=tmp)  # cwd=tmp so the subtitle filename needs no escaping
+    run(cmd, cwd=tmp)
 
 
 def main():
@@ -182,10 +230,8 @@ def main():
     day = a.day or next_day()
     src = OUT / f"day{day}.json"
     if not src.exists():
-        raise SystemExit(f"{src.name} not found. Run: python make_script.py")
+        raise SystemExit(f"{src.name} not found. Run: python make_script.py --day {day}")
     script = json.loads(src.read_text(encoding="utf-8"))
-    if not os.environ.get("PEXELS_API_KEY"):
-        print("Note: no PEXELS_API_KEY set, using plain backgrounds.")
 
     out_path = OUT / f"day{day}.mp4"
     used, seg_files, wav_files, cap_beats = set(), [], [], []
@@ -194,7 +240,7 @@ def main():
             print(f"Beat {i}/{len(script['beats'])}: {b['narration'][:50]}...")
             wav = make_voice(b["narration"], tmp, i)
             dur = duration(wav)
-            clip = Path(tmp) / f"clip{i}.mp4"
+            clip = Path(tmp) / f"clip{i}.bin"
             try:
                 ok = fetch_clip(b["visual"], clip, used)
             except Exception as e:
