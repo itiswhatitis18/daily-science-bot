@@ -1,0 +1,108 @@
+name: Daily Cloud Video Pipeline
+
+on:
+  schedule:
+    - cron: '30 3 * * *'   # 09:00 IST: generate script & send to Telegram
+    - cron: '30 7 * * *'   # 13:00 IST: check approval, render & deliver video
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Stage to run'
+        required: true
+        default: 'script'
+        type: choice
+        options:
+          - script
+          - render
+      day:
+        description: 'Day number (leave blank for automatic next day)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install FFmpeg & fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install google-genai edge-tts requests python-dotenv pytrends
+
+      - name: Determine target day and stage
+        id: meta
+        env:
+          MANUAL_DAY: ${{ github.event.inputs.day }}
+          MANUAL_STAGE: ${{ github.event.inputs.stage }}
+        run: |
+          DAY=$(python -c "
+          import glob, os, re, sqlite3
+          if os.getenv('MANUAL_DAY'):
+              print(os.getenv('MANUAL_DAY'))
+          else:
+              max_day = 0
+              if os.path.exists('ledger.db'):
+                  con = sqlite3.connect('ledger.db')
+                  tables = [r[0] for r in con.execute(\"SELECT name FROM sqlite_master WHERE type='table'\").fetchall()]
+                  for t in tables:
+                      try:
+                          val = con.execute(f'SELECT COALESCE(MAX(day), 0) FROM {t}').fetchone()[0]
+                          max_day = max(max_day, int(val or 0))
+                      except Exception:
+                          pass
+              for p in glob.glob('out/day*.json'):
+                  m = re.search(r'day(\d+)\.json$', p)
+                  if m:
+                      max_day = max(max_day, int(m.group(1)))
+              print(max_day + 1 if max_day else 1)
+          ")
+          echo "day=$DAY" >> $GITHUB_OUTPUT
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$GITHUB_EVENT_SCHEDULE" = "30 7 * * *" ]; then
+            echo "stage=render" >> $GITHUB_OUTPUT
+          elif [ "$MANUAL_STAGE" = "render" ]; then
+            echo "stage=render" >> $GITHUB_OUTPUT
+          else
+            echo "stage=script" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Stage 1 - Generate plan & script
+        if: steps.meta.outputs.stage == 'script'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p out
+          [ -f plan.json ] || python make_plan.py
+          python make_script.py ${{ steps.meta.outputs.day }}
+          python tg_bridge.py send_script ${{ steps.meta.outputs.day }}
+
+      - name: Stage 2 - Check approval, render & deliver
+        if: steps.meta.outputs.stage == 'render'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python tg_bridge.py check_approval ${{ steps.meta.outputs.day }}
+          python make_video.py ${{ steps.meta.outputs.day }}
+          python tg_bridge.py send_video ${{ steps.meta.outputs.day }}
+
+      - name: Commit ledger & JSON state (excludes .mp4)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: day ${{ steps.meta.outputs.day }} (${{ steps.meta.outputs.stage }})"
+          git push
