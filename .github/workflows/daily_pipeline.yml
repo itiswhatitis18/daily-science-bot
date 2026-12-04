@@ -2,22 +2,22 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'   # 09:00 IST: generate script & send to Telegram
-    - cron: '30 7 * * *'   # 13:00 IST: check approval, render & deliver video
+    - cron: '30 3 * * *'               # 09:00 IST: prepare next unpublished day (starts at Day 1) & send video to Telegram
+    - cron: '30 6,9,13 * * *'          # 12:00, 15:00 & 19:00 IST: check for 'ok'/'yes' & publish to YT + IG + FB
   workflow_dispatch:
     inputs:
       stage:
         description: 'Stage to run'
         required: true
-        default: 'render'
+        default: 'prepare'
         type: choice
         options:
-          - script
-          - render
+          - prepare
+          - publish
       day:
-        description: 'Day number (leave blank for automatic next day)'
+        description: 'Day number (leave blank to auto-pick Day 1 / next unpublished day)'
         required: false
-        
+
 permissions:
   contents: write
 
@@ -49,21 +49,21 @@ jobs:
           MANUAL_STAGE: ${{ github.event.inputs.stage }}
           CRON_SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$CRON_SCHEDULE" = "30 7 * * *" ]; then
-            STAGE="render"
-          elif [ "$MANUAL_STAGE" = "render" ]; then
-            STAGE="render"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$CRON_SCHEDULE" != "30 3 * * *" ]; then
+            STAGE="publish"
+          elif [ "$MANUAL_STAGE" = "publish" ]; then
+            STAGE="publish"
           else
-            STAGE="script"
+            STAGE="prepare"
           fi
           echo "stage=$STAGE" >> $GITHUB_OUTPUT
 
-          DAY=$(STAGE="$STAGE" python -c "
+          DAY=$(python -c "
           import glob, json, os, re
           if os.getenv('MANUAL_DAY'):
               print(os.getenv('MANUAL_DAY').strip())
           else:
-              scripts = {}
+              days = {}
               for p in glob.glob('out/day*.json'):
                   m = re.search(r'day(\d+)\.json$', p)
                   if m:
@@ -72,34 +72,17 @@ jobs:
                           data = json.load(open(p, encoding='utf-8'))
                       except Exception:
                           data = {}
-                      scripts[d] = bool(data.get('_rendered'))
-              if os.getenv('STAGE') == 'render':
-                  unrendered = sorted(d for d, done in scripts.items() if not done)
-                  print(unrendered[0] if unrendered else (max(scripts) if scripts else 1))
+                      days[d] = bool(data.get('_published'))
+              unpublished = sorted(d for d, pub in days.items() if not pub)
+              if unpublished:
+                  print(unpublished[0])
               else:
-                  print((max(scripts) + 1) if scripts else 1)
+                  print((max(days) + 1) if days else 1)
           ")
           echo "day=$DAY" >> $GITHUB_OUTPUT
 
-      - name: Stage 1 - Generate plan & script
-        if: steps.meta.outputs.stage == 'script'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          mkdir -p out
-          [ -f plan.json ] || python make_plan.py
-          if python make_script.py --help 2>&1 | grep -q -- "--day"; then
-            python make_script.py --day ${{ steps.meta.outputs.day }}
-          else
-            python make_script.py ${{ steps.meta.outputs.day }}
-          fi
-          python tg_bridge.py send_script ${{ steps.meta.outputs.day }}
-
-      - name: Stage 2 - Check approval, render & deliver
-        if: steps.meta.outputs.stage == 'render'
+      - name: Stage 1 - Generate analyzed script, render HD video & send to Telegram
+        if: steps.meta.outputs.stage == 'prepare'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -107,16 +90,39 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python tg_bridge.py check_approval ${{ steps.meta.outputs.day }}
-          python make_video.py --day ${{ steps.meta.outputs.day }}
-          python tg_bridge.py send_video ${{ steps.meta.outputs.day }}
-          python -c "
-          import json
+          mkdir -p out
+          [ -f plan.json ] || python make_plan.py
+          NEED_SCRIPT=$(python -c "
+          import json, os
           p = 'out/day${{ steps.meta.outputs.day }}.json'
-          d = json.load(open(p, encoding='utf-8'))
-          d['_rendered'] = True
-          json.dump(d, open(p, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
-          "
+          if not os.path.exists(p):
+              print('1')
+          else:
+              d = json.load(open(p, encoding='utf-8'))
+              print('0' if d.get('seo_description') and d.get('hook_banner') else '1')
+          ")
+          if [ "$NEED_SCRIPT" = "1" ]; then
+            python make_script.py --day ${{ steps.meta.outputs.day }}
+          fi
+          python make_video.py --day ${{ steps.meta.outputs.day }}
+          python tg_bridge.py send_video_for_approval ${{ steps.meta.outputs.day }}
+
+      - name: Stage 2 - Check 'ok'/'yes' reply & publish to YouTube, Instagram & Facebook
+        if: steps.meta.outputs.stage == 'publish'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ secrets.YT_PRIVACY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python tg_bridge.py check_publish_approval ${{ steps.meta.outputs.day }}
+          python publish_all.py --day ${{ steps.meta.outputs.day }}
 
       - name: Commit ledger & JSON state (excludes .mp4)
         run: |
