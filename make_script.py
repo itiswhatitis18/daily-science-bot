@@ -1,4 +1,4 @@
-"""Generate out/dayN.json with catchy SEO title, full description, hashtags, and 30s loop script."""
+"""Generate out/dayN.json with SEO metadata, stock-video queries, and 30s loop script."""
 import re
 import json
 import argparse
@@ -63,9 +63,10 @@ def _sanitize_script(data: dict, day: int, topic: str) -> dict:
     for b in beats:
         vis = (b.get("visual") or topic).strip()
         b["visual"] = vis
+        b["video_query"] = (b.get("video_query") or vis).strip()
         alts = [a.strip() for a in (b.get("alt_visuals") or []) if isinstance(a, str) and a.strip()]
         while len(alts) < 2:
-            alts.append(topic if len(alts) == 0 else "vintage laboratory experiment")
+            alts.append(topic if len(alts) == 0 else "science laboratory experiment")
         b["alt_visuals"] = alts[:2]
 
     last_line = beats[-1].get("narration", "").strip()
@@ -137,7 +138,8 @@ STRICT OUTPUT REQUIREMENTS:
 4. "hook_banner" MUST be 3 to 4 uppercase words (max 28 chars) summarizing the hook.
 5. Every beat MUST include:
    - "narration": spoken sentence
-   - "visual": 2-3 concrete nouns naming a physical object, historical artifact, or science experiment (NEVER abstract verbs; NEVER space words unless topic is space)
+   - "video_query": 2-3 word stock-video scene/action query that returns real moving footage (e.g. "metal paperclips", "office paperwork", "steel wire factory", "melting chocolate", "popcorn popping")
+   - "visual": 2-3 concrete nouns naming the exact physical object or historical subject
    - "alt_visuals": array of 2 backup 2-3 word concrete noun queries for sub-cuts
 6. Beat 7 (final beat) MUST be a punchy declarative statement under 14 words that loops back to Beat 1. NEVER use a question mark (?) or "follow for more".
 
@@ -152,6 +154,7 @@ Return ONLY valid JSON matching this exact schema:
   "beats": [
     {{
       "narration": "...",
+      "video_query": "moving stock scene",
       "visual": "concrete object noun",
       "alt_visuals": ["backup noun one", "backup noun two"]
     }}
