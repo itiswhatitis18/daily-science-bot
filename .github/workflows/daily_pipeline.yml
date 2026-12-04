@@ -9,7 +9,7 @@ on:
       stage:
         description: 'Stage to run'
         required: true
-        default: 'script'
+        default: 'render'
         type: choice
         options:
           - script
@@ -43,8 +43,9 @@ jobs:
         env:
           MANUAL_DAY: ${{ github.event.inputs.day }}
           MANUAL_STAGE: ${{ github.event.inputs.stage }}
+          CRON_SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$GITHUB_EVENT_SCHEDULE" = "30 7 * * *" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$CRON_SCHEDULE" = "30 7 * * *" ]; then
             STAGE="render"
           elif [ "$MANUAL_STAGE" = "render" ]; then
             STAGE="render"
@@ -54,28 +55,25 @@ jobs:
           echo "stage=$STAGE" >> $GITHUB_OUTPUT
 
           DAY=$(STAGE="$STAGE" python -c "
-          import glob, os, re, sqlite3
+          import glob, json, os, re
           if os.getenv('MANUAL_DAY'):
               print(os.getenv('MANUAL_DAY').strip())
           else:
-              ledger_max, json_max = 0, 0
-              if os.path.exists('ledger.db'):
-                  con = sqlite3.connect('ledger.db')
-                  tables = [r[0] for r in con.execute(\"SELECT name FROM sqlite_master WHERE type='table'\").fetchall()]
-                  for t in tables:
-                      try:
-                          val = con.execute(f'SELECT COALESCE(MAX(day), 0) FROM {t}').fetchone()[0]
-                          ledger_max = max(ledger_max, int(val or 0))
-                      except Exception:
-                          pass
+              scripts = {}
               for p in glob.glob('out/day*.json'):
                   m = re.search(r'day(\d+)\.json$', p)
                   if m:
-                      json_max = max(json_max, int(m.group(1)))
+                      d = int(m.group(1))
+                      try:
+                          data = json.load(open(p, encoding='utf-8'))
+                      except Exception:
+                          data = {}
+                      scripts[d] = bool(data.get('_rendered'))
               if os.getenv('STAGE') == 'render':
-                  print(max(ledger_max + 1, json_max, 1))
+                  unrendered = sorted(d for d, done in scripts.items() if not done)
+                  print(unrendered[0] if unrendered else (max(scripts) if scripts else 1))
               else:
-                  print(max(ledger_max, json_max) + 1)
+                  print((max(scripts) + 1) if scripts else 1)
           ")
           echo "day=$DAY" >> $GITHUB_OUTPUT
 
@@ -107,6 +105,13 @@ jobs:
           python tg_bridge.py check_approval ${{ steps.meta.outputs.day }}
           python make_video.py --day ${{ steps.meta.outputs.day }}
           python tg_bridge.py send_video ${{ steps.meta.outputs.day }}
+          python -c "
+          import json
+          p = 'out/day${{ steps.meta.outputs.day }}.json'
+          d = json.load(open(p, encoding='utf-8'))
+          d['_rendered'] = True
+          json.dump(d, open(p, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+          "
 
       - name: Commit ledger & JSON state (excludes .mp4)
         run: |
