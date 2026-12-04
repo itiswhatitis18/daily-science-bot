@@ -31,7 +31,9 @@ HEADERS = {"User-Agent": "DailyScienceExplainerBot/1.0 (github-actions)"}
 
 
 def run(cmd, cwd=None):
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    r = subprocess.run(
+        cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd
+    )
     if r.returncode:
         raise RuntimeError(f"{cmd[0]} failed:\n{r.stderr[-1500:]}")
     return r.stdout
@@ -275,7 +277,14 @@ def main():
                 print("  stock footage failed:", e)
                 ok = False
             seg = Path(tmp) / f"seg{i}.mp4"
-            make_segment(clip if ok else None, dur, seg)
+            if ok:
+                try:
+                    make_segment(clip, dur, seg)
+                except Exception as e:
+                    print("  clip render failed, using fallback background:", e)
+                    make_segment(None, dur, seg)
+            else:
+                make_segment(None, dur, seg)
             seg_files.append(seg)
             wav_files.append(wav)
             cap_beats.append((b["narration"], dur))
