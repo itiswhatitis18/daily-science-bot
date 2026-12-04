@@ -59,3 +59,9 @@ Topic: The zipper
 
 ## Visual Search Query Rules
 - Every beat's `visual` query must be 2–3 concrete nouns naming a physical object, historical artifact, or science experiment (e.g. "metal paperclip", "vintage sewing pins", "microwave magnetron", "popcorn popping"), NEVER abstract actions like "gripped sheets" or "quietly fought back".
+
+## Retention, Visual & Anti-AI Rules (Mandatory)
+- **Length:** 6 to 7 tight beats total (85 to 105 words total, ~28–34 seconds).
+- **Hook (Beat 1):** Deliver the concrete payoff in under 12 words in the first 3 seconds. Also provide a 3-to-4 word uppercase `"hook_banner"` field (e.g., `"MELTED CHOCOLATE INVENTED THIS"`).
+- **Visuals:** Every beat MUST include `"visual"` (2–3 concrete nouns naming a physical object, person, or artifact) and `"alt_visuals"` (array of 2 backup noun queries for sub-cuts). Never use abstract verbs or space words unless the topic is space.
+- **Anti-AI Loop Ending:** NEVER end with a question (`?`), `"Follow for more"`, or `"Comment below"`. End Beat 7 with a punchy declarative statement under 14 words that loops directly back into Beat 1.
