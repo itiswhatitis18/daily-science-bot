@@ -1,0 +1,1602 @@
+[
+  {
+    "day": 1,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 1,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Paperclip",
+    "angle": "Why a simple bend once threatened to be banned"
+  },
+  {
+    "day": 2,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 2,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Microwave Oven",
+    "angle": "How a melted chocolate bar sparked kitchen heat"
+  },
+  {
+    "day": 3,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 3,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Post\u2011it Notes",
+    "angle": "The accidental glue that turned a mistake into a staple"
+  },
+  {
+    "day": 4,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 4,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Velcro",
+    "angle": "What burrs on a shirt taught engineers to stick together"
+  },
+  {
+    "day": 5,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 5,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "QWERTY Keyboard",
+    "angle": "Did a jammed typewriter shape the way we type?"
+  },
+  {
+    "day": 6,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 6,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Traffic Light",
+    "angle": "Why a railway signal became the city\u2019s stop\u2011go guide"
+  },
+  {
+    "day": 7,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 7,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Selfie Stick",
+    "angle": "From a fishing pole to a phone\u2011holding craze"
+  },
+  {
+    "day": 8,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 8,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "USB Flash Drive",
+    "angle": "How a tiny memory stick replaced floppy disks forever"
+  },
+  {
+    "day": 9,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 9,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Pencil Eraser",
+    "angle": "The rubber that saved writers from permanent mistakes"
+  },
+  {
+    "day": 10,
+    "arc": "Everyday Tech Origins",
+    "arc_episode": 10,
+    "visual_style": "Sharp close\u2011ups of modern devices paired with grainy archival footage of early prototypes.",
+    "topic": "Plastic Water Bottle",
+    "angle": "From WWII fuel tanks to everyday hydration"
+  },
+  {
+    "day": 11,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 1,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Instant Noodles",
+    "angle": "Why a wartime food shortage gave us a 2\u2011minute snack"
+  },
+  {
+    "day": 12,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 2,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Plastic Straw",
+    "angle": "How a 19th\u2011century soda fountain invention became a modern environmental debate"
+  },
+  {
+    "day": 13,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 3,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Sugar Cube",
+    "angle": "What a 19th\u2011century pharmacist\u2019s mistake made sweetening effortless"
+  },
+  {
+    "day": 14,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 4,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Ice Cream Cone",
+    "angle": "The accidental pastry that turned a beachside snack into a global treat"
+  },
+  {
+    "day": 15,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 5,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Paper Towel",
+    "angle": "How a 1900s inventor turned a blotting paper idea into a kitchen staple"
+  },
+  {
+    "day": 16,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 6,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Scented Candle",
+    "angle": "From ancient religious lamps to today\u2019s cozy home fragrance"
+  },
+  {
+    "day": 17,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 7,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Electric Kettle",
+    "angle": "Why a British engineer\u2019s quest for faster tea changed kitchen appliances"
+  },
+  {
+    "day": 18,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 8,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Safety Pin",
+    "angle": "How a simple metal clasp saved lives during wartime and beyond"
+  },
+  {
+    "day": 19,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 9,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Bubble Tea",
+    "angle": "The Taiwanese drink that turned a milk tea trend into a global phenomenon"
+  },
+  {
+    "day": 20,
+    "arc": "Food & Drink Legends",
+    "arc_episode": 10,
+    "visual_style": "Vibrant market scenes and kitchen close\u2011ups mixed with black\u2011and\u2011white photos of original recipes.",
+    "topic": "Tiffin Lunchbox",
+    "angle": "How a colonial-era food carrier reshaped Indian work\u2011day meals"
+  },
+  {
+    "day": 21,
+    "arc": "Transport Tales",
+    "arc_episode": 1,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "Zipper",
+    "angle": "Why a clumsy shoe fastener became the go\u2011to for clothes"
+  },
+  {
+    "day": 22,
+    "arc": "Transport Tales",
+    "arc_episode": 2,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "Ballpoint Pen",
+    "angle": "How a frustrated engineer turned ink\u2011blots into smooth writing"
+  },
+  {
+    "day": 23,
+    "arc": "Transport Tales",
+    "arc_episode": 3,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "Plastic Zip\u2011Lock Bag",
+    "angle": "The accidental invention that sealed our snacks forever"
+  },
+  {
+    "day": 24,
+    "arc": "Transport Tales",
+    "arc_episode": 4,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "Disposable Diaper",
+    "angle": "From a mother\u2019s frustration to a diaper that throws itself away"
+  },
+  {
+    "day": 25,
+    "arc": "Transport Tales",
+    "arc_episode": 5,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "Earbuds",
+    "angle": "Why two tiny speakers in your ears started as a military hack"
+  },
+  {
+    "day": 26,
+    "arc": "Transport Tales",
+    "arc_episode": 6,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "Airplane Seat Belt",
+    "angle": "How a simple harness saved lives after a near\u2011disaster"
+  },
+  {
+    "day": 27,
+    "arc": "Transport Tales",
+    "arc_episode": 7,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "LED Light Bulb",
+    "angle": "The cool glow that began as a tiny crystal experiment"
+  },
+  {
+    "day": 28,
+    "arc": "Transport Tales",
+    "arc_episode": 8,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "GPS",
+    "angle": "From a lost missile to the map in your pocket"
+  },
+  {
+    "day": 29,
+    "arc": "Transport Tales",
+    "arc_episode": 9,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "QR Code",
+    "angle": "Why a pixelated square replaced barcodes for quick scans"
+  },
+  {
+    "day": 30,
+    "arc": "Transport Tales",
+    "arc_episode": 10,
+    "visual_style": "Dynamic street footage, moving trains, and vintage transportation posters in warm tones.",
+    "topic": "Wi\u2011Fi",
+    "angle": "The hidden radio trick that lets devices talk without wires"
+  },
+  {
+    "day": 31,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 1,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Umbrella",
+    "angle": "Why did a sunshade become our go\u2011to rain shield?"
+  },
+  {
+    "day": 32,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 2,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Postage stamp",
+    "angle": "How a tiny piece of paper turned mail into a business."
+  },
+  {
+    "day": 33,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 3,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Coffee filter",
+    "angle": "What a German housewife invented that changed your morning brew."
+  },
+  {
+    "day": 34,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 4,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Ice cube tray",
+    "angle": "The simple mold that made cold drinks a daily habit."
+  },
+  {
+    "day": 35,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 5,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Rubber band",
+    "angle": "Why a stretchy loop started as a ship\u2011yard solution."
+  },
+  {
+    "day": 36,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 6,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Thermos (vacuum flask)",
+    "angle": "How a physicist\u2019s experiment kept your soup hot for hours."
+  },
+  {
+    "day": 37,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 7,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Plastic wrap",
+    "angle": "The accidental discovery that now seals every leftovers."
+  },
+  {
+    "day": 38,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 8,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Toothbrush (modern)",
+    "angle": "From bone to nylon \u2013 the evolution of your daily cleaner."
+  },
+  {
+    "day": 39,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 9,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Electric fan",
+    "angle": "The invention that turned a simple propeller into summer relief."
+  },
+  {
+    "day": 40,
+    "arc": "Word\u2011of\u2011Everyday",
+    "arc_episode": 10,
+    "visual_style": "Animated text overlays on bustling city streets and old manuscript scans.",
+    "topic": "Plastic grocery bag",
+    "angle": "Why a cheap sack replaced cloth bags worldwide."
+  },
+  {
+    "day": 41,
+    "arc": "Household Item Histories",
+    "arc_episode": 1,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Bicycle",
+    "angle": "Why the bike you ride today was once a dangerous \u201cpenny\u2011farthing\u201d"
+  },
+  {
+    "day": 42,
+    "arc": "Household Item Histories",
+    "arc_episode": 2,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Slinky",
+    "angle": "How a falling spring became the world\u2019s most addictive toy"
+  },
+  {
+    "day": 43,
+    "arc": "Household Item Histories",
+    "arc_episode": 3,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Scotch Tape",
+    "angle": "The sticky strip invented to help win a war"
+  },
+  {
+    "day": 44,
+    "arc": "Household Item Histories",
+    "arc_episode": 4,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Aluminum Soda Can",
+    "angle": "Why your fizzy drink\u2019s container started as a beer bottle"
+  },
+  {
+    "day": 45,
+    "arc": "Household Item Histories",
+    "arc_episode": 5,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Crown Bottle Cap",
+    "angle": "The metal lid that stopped bottles from popping open"
+  },
+  {
+    "day": 46,
+    "arc": "Household Item Histories",
+    "arc_episode": 6,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Safety Match",
+    "angle": "How a tiny wooden stick turned fire into a household safe"
+  },
+  {
+    "day": 47,
+    "arc": "Household Item Histories",
+    "arc_episode": 7,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Tupperware",
+    "angle": "The plastic container born from a wartime food\u2011preservation experiment"
+  },
+  {
+    "day": 48,
+    "arc": "Household Item Histories",
+    "arc_episode": 8,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Disposable Razor",
+    "angle": "Why shaving became a one\u2011time purchase instead of a craft"
+  },
+  {
+    "day": 49,
+    "arc": "Household Item Histories",
+    "arc_episode": 9,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Detergent Pods",
+    "angle": "How laundry got a colorful, bite\u2011size makeover"
+  },
+  {
+    "day": 50,
+    "arc": "Household Item Histories",
+    "arc_episode": 10,
+    "visual_style": "Cozy indoor shots of appliances contrasted with sepia\u2011toned factory floor clips.",
+    "topic": "Toilet Paper Rolls",
+    "angle": "The roll that transformed a bathroom staple from sheets to cylinders"
+  },
+  {
+    "day": 51,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 1,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Stainless steel",
+    "angle": "Why does it never rust?"
+  },
+  {
+    "day": 52,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 2,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Chocolate bar",
+    "angle": "How a medicine turned into a snack."
+  },
+  {
+    "day": 53,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 3,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Soda can pull\u2011tab",
+    "angle": "The \u2018pop\u2019 that saved a company."
+  },
+  {
+    "day": 54,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 4,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Rubik\u2019s Cube",
+    "angle": "From a puzzle to a math tool."
+  },
+  {
+    "day": 55,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 5,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Nike Air cushioning",
+    "angle": "The balloon inside your shoe."
+  },
+  {
+    "day": 56,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 6,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Disposable coffee cup lid",
+    "angle": "The spill\u2011proof lid born from NASA."
+  },
+  {
+    "day": 57,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 7,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Bluetooth",
+    "angle": "A Viking name for wireless talk."
+  },
+  {
+    "day": 58,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 8,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "Smartphone fingerprint sensor",
+    "angle": "From police work to your pocket."
+  },
+  {
+    "day": 59,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 9,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "LED flat\u2011panel screen",
+    "angle": "The TV that grew from a watch."
+  },
+  {
+    "day": 60,
+    "arc": "Sports Gear Stories",
+    "arc_episode": 10,
+    "visual_style": "Action shots on fields and courts paired with close\u2011ups of vintage equipment in dusty gyms.",
+    "topic": "3D printer filament",
+    "angle": "From a plastic toy to a manufacturing revolution."
+  },
+  {
+    "day": 61,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 1,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Cowrie shells as currency",
+    "angle": "Why a tiny sea snail shell became the world\u2019s first money"
+  },
+  {
+    "day": 62,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 2,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Metal coins in ancient Lydia",
+    "angle": "How a lucky accident with electrum turned into the first metal coins"
+  },
+  {
+    "day": 63,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 3,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Paper money in Tang dynasty China",
+    "angle": "What a government\u2019s shortage of copper led to the birth of paper cash"
+  },
+  {
+    "day": 64,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 4,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Banknotes of the British East India Company",
+    "angle": "How a trading company\u2019s promissory notes sparked modern banknotes"
+  },
+  {
+    "day": 65,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 5,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Cheques in 17th\u2011century England",
+    "angle": "Why merchants started writing paper promises instead of carrying gold"
+  },
+  {
+    "day": 66,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 6,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Credit cards from Diners Club",
+    "angle": "How a simple restaurant bill\u2011splitting idea created the first credit card"
+  },
+  {
+    "day": 67,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 7,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Magnetic stripe cards from airline tickets",
+    "angle": "Why a travel ticket\u2019s magnetic strip became the backbone of card payments"
+  },
+  {
+    "day": 68,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 8,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Contactless NFC payments from transit cards",
+    "angle": "How a subway card\u2019s tap\u2011to\u2011pay tech turned everyday shoppers into tap\u2011and\u2011go users"
+  },
+  {
+    "day": 69,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 9,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "QR code payments from Japanese mobile phones",
+    "angle": "What a 2\u2011D barcode meant for menus turned into a global payment shortcut"
+  },
+  {
+    "day": 70,
+    "arc": "Money & Payment Evolution",
+    "arc_episode": 10,
+    "visual_style": "Fast cuts of cash registers, digital wallets, and historic market scenes in cool blues.",
+    "topic": "Unified Payments Interface (UPI) in India",
+    "angle": "How a government\u2011run app unified banks to let anyone pay with a phone"
+  },
+  {
+    "day": 71,
+    "arc": "Material Mysteries",
+    "arc_episode": 1,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "A4 paper size",
+    "angle": "Why your printer paper is taller than it is wide"
+  },
+  {
+    "day": 72,
+    "arc": "Material Mysteries",
+    "arc_episode": 2,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Rubber tire",
+    "angle": "How a burnt shoe sole became the modern car tire"
+  },
+  {
+    "day": 73,
+    "arc": "Material Mysteries",
+    "arc_episode": 3,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Rubber balloon",
+    "angle": "From animal bladders to party decorations"
+  },
+  {
+    "day": 74,
+    "arc": "Material Mysteries",
+    "arc_episode": 4,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Paper napkin",
+    "angle": "Why the disposable napkin started as a newspaper hack"
+  },
+  {
+    "day": 75,
+    "arc": "Material Mysteries",
+    "arc_episode": 5,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Screw cap for beverage bottles",
+    "angle": "The twist that stopped bottles from leaking"
+  },
+  {
+    "day": 76,
+    "arc": "Material Mysteries",
+    "arc_episode": 6,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Twist\u2011off bottle cap",
+    "angle": "How a simple spiral saved you from a bottle opener"
+  },
+  {
+    "day": 77,
+    "arc": "Material Mysteries",
+    "arc_episode": 7,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Aluminum foil",
+    "angle": "Why kitchen foil was first a wartime secret"
+  },
+  {
+    "day": 78,
+    "arc": "Material Mysteries",
+    "arc_episode": 8,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Paper bag",
+    "angle": "How a grocery bag turned into a recycling icon"
+  },
+  {
+    "day": 79,
+    "arc": "Material Mysteries",
+    "arc_episode": 9,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Car seat belt",
+    "angle": "The accidental safety device that saved millions"
+  },
+  {
+    "day": 80,
+    "arc": "Material Mysteries",
+    "arc_episode": 10,
+    "visual_style": "Macro shots of textures combined with industrial plant footage in muted greys.",
+    "topic": "Disposable coffee cup",
+    "angle": "Why your coffee cup was born from a wartime ration"
+  },
+  {
+    "day": 81,
+    "arc": "Sound Origins",
+    "arc_episode": 1,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Clothing button",
+    "angle": "Why the tiny round button we press daily was once a costly luxury"
+  },
+  {
+    "day": 82,
+    "arc": "Sound Origins",
+    "arc_episode": 2,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Telephone ring tone",
+    "angle": "How the classic 'ring\u2011ring' we hear today was invented to mimic an old telegraph sound"
+  },
+  {
+    "day": 83,
+    "arc": "Sound Origins",
+    "arc_episode": 3,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Camera shutter click",
+    "angle": "The surprising reason early photographers added a loud click to let subjects know a picture was taken"
+  },
+  {
+    "day": 84,
+    "arc": "Sound Origins",
+    "arc_episode": 4,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Elevator 'ding'",
+    "angle": "Why elevators use a single \u2018ding\u2019 instead of a bell, and how a failed experiment led to it"
+  },
+  {
+    "day": 85,
+    "arc": "Sound Origins",
+    "arc_episode": 5,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "School bell",
+    "angle": "How the iconic ringing bell in schools started as a fire\u2011alert system, not a class\u2011change cue"
+  },
+  {
+    "day": 86,
+    "arc": "Sound Origins",
+    "arc_episode": 6,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Train crossing bell",
+    "angle": "The story behind the loud bell at railroad crossings and why it replaced a whistle"
+  },
+  {
+    "day": 87,
+    "arc": "Sound Origins",
+    "arc_episode": 7,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Car horn",
+    "angle": "Why the first car horns sounded like a bicycle bell and how a wartime factory changed it"
+  },
+  {
+    "day": 88,
+    "arc": "Sound Origins",
+    "arc_episode": 8,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Soda can pop",
+    "angle": "The physics and accidental design that made the satisfying \u2018pssst\u2019 when you open a soda"
+  },
+  {
+    "day": 89,
+    "arc": "Sound Origins",
+    "arc_episode": 9,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Microwave popcorn pop",
+    "angle": "How a snack\u2019s explosive pop was a happy accident during wartime radar research"
+  },
+  {
+    "day": 90,
+    "arc": "Sound Origins",
+    "arc_episode": 10,
+    "visual_style": "Waveform graphics overlaying close\u2011ups of speakers, bells, and vintage radios.",
+    "topic": "Alarm clock buzz",
+    "angle": "Why early alarm clocks buzzed instead of rang, and the patent that turned a motor into a wake\u2011up call"
+  },
+  {
+    "day": 91,
+    "arc": "Color Codes",
+    "arc_episode": 1,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Stapler",
+    "angle": "Why did a simple metal clamp become the office's most feared tool?"
+  },
+  {
+    "day": 92,
+    "arc": "Color Codes",
+    "arc_episode": 2,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Adhesive bandage",
+    "angle": "How a small strip of fabric turned a wartime medical kit into a household staple."
+  },
+  {
+    "day": 93,
+    "arc": "Color Codes",
+    "arc_episode": 3,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Barcode",
+    "angle": "What grocery store scanner reads that looks like a set of prison bars?"
+  },
+  {
+    "day": 94,
+    "arc": "Color Codes",
+    "arc_episode": 4,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Pop\u2011up toaster",
+    "angle": "Why did bread get a built\u2011in spring that flips it up?"
+  },
+  {
+    "day": 95,
+    "arc": "Color Codes",
+    "arc_episode": 5,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Refrigerator",
+    "angle": "How a 19th\u2011century ice box became the kitchen's silent workhorse."
+  },
+  {
+    "day": 96,
+    "arc": "Color Codes",
+    "arc_episode": 6,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Cable tie",
+    "angle": "What was meant to hold aircraft wires now secures your garden?"
+  },
+  {
+    "day": 97,
+    "arc": "Color Codes",
+    "arc_episode": 7,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Electric toothbrush",
+    "angle": "How a dentist's experiment gave us a buzzing brush."
+  },
+  {
+    "day": 98,
+    "arc": "Color Codes",
+    "arc_episode": 8,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Disposable plastic fork",
+    "angle": "Why a wartime metal shortage birthed a cheap, single\u2011use fork."
+  },
+  {
+    "day": 99,
+    "arc": "Color Codes",
+    "arc_episode": 9,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Paper coffee cup",
+    "angle": "How a paper cup survived a hot drink without leaking."
+  },
+  {
+    "day": 100,
+    "arc": "Color Codes",
+    "arc_episode": 10,
+    "visual_style": "Bright cityscape lighting scenes blended with historical traffic sign archives.",
+    "topic": "Safety razor",
+    "angle": "What a 1900s razor competition taught us about shaving forever?"
+  },
+  {
+    "day": 101,
+    "arc": "Number Folklore",
+    "arc_episode": 1,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 12 (The Dozen)",
+    "angle": "Why we still buy eggs and donuts in twelves because ancient merchants counted finger knuckles with their thumb."
+  },
+  {
+    "day": 102,
+    "arc": "Number Folklore",
+    "arc_episode": 2,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 60 (Minutes and Seconds)",
+    "angle": "Why our clocks tick sixty minutes instead of a clean metric hundred, inherited from Sumerian astronomers who loved clean fractions."
+  },
+  {
+    "day": 103,
+    "arc": "Number Folklore",
+    "arc_episode": 3,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 7 (Lucky Seven)",
+    "angle": "Why seven rules our calendars, slot machines, and folklore, originating from the seven moving lights ancient astronomers saw in the night sky."
+  },
+  {
+    "day": 104,
+    "arc": "Number Folklore",
+    "arc_episode": 4,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 13 (Missing Floors)",
+    "angle": "Why modern skyscrapers and airlines skip thirteen entirely, driven by an ancient Norse dinner party myth that cost millions in real estate."
+  },
+  {
+    "day": 105,
+    "arc": "Number Folklore",
+    "arc_episode": 5,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 4 (Tetraphobia)",
+    "angle": "Why elevators across East and Southeast Asia jump from floor three to five because of an accidental linguistic rhyme with death."
+  },
+  {
+    "day": 106,
+    "arc": "Number Folklore",
+    "arc_episode": 6,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 111 (Cricket's Nelson)",
+    "angle": "Why cricket umpires hop on one foot and fans hold their breath whenever the scoreboard lands on a triple one."
+  },
+  {
+    "day": 107,
+    "arc": "Number Folklore",
+    "arc_episode": 7,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 108 (Sacred Mala Beads)",
+    "angle": "Why spiritual traditions and prayer beads lock onto exactly 108, rooted in an astonishing astronomical ratio connecting the sun, moon, and earth."
+  },
+  {
+    "day": 108,
+    "arc": "Number Folklore",
+    "arc_episode": 8,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "Prices Ending in 99",
+    "angle": "Why everyday price tags end in 99 cents or 99 rupees, combining a sneaky optical reading trick with an old shopkeeper theft deterrent."
+  },
+  {
+    "day": 109,
+    "arc": "Number Folklore",
+    "arc_episode": 9,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 999 (Emergency Calls)",
+    "angle": "Why Britain launched the world's first three-digit lifeline in 1937 using nine to trick mechanical rotary switchboards."
+  },
+  {
+    "day": 110,
+    "arc": "Number Folklore",
+    "arc_episode": 10,
+    "visual_style": "Animated numeral graphics over street signage and ancient stone carvings.",
+    "topic": "The Number 420",
+    "angle": "How five California teenagers meeting by a statue after class created a universal pop culture code mistaken for police jargon."
+  },
+  {
+    "day": 111,
+    "arc": "Ritual Roots",
+    "arc_episode": 1,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Handshake",
+    "angle": "Why did two strangers start gripping each other's hands?"
+  },
+  {
+    "day": 112,
+    "arc": "Ritual Roots",
+    "arc_episode": 2,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Bow (Asian greeting)",
+    "angle": "What ancient court ritual turned into a everyday greeting?"
+  },
+  {
+    "day": 113,
+    "arc": "Ritual Roots",
+    "arc_episode": 3,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Military salute",
+    "angle": "How a battlefield command became a universal sign of respect?"
+  },
+  {
+    "day": 114,
+    "arc": "Ritual Roots",
+    "arc_episode": 4,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Thumbs up",
+    "angle": "Did a Roman gladiator's gesture survive millennia?"
+  },
+  {
+    "day": 115,
+    "arc": "Ritual Roots",
+    "arc_episode": 5,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Peace sign",
+    "angle": "Why a protest symbol was once a secret code?"
+  },
+  {
+    "day": 116,
+    "arc": "Ritual Roots",
+    "arc_episode": 6,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "High five",
+    "angle": "How a spontaneous celebration turned into a global greeting?"
+  },
+  {
+    "day": 117,
+    "arc": "Ritual Roots",
+    "arc_episode": 7,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Fist bump",
+    "angle": "What sport invented the silent, hygienic handshake?"
+  },
+  {
+    "day": 118,
+    "arc": "Ritual Roots",
+    "arc_episode": 8,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Applause",
+    "angle": "Why clapping became the universal applause?"
+  },
+  {
+    "day": 119,
+    "arc": "Ritual Roots",
+    "arc_episode": 9,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Head nod",
+    "angle": "How a simple head tilt became the universal yes?"
+  },
+  {
+    "day": 120,
+    "arc": "Ritual Roots",
+    "arc_episode": 10,
+    "visual_style": "Candid crowd interactions mixed with historic portrait paintings in warm sepia.",
+    "topic": "Toast (cheers)",
+    "angle": "What ancient drink ritual sparked today\u2019s 'cheers'?"
+  },
+  {
+    "day": 121,
+    "arc": "Safety Device Origins",
+    "arc_episode": 1,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Airbag",
+    "angle": "What if a car\u2019s biggest safety feature was born from a failed rocket experiment?"
+  },
+  {
+    "day": 122,
+    "arc": "Safety Device Origins",
+    "arc_episode": 2,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Safety helmet",
+    "angle": "Did a World War I soldier\u2019s broken helmet inspire the bike helmets we wear today?"
+  },
+  {
+    "day": 123,
+    "arc": "Safety Device Origins",
+    "arc_episode": 3,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Traffic cone",
+    "angle": "Why the orange traffic cone started as a simple beach umbrella stand?"
+  },
+  {
+    "day": 124,
+    "arc": "Safety Device Origins",
+    "arc_episode": 4,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Disposable face mask",
+    "angle": "How a Japanese silk mask for pollens became today\u2019s global disposable shield?"
+  },
+  {
+    "day": 125,
+    "arc": "Safety Device Origins",
+    "arc_episode": 5,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Fire extinguisher",
+    "angle": "What ancient ship fire led to the portable extinguisher in every car?"
+  },
+  {
+    "day": 126,
+    "arc": "Safety Device Origins",
+    "arc_episode": 6,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Smoke detector",
+    "angle": "Why a coal\u2011mine tragedy sparked the beeping alarm on your ceiling?"
+  },
+  {
+    "day": 127,
+    "arc": "Safety Device Origins",
+    "arc_episode": 7,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Paper calendar",
+    "angle": "How a 19th\u2011century printer\u2019s paper waste turned into the wall calendar we use?"
+  },
+  {
+    "day": 128,
+    "arc": "Safety Device Origins",
+    "arc_episode": 8,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Thermostat",
+    "angle": "Did a 1900s hotel\u2019s heating mishap give us today\u2019s smart thermostat?"
+  },
+  {
+    "day": 129,
+    "arc": "Safety Device Origins",
+    "arc_episode": 9,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Pressure cooker",
+    "angle": "Why a French chef\u2019s exploding pot created the safe pressure cooker?"
+  },
+  {
+    "day": 130,
+    "arc": "Safety Device Origins",
+    "arc_episode": 10,
+    "visual_style": "High\u2011speed crash test footage juxtaposed with early safety gear demonstrations.",
+    "topic": "Reusable coffee cup",
+    "angle": "How a 1970s environmental protest birthed the sleek coffee cup with lid we sip from today?"
+  },
+  {
+    "day": 131,
+    "arc": "Battery Beginnings",
+    "arc_episode": 1,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Tea bag",
+    "angle": "Why your morning brew travels in a tiny silk sack"
+  },
+  {
+    "day": 132,
+    "arc": "Battery Beginnings",
+    "arc_episode": 2,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Toothpaste tube",
+    "angle": "How a dentist\u2019s invention turned toothpaste into a squeeze"
+  },
+  {
+    "day": 133,
+    "arc": "Battery Beginnings",
+    "arc_episode": 3,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Popsicle",
+    "angle": "The accidental frozen treat that started as a medicine"
+  },
+  {
+    "day": 134,
+    "arc": "Battery Beginnings",
+    "arc_episode": 4,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Chewing gum",
+    "angle": "From a tree sap to a pocket\u2011sized stress reliever"
+  },
+  {
+    "day": 135,
+    "arc": "Battery Beginnings",
+    "arc_episode": 5,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Plastic cutlery",
+    "angle": "Why a wartime metal shortage gave us disposable forks"
+  },
+  {
+    "day": 136,
+    "arc": "Battery Beginnings",
+    "arc_episode": 6,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Paper plate",
+    "angle": "The cafeteria\u2019s cheap answer to broken china"
+  },
+  {
+    "day": 137,
+    "arc": "Battery Beginnings",
+    "arc_episode": 7,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Air freshener spray",
+    "angle": "How a car perfume became a household scent"
+  },
+  {
+    "day": 138,
+    "arc": "Battery Beginnings",
+    "arc_episode": 8,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Induction cooktop",
+    "angle": "The physics trick that cooks without flame"
+  },
+  {
+    "day": 139,
+    "arc": "Battery Beginnings",
+    "arc_episode": 9,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Smartphone front\u2011facing camera",
+    "angle": "The hidden race to capture your selfie"
+  },
+  {
+    "day": 140,
+    "arc": "Battery Beginnings",
+    "arc_episode": 10,
+    "visual_style": "Glowing battery cells, lab experiments, and vintage electricity labs in cool tones.",
+    "topic": "Travel coffee mug with lid",
+    "angle": "How a commuter\u2019s spill inspired the spill\u2011proof cup"
+  },
+  {
+    "day": 141,
+    "arc": "Packaging Evolution",
+    "arc_episode": 1,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Bubble wrap",
+    "angle": "Why the 'pop' you love was meant for walls"
+  },
+  {
+    "day": 142,
+    "arc": "Packaging Evolution",
+    "arc_episode": 2,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Cardboard box",
+    "angle": "How a simple box reshaped global trade"
+  },
+  {
+    "day": 143,
+    "arc": "Packaging Evolution",
+    "arc_episode": 3,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Corrugated cardboard",
+    "angle": "The ridged secret that made shipping cheap"
+  },
+  {
+    "day": 144,
+    "arc": "Packaging Evolution",
+    "arc_episode": 4,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Mailing envelope with flap",
+    "angle": "The flap that turned letters into fast mail"
+  },
+  {
+    "day": 145,
+    "arc": "Packaging Evolution",
+    "arc_episode": 5,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Tetra Pak milk carton",
+    "angle": "Why milk traveled in a cardboard box"
+  },
+  {
+    "day": 146,
+    "arc": "Packaging Evolution",
+    "arc_episode": 6,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Plastic blister pack",
+    "angle": "The clear pocket that sold pills"
+  },
+  {
+    "day": 147,
+    "arc": "Packaging Evolution",
+    "arc_episode": 7,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Polystyrene foam peanuts",
+    "angle": "The lightweight filler that saved fragile goods"
+  },
+  {
+    "day": 148,
+    "arc": "Packaging Evolution",
+    "arc_episode": 8,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Shrink wrap film",
+    "angle": "How heat\u2011shrunk film sealed modern packages"
+  },
+  {
+    "day": 149,
+    "arc": "Packaging Evolution",
+    "arc_episode": 9,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Clamshell packaging",
+    "angle": "The hinged shell that protected fresh produce"
+  },
+  {
+    "day": 150,
+    "arc": "Packaging Evolution",
+    "arc_episode": 10,
+    "visual_style": "Time\u2011lapse of shipping centers, close\u2011ups of packaging textures, and old catalog ads.",
+    "topic": "Self\u2011adhesive label sticker",
+    "angle": "The sticky tag that made branding stick"
+  },
+  {
+    "day": 151,
+    "arc": "Denim Diaries",
+    "arc_episode": 1,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Jeans",
+    "angle": "Why did tough miners end up creating the world\u2019s most popular fashion staple?"
+  },
+  {
+    "day": 152,
+    "arc": "Denim Diaries",
+    "arc_episode": 2,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Potato Chips",
+    "angle": "How a kitchen accident turned a simple potato into a global snack obsession?"
+  },
+  {
+    "day": 153,
+    "arc": "Denim Diaries",
+    "arc_episode": 3,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Instant Coffee",
+    "angle": "What wartime shortcut sparked the coffee shortcut we sip every morning?"
+  },
+  {
+    "day": 154,
+    "arc": "Denim Diaries",
+    "arc_episode": 4,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Coffee Capsule (Nespresso)",
+    "angle": "How a tiny pod revolutionized coffee making and sparked a boutique culture?"
+  },
+  {
+    "day": 155,
+    "arc": "Denim Diaries",
+    "arc_episode": 5,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Plastic PET Bottle",
+    "angle": "Why a 1970s soda container reshaped how we drink and recycle today?"
+  },
+  {
+    "day": 156,
+    "arc": "Denim Diaries",
+    "arc_episode": 6,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Magnetic Fridge Magnet",
+    "angle": "What accidental discovery turned a lab experiment into a kitchen staple?"
+  },
+  {
+    "day": 157,
+    "arc": "Denim Diaries",
+    "arc_episode": 7,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "T\u2011shirt",
+    "angle": "How a soldier\u2019s undershirt became the world\u2019s favorite casual wear?"
+  },
+  {
+    "day": 158,
+    "arc": "Denim Diaries",
+    "arc_episode": 8,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Hoodie",
+    "angle": "From sports gear to streetwear icon\u2014what sparked the hoodie\u2019s rise?"
+  },
+  {
+    "day": 159,
+    "arc": "Denim Diaries",
+    "arc_episode": 9,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Reusable Metal Water Bottle",
+    "angle": "Why a 19th\u2011century explorer\u2019s flask inspired today\u2019s eco\u2011friendly bottle?"
+  },
+  {
+    "day": 160,
+    "arc": "Denim Diaries",
+    "arc_episode": 10,
+    "visual_style": "Rugged outdoor shots of miners, runway footage, and close\u2011ups of denim fibers.",
+    "topic": "Modern Electric Scooter",
+    "angle": "What a 1915 motorbike experiment has to do with today\u2019s city\u2011scoot rides?"
+  },
+  {
+    "day": 161,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 1,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Spoon",
+    "angle": "Why the spoon\u2019s curve was invented to steal heat from your soup"
+  },
+  {
+    "day": 162,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 2,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Fork",
+    "angle": "Did a medieval battle shape the four\u2011tine fork we use today?"
+  },
+  {
+    "day": 163,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 3,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Kitchen knife",
+    "angle": "The knife that survived a war became the chef\u2019s secret weapon"
+  },
+  {
+    "day": 164,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 4,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Lego brick",
+    "angle": "How a failed wooden toy turned into the world\u2019s most popular building block"
+  },
+  {
+    "day": 165,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 5,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Ceramic coffee mug",
+    "angle": "The mug that saved a city\u2019s water supply"
+  },
+  {
+    "day": 166,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 6,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Salt shaker",
+    "angle": "Why the tiny holes on a salt shaker were a wartime invention"
+  },
+  {
+    "day": 167,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 7,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Pepper grinder",
+    "angle": "The pepper mill that sparked a revolution in the spice trade"
+  },
+  {
+    "day": 168,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 8,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Spiral notebook",
+    "angle": "The spiral that keeps pages together started as a railroad invention"
+  },
+  {
+    "day": 169,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 9,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Toilet seat",
+    "angle": "The modern toilet seat was born from a 19th\u2011century plumbing scandal"
+  },
+  {
+    "day": 170,
+    "arc": "Toothbrush Tales",
+    "arc_episode": 10,
+    "visual_style": "Close\u2011ups of bristles, historic dental office photos, and bright bathroom scenes.",
+    "topic": "Cloth tote bag",
+    "angle": "How a protest against plastic birthed the reusable tote we carry today"
+  },
+  {
+    "day": 171,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 1,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Coffee mug with handle",
+    "angle": "Why did the humble coffee mug get a handle only in the 1800s?"
+  },
+  {
+    "day": 172,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 2,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Pencil sharpener",
+    "angle": "What sparked the invention of the handheld pencil sharpener?"
+  },
+  {
+    "day": 173,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 3,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Lighter",
+    "angle": "How a pocket\u2011size flame went from a mining tool to a party staple."
+  },
+  {
+    "day": 174,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 4,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Facial tissue",
+    "angle": "The soft paper we wipe our noses with started as a luxury."
+  },
+  {
+    "day": 175,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 5,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Elastic hair tie",
+    "angle": "Why did hair get a stretchy loop instead of a ribbon?"
+  },
+  {
+    "day": 176,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 6,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Plastic squeeze bottle (shampoo)",
+    "angle": "The bottle that let you pump out shampoo without a cap."
+  },
+  {
+    "day": 177,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 7,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Coffee cup sleeve",
+    "angle": "The cardboard hug that saved our hands from hot coffee."
+  },
+  {
+    "day": 178,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 8,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Bicycle helmet",
+    "angle": "From WWI steel caps to the foam helmets cyclists wear today."
+  },
+  {
+    "day": 179,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 9,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Baking soda",
+    "angle": "The cleaning powder that began as a medicinal cure."
+  },
+  {
+    "day": 180,
+    "arc": "Gameboard Genesis",
+    "arc_episode": 10,
+    "visual_style": "Animated board layouts, vintage game boxes, and friends gathering around tables.",
+    "topic": "Bamboo toothbrush",
+    "angle": "Why the eco\u2011friendly brush is modeled after ancient miswak sticks."
+  },
+  {
+    "day": 181,
+    "arc": "Measurement Milestones",
+    "arc_episode": 1,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Inch",
+    "angle": "How an English king officially settled market arguments by declaring an inch was the length of three dried grains of barley laid end to end."
+  },
+  {
+    "day": 182,
+    "arc": "Measurement Milestones",
+    "arc_episode": 2,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Foot",
+    "angle": "Why medieval towns kept standard iron rods chained to the marketplace wall because using the mayor's actual feet caused endless brawls."
+  },
+  {
+    "day": 183,
+    "arc": "Measurement Milestones",
+    "arc_episode": 3,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Yard",
+    "angle": "Tracing cloth measurement from the tip of a king's royal nose to the merchants who pulled fabric tight to sell less cloth."
+  },
+  {
+    "day": 184,
+    "arc": "Measurement Milestones",
+    "arc_episode": 4,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Carat",
+    "angle": "How ancient gemstone traders relied on carob tree seeds under the false belief that every single seed weighed exactly the same."
+  },
+  {
+    "day": 185,
+    "arc": "Measurement Milestones",
+    "arc_episode": 5,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Pound (Weight)",
+    "angle": "Why the symbol for a pound is 'lb', dating back to a Roman balance scale and seven thousand grains of wheat."
+  },
+  {
+    "day": 186,
+    "arc": "Measurement Milestones",
+    "arc_episode": 6,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Meter",
+    "angle": "How two French astronomers spent seven treacherous years dodging spies and war to measure the Earth and invent a decimal unit."
+  },
+  {
+    "day": 187,
+    "arc": "Measurement Milestones",
+    "arc_episode": 7,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Kilogram (Le Grand K)",
+    "angle": "The mystery of the master platinum-iridium cylinder in a Paris vault that was slowly losing weight, forcing scientists to redefine mass using light."
+  },
+  {
+    "day": 188,
+    "arc": "Measurement Milestones",
+    "arc_episode": 8,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Degree Celsius",
+    "angle": "Anders Celsius originally created his famous temperature scale upside down, with water boiling at zero and freezing at one hundred."
+  },
+  {
+    "day": 189,
+    "arc": "Measurement Milestones",
+    "arc_episode": 9,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "The Second",
+    "angle": "Why Earth's wobbly rotation made old grandfather clocks imperfect, leading physicists to count billions of vibrations in a cesium atom."
+  },
+  {
+    "day": 190,
+    "arc": "Measurement Milestones",
+    "arc_episode": 10,
+    "visual_style": "Rulers snapping, old surveyor tools, and modern digital readouts in crisp focus.",
+    "topic": "Standard Railway Gauge",
+    "angle": "Why train tracks around the world measure an oddly specific 4 feet 8.5 inches apart, matching ancient Roman chariot ruts."
+  },
+  {
+    "day": 191,
+    "arc": "Symbol Stories",
+    "arc_episode": 1,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "The @ sign",
+    "angle": "Why the little 'a' swirl was once a bookkeeping shortcut"
+  },
+  {
+    "day": 192,
+    "arc": "Symbol Stories",
+    "arc_episode": 2,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Ampersand",
+    "angle": "How a ligature of two letters became the world's favorite connector"
+  },
+  {
+    "day": 193,
+    "arc": "Symbol Stories",
+    "arc_episode": 3,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Hashtag #",
+    "angle": "From a pound sign to a global trend\u2011setter"
+  },
+  {
+    "day": 194,
+    "arc": "Symbol Stories",
+    "arc_episode": 4,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Percent %",
+    "angle": "The strange evolution of a simple fraction symbol"
+  },
+  {
+    "day": 195,
+    "arc": "Symbol Stories",
+    "arc_episode": 5,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Smiley emoticon :)",
+    "angle": "The accidental joke that turned text into emojis"
+  },
+  {
+    "day": 196,
+    "arc": "Symbol Stories",
+    "arc_episode": 6,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Power button symbol",
+    "angle": "Why a broken circle tells devices to wake up"
+  },
+  {
+    "day": 197,
+    "arc": "Symbol Stories",
+    "arc_episode": 7,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Recycling symbol",
+    "angle": "The three arrows that were a 1970s design contest winner"
+  },
+  {
+    "day": 198,
+    "arc": "Symbol Stories",
+    "arc_episode": 8,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Checkmark \u2714",
+    "angle": "How a medieval scribble became the universal sign of approval"
+  },
+  {
+    "day": 199,
+    "arc": "Symbol Stories",
+    "arc_episode": 9,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Play button triangle",
+    "angle": "The simple arrow that launched video culture"
+  },
+  {
+    "day": 200,
+    "arc": "Symbol Stories",
+    "arc_episode": 10,
+    "visual_style": "Keyboard close\u2011ups, graffiti walls, and historic printing press footage in high contrast.",
+    "topic": "Thumbs\u2011up emoji",
+    "angle": "From ancient Roman gestures to a digital approval button"
+  }
+]
