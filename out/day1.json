@@ -1,61 +1,88 @@
 {
-  "title": "The Paperclip Rebellion",
-  "hook": "Wearing a paperclip could once get you arrested.",
-  "summary": "Before the paperclip, office workers fastened documents with sharp sewing pins that poked fingers and tore sheets. The bent-wire clip fixed that, later becoming such a powerful symbol of defiance in occupied Norway that the Nazis actually banned it.",
+  "day": 1,
+  "title": "Why This Everyday Paperclip Was Once Banned By Nazis",
+  "hook_banner": "THE ILLEGAL PAPERCLIP",
+  "seo_description": "Wearing a simple metal paperclip was once an arrestable wartime offense.\n\nDuring World War II in 1940, Norwegian citizens turned the humble Gem paperclip into a covert symbol of resistance and national solidarity against Nazi occupation.",
+  "caption": "How a humble desk paperclip became an illegal wartime resistance symbol.",
+  "hashtags": [
+    "#shorts",
+    "#sciencehistory",
+    "#everydayscience",
+    "#inventions",
+    "#historyfacts",
+    "#ww2history",
+    "#stationery"
+  ],
   "beats": [
     {
-      "narration": "Wearing a paperclip could once get you arrested.",
-      "visual": "vintage suit jacket lapel close up"
+      "narration": "Wearing a simple steel paperclip could once get you thrown into prison.",
+      "video_query": "metal paperclips desk",
+      "visual": "steel paperclip pile",
+      "alt_visuals": [
+        "silver paper clips",
+        "office paper stack"
+      ]
     },
     {
-      "narration": "Before this bent loop existed, offices held stacks of paperwork together using sharp sewing pins.",
-      "visual": "antique straight sewing pins on desk"
+      "narration": "In 1940, Nazi soldiers invaded Norway and immediately outlawed every single national emblem.",
+      "video_query": "vintage military uniform",
+      "visual": "norwegian flag archival",
+      "alt_visuals": [
+        "historical war map",
+        "vintage wool coat"
+      ]
     },
     {
-      "narration": "Clerks pricked their fingers every single day, leaving blood stains and torn corners on official documents.",
-      "visual": "vintage paperwork stained page hands"
+      "narration": "Norwegian citizens needed an unspoken code to show loyalty to their exiled king.",
+      "video_query": "crowded winter street",
+      "visual": "oslo street vintage",
+      "alt_visuals": [
+        "vintage trench coat",
+        "pocket watch chain"
+      ]
     },
     {
-      "narration": "By the late eighteen hundreds, inventors rolled steel wire into interlocking loops that flexed like a tiny spring.",
-      "visual": "silver paperclip bending macro"
+      "narration": "They secretly fastened ordinary metal office clips onto their jacket lapels and collars.",
+      "video_query": "fastening lapel pin",
+      "visual": "wool jacket lapel",
+      "alt_visuals": [
+        "tweed coat collar",
+        "metal wire pin"
+      ]
     },
     {
-      "narration": "It gripped sheets tightly without poking a single hole, quickly conquering desks across the entire planet.",
-      "visual": "stack of documents with paperclip"
+      "narration": "The looping wire carried a clear silent message: we are bound together.",
+      "video_query": "bending steel wire",
+      "visual": "gem paperclip macro",
+      "alt_visuals": [
+        "interlocked paperclips chain",
+        "bent metal wire"
+      ]
     },
     {
-      "narration": "Then, in nineteen forty, Nazi forces occupied Norway and banned all patriotic symbols.",
-      "visual": "black and white 1940s european city street"
+      "narration": "Occupying officers noticed the trend and officially banned paperclips under threat of arrest.",
+      "video_query": "typewriter police report",
+      "visual": "vintage proclamation poster",
+      "alt_visuals": [
+        "wartime document stamp",
+        "steel prison bars"
+      ]
     },
     {
-      "narration": "Norwegians quietly fought back by wearing paperclips on their lapels, a subtle sign meaning 'we stand bound together'.",
-      "visual": "smiling woman 1940s coat lapel"
-    },
-    {
-      "narration": "The occupiers soon outlawed the clips, threatening anyone caught wearing one with immediate arrest.",
-      "visual": "vintage wartime warning poster"
-    },
-    {
-      "narration": "So look closely at your desk: which everyday object holds a secret history we should uncover next?",
-      "visual": "hand picking up paperclip from desk"
+      "narration": "That ordinary desk tool quickly became a dangerous badge of silent rebellion.",
+      "video_query": "paperclip on desk",
+      "visual": "single steel paperclip",
+      "alt_visuals": [
+        "brass paperclip macro",
+        "vintage desk stationery"
+      ]
     }
   ],
-  "facts": [
-    "Before paperclips became popular in the late nineteenth century, offices used straight sewing pins to fasten documents together.",
-    "The classic looped wire clip operates on torsional elasticity, behaving like a small spring.",
-    "During the 1940 Nazi occupation of Norway, citizens wore paperclips on their lapels as a secret badge of solidarity and resistance.",
-    "Nazi occupational authorities in Norway issued an official ban on wearing paperclips, punishing offenders with arrest."
+  "facts_to_verify": [
+    "Norwegian paperclip resistance movement in autumn 1940 under Nazi occupation",
+    "Nazi decree prohibiting the wearing of paperclips on lapels in Norway"
   ],
-  "caption": "Why wearing a simple paperclip could once get you arrested. What everyday object should we unpack next?",
-  "hashtags": [
-    "history",
-    "paperclip",
-    "originstory",
-    "everydaythings",
-    "norway",
-    "curiosity"
-  ],
-  "_tg_msg_id": 2,
-  "_tg_sent_ts": 1796360324,
-  "_rendered": true
+  "_tg_video_msg_id": 8,
+  "_tg_video_sent_ts": 1796401752,
+  "_approved_to_publish": false
 }
