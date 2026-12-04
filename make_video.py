@@ -6,6 +6,7 @@ Usage:
 """
 import os
 import json
+import time
 import random
 import asyncio
 import argparse
@@ -18,8 +19,13 @@ from common import ROOT, OUT, next_day
 
 W, H, FPS = 1080, 1920, 30
 PAD = 0.2  # seconds of silence after each beat
-VOICE = os.environ.get("TTS_VOICE", "en-US-AndrewNeural")
-RATE = os.environ.get("TTS_RATE", "+0%")
+TTS_VOICES = [
+    os.environ.get("TTS_VOICE", "en-US-GuyNeural"),
+    "en-US-ChristopherNeural",
+    "en-US-EricNeural",
+    "en-GB-RyanNeural",
+]
+RATE = os.environ.get("TTS_RATE", "+4%")
 MUSIC_VOLUME = float(os.environ.get("MUSIC_VOLUME", "0.08"))
 HEADERS = {"User-Agent": "DailyScienceExplainerBot/1.0 (github-actions)"}
 
@@ -39,18 +45,40 @@ def duration(path):
     return float(out.strip())
 
 
-# ---------- voice ----------
-async def _tts(text, path):
+# ---------- voice (edge-tts with voice rotation -> keyless gTTS fallback) ----------
+async def _tts_edge(text, path, voice):
     import edge_tts
 
-    await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(path))
+    await edge_tts.Communicate(text, voice, rate=RATE).save(str(path))
+
+
+def _tts_gtts(text, path):
+    from gtts import gTTS
+
+    gTTS(text=text, lang="en", tld="com").save(str(path))
 
 
 def make_voice(text, tmp, i):
     mp3 = Path(tmp) / f"beat{i}.mp3"
     wav = Path(tmp) / f"beat{i}.wav"
-    asyncio.run(_tts(text, mp3))
-    run(["ffmpeg", "-y", "-i", str(mp3), "-af", f"apad=pad_dur={PAD}",
+    used_gtts = False
+
+    for attempt in range(3):
+        voice = TTS_VOICES[attempt % len(TTS_VOICES)]
+        try:
+            asyncio.run(_tts_edge(text, mp3, voice))
+            if mp3.exists() and mp3.stat().st_size > 500:
+                break
+        except Exception as e:
+            print(f"  [TTS retry {attempt + 1} with {voice}] {type(e).__name__}: {e}")
+            time.sleep(1.5 * (attempt + 1))
+    else:
+        print("  [TTS fallback] Edge TTS blocked on runner IP; switching to gTTS.")
+        _tts_gtts(text, mp3)
+        used_gtts = True
+
+    af = f"atempo=1.08,apad=pad_dur={PAD}" if used_gtts else f"apad=pad_dur={PAD}"
+    run(["ffmpeg", "-y", "-i", str(mp3), "-af", af,
          "-ar", "44100", "-ac", "1", str(wav)])
     return wav
 
