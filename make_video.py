@@ -1,4 +1,4 @@
-"""Render out/dayN.json -> out/dayN.mp4 (1080x1920, voiceover, captions, music).
+"""Render out/dayN.json -> out/dayN.mp4 (1080x1920, HD clips + Ken Burns photos, voiceover, captions).
 
 Usage:
   python make_video.py            # next day according to the ledger
@@ -6,6 +6,7 @@ Usage:
 """
 import os
 import json
+import math
 import time
 import random
 import asyncio
@@ -28,6 +29,7 @@ TTS_VOICES = [
 RATE = os.environ.get("TTS_RATE", "+4%")
 MUSIC_VOLUME = float(os.environ.get("MUSIC_VOLUME", "0.08"))
 HEADERS = {"User-Agent": "DailyScienceExplainerBot/1.0 (github-actions)"}
+BAD_TITLES = ("nasa direct", "press conference", "briefing", "slate", "vab", "interview", "wikipedia")
 
 
 def run(cmd, cwd=None):
@@ -45,6 +47,18 @@ def duration(path):
          "-of", "csv=p=0", str(path)]
     )
     return float(out.strip())
+
+
+def video_resolution(path):
+    try:
+        out = run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=width,height", "-of", "csv=p=0", str(path)]
+        )
+        w, h = map(int, out.strip().split(","))
+        return w, h
+    except Exception:
+        return 0, 0
 
 
 # ---------- voice (edge-tts with voice rotation -> keyless gTTS fallback) ----------
@@ -75,7 +89,7 @@ def make_voice(text, tmp, i):
             print(f"  [TTS retry {attempt + 1} with {voice}] {type(e).__name__}: {e}")
             time.sleep(1.5 * (attempt + 1))
     else:
-        print("  [TTS fallback] Edge TTS blocked on runner IP; switching to gTTS.")
+        print("  [TTS fallback] Switching to gTTS.")
         _tts_gtts(text, mp3)
         used_gtts = True
 
@@ -85,17 +99,44 @@ def make_voice(text, tmp, i):
     return wav
 
 
-# ---------- stock footage (NASA primary -> Wikimedia fallback) ----------
-def _download_stream(url, dest):
+# ---------- visual assets (Coverr HD -> NASA HD -> Wikimedia High-Res Photos) ----------
+def _download_stream(url, dest, min_bytes=25_000):
     with requests.get(url, headers=HEADERS, stream=True, timeout=60) as r:
         r.raise_for_status()
         with open(dest, "wb") as fh:
             for chunk in r.iter_content(1 << 16):
                 fh.write(chunk)
-    return Path(dest).stat().st_size > 10_000
+    return Path(dest).exists() and Path(dest).stat().st_size >= min_bytes
 
 
-def _search_nasa(query, dest, used):
+def _search_coverr(query, dest, used):
+    key = os.environ.get("COVERR_API_KEY")
+    if not key:
+        return None
+    r = requests.get(
+        "https://api.coverr.co/videos",
+        params={"query": query, "page_size": 10},
+        headers={**HEADERS, "x-api-key": key},
+        timeout=20,
+    )
+    r.raise_for_status()
+    hits = r.json().get("hits", [])
+    random.shuffle(hits)
+    for h in hits:
+        vid = h.get("id")
+        if not vid or vid in used or h.get("is_plus"):
+            continue
+        urls = h.get("urls") or {}
+        mp4 = urls.get("mp4") or urls.get("mp4_preview")
+        if mp4 and _download_stream(mp4, dest, min_bytes=100_000):
+            w, vh = video_resolution(dest)
+            if min(w, vh) >= 720:
+                used.add(vid)
+                return "video"
+    return None
+
+
+def _search_nasa_hd(query, dest, used):
     r = requests.get(
         "https://images-api.nasa.gov/search",
         params={"q": query, "media_type": "video", "page_size": 10},
@@ -108,36 +149,45 @@ def _search_nasa(query, dest, used):
     for it in items:
         data = (it.get("data") or [{}])[0]
         nid = data.get("nasa_id")
-        if nid and nid not in used and it.get("href"):
+        title = (data.get("title") or "").lower()
+        if not nid or nid in used or any(b in title for b in BAD_TITLES):
+            continue
+        if it.get("href"):
             candidates.append((nid, it["href"]))
     random.shuffle(candidates)
-    for nid, manifest_url in candidates[:5]:
+    for nid, manifest_url in candidates[:4]:
         try:
             m = requests.get(manifest_url, headers=HEADERS, timeout=15)
             if m.status_code != 200:
                 continue
             mp4s = [u for u in m.json() if isinstance(u, str) and u.lower().endswith(".mp4")]
-            chosen = next((u for u in mp4s if "~medium" in u or "~mobile" in u), mp4s[0] if mp4s else None)
-            if chosen and _download_stream(chosen, dest):
-                used.add(nid)
-                return True
+            # Only pick full-res orig/large files, never blurry ~mobile/~medium files
+            hd = [u for u in mp4s if "~orig" in u or "~large" in u]
+            if not hd:
+                continue
+            if _download_stream(hd[0], dest, min_bytes=150_000):
+                w, vh = video_resolution(dest)
+                if min(w, vh) >= 720:
+                    used.add(nid)
+                    return "video"
         except Exception:
             continue
-    return False
+    return None
 
 
-def _search_wikimedia(query, dest, used):
+def _search_wikimedia_image(query, dest, used):
+    """Fetch crisp high-resolution photographs (>=1200px) for smooth Ken Burns animation."""
     r = requests.get(
         "https://commons.wikimedia.org/w/api.php",
         params={
             "action": "query",
             "format": "json",
             "generator": "search",
-            "gsrsearch": f"filetype:video {query}",
+            "gsrsearch": f"filetype:bitmap {query}",
             "gsrnamespace": 6,
-            "gsrlimit": 8,
+            "gsrlimit": 12,
             "prop": "imageinfo",
-            "iiprop": "url|size",
+            "iiprop": "url|size|mime",
         },
         headers=HEADERS,
         timeout=20,
@@ -145,41 +195,65 @@ def _search_wikimedia(query, dest, used):
     r.raise_for_status()
     pages = list((r.json().get("query") or {}).get("pages", {}).values())
     random.shuffle(pages)
-    for page in pages[:5]:
+    for page in pages[:6]:
         title = page.get("title")
+        if not title or title in used or any(b in title.lower() for b in BAD_TITLES):
+            continue
         info = (page.get("imageinfo") or [{}])[0]
         url = info.get("url")
-        if title and title not in used and url and 10_000 < info.get("size", 0) < 35_000_000:
+        mime = info.get("mime", "")
+        w, ih = info.get("width", 0), info.get("height", 0)
+        if url and mime in ("image/jpeg", "image/png") and max(w, ih) >= 1200 and info.get("size", 0) < 15_000_000:
             try:
-                if _download_stream(url, dest):
+                if _download_stream(url, dest, min_bytes=40_000):
                     used.add(title)
-                    return True
+                    return "image"
             except Exception:
                 continue
-    return False
+    return None
 
 
-def fetch_clip(query, dest, used):
-    words = query.split()
+def fetch_visual(query, dest, used):
+    words = [w for w in query.split() if len(w) > 2]
     queries = list(dict.fromkeys([query, " ".join(words[:2]), words[0] if words else "science"]))
     for q in queries:
-        if q and _search_nasa(q, dest, used):
-            return True
+        if q:
+            kind = _search_coverr(q, dest, used)
+            if kind:
+                return kind
     for q in queries:
-        if q and _search_wikimedia(q, dest, used):
-            return True
-    return False
+        if q:
+            kind = _search_nasa_hd(q, dest, used)
+            if kind:
+                return kind
+    for q in queries:
+        if q:
+            kind = _search_wikimedia_image(q, dest, used)
+            if kind:
+                return kind
+    return None
 
 
 # ---------- video pieces ----------
-def make_segment(clip, dur, dest):
-    enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p"]
-    if clip:
+def make_segment(asset, kind, dur, dest):
+    enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p"]
+    if asset and kind == "video":
         vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,"
               f"crop={W}:{H},fps={FPS},setsar=1")
-        cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(clip),
+        cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(asset),
                "-t", f"{dur:.3f}", "-vf", vf, "-an", *enc, str(dest)]
-    else:  # fallback: plain dark background
+    elif asset and kind == "image":
+        # Smooth Ken Burns zoom on crisp high-res photo (zero pixelation)
+        frames = max(int(math.ceil(dur * FPS)), 1)
+        vf = (
+            f"scale=2160:3840:force_original_aspect_ratio=increase,"
+            f"crop=2160:3840,"
+            f"zoompan=z='min(zoom+0.0007,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"d={frames}:s={W}x{H}:fps={FPS},setsar=1"
+        )
+        cmd = ["ffmpeg", "-y", "-i", str(asset), "-t", f"{dur:.3f}",
+               "-vf", vf, "-an", *enc, str(dest)]
+    else:
         cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i",
                f"color=c=0x101828:s={W}x{H}:r={FPS}",
                "-t", f"{dur:.3f}", *enc, str(dest)]
@@ -201,7 +275,7 @@ PlayResY: {H}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Liberation Sans,84,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,2,2,60,60,520,1
+Style: Default,Liberation Sans,82,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,6,2,2,70,70,540,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -247,7 +321,7 @@ def assemble(seg_files, wav_files, ass_text, out_path, tmp):
                 "-map", "[v]", "-map", "[a]"]
     else:
         cmd += ["-vf", "ass=subs.ass", "-map", "0:v", "-map", "1:a"]
-    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
             str(out_path)]
     run(cmd, cwd=tmp)
@@ -270,21 +344,21 @@ def main():
             print(f"Beat {i}/{len(script['beats'])}: {b['narration'][:50]}...")
             wav = make_voice(b["narration"], tmp, i)
             dur = duration(wav)
-            clip = Path(tmp) / f"clip{i}.bin"
+            asset = Path(tmp) / f"asset{i}.bin"
             try:
-                ok = fetch_clip(b["visual"], clip, used)
+                kind = fetch_visual(b["visual"], asset, used)
             except Exception as e:
-                print("  stock footage failed:", e)
-                ok = False
+                print("  visual fetch failed:", e)
+                kind = None
             seg = Path(tmp) / f"seg{i}.mp4"
-            if ok:
+            if kind:
                 try:
-                    make_segment(clip, dur, seg)
+                    make_segment(asset, kind, dur, seg)
                 except Exception as e:
-                    print("  clip render failed, using fallback background:", e)
-                    make_segment(None, dur, seg)
+                    print("  segment render failed, using fallback:", e)
+                    make_segment(None, None, dur, seg)
             else:
-                make_segment(None, dur, seg)
+                make_segment(None, None, dur, seg)
             seg_files.append(seg)
             wav_files.append(wav)
             cap_beats.append((b["narration"], dur))
