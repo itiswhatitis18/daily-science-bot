@@ -17,9 +17,13 @@ on:
       day:
         description: 'Day number (leave blank for automatic next day)'
         required: false
-
+        
 permissions:
   contents: write
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
 
 jobs:
   run-pipeline:
