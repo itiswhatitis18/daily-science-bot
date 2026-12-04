@@ -36,7 +36,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: pip install google-genai edge-tts requests python-dotenv pytrends
+        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends
 
       - name: Determine target day and stage
         id: meta
