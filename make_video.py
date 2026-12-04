@@ -1,4 +1,4 @@
-"""Render out/dayN.json -> out/dayN.mp4 (1080x1920, 6.5Mbps, -14 LUFS stereo, 100% visual coverage).
+"""Render out/dayN.json -> out/dayN.mp4 (1080x1920, moving video clips throughout, mild ducked BGM, -14 LUFS).
 
 Usage:
   python make_video.py --day 1
@@ -28,7 +28,7 @@ TTS_VOICES = [
     "en-GB-RyanNeural",
 ]
 RATE = os.environ.get("TTS_RATE", "+7%")
-MUSIC_VOLUME = float(os.environ.get("MUSIC_VOLUME", "0.09"))
+MUSIC_VOLUME = float(os.environ.get("MUSIC_VOLUME", "0.14"))
 HEADERS = {"User-Agent": "DailyScienceBot/1.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
 BAD_TITLES = (
     "nasa direct", "press conference", "briefing", "slate", "vab",
@@ -40,7 +40,8 @@ SPACE_KEYWORDS = {
 }
 STOPWORDS = {
     "the", "and", "for", "with", "from", "into", "that", "this", "were",
-    "was", "are", "how", "why", "what", "when", "secret", "origin", "history"
+    "was", "are", "how", "why", "what", "when", "secret", "origin", "history",
+    "invented", "accident", "accidental", "behind", "everyday", "real", "true"
 }
 
 
@@ -54,11 +55,14 @@ def run(cmd, cwd=None):
 
 
 def duration(path):
-    out, _ = run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "csv=p=0", str(path)]
-    )
-    return float(out.strip())
+    try:
+        out, _ = run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", str(path)]
+        )
+        return float(out.strip())
+    except Exception:
+        return 0.0
 
 
 def video_resolution(path):
@@ -117,6 +121,78 @@ def make_voice(text, tmp, i):
     return wav
 
 
+# ---------- Mild Background Music Provider (Local -> Wikimedia CC0 Instrumental -> Harmonic Pad) ----------
+def get_background_music(tmp: Path, total_dur: float) -> Path:
+    local_tracks = sorted(
+        p for ext in ("*.mp3", "*.m4a", "*.wav", "*.ogg") for p in (ROOT / "music").glob(ext)
+    )
+    if local_tracks:
+        chosen = random.choice(local_tracks)
+        print(f"  [BGM] Using repo track: {chosen.name}")
+        return chosen
+
+    # Search Wikimedia Commons for calm instrumental / ambient background music
+    queries = ["ambient piano instrumental", "calm electronic ambient music", "acoustic guitar instrumental"]
+    random.shuffle(queries)
+    for q in queries:
+        try:
+            r = requests.get(
+                "https://commons.wikimedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "format": "json",
+                    "generator": "search",
+                    "gsrsearch": f"filetype:audio {q}",
+                    "gsrnamespace": 6,
+                    "gsrlimit": 8,
+                    "prop": "imageinfo",
+                    "iiprop": "url|size|mime",
+                },
+                headers=HEADERS,
+                timeout=20,
+            )
+            r.raise_for_status()
+            pages = list((r.json().get("query") or {}).get("pages", {}).values())
+            random.shuffle(pages)
+            for idx, page in enumerate(pages[:4]):
+                info = (page.get("imageinfo") or [{}])[0]
+                url = info.get("url")
+                size = info.get("size", 0)
+                if url and 120_000 < size < 18_000_000:
+                    raw_audio = tmp / f"bgm_dl_{idx}.audio"
+                    clean_wav = tmp / "bgm_clean.wav"
+                    if _download_stream(url, raw_audio, min_bytes=100_000):
+                        run([
+                            "ffmpeg", "-y", "-i", str(raw_audio),
+                            "-t", f"{max(total_dur + 5, 45):.1f}",
+                            "-af", "highpass=f=80,lowpass=f=6500",
+                            "-ar", "44100", "-ac", "2", str(clean_wav)
+                        ])
+                        if duration(clean_wav) >= 15.0:
+                            print(f"  [BGM] Loaded instrumental track: {page.get('title', 'Wikimedia Audio')}")
+                            return clean_wav
+        except Exception as e:
+            print(f"  [BGM search note] {e}")
+
+    # Fallback: warm harmonic ambient synth pad (Fmaj7 / Cmaj7 chord bed — never static noise)
+    pad_wav = tmp / "bgm_harmonic_pad.wav"
+    dur_str = f"{max(total_dur + 4, 40):.2f}"
+    run([
+        "ffmpeg", "-y",
+        "-f", "lavfi", "-t", dur_str, "-i", "sine=f=174.61:r=44100",
+        "-f", "lavfi", "-t", dur_str, "-i", "sine=f=220.00:r=44100",
+        "-f", "lavfi", "-t", dur_str, "-i", "sine=f=261.63:r=44100",
+        "-f", "lavfi", "-t", dur_str, "-i", "sine=f=329.63:r=44100",
+        "-filter_complex",
+        "[0:a][1:a][2:a][3:a]amix=inputs=4:normalize=0,"
+        "lowpass=f=520,tremolo=f=0.25:d=0.35,aecho=0.8:0.88:60:0.35,"
+        "volume=0.18,aformat=channel_layouts=stereo[out]",
+        "-map", "[out]", str(pad_wav)
+    ])
+    print("  [BGM] Generated warm harmonic ambient pad.")
+    return pad_wav
+
+
 # ---------- Vision Relevance Scorer (Gemini multimodal check) ----------
 def _score_visual(asset_path: Path, kind: str, narration: str, query: str) -> int:
     key = os.environ.get("GEMINI_API_KEY")
@@ -128,7 +204,7 @@ def _score_visual(asset_path: Path, kind: str, narration: str, query: str) -> in
 
         if kind == "video":
             thumb = asset_path.with_suffix(".thumb.jpg")
-            run(["ffmpeg", "-y", "-ss", "0.5", "-i", str(asset_path), "-vframes", "1", "-q:v", "4", str(thumb)])
+            run(["ffmpeg", "-y", "-ss", "0.6", "-i", str(asset_path), "-vframes", "1", "-q:v", "4", str(thumb)])
             img_bytes = thumb.read_bytes()
         else:
             img_bytes = asset_path.read_bytes()
@@ -136,8 +212,8 @@ def _score_visual(asset_path: Path, kind: str, narration: str, query: str) -> in
         client = genai.Client(api_key=key)
         prompt = (
             f"Narration: '{narration}'\nSearch query: '{query}'\n"
-            "Rate 1-10 how well this visual fits the narration as a clean photo/video "
-            "(reject blank screens, plain text slides, maps, news studios, or space shots for non-space topics). "
+            "Rate 1-10 how well this visual matches the narration as an engaging real-world scene or photo "
+            "(reject blank screens, plain text slides, maps, news anchors, or space shots for non-space topics). "
             'Reply ONLY with JSON: {"score": 1-10}'
         )
         r = client.models.generate_content(
@@ -147,14 +223,14 @@ def _score_visual(asset_path: Path, kind: str, narration: str, query: str) -> in
         )
         data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", r.text.strip(), flags=re.I))
         score = int(data.get("score", 6))
-        print(f"    [Vision QA] '{query}' -> {score}/10")
+        print(f"    [Vision QA] '{query}' ({kind}) -> {score}/10")
         return score
     except Exception as e:
         print(f"    [Vision QA skipped] {e}")
         return 6
 
 
-# ---------- 4-Tier HD Visual Engine (Coverr -> Wikipedia -> Wikimedia -> NASA) ----------
+# ---------- 4-Tier Visual Engine (Coverr Video -> Wikimedia Video -> Wikipedia/Wikimedia HD Photos) ----------
 def _download_stream(url, dest, min_bytes=20_000):
     with requests.get(url, headers=HEADERS, stream=True, timeout=60) as r:
         r.raise_for_status()
@@ -165,11 +241,10 @@ def _download_stream(url, dest, min_bytes=20_000):
 
 
 def _normalize_image(raw_path: Path, clean_jpg: Path) -> bool:
-    """Convert any PNG/WebP/TIFF/CMYK image into a clean sRGB JPEG so zoompan never fails."""
     try:
         run([
             "ffmpeg", "-y", "-i", str(raw_path),
-            "-vf", "scale='min(1920,iw)':-2,format=yuvj420p",
+            "-vf", "scale='min(1600,iw)':-2,format=yuvj420p",
             "-frames:v", "1", "-q:v", "2", str(clean_jpg)
         ])
         w, h = video_resolution(clean_jpg)
@@ -185,12 +260,12 @@ def _search_coverr(query, dest_mp4, used, narration):
     try:
         r = requests.get(
             "https://api.coverr.co/videos",
-            params={"query": query, "page_size": 8, "urls": "true"},
+            params={"query": query, "page_size": 10, "urls": "true"},
             headers={**HEADERS, "Authorization": f"Bearer {key}", "x-api-key": key},
             timeout=20,
         )
         r.raise_for_status()
-        for h in r.json().get("hits", [])[:4]:
+        for h in r.json().get("hits", [])[:6]:
             vid = h.get("id")
             if not vid or vid in used or h.get("is_plus"):
                 continue
@@ -206,8 +281,48 @@ def _search_coverr(query, dest_mp4, used, narration):
     return None
 
 
+def _search_wikimedia_video(query, dest_mp4, used, narration):
+    """Fetch real moving video clips from Wikimedia Commons (keyless)."""
+    try:
+        r = requests.get(
+            "https://commons.wikimedia.org/w/api.php",
+            params={
+                "action": "query",
+                "format": "json",
+                "generator": "search",
+                "gsrsearch": f"filetype:video {query}",
+                "gsrnamespace": 6,
+                "gsrlimit": 10,
+                "prop": "imageinfo",
+                "iiprop": "url|size",
+            },
+            headers=HEADERS,
+            timeout=20,
+        )
+        r.raise_for_status()
+        pages = list((r.json().get("query") or {}).get("pages", {}).values())
+        pages.sort(key=lambda p: p.get("index", 99))
+        for page in pages[:5]:
+            title = page.get("title", "")
+            key_id = f"wmv:{title}"
+            if not title or key_id in used or any(b in title.lower() for b in BAD_TITLES):
+                continue
+            info = (page.get("imageinfo") or [{}])[0]
+            url = info.get("url")
+            size = info.get("size", 0)
+            if url and 80_000 < size < 45_000_000:
+                if _download_stream(url, dest_mp4, min_bytes=80_000):
+                    w, vh = video_resolution(dest_mp4)
+                    if min(w, vh) >= 480 and duration(dest_mp4) >= 1.5:
+                        if _score_visual(dest_mp4, "video", narration, query) >= 5:
+                            used.add(key_id)
+                            return dest_mp4, "video"
+    except Exception as e:
+        print(f"    [Wikimedia Video note] {e}")
+    return None
+
+
 def _search_wikipedia_image(query, dest_jpg, used, narration):
-    """Fetch canonical high-res encyclopedia photos from Wikipedia articles (keyless)."""
     try:
         r = requests.get(
             "https://en.wikipedia.org/w/api.php",
@@ -237,7 +352,7 @@ def _search_wikipedia_image(query, dest_jpg, used, narration):
             if not thumb or thumb.lower().endswith(".svg"):
                 continue
             if _download_stream(thumb, raw, min_bytes=20_000) and _normalize_image(raw, dest_jpg):
-                if _score_visual(dest_jpg, "image", narration, query) >= 4:
+                if _score_visual(dest_jpg, "image", narration, query) >= 5:
                     used.add(key_id)
                     return dest_jpg, "image"
     except Exception as e:
@@ -246,7 +361,6 @@ def _search_wikipedia_image(query, dest_jpg, used, narration):
 
 
 def _search_wikimedia_image(query, dest_jpg, used, narration):
-    """Fetch 1600px JPEG thumbnails from Wikimedia Commons (supports PNG/TIFF/JPEG sources)."""
     try:
         r = requests.get(
             "https://commons.wikimedia.org/w/api.php",
@@ -277,7 +391,7 @@ def _search_wikimedia_image(query, dest_jpg, used, narration):
             w, ih = info.get("width", 0), info.get("height", 0)
             if url and max(w, ih) >= 800:
                 if _download_stream(url, raw, min_bytes=20_000) and _normalize_image(raw, dest_jpg):
-                    if _score_visual(dest_jpg, "image", narration, query) >= 4:
+                    if _score_visual(dest_jpg, "image", narration, query) >= 5:
                         used.add(title)
                         return dest_jpg, "image"
     except Exception as e:
@@ -338,50 +452,61 @@ def _build_query_ladder(queries: list[str], topic: str) -> list[str]:
     return ladder
 
 
-def fetch_visual(queries, stem_path: Path, used: set, narration: str, topic: str, asset_pool: list):
-    """Always returns a valid (Path, kind) tuple — never leaves a blank screen."""
-    ladder = _build_query_ladder(queries, topic)
+def fetch_visual(video_queries: list[str], photo_queries: list[str], stem_path: Path, used: set, narration: str, topic: str, video_pool: list, photo_pool: list):
+    """Prioritizes real moving video clips throughout, interleaving Vision-verified HD photos when needed."""
+    v_ladder = _build_query_ladder(video_queries, topic)
+    p_ladder = _build_query_ladder(photo_queries, topic)
     mp4_path = stem_path.with_suffix(".mp4")
     jpg_path = stem_path.with_suffix(".jpg")
 
-    # Pass 1: Coverr 1080p stock video on primary queries
-    for q in ladder[:3]:
+    # 1. Coverr 1080p moving stock video
+    for q in v_ladder[:4]:
         res = _search_coverr(q, mp4_path, used, narration)
         if res:
-            asset_pool.append(res)
+            video_pool.append(res)
             return res
 
-    # Pass 2: Wikipedia canonical article photos (fast, exact historical/object matches)
-    for q in ladder[:5]:
-        res = _search_wikipedia_image(q, jpg_path, used, narration)
+    # 2. Wikimedia Commons moving video clips (keyless)
+    for q in v_ladder[:4]:
+        res = _search_wikimedia_video(q, mp4_path, used, narration)
         if res:
-            asset_pool.append(res)
+            video_pool.append(res)
             return res
 
-    # Pass 3: Wikimedia Commons 1600px archive photos
-    for q in ladder[:6]:
-        res = _search_wikimedia_image(q, jpg_path, used, narration)
-        if res:
-            asset_pool.append(res)
-            return res
-
-    # Pass 4: NASA HD (space/aerospace topics only)
-    for q in ladder[:2]:
+    # 3. NASA HD video (for space/astronomy topics)
+    for q in v_ladder[:2]:
         res = _search_nasa_hd(q, mp4_path, used, narration, topic)
         if res:
-            asset_pool.append(res)
+            video_pool.append(res)
             return res
 
-    # Pass 5: Broad science/history guarantee so no beat is ever blank
-    for broad in ("vintage laboratory equipment", "physics experiment", "antique invention"):
-        res = _search_wikimedia_image(broad, jpg_path, used, narration)
+    # 4. Wikipedia canonical article photo (for specific historical figures/artifacts)
+    for q in p_ladder[:4]:
+        res = _search_wikipedia_image(q, jpg_path, used, narration)
         if res:
-            asset_pool.append(res)
+            photo_pool.append(res)
             return res
 
-    # Final safety net: reuse an already-verified HD visual from this video (rendered with new zoom/pan)
-    if asset_pool:
-        return random.choice(asset_pool)
+    # 5. Wikimedia Commons 1600px archive photo
+    for q in p_ladder[:4]:
+        res = _search_wikimedia_image(q, jpg_path, used, narration)
+        if res:
+            photo_pool.append(res)
+            return res
+
+    # 6. Reuse a verified moving video clip from this episode (trimmed at a fresh timestamp)
+    if video_pool:
+        return random.choice(video_pool)
+    if photo_pool:
+        return random.choice(photo_pool)
+
+    # 7. Last-resort verified science video clip
+    for broad in ("science laboratory", "physics experiment", "metal gears"):
+        res = _search_coverr(broad, mp4_path, used, narration) or _search_wikimedia_video(broad, mp4_path, used, narration)
+        if res:
+            video_pool.append(res)
+            return res
+
     return None, None
 
 
@@ -393,10 +518,17 @@ def make_sub_segment(asset, kind, dur, dest, motion_idx=0):
     ]
     frames = max(int(math.ceil(dur * FPS)), 1)
     if asset and kind == "video":
-        vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,"
-              f"crop={W}:{H},fps={FPS},setsar=1")
-        cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(asset),
-               "-t", f"{dur:.3f}", "-vf", vf, "-an", *enc, str(dest)]
+        clip_dur = duration(asset)
+        max_offset = max(0.0, clip_dur - dur - 0.5)
+        offset = round((motion_idx * 1.7) % max_offset, 2) if max_offset > 0.5 else 0.0
+        vf = (
+            f"scale={W}:{H}:force_original_aspect_ratio=increase,"
+            f"crop={W}:{H},unsharp=5:5:0.5:5:5:0.0,fps={FPS},setsar=1"
+        )
+        cmd = [
+            "ffmpeg", "-y", "-ss", f"{offset:.2f}", "-stream_loop", "-1",
+            "-i", str(asset), "-t", f"{dur:.3f}", "-vf", vf, "-an", *enc, str(dest)
+        ]
     elif asset and kind == "image":
         if motion_idx % 3 == 0:
             zp = f"zoompan=z='min(zoom+0.0009,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={FPS}"
@@ -404,7 +536,7 @@ def make_sub_segment(asset, kind, dur, dest, motion_idx=0):
             zp = f"zoompan=z='if(eq(on,1),1.16,max(zoom-0.0009,1.0))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={FPS}"
         else:
             zp = f"zoompan=z='1.13':x='(iw-iw/zoom)*on/{frames}':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={FPS}"
-        vf = f"scale=1620:2880:force_original_aspect_ratio=increase,crop=1620:2880,{zp},setsar=1"
+        vf = f"scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,{zp},setsar=1"
         cmd = ["ffmpeg", "-y", "-i", str(asset), "-t", f"{dur:.3f}", "-vf", vf, "-an", *enc, str(dest)]
     else:
         cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i",
@@ -471,8 +603,7 @@ def build_ass(beats, day: int, hook_banner: str):
     return ASS_HEAD + "\n".join(lines) + "\n"
 
 
-def assemble(seg_files, wav_files, ass_text, out_path, tmp):
-    tmp = Path(tmp)
+def assemble(seg_files, wav_files, ass_text, out_path, tmp: Path):
     for name, files in (("v.txt", seg_files), ("a.txt", wav_files)):
         (tmp / name).write_text("".join(f"file '{p}'\n" for p in files), encoding="utf-8")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "v.txt"), "-c", "copy", str(tmp / "video.mp4")])
@@ -480,35 +611,25 @@ def assemble(seg_files, wav_files, ass_text, out_path, tmp):
     (tmp / "subs.ass").write_text(ass_text, encoding="utf-8")
 
     tot = duration(tmp / "voice.wav")
-    music = sorted(p for ext in ("*.mp3", "*.m4a", "*.wav") for p in (ROOT / "music").glob(ext))
+    bgm_path = get_background_music(tmp, tot)
 
-    cmd = ["ffmpeg", "-y", "-i", "video.mp4", "-i", "voice.wav"]
-    if music:
-        cmd += [
-            "-stream_loop", "-1", "-i", str(random.choice(music)),
-            "-filter_complex",
-            f"[0:v]ass=subs.ass[v];"
-            f"[2:a]volume={MUSIC_VOLUME}[m];"
-            "[1:a][m]amix=inputs=2:duration=first:dropout_transition=0,"
-            "loudnorm=I=-14:TP=-1.5:LRA=9[a]",
-            "-map", "[v]", "-map", "[a]"
-        ]
-    else:
-        cmd += [
-            "-f", "lavfi", "-t", f"{tot:.3f}",
-            "-i", "anoisesrc=c=pink:r=44100:a=0.025",
-            "-f", "lavfi", "-t", "0.45",
-            "-i", "sine=f=75:r=44100",
-            "-filter_complex",
-            "[0:v]ass=subs.ass[v];"
-            "[2:a]lowpass=f=210,tremolo=f=0.35:d=0.45[bed];"
-            "[3:a]afade=t=out:st=0.05:d=0.4,volume=0.35[boom];"
-            "[1:a][bed][boom]amix=inputs=3:duration=first:dropout_transition=0,"
-            "loudnorm=I=-14:TP=-1.5:LRA=9[a]",
-            "-map", "[v]", "-map", "[a]"
-        ]
+    # Sidechain-ducked mild background music under voiceover + -14 LUFS stereo mastering
+    filter_complex = (
+        f"[0:v]ass=subs.ass[v];"
+        f"[1:a]asplit=2[voice_mix][voice_sc];"
+        f"[2:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={MUSIC_VOLUME}[music_raw];"
+        f"[music_raw][voice_sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=350[music_ducked];"
+        f"[voice_mix][music_ducked]amix=inputs=2:duration=first:dropout_transition=0,"
+        f"loudnorm=I=-14:TP=-1.5:LRA=9[a]"
+    )
 
-    cmd += [
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", "video.mp4",
+        "-i", "voice.wav",
+        "-stream_loop", "-1", "-i", str(bgm_path),
+        "-filter_complex", filter_complex,
+        "-map", "[v]", "-map", "[a]",
         "-c:v", "libx264", "-preset", "veryfast", "-b:v", "6500k",
         "-maxrate", "8000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-shortest", "-movflags", "+faststart",
@@ -537,29 +658,32 @@ def main():
     topic = script.get("title", "Science Origin")
 
     out_path = OUT / f"day{day}.mp4"
-    used, seg_files, wav_files, cap_beats, asset_pool = set(), [], [], [], []
+    used, seg_files, wav_files, cap_beats, video_pool, photo_pool = set(), [], [], [], [], []
     motion_counter = 0
 
     with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
         for i, b in enumerate(script["beats"], 1):
             print(f"Beat {i}/{len(script['beats'])}: {b['narration'][:52]}...")
-            wav = make_voice(b["narration"], tmp, i)
+            wav = make_voice(b["narration"], tmp_path, i)
             dur = duration(wav)
 
             n_cuts = max(1, min(3, int(round(dur / 2.4))))
             sub_dur = dur / n_cuts
-            alt_queries = [b.get("visual", "")] + list(b.get("alt_visuals", []))
+            v_queries = [b.get("video_query", ""), b.get("visual", "")] + list(b.get("alt_visuals", []))
+            p_queries = [b.get("visual", "")] + list(b.get("alt_visuals", []))
 
             for c_idx in range(n_cuts):
-                q_list = alt_queries[c_idx:] + alt_queries[:c_idx]
-                stem = Path(tmp) / f"asset{i}_{c_idx}"
-                asset, kind = fetch_visual(q_list, stem, used, b["narration"], topic, asset_pool)
-                seg = Path(tmp) / f"seg{i}_{c_idx}.mp4"
+                vq_rot = v_queries[c_idx:] + v_queries[:c_idx]
+                pq_rot = p_queries[c_idx:] + p_queries[:c_idx]
+                stem = tmp_path / f"asset{i}_{c_idx}"
+                asset, kind = fetch_visual(vq_rot, pq_rot, stem, used, b["narration"], topic, video_pool, photo_pool)
+                seg = tmp_path / f"seg{i}_{c_idx}.mp4"
                 try:
                     make_sub_segment(asset, kind, sub_dur, seg, motion_counter)
                 except Exception as e:
-                    print(f"  sub-segment retry with fallback pool: {e}")
-                    fb_asset, fb_kind = random.choice(asset_pool) if asset_pool else (None, None)
+                    print(f"  sub-segment retry with pool: {e}")
+                    fb_asset, fb_kind = random.choice(video_pool or photo_pool) if (video_pool or photo_pool) else (None, None)
                     make_sub_segment(fb_asset, fb_kind, sub_dur, seg, motion_counter)
                 seg_files.append(seg)
                 motion_counter += 1
@@ -567,9 +691,9 @@ def main():
             wav_files.append(wav)
             cap_beats.append((b["narration"], dur))
 
-        print("Assembling & mastering (-14 LUFS stereo, 6.5 Mbps)...")
+        print(f"Assembling ({len(video_pool)} moving video clips, {len(photo_pool)} HD photos, ducked BGM)...")
         hook_text = script.get("hook_banner") or script["beats"][0]["narration"]
-        assemble(seg_files, wav_files, build_ass(cap_beats, day, hook_text), out_path, tmp)
+        assemble(seg_files, wav_files, build_ass(cap_beats, day, hook_text), out_path, tmp_path)
 
     qa_gate(out_path)
     print(f"Done: {out_path}  ({duration(out_path):.1f}s)")
