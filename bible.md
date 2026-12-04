@@ -1,4 +1,4 @@
-# SERIES BIBLE: [CHANNEL NAME]
+# SERIES BIBLE: it_is_what_it_is
 
 Edit this file first. Everything the AI writes follows it. The better this file,
 the better every one of your 200 videos.
@@ -52,3 +52,10 @@ Topic: The zipper
 7. So which everyday thing in your pocket was once a failure?
 
 (Fact-check this before ever posting it. It is here to show tone and pacing.)
+## Anti-AI Closing & Loop Rules
+- NEVER end with a question to the viewer (no "what do you think?", "which object should we uncover next?", or "comment below").
+- NEVER use filler openers in the final line ("So look closely...", "Next time you...", "Follow for more").
+- End with a punchy, declarative loop line (under 12 words) whose final thought connects directly back to Beat 1's hook when the video replays.
+
+## Visual Search Query Rules
+- Every beat's `visual` query must be 2–3 concrete nouns naming a physical object, historical artifact, or science experiment (e.g. "metal paperclip", "vintage sewing pins", "microwave magnetron", "popcorn popping"), NEVER abstract actions like "gripped sheets" or "quietly fought back".
