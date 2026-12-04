@@ -1,120 +1,179 @@
-"""Write today's screenplay -> out/dayN.json (edit it by hand if you like).
-
-Usage:
-  python make_script.py            # next day according to the ledger
-  python make_script.py --day 5    # a specific day
-  python make_script.py --force    # overwrite an existing out/dayN.json
-"""
+"""Generate out/dayN.json with catchy SEO title, full description, hashtags, and 30s loop script."""
+import re
 import json
 import argparse
 from common import ROOT, OUT, db, next_day, ask_json
 
-SCHEMA = """{
-  "title": "max 60 chars, curiosity-driven, never a lie",
-  "hook": "the opening line, under 12 words",
-  "summary": "2 sentences: the story told in this video",
-  "beats": [
-    {"narration": "spoken words for this beat", "visual": "2-4 word stock-footage search query, concrete and filmable"}
-  ],
-  "facts": ["every factual claim made, so a human can verify it"],
-  "caption": "short post caption ending with a question that invites comments",
-  "hashtags": ["5 to 8 hashtags without the # sign"]
-}"""
-
-RULES = """RULES FOR THIS SCRIPT
-- Total narration 110-140 words. 6 to 9 beats. The first beat IS the hook.
-- Hook under 3 seconds when spoken. No greeting, no "did you know".
-- One idea per beat. Use one simple analogy in the middle.
-- End with a payoff, then a line that makes people rewatch or follow.
-- Never invent facts, dates or quotes. If you are not sure, leave it out.
-- Visual queries must be things stock-footage libraries really have."""
+BANNED_ENDINGS = (
+    "?", "follow for more", "comment below", "what do you think",
+    "let us know", "uncover next", "next time you", "subscribe"
+)
 
 
-def build_prompt(bible, ep, past):
-    past_txt = (
-        "\n".join(f"- [{t}] hook: {h} | {s}" for t, s, h in past)
-        or "(nothing yet - this is the first video)"
+def _get_past_topics(con) -> list[str]:
+    rows = con.execute("SELECT topic FROM videos WHERE topic IS NOT NULL").fetchall()
+    return [r[0] for r in rows if r[0]]
+
+
+def _lookup_plan_topic(day: int, past_topics: list[str]) -> tuple[str, str, str]:
+    plan_file = ROOT / "plan.json"
+    if plan_file.exists():
+        try:
+            raw = json.loads(plan_file.read_text(encoding="utf-8"))
+            items = raw if isinstance(raw, list) else next(
+                (raw[k] for k in ("days", "plan", "episodes", "items") if isinstance(raw.get(k), list)),
+                []
+            )
+            for idx, item in enumerate(items, 1):
+                if isinstance(item, dict) and int(item.get("day", idx)) == day:
+                    return (
+                        item.get("arc", "Hidden Origins"),
+                        item.get("topic") or item.get("title") or "",
+                        item.get("summary") or item.get("angle") or "",
+                    )
+                if isinstance(item, str) and idx == day:
+                    return ("Hidden Origins", item, "")
+        except Exception as e:
+            print(f"[Plan lookup note] {e}")
+
+    avoid = ", ".join(past_topics[-40:]) or "None"
+    idea = ask_json(
+        f"Pick 1 fascinating true hidden science or origin story behind an everyday household object "
+        f"(e.g., paperclip, microwave, bubble wrap, Post-it notes, Velcro, Teflon, WD-40, Super Glue, zipper). "
+        f"Do NOT repeat any of these topics: [{avoid}]. "
+        f'Return valid JSON: {{"arc": "Everyday Accidents", "topic": "...", "summary": "1-sentence core twist"}}'
     )
     return (
-        bible
-        + "\n\n---\nALREADY PUBLISHED (never repeat a topic, story or hook; "
-        "you may briefly call back to one):\n"
-        + past_txt
-        + "\n\n---\nTODAY'S EPISODE\nArc: "
-        + ep["arc"]
-        + " (episode "
-        + str(ep.get("arc_episode", "?"))
-        + " of 10)\nArc visual mood: "
-        + ep.get("visual_style", "")
-        + "\nTopic: "
-        + ep["topic"]
-        + "\nAngle: "
-        + ep["angle"]
-        + "\n\n"
-        + RULES
-        + "\n\nReturn ONLY JSON in exactly this shape:\n"
-        + SCHEMA
+        idea.get("arc", "Everyday Accidents"),
+        idea.get("topic", "The Secret WWII Origin of the Paperclip"),
+        idea.get("summary", ""),
     )
 
 
-def validate(s):
-    for k in ("title", "hook", "summary", "beats", "caption", "hashtags"):
-        if k not in s:
-            raise ValueError("missing key: " + k)
-    if not s["beats"]:
-        raise ValueError("no beats")
-    for b in s["beats"]:
-        if not b.get("narration") or not b.get("visual"):
-            raise ValueError("a beat is missing narration or visual")
-    return sum(len(b["narration"].split()) for b in s["beats"])
+def _needs_ending_fix(line: str) -> bool:
+    low = line.strip().lower()
+    return "?" in low or any(phrase in low for phrase in BANNED_ENDINGS)
+
+
+def _sanitize_script(data: dict, day: int, topic: str) -> dict:
+    beats = data.get("beats") or []
+    if len(beats) < 4:
+        raise RuntimeError("Generated script had fewer than 4 beats.")
+
+    for b in beats:
+        vis = (b.get("visual") or topic).strip()
+        b["visual"] = vis
+        alts = [a.strip() for a in (b.get("alt_visuals") or []) if isinstance(a, str) and a.strip()]
+        while len(alts) < 2:
+            alts.append(topic if len(alts) == 0 else "vintage laboratory experiment")
+        b["alt_visuals"] = alts[:2]
+
+    last_line = beats[-1].get("narration", "").strip()
+    if _needs_ending_fix(last_line):
+        hook_line = beats[0].get("narration", "").strip()
+        fixed = ask_json(
+            f"Rewrite this final narration sentence into a punchy, declarative statement (under 14 words) "
+            f"with NO question mark, NO 'follow for more', NO 'comment', and NO 'next time you'. "
+            f"Make it loop naturally back into the opening hook: '{hook_line}'.\n"
+            f"Original final line: '{last_line}'\n"
+            f'Return valid JSON: {{"narration": "..."}}'
+        )
+        candidate = fixed.get("narration", "").strip()
+        if candidate and not _needs_ending_fix(candidate):
+            beats[-1]["narration"] = candidate
+        else:
+            beats[-1]["narration"] = last_line.split("?")[0].rstrip(" ,;:-") + "."
+
+    raw_banner = (data.get("hook_banner") or data.get("title") or topic).upper()
+    banner_words = re.sub(r"[^A-Z0-9 '\-]", "", raw_banner).split()[:4]
+    data["hook_banner"] = " ".join(banner_words) or "HIDDEN SCIENCE ORIGIN"
+
+    hashtags = [h if h.startswith("#") else f"#{h}" for h in (data.get("hashtags") or [])]
+    for req in ("#shorts", "#sciencehistory", "#everydayscience"):
+        if req not in [h.lower() for h in hashtags]:
+            hashtags.append(req)
+    data["hashtags"] = hashtags[:8]
+
+    if not data.get("seo_description"):
+        data["seo_description"] = f"{data.get('caption', topic)}\n\nDiscover the hidden science and history behind everyday objects."
+
+    data["day"] = day
+    data["beats"] = beats
+    return data
 
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("pos_day", nargs="?", type=int)
     ap.add_argument("--day", type=int)
-    ap.add_argument("--force", action="store_true")
-    a = ap.parse_args()
+    args = ap.parse_args()
 
-    day = a.day or next_day()
-    target = OUT / f"day{day}.json"
-    if target.exists() and not a.force:
-        raise SystemExit(f"{target.name} already exists. Edit it, or use --force.")
+    con = db()
+    day = args.day or args.pos_day or next_day()
+    past_topics = [t for t in _get_past_topics(con) if day != 1]
+    arc, topic, summary = _lookup_plan_topic(day, past_topics)
 
-    plan = json.loads((ROOT / "plan.json").read_text(encoding="utf-8"))
-    if day > len(plan):
-        raise SystemExit("The plan is finished. Time to plan the next season!")
-    ep = plan[day - 1]
-    bible = (ROOT / "bible.md").read_text(encoding="utf-8")
-    past = (
-        db()
-        .execute("SELECT topic, summary, hook FROM videos ORDER BY day DESC LIMIT 40")
-        .fetchall()
+    bible_path = ROOT / "bible.md"
+    bible_rules = bible_path.read_text(encoding="utf-8")[:3500] if bible_path.exists() else ""
+
+    prompt = f"""You are a viral short-form video strategist and science storyteller for YouTube Shorts, Instagram Reels, and Facebook Reels.
+
+CHANNEL BIBLE RULES:
+{bible_rules}
+
+EPISODE ASSIGNMENT:
+- Day: {day}
+- Arc: {arc}
+- Topic: {topic}
+- Core Twist: {summary}
+
+STRICT OUTPUT REQUIREMENTS:
+1. Analyze search & curiosity-gap patterns for this topic and write:
+   - "title": High-CTR curiosity-gap title (45-65 chars, no clickbait lies)
+   - "seo_description": 2-paragraph social post description (220-350 chars) with a strong opening hook line, concrete historical/scientific keywords for algorithm indexing, and zero generic "like and subscribe" filler
+   - "hashtags": 6 to 8 high-reach niche + broad discovery tags (must include #shorts, #sciencehistory, #everydayscience)
+2. Write 6 or 7 tight narration beats (12-16 words per beat, 90-105 words total, ~30 seconds).
+3. Beat 1 MUST deliver the concrete payoff/hook immediately in the first 3 seconds.
+4. "hook_banner" MUST be 3 to 4 uppercase words (max 28 chars) summarizing the hook.
+5. Every beat MUST include:
+   - "narration": spoken sentence
+   - "visual": 2-3 concrete nouns naming a physical object, historical artifact, or science experiment (NEVER abstract verbs; NEVER space words unless topic is space)
+   - "alt_visuals": array of 2 backup 2-3 word concrete noun queries for sub-cuts
+6. Beat 7 (final beat) MUST be a punchy declarative statement under 14 words that loops back to Beat 1. NEVER use a question mark (?) or "follow for more".
+
+Return ONLY valid JSON matching this exact schema:
+{{
+  "day": {day},
+  "title": "Catchy High-CTR Title",
+  "hook_banner": "THREE WORD HOOK",
+  "seo_description": "Hook sentence.\\n\\nKeyword-rich explanation of the hidden origin story.",
+  "caption": "One-sentence summary under 110 characters.",
+  "hashtags": ["#shorts", "#sciencehistory", "#everydayscience", "#didyouknow", "#inventions", "#facts"],
+  "beats": [
+    {{
+      "narration": "...",
+      "visual": "concrete object noun",
+      "alt_visuals": ["backup noun one", "backup noun two"]
+    }}
+  ],
+  "facts_to_verify": ["Fact 1 with year/name", "Fact 2 with year/name"]
+}}"""
+
+    script = _sanitize_script(ask_json(prompt), day, topic)
+    out_file = OUT / f"day{day}.json"
+    out_file.write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    full_narration = " ".join(b["narration"] for b in script["beats"])
+    con.execute(
+        """INSERT INTO videos(day, arc, topic, summary, hook, script)
+           VALUES(?, ?, ?, ?, ?, ?)
+           ON CONFLICT(day) DO UPDATE SET
+             arc=excluded.arc, topic=excluded.topic, summary=excluded.summary,
+             hook=excluded.hook, script=excluded.script""",
+        (day, arc, script.get("title", topic), summary, script["beats"][0]["narration"], full_narration),
     )
-
-    print(f"Day {day}: {ep['topic']}  (arc: {ep['arc']})")
-    draft = ask_json(build_prompt(bible, ep, past))
-    final = ask_json(
-        "You are a harsh short-form video editor. Check this screenplay against "
-        "the rules and the style guide below. Fix a weak hook, jargon, filler, "
-        "repeated ideas, unverifiable facts and a word count outside 110-140. "
-        "Return the improved screenplay as JSON in the SAME shape.\n\n"
-        + RULES
-        + "\n\nSTYLE GUIDE\n"
-        + bible
-        + "\n\nSCREENPLAY\n"
-        + json.dumps(draft)
-    )
-    words = validate(final)
-    target.write_text(json.dumps(final, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    print("\n=== " + final["title"] + " ===")
-    for i, b in enumerate(final["beats"], 1):
-        print(f"{i}. {b['narration']}\n   [visual: {b['visual']}]")
-    print(f"\nWords: {words}  (target 110-140)")
-    print("Facts to verify before posting:")
-    for f in final.get("facts", []):
-        print("  -", f)
-    print(f"\nSaved {target}. Edit it if you want, then run: python make_video.py")
+    con.commit()
+    print(f"Generated {out_file}: '{script['title']}' ({len(script['beats'])} beats).")
 
 
 if __name__ == "__main__":
