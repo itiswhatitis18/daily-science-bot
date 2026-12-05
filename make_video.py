@@ -18,7 +18,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 WORK_DIR.mkdir(parents=True, exist_ok=True)
 MUSIC_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/2.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+HEADERS = {"User-Agent": "DailyScienceBot/2.2 (https://github.com/itiswhatitis18/daily-science-bot)"}
 DEFAULT_MUSIC_VOLUME = 0.24
 
 BAD_IMAGE_TERMS = (
@@ -114,7 +114,9 @@ def synthesize_voice(beats: list[dict], work_dir: Path) -> tuple[Path, list[dict
 
 def get_background_music(work_dir: Path) -> Path:
     """Use local repo music/*.mp3 if available; otherwise fetch a verified CC0 instrumental track."""
-    local_tracks = sorted(list(MUSIC_DIR.glob("*.mp3")) + list(MUSIC_DIR.glob("*.wav")) + list(MUSIC_DIR.glob("*.m4a")))
+    local_tracks = sorted(
+        list(MUSIC_DIR.glob("*.mp3")) + list(MUSIC_DIR.glob("*.wav")) + list(MUSIC_DIR.glob("*.m4a"))
+    )
     if local_tracks:
         chosen = random.choice(local_tracks)
         print(f"[Music] Using repository track: {chosen.name}")
@@ -124,7 +126,6 @@ def get_background_music(work_dir: Path) -> Path:
     if cached.exists() and cached.stat().st_size > 50_000:
         return cached
 
-    # Verified Wikimedia CC0 acoustic/ambient instrumental fallbacks
     fallback_urls = [
         "https://upload.wikimedia.org/wikipedia/commons/4/4e/Gymnopedie_No_1.ogg",
         "https://upload.wikimedia.org/wikipedia/commons/b/be/Bach_-_Cello_Suite_no._1_in_G_major%2C_BWV_1007_-_I._Pr%C3%A9lude.ogg",
@@ -135,7 +136,6 @@ def get_background_music(work_dir: Path) -> Path:
             if r.status_code == 200 and len(r.content) > 50_000:
                 raw_ogg = work_dir / "bg_raw.ogg"
                 raw_ogg.write_bytes(r.content)
-                # Trim first 3s in case of leading silence and convert to stereo 44.1kHz
                 run_cmd([
                     "ffmpeg", "-y", "-ss", "3", "-i", str(raw_ogg),
                     "-t", "90", "-ar", "44100", "-ac", "2", str(cached)
@@ -146,7 +146,6 @@ def get_background_music(work_dir: Path) -> Path:
         except Exception as e:
             print(f"[Music] Fallback download warning: {e}")
 
-    # Ultimate safe fallback: soft warm harmonic drone so pipeline never fails
     run_cmd([
         "ffmpeg", "-y", "-f", "lavfi",
         "-i", "anoisesrc=color=pink:amplitude=0.015:d=60",
@@ -223,52 +222,69 @@ def fetch_wiki_page_images(wiki_title: str, work_dir: Path) -> list[Path]:
     return saved
 
 
-def fetch_pexels_portrait_video(query: str, out_mp4: Path, used_ids: set[int]) -> bool:
-    """Fetch native 1080x1920 portrait HD stock video from Pexels API."""
-    api_key = os.environ.get("PEXELS_API_KEY", "").strip()
-    if not api_key:
-        return False
+def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) -> bool:
+    """Fetch vertical HD stock video from Pixabay first, then Coverr as fallback."""
+    pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if pixabay_key:
+        try:
+            r = requests.get(
+                "https://pixabay.com/api/videos/",
+                headers=HEADERS,
+                params={
+                    "key": pixabay_key,
+                    "q": query,
+                    "orientation": "vertical",
+                    "per_page": 10,
+                    "safesearch": "true",
+                },
+                timeout=15,
+            )
+            r.raise_for_status()
+            for hit in r.json().get("hits", []):
+                vid_key = f"px_{hit.get('id')}"
+                if vid_key in used_ids:
+                    continue
+                vids = hit.get("videos", {})
+                cand = vids.get("medium") or vids.get("large") or vids.get("small") or {}
+                link = cand.get("url")
+                if not link:
+                    continue
+                vr = requests.get(link, headers=HEADERS, timeout=30)
+                if vr.status_code == 200 and len(vr.content) > 80_000:
+                    out_mp4.write_bytes(vr.content)
+                    used_ids.add(vid_key)
+                    print(f"  [Pixabay] Downloaded vertical clip {vid_key} for '{query}'")
+                    return True
+        except Exception as e:
+            print(f"  [Pixabay] Warning for '{query}': {e}")
 
-    try:
-        r = requests.get(
-            "https://api.pexels.com/videos/search",
-            headers={"Authorization": api_key, **HEADERS},
-            params={
-                "query": query,
-                "orientation": "portrait",
-                "size": "medium",
-                "per_page": 10,
-            },
-            timeout=15,
-        )
-        r.raise_for_status()
-        videos = r.json().get("videos", [])
-        for vid in videos:
-            vid_id = int(vid.get("id", 0))
-            if vid_id in used_ids:
-                continue
-            files = vid.get("video_files", [])
-            # Pick best portrait MP4 <= 1080p
-            portrait_mp4s = [
-                vf for vf in files
-                if vf.get("file_type") == "video/mp4"
-                and int(vf.get("height", 0)) >= int(vf.get("width", 1))
-                and 540 <= int(vf.get("width", 0)) <= 1440
-            ]
-            if not portrait_mp4s:
-                continue
-            portrait_mp4s.sort(key=lambda x: abs(int(x.get("width", 1080)) - 1080))
-            link = portrait_mp4s[0].get("link")
-            if not link:
-                continue
-            vr = requests.get(link, headers=HEADERS, timeout=30)
-            if vr.status_code == 200 and len(vr.content) > 80_000:
-                out_mp4.write_bytes(vr.content)
-                used_ids.add(vid_id)
-                print(f"  [Pexels] Downloaded portrait clip #{vid_id} for '{query}'")
-                return True
-    except Exception as e:
-        print(f"  [Pexels] Warning for '{query}': {e}")
+    coverr_key = os.environ.get("COVERR_API_KEY", "").strip()
+    if coverr_key:
+        try:
+            r = requests.get(
+                "https://api.coverr.co/videos",
+                headers={"Authorization": f"Bearer {coverr_key}", **HEADERS},
+                params={"query": query, "page_size": 10},
+                timeout=15,
+            )
+            r.raise_for_status()
+            for hit in r.json().get("hits", []):
+                vid_key = f"cv_{hit.get('id')}"
+                if vid_key in used_ids:
+                    continue
+                urls = hit.get("urls", {})
+                link = urls.get("mp4") or urls.get("mp4_download") or urls.get("mp4_preview")
+                if not link:
+                    continue
+                vr = requests.get(link, headers=HEADERS, timeout=30)
+                if vr.status_code == 200 and len(vr.content) > 80_000:
+                    out_mp4.write_bytes(vr.content)
+                    used_ids.add(vid_key)
+                    print(f"  [Coverr] Downloaded clip {vid_key} for '{query}'")
+                    return True
+        except Exception as e:
+            print(f"  [Coverr] Warning for '{query}': {e}")
+
     return False
 
 
@@ -276,7 +292,7 @@ def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float
     """Render static Wikipedia photo into 1080x1920 30fps vertical clip with blurred backdrop + Ken Burns motion."""
     frames = max(30, int(math.ceil(duration * 30)))
     zoom_expr = (
-        f"min(zoom+0.0012,1.14)" if zoom_in else f"if(eq(on,1),1.14,max(zoom-0.0012,1.0))"
+        "min(zoom+0.0012,1.14)" if zoom_in else "if(eq(on,1),1.14,max(zoom-0.0012,1.0))"
     )
     vf = (
         f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:6[bg];"
@@ -293,7 +309,7 @@ def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float
 
 
 def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float):
-    """Trim/loop Pexels clip to exact beat duration at 1080x1920 30fps."""
+    """Trim/loop stock video clip to exact beat duration at 1080x1920 30fps."""
     vf = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
         "crop=1080:1920,fps=30,format=yuv420p"
@@ -341,7 +357,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             c_start = b_start + idx * step
             c_end = b_start + (idx + 1) * step
             safe_txt = chunk.replace("{", "").replace("}", "").upper()
-            # Highlight last word in bright yellow for dynamic retention
             parts = safe_txt.split(" ")
             if len(parts) > 1:
                 styled = " ".join(parts[:-1]) + r" {\c&H0019E6FF&}" + parts[-1] + r"{\c&H00FFFFFF&}"
@@ -363,7 +378,7 @@ def qa_verify_final_video(video_path: Path, expected_dur: float):
 
     vol = run_cmd([
         "ffmpeg", "-i", str(video_path), "-af", "volumedetect", "-f", "null", "-"
-    ])
+    ], check=False)
     m = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", vol.stderr)
     if m and float(m.group(1)) < -42.0:
         raise RuntimeError(f"QA Failed: Audio track too quiet ({m.group(1)} dB).")
@@ -395,14 +410,19 @@ def main():
 
     wiki_photos = fetch_wiki_page_images(data.get("wiki_title", data.get("topic", "")), day_work)
     wiki_idx = 0
-    used_pexels_ids: set[int] = set()
+    used_stock_ids: set[str] = set()
     visual_segments = []
 
     for i, beat in enumerate(timed_beats):
         seg_mp4 = day_work / f"seg_{i}.mp4"
         dur = beat["duration"]
         prefer_wiki = bool(beat.get("use_wiki_photo", False))
-        p_query = (beat.get("pexels_query") or data.get("topic") or "science laboratory").strip()
+        s_query = (
+            beat.get("stock_query")
+            or beat.get("pexels_query")
+            or data.get("topic")
+            or "science laboratory"
+        ).strip()
 
         rendered = False
         if prefer_wiki and wiki_idx < len(wiki_photos):
@@ -410,8 +430,8 @@ def main():
             wiki_idx += 1
             rendered = True
         else:
-            raw_vid = day_work / f"pexels_{i}.mp4"
-            if fetch_pexels_portrait_video(p_query, raw_vid, used_pexels_ids):
+            raw_vid = day_work / f"stock_{i}.mp4"
+            if fetch_stock_portrait_video(s_query, raw_vid, used_stock_ids):
                 normalize_video_to_portrait(raw_vid, seg_mp4, dur)
                 rendered = True
             elif wiki_idx < len(wiki_photos):
@@ -419,12 +439,11 @@ def main():
                 wiki_idx += 1
                 rendered = True
             elif wiki_photos:
-                # Cycle existing verified Wikipedia article photos rather than pulling unrelated stock
                 render_image_to_portrait_clip(wiki_photos[i % len(wiki_photos)], seg_mp4, dur, zoom_in=(i % 2 == 0))
                 rendered = True
 
         if not rendered:
-            raise RuntimeError(f"No verified visual available for beat {i} ('{p_query}').")
+            raise RuntimeError(f"No verified visual available for beat {i} ('{s_query}').")
         visual_segments.append(seg_mp4)
 
     seg_list = day_work / "video_list.txt"
@@ -444,7 +463,6 @@ def main():
     music_path = get_background_music(day_work)
     final_mp4 = OUT_DIR / f"day{args.day}.mp4"
 
-    # Mix uninterrupted voiceover + audible ducked music (normalize=0) + burned ASS captions
     ass_escaped = ass_path.as_posix().replace(":", "\\:")
     filter_complex = (
         f"[0:v]ass='{ass_escaped}'[vout];"
