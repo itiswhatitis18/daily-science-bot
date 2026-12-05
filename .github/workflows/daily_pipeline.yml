@@ -2,8 +2,8 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'               # 09:00 IST: prepare next unpublished day (starts at Day 1) & send to Telegram
-    - cron: '*/30 * * * *'             # Every 30 min: check Telegram for 'ok' (publish) or edit instructions (research & regenerate)
+    - cron: '30 3 * * *'               # 09:00 IST: prepare next unpublished day & send to Telegram
+    - cron: '*/30 * * * *'             # Every 30 min: fast check for Telegram 'ok' or edit instructions
   workflow_dispatch:
     inputs:
       stage:
@@ -16,7 +16,7 @@ on:
           - check
           - publish
       day:
-        description: 'Day number (leave blank to auto-pick Day 1 / next unpublished day)'
+        description: 'Day number (leave blank to auto-pick next unpublished day)'
         required: false
 
 permissions:
@@ -32,58 +32,86 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install FFmpeg & fonts
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install Python dependencies
-        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends
-
-      - name: Determine target day and stage
+      - name: Determine target day, stage & whether setup is needed
         id: meta
         env:
           MANUAL_DAY: ${{ github.event.inputs.day }}
           MANUAL_STAGE: ${{ github.event.inputs.stage }}
           CRON_SCHEDULE: ${{ github.event.schedule }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$CRON_SCHEDULE" = "*/30 * * * *" ]; then
-            STAGE="check"
-          elif [ -n "$MANUAL_STAGE" ]; then
-            STAGE="$MANUAL_STAGE"
-          else
-            STAGE="prepare"
-          fi
-          echo "stage=$STAGE" >> $GITHUB_OUTPUT
+          python3 - << 'EOF' >> $GITHUB_OUTPUT
+          import glob, json, os, re, urllib.request
 
-          DAY=$(python -c "
-          import glob, json, os, re
-          if os.getenv('MANUAL_DAY'):
-              print(os.getenv('MANUAL_DAY').strip())
+          sched = os.getenv("CRON_SCHEDULE", "")
+          manual_stage = os.getenv("MANUAL_STAGE", "")
+          if os.getenv("GITHUB_EVENT_NAME") == "schedule" and sched == "*/30 * * * *":
+              stage = "check"
+          elif manual_stage:
+              stage = manual_stage
+          else:
+              stage = "prepare"
+
+          if os.getenv("MANUAL_DAY"):
+              day = int(os.getenv("MANUAL_DAY").strip())
           else:
               days = {}
-              for p in glob.glob('out/day*.json'):
-                  m = re.search(r'day(\d+)\.json$', p)
+              for p in glob.glob("out/day*.json"):
+                  m = re.search(r"day(\d+)\.json$", p)
                   if m:
                       d = int(m.group(1))
                       try:
-                          data = json.load(open(p, encoding='utf-8'))
+                          data = json.load(open(p, encoding="utf-8"))
                       except Exception:
                           data = {}
-                      days[d] = bool(data.get('_published'))
+                      days[d] = bool(data.get("_published"))
               unpublished = sorted(d for d, pub in days.items() if not pub)
-              if unpublished:
-                  print(unpublished[0])
-              else:
-                  print((max(days) + 1) if days else 1)
-          ")
-          echo "day=$DAY" >> $GITHUB_OUTPUT
+              day = unpublished[0] if unpublished else ((max(days) + 1) if days else 1)
+
+          needs_setup = "true"
+          if stage == "check":
+              needs_setup = "false"
+              meta_path = f"out/day{day}.json"
+              token = os.getenv("TELEGRAM_BOT_TOKEN", "")
+              chat_id = str(os.getenv("TELEGRAM_CHAT_ID", "")).strip()
+              if os.path.exists(meta_path) and token and chat_id:
+                  data = json.load(open(meta_path, encoding="utf-8"))
+                  if not data.get("_published"):
+                      offset = int(data.get("_feedback_update_id", 0)) + 1
+                      url = f"https://api.telegram.org/bot{token}/getUpdates?offset={offset}&limit=20"
+                      try:
+                          req = urllib.request.urlopen(url, timeout=10)
+                          res = json.loads(req.read().decode("utf-8"))
+                          for upd in res.get("result", []):
+                              msg = upd.get("message") or upd.get("edited_message") or {}
+                              if str(msg.get("chat", {}).get("id", "")) == chat_id and msg.get("text"):
+                                  needs_setup = "true"
+                                  break
+                      except Exception:
+                          needs_setup = "true"
+
+          print(f"stage={stage}")
+          print(f"day={day}")
+          print(f"needs_setup={needs_setup}")
+          EOF
+
+      - name: Install FFmpeg & fonts
+        if: steps.meta.outputs.needs_setup == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Set up Python
+        if: steps.meta.outputs.needs_setup == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        if: steps.meta.outputs.needs_setup == 'true'
+        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends
 
       - name: Stage 1 - Generate analyzed script, render HD video & send to Telegram
-        if: steps.meta.outputs.stage == 'prepare'
+        if: steps.meta.outputs.needs_setup == 'true' && steps.meta.outputs.stage == 'prepare'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -98,7 +126,7 @@ jobs:
           python tg_bridge.py send_video_for_approval ${{ steps.meta.outputs.day }}
 
       - name: Stage 2 - Check Telegram reply (Publish on 'ok', or Research & Regenerate on edits)
-        if: steps.meta.outputs.stage == 'check' || steps.meta.outputs.stage == 'publish'
+        if: steps.meta.outputs.needs_setup == 'true' && (steps.meta.outputs.stage == 'check' || steps.meta.outputs.stage == 'publish')
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -130,6 +158,7 @@ jobs:
           fi
 
       - name: Commit ledger & JSON state (excludes .mp4)
+        if: steps.meta.outputs.needs_setup == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
