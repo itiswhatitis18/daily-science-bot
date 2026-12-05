@@ -1,7 +1,6 @@
-.env
-__pycache__/
-*.pyc
 out/*.mp4
+out/*.wav
 out/*.mp3
-out/*.ass
-out/tmp*/
+*.tmp
+__pycache__/
+.env
