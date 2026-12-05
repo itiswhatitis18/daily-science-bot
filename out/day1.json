@@ -1,6 +1,6 @@
 {
   "day": 1,
-  "title": "The Paperclip’s Secret Bend That Almost Got Banned Forever",
+  "title": "The Secret US Operation Paperclip",
   "hook_banner": "BANNED BEND REVEALED",
   "music_volume": 0.26,
   "seo_description": "A wartime myth claimed a paperclip bend was banned for hiding microfilm, but historians show no official prohibition existed.",
@@ -15,71 +15,54 @@
   ],
   "beats": [
     {
-      "narration": "A simple paperclip bend became a wartime myth, rumored to be banned during WWII.",
-      "video_query": "paperclip bend myth",
-      "visual": "paperclip bend illustration",
-      "alt_visuals": [
-        "wartime rumor poster",
-        "vintage office clip"
-      ]
+      "narration": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
+      "use_wiki_photo": false,
+      "stock_query": "secret document stamp"
     },
     {
-      "narration": "Officials supposedly feared the bend could conceal microfilm, allowing spies to smuggle secrets.",
-      "video_query": "microfilm conceal paperclip",
-      "visual": "microfilm hidden clip",
-      "alt_visuals": [
-        "spy microfilm device",
-        "secret film inside"
-      ]
+      "narration": "They secretly brought over 1,600 German scientists and engineers straight into America.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage airplane flight"
     },
     {
-      "narration": "In 1942 a memo warned against metal clips on classified documents, sparking panic.",
-      "video_query": "1942 memo warning",
-      "visual": "classified memo document",
-      "alt_visuals": [
-        "government warning notice",
-        "archival memo page"
-      ]
+      "narration": "Several recruits were confirmed former members of the Nazi Party, including the SS.",
+      "use_wiki_photo": false,
+      "stock_query": "old archive papers"
     },
     {
-      "narration": "The concern was tiny bends hiding reels, yet engineers proved the Gem design can't hold film.",
-      "video_query": "engineers test paperclip",
-      "visual": "engineer testing clip",
-      "alt_visuals": [
-        "lab paperclip test",
-        "technical analysis clip"
-      ]
+      "narration": "Led by rocket scientist Wernher von Braun, these experts helped shape the US space program.",
+      "use_wiki_photo": false,
+      "stock_query": "rocket launch smoke"
     },
     {
-      "narration": "No official ban existed; the story persisted as folklore, amplified by post‑war anecdotes.",
-      "video_query": "myth folklore spread",
-      "visual": "folklore newspaper article",
-      "alt_visuals": [
-        "postwar anecdote illustration",
-        "rumor newspaper clipping"
-      ]
-    },
-    {
-      "narration": "Historians note the myth reflects wartime paranoia, not a documented congressional decree.",
-      "video_query": "historian lecture wartime paranoia",
-      "visual": "historian speaking",
-      "alt_visuals": [
-        "history documentary segment",
-        "academic conference slide"
-      ]
-    },
-    {
-      "narration": "Today the Gem paperclip remains ubiquitous, its legendary bend a reminder of myth over fact.",
-      "video_query": "modern office paperclips",
-      "visual": "desk paperclip collection",
-      "alt_visuals": [
-        "office supply drawer",
-        "paperclip jar"
-      ]
+      "narration": "And that is how Operation Paperclip changed American history forever.",
+      "use_wiki_photo": false,
+      "stock_query": "secret document stamp"
     }
   ],
   "_approved": false,
   "_feedback": "No",
   "_feedback_update_id": 302815774,
-  "_revision_count": 1
+  "_revision_count": 1,
+  "topic": "Paperclip",
+  "angle": "Why a simple bend once threatened to be banned",
+  "wiki_title": "Operation Paperclip",
+  "wiki_url": "https://en.wikipedia.org/wiki/Operation_Paperclip",
+  "verified_facts": [
+    "Operation Paperclip was a secret US intelligence program taking over 1,600 German scientists, engineers, and technicians to the US between 1945 and 1959.",
+    "Several recruits were confirmed former members of the Nazi Party, including the SS or the SA.",
+    "Wernher von Braun was a notable rocket-technology scientist recruited through the program."
+  ],
+  "description": "Discover the secret US program that brought over 1,600 German scientists to America after World War II.\n\n#shorts #history #science",
+  "yt_title": "The Secret US Operation Paperclip",
+  "yt_description": "Discover the secret US program that brought over 1,600 German scientists to America after World War II.\n\n#shorts #history #science",
+  "ig_caption": "Did you know the US secretly brought over 1,600 German scientists and engineers to America after WWII? Send this to a history buff!\n\n#OperationPaperclip #WWIIHistory #SecretHistory #USHistory",
+  "fb_caption": "Operation Paperclip secretly brought over 1,600 German scientists and engineers to the United States between 1945 and 1959. What are your thoughts on how this shaped the space race? #OperationPaperclip #WorldWarII #HistoryFacts",
+  "_fact_checked": true,
+  "_published": true,
+  "published_results": {
+    "youtube": "https://youtube.com/shorts/2f6yFEq95G4",
+    "facebook": "1164803059345152",
+    "instagram": "18137709392306801"
+  }
 }
