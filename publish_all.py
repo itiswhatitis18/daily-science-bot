@@ -24,6 +24,11 @@ def send_telegram(text: str):
         print(f"[Telegram] Warning: {e}")
 
 
+def _raise_with_body(res: requests.Response, label: str):
+    if not res.ok:
+        raise RuntimeError(f"{label} HTTP {res.status_code}: {res.text[:600]}")
+
+
 def publish_youtube(video_path: Path, title: str, description: str) -> str:
     client_id = os.environ.get("YT_CLIENT_ID", "").strip()
     client_secret = os.environ.get("YT_CLIENT_SECRET", "").strip()
@@ -31,7 +36,7 @@ def publish_youtube(video_path: Path, title: str, description: str) -> str:
     privacy = (os.environ.get("YT_PRIVACY", "public") or "public").strip()
 
     if not (client_id and client_secret and refresh_token):
-        raise RuntimeError("Missing YouTube OAuth secrets.")
+        raise RuntimeError("Missing YT_CLIENT_ID, YT_CLIENT_SECRET, or YT_REFRESH_TOKEN.")
 
     tok_res = requests.post(
         "https://oauth2.googleapis.com/token",
@@ -43,7 +48,7 @@ def publish_youtube(video_path: Path, title: str, description: str) -> str:
         },
         timeout=20,
     )
-    tok_res.raise_for_status()
+    _raise_with_body(tok_res, "YouTube OAuth")
     access_token = tok_res.json()["access_token"]
 
     meta = {
@@ -70,7 +75,7 @@ def publish_youtube(video_path: Path, title: str, description: str) -> str:
         json=meta,
         timeout=30,
     )
-    init_res.raise_for_status()
+    _raise_with_body(init_res, "YouTube Init")
     upload_url = init_res.headers["Location"]
 
     with open(video_path, "rb") as f:
@@ -80,7 +85,7 @@ def publish_youtube(video_path: Path, title: str, description: str) -> str:
             data=f,
             timeout=180,
         )
-    up_res.raise_for_status()
+    _raise_with_body(up_res, "YouTube Upload")
     vid_id = up_res.json()["id"]
     url = f"https://youtube.com/shorts/{vid_id}"
     print(f"[YouTube] Published -> {url}")
@@ -88,121 +93,133 @@ def publish_youtube(video_path: Path, title: str, description: str) -> str:
 
 
 def publish_facebook(video_path: Path, caption: str) -> str:
+    """Publish vertical video natively as a Facebook Page Reel via resumable binary upload."""
     token = os.environ.get("META_ACCESS_TOKEN", "").strip()
     page_id = os.environ.get("META_PAGE_ID", "").strip()
     if not (token and page_id):
         raise RuntimeError("Missing META_ACCESS_TOKEN or META_PAGE_ID.")
 
+    # Step 1: Start Facebook Reels upload session
+    start_res = requests.post(
+        f"https://graph.facebook.com/v21.0/{page_id}/video_reels",
+        data={"upload_phase": "start", "access_token": token},
+        timeout=30,
+    )
+    if start_res.ok:
+        start_data = start_res.json()
+        video_id = start_data["video_id"]
+        upload_url = start_data.get("upload_url", f"https://rupload.facebook.com/video-upload/v21.0/{video_id}")
+        file_size = video_path.stat().st_size
+
+        with open(video_path, "rb") as f:
+            bin_res = requests.post(
+                upload_url,
+                headers={
+                    "Authorization": f"OAuth {token}",
+                    "offset": "0",
+                    "file_size": str(file_size),
+                    "Content-Type": "application/octet-stream",
+                },
+                data=f,
+                timeout=180,
+            )
+        _raise_with_body(bin_res, "Facebook Reel Binary Upload")
+
+        fin_res = requests.post(
+            f"https://graph.facebook.com/v21.0/{page_id}/video_reels",
+            data={
+                "upload_phase": "finish",
+                "video_id": video_id,
+                "video_state": "PUBLISHED",
+                "description": caption[:2000],
+                "access_token": token,
+            },
+            timeout=30,
+        )
+        _raise_with_body(fin_res, "Facebook Reel Publish")
+        print(f"[Facebook] Published Reel ID -> {video_id}")
+        return str(video_id)
+
+    # Fallback to standard Page videos endpoint if Reels endpoint isn't enabled on Page
     with open(video_path, "rb") as f:
-        res = requests.post(
-            f"https://graph-video.facebook.com/v21.0/{page_id}/videos",
+        vid_res = requests.post(
+            f"https://graph.facebook.com/v21.0/{page_id}/videos",
             data={"access_token": token, "description": caption[:2000]},
             files={"source": (video_path.name, f, "video/mp4")},
             timeout=180,
         )
-    res.raise_for_status()
-    fb_id = res.json().get("id", "")
-    print(f"[Facebook] Published video ID -> {fb_id}")
-    return fb_id
+    _raise_with_body(vid_res, f"Facebook Video (Reels start said: {start_res.text[:250]})")
+    fb_id = vid_res.json().get("id", "")
+    print(f"[Facebook] Published Video ID -> {fb_id}")
+    return str(fb_id)
 
 
-def _upload_temp_release_asset(video_path: Path, day: int) -> tuple[str, str]:
-    """Host MP4 briefly as a GitHub Release asset so Instagram Graph API can fetch it via HTTPS."""
-    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
-    repo = os.environ.get("GITHUB_REPOSITORY", "itiswhatitis18/daily-science-bot").strip()
-    if not gh_token:
-        raise RuntimeError("Missing GITHUB_TOKEN for Instagram video staging.")
-
-    headers = {
-        "Authorization": f"Bearer {gh_token}",
-        "Accept": "application/vnd.github+json",
-    }
-    tag = f"ig-stage-day{day}-{int(time.time())}"
-    rel_res = requests.post(
-        f"https://api.github.com/repos/{repo}/releases",
-        headers=headers,
-        json={"tag_name": tag, "name": tag, "prerelease": True},
-        timeout=20,
-    )
-    rel_res.raise_for_status()
-    rel = rel_res.json()
-    release_id = str(rel["id"])
-
-    with open(video_path, "rb") as f:
-        up_res = requests.post(
-            f"https://uploads.github.com/repos/{repo}/releases/{release_id}/assets",
-            params={"name": video_path.name},
-            headers={**headers, "Content-Type": "application/octet-stream"},
-            data=f,
-            timeout=180,
-        )
-    up_res.raise_for_status()
-    download_url = up_res.json()["browser_download_url"]
-    return release_id, download_url
-
-
-def _cleanup_temp_release(release_id: str):
-    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
-    repo = os.environ.get("GITHUB_REPOSITORY", "itiswhatitis18/daily-science-bot").strip()
-    if not gh_token or not release_id:
-        return
-    try:
-        requests.delete(
-            f"https://api.github.com/repos/{repo}/releases/{release_id}",
-            headers={"Authorization": f"Bearer {gh_token}", "Accept": "application/vnd.github+json"},
-            timeout=15,
-        )
-    except Exception:
-        pass
-
-
-def publish_instagram(video_path: Path, caption: str, day: int) -> str:
+def publish_instagram(video_path: Path, caption: str) -> str:
+    """Publish Instagram Reel using Meta's direct resumable binary upload (works with private repos)."""
     token = os.environ.get("META_ACCESS_TOKEN", "").strip()
     ig_user_id = os.environ.get("IG_USER_ID", "").strip()
     if not (token and ig_user_id):
         raise RuntimeError("Missing META_ACCESS_TOKEN or IG_USER_ID.")
 
-    release_id = ""
-    try:
-        release_id, public_video_url = _upload_temp_release_asset(video_path, day)
-        create_res = requests.post(
-            f"https://graph.facebook.com/v21.0/{ig_user_id}/media",
-            data={
-                "media_type": "REELS",
-                "video_url": public_video_url,
-                "caption": caption[:2100],
-                "share_to_feed": "true",
-                "access_token": token,
+    # Step 1: Initialize resumable REELS media container
+    create_res = requests.post(
+        f"https://graph.facebook.com/v21.0/{ig_user_id}/media",
+        data={
+            "media_type": "REELS",
+            "upload_type": "resumable",
+            "caption": caption[:2100],
+            "share_to_feed": "true",
+            "access_token": token,
+        },
+        timeout=30,
+    )
+    _raise_with_body(create_res, "Instagram Container Init")
+    cdata = create_res.json()
+    creation_id = cdata["id"]
+    upload_uri = cdata.get("uri", f"https://rupload.facebook.com/ig-api-upload/v21.0/{creation_id}")
+
+    # Step 2: Upload MP4 bytes directly to Meta rupload endpoint
+    file_size = video_path.stat().st_size
+    with open(video_path, "rb") as f:
+        up_res = requests.post(
+            upload_uri,
+            headers={
+                "Authorization": f"OAuth {token}",
+                "offset": "0",
+                "file_size": str(file_size),
+                "Content-Type": "application/octet-stream",
             },
-            timeout=30,
+            data=f,
+            timeout=180,
         )
-        create_res.raise_for_status()
-        creation_id = create_res.json()["id"]
+    _raise_with_body(up_res, "Instagram Binary Upload")
 
-        for _ in range(24):
-            time.sleep(5)
-            st_res = requests.get(
-                f"https://graph.facebook.com/v21.0/{creation_id}",
-                params={"fields": "status_code", "access_token": token},
-                timeout=15,
-            ).json()
-            status = st_res.get("status_code")
-            if status == "FINISHED":
-                break
-            if status == "ERROR":
-                raise RuntimeError(f"Instagram container processing failed: {st_res}")
-
-        pub_res = requests.post(
-            f"https://graph.facebook.com/v21.0/{ig_user_id}/media_publish",
-            data={"creation_id": creation_id, "access_token": token},
-            timeout=30,
+    # Step 3: Poll processing status
+    for _ in range(24):
+        time.sleep(5)
+        st_res = requests.get(
+            f"https://graph.facebook.com/v21.0/{creation_id}",
+            params={"fields": "status_code,status", "access_token": token},
+            timeout=15,
         )
-        pub_res.raise_for_status()
-        ig_media_id = pub_res.json().get("id", "")
-        print(f"[Instagram] Published Reel ID -> {ig_media_id}")
-        return ig_media_id
-    finally:
-        _cleanup_temp_release(release_id)
+        _raise_with_body(st_res, "Instagram Status Poll")
+        sdata = st_res.json()
+        status = sdata.get("status_code")
+        if status == "FINISHED":
+            break
+        if status == "ERROR":
+            raise RuntimeError(f"Instagram container processing failed: {sdata}")
+
+    # Step 4: Publish container
+    pub_res = requests.post(
+        f"https://graph.facebook.com/v21.0/{ig_user_id}/media_publish",
+        data={"creation_id": creation_id, "access_token": token},
+        timeout=30,
+    )
+    _raise_with_body(pub_res, "Instagram Media Publish")
+    ig_media_id = pub_res.json().get("id", "")
+    print(f"[Instagram] Published Reel ID -> {ig_media_id}")
+    return str(ig_media_id)
 
 
 def main():
@@ -227,16 +244,19 @@ def main():
     try:
         results["youtube"] = publish_youtube(video_path, yt_title, yt_desc)
     except Exception as e:
+        print(f"[YouTube ERROR] {e}")
         errors.append(f"YouTube: {e}")
 
     try:
         results["facebook"] = publish_facebook(video_path, fb_cap)
     except Exception as e:
+        print(f"[Facebook ERROR] {e}")
         errors.append(f"Facebook: {e}")
 
     try:
-        results["instagram"] = publish_instagram(video_path, ig_cap, args.day)
+        results["instagram"] = publish_instagram(video_path, ig_cap)
     except Exception as e:
+        print(f"[Instagram ERROR] {e}")
         errors.append(f"Instagram: {e}")
 
     if not results:
@@ -255,7 +275,7 @@ def main():
     if "instagram" in results:
         summary.append(f"• Instagram Reel ID: {results['instagram']}")
     if "facebook" in results:
-        summary.append(f"• Facebook Video ID: {results['facebook']}")
+        summary.append(f"• Facebook Reel ID: {results['facebook']}")
     if errors:
         summary.append("\n⚠️ Partial warnings:\n" + "\n".join(errors))
 
