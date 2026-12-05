@@ -1,129 +1,106 @@
-import json
+"""Telegram approval & interactive modification bridge for Daily Science Bot."""
 import os
 import sys
-import time
+import json
 import requests
+from common import OUT
 
-TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-CHAT_ID = str(os.environ["TELEGRAM_CHAT_ID"])
-BASE = f"https://api.telegram.org/bot{TOKEN}"
+TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+API = f"https://api.telegram.org/bot{TOKEN}"
 
 
-def _request_with_retry(method: str, url: str, retries: int = 5, **kwargs):
-    last_err = None
-    for attempt in range(1, retries + 1):
-        try:
-            r = requests.request(method, url, **kwargs)
-            r.raise_for_status()
-            return r
-        except Exception as e:
-            last_err = e
-            print(f"[Telegram retry {attempt}/{retries}] {type(e).__name__}: {e}")
-            if attempt < retries:
-                time.sleep(2 * attempt)
-    raise RuntimeError(f"Telegram request failed after {retries} attempts: {last_err}")
+def _send_text(text: str):
+    if not TOKEN or not CHAT_ID:
+        return
+    requests.post(f"{API}/sendMessage", json={"chat_id": CHAT_ID, "text": text}, timeout=20)
 
 
 def send_video_for_approval(day: int):
-    video_path = f"out/day{day}.mp4"
-    json_path = f"out/day{day}.json"
-    with open(json_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
+    mp4 = OUT / f"day{day}.mp4"
+    meta_file = OUT / f"day{day}.json"
+    if not mp4.exists():
+        raise SystemExit(f"Missing {mp4}")
 
-    title = data.get("title", f"Day {day} Hidden Origin")
-    desc = data.get("seo_description") or data.get("caption", "")
-    tags = " ".join(data.get("hashtags", []))
+    data = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.exists() else {}
+    title = data.get("title", f"Day {day}")
+    rev = int(data.get("_revision_count", 0))
+    rev_tag = f" (Rev #{rev})" if rev > 0 else ""
 
-    short_caption = (
-        f"DAY {day} READY FOR APPROVAL\n\n"
-        f"Title: {title}\n\n"
-        f"Reply 'ok' or 'yes' to publish on YouTube Shorts, Instagram Reels & Facebook Reels."
-    )[:1024]
-
-    last_err = None
-    for attempt in range(1, 6):
-        try:
-            with open(video_path, "rb") as vf:
-                r = requests.post(
-                    f"{BASE}/sendVideo",
-                    data={"chat_id": CHAT_ID, "caption": short_caption, "supports_streaming": True},
-                    files={"video": vf},
-                    timeout=(15, 180),
-                )
-            r.raise_for_status()
-            res = r.json()["result"]
-            break
-        except Exception as e:
-            last_err = e
-            print(f"[Telegram video retry {attempt}/5] {type(e).__name__}: {e}")
-            if attempt < 5:
-                time.sleep(3 * attempt)
-    else:
-        raise RuntimeError(f"Failed to send video after 5 attempts: {last_err}")
-
-    # Send full analyzed SEO description + hashtags in a clean follow-up message
-    details_msg = (
-        f"DAY {day} PUBLISH METADATA\n\n"
-        f"Title:\n{title}\n\n"
-        f"Description:\n{desc}\n\n"
-        f"Hashtags:\n{tags}\n\n"
-        f"Reply 'ok' or 'yes' to publish now."
-    )[:4000]
-
-    r2 = _request_with_retry(
-        "POST",
-        f"{BASE}/sendMessage",
-        json={"chat_id": CHAT_ID, "text": details_msg},
-        timeout=(10, 30),
+    caption = (
+        f"Day {day}{rev_tag}: {title}\n\n"
+        "• Reply 'ok' or 'yes' to publish to YouTube, Instagram & Facebook.\n"
+        "• Or reply with ANY edits you want (e.g., fix voice/music, change clips, verify facts) — "
+        "I will research your changes and regenerate the video."
     )
-    res2 = r2.json()["result"]
 
-    data["_tg_video_msg_id"] = res["message_id"]
-    data["_tg_video_sent_ts"] = res2["date"]
-    data["_approved_to_publish"] = False
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    print(f"Sent Day {day} video + SEO metadata to Telegram (awaiting 'ok'/'yes').")
+    with open(mp4, "rb") as f:
+        r = requests.post(
+            f"{API}/sendVideo",
+            data={"chat_id": CHAT_ID, "caption": caption[:1024]},
+            files={"video": (mp4.name, f, "video/mp4")},
+            timeout=120,
+        )
+    r.raise_for_status()
+
+    seo = data.get("seo_description", "")
+    tags = " ".join(data.get("hashtags", []))
+    if seo or tags:
+        _send_text(f"SEO Metadata for Day {day}:\n\nTitle: {title}\n\n{seo}\n\n{tags}")
+    print(f"Sent Day {day}{rev_tag} video + SEO metadata to Telegram.")
 
 
-def check_publish_approval(day: int):
-    json_path = f"out/day{day}.json"
-    with open(json_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    if data.get("_approved_to_publish"):
-        print(f"Day {day} already approved for publishing.")
+def check_telegram(day: int):
+    meta_file = OUT / f"day{day}.json"
+    if not meta_file.exists():
+        print("ACTION=wait")
         return
 
-    sent_ts = data.get("_tg_video_sent_ts", 0)
-    r = _request_with_retry(
-        "GET",
-        f"{BASE}/getUpdates",
-        params={"timeout": 5},
-        timeout=(10, 30),
-    )
+    data = json.loads(meta_file.read_text(encoding="utf-8"))
+    if data.get("_published"):
+        print("ACTION=done")
+        return
 
-    approved = False
+    last_handled_id = int(data.get("_feedback_update_id", 0))
+    r = requests.get(f"{API}/getUpdates", params={"offset": last_handled_id + 1, "limit": 50}, timeout=20)
+    r.raise_for_status()
+
+    latest_msg = None
+    max_uid = last_handled_id
     for upd in r.json().get("result", []):
-        msg = upd.get("message", {})
-        if str(msg.get("chat", {}).get("id")) == CHAT_ID and msg.get("date", 0) >= sent_ts:
-            txt = (msg.get("text") or "").strip().lower()
-            if txt in {"ok", "yes", "y", "approve", "approved", "publish", "go", "lgtm"} or txt.startswith(("ok ", "yes ")):
-                approved = True
+        uid = int(upd.get("update_id", 0))
+        if uid > max_uid:
+            max_uid = uid
+        msg = upd.get("message") or upd.get("edited_message") or {}
+        if str(msg.get("chat", {}).get("id", "")) == CHAT_ID and msg.get("text"):
+            latest_msg = (uid, msg["text"].strip())
 
-    data["_approved_to_publish"] = approved
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    if not latest_msg:
+        print("ACTION=wait")
+        return
 
-    if approved:
-        print(f"Confirmed 'ok'/'yes' reply on Telegram for Day {day} — proceeding to publish.")
+    uid, text = latest_msg
+    low = text.lower().strip(" .!?,")
+
+    if low in ("ok", "yes", "approve", "approved", "publish", "go", "good"):
+        data["_approved"] = True
+        data["_feedback_update_id"] = uid
+        meta_file.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        _send_text(f"Approved! Publishing Day {day} to YouTube, Instagram & Facebook now...")
+        print("ACTION=publish")
     else:
-        print(f"No 'ok'/'yes' reply received yet for Day {day} — waiting before publishing.")
+        data["_approved"] = False
+        data["_feedback"] = text
+        data["_feedback_update_id"] = uid
+        meta_file.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        _send_text(f"Got your modification request for Day {day}:\n\"{text}\"\n\nResearching facts, updating script & regenerating video now...")
+        print("ACTION=modify")
 
 
 if __name__ == "__main__":
-    cmd, day_num = sys.argv[1], int(sys.argv[2])
+    cmd = sys.argv[1]
+    day_num = int(sys.argv[2])
     if cmd == "send_video_for_approval":
         send_video_for_approval(day_num)
-    elif cmd == "check_publish_approval":
-        check_publish_approval(day_num)
+    elif cmd == "check_telegram":
+        check_telegram(day_num)
