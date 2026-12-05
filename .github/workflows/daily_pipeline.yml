@@ -2,21 +2,21 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'               # 1 run/day at 09:00 IST: check Telegram reply -> publish/revise -> prepare next day
+    - cron: '30 3 * * *'               # Once daily at 09:00 IST: research -> fact-check -> render -> QA -> publish
   workflow_dispatch:
     inputs:
-      stage:
-        description: 'Mode (auto handles Telegram check + publish + next-day prepare)'
+      mode:
+        description: 'Run mode (autopilot publishes immediately; preview sends to Telegram without publishing)'
         required: true
-        default: 'auto'
+        default: 'autopilot'
         type: choice
         options:
-          - auto
-          - prepare
-          - check
+          - autopilot
+          - preview
+          - revise
           - publish
       day:
-        description: 'Day number (leave blank to auto-pick current unpublished day)'
+        description: 'Day number (leave blank to auto-pick next unpublished day)'
         required: false
 
 permissions:
@@ -32,21 +32,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Determine target day & daily action
+      - name: Resolve target day & mode
         id: meta
         env:
           MANUAL_DAY: ${{ github.event.inputs.day }}
-          MANUAL_STAGE: ${{ github.event.inputs.stage }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MANUAL_MODE: ${{ github.event.inputs.mode }}
         run: |
           python3 - << 'EOF' >> $GITHUB_OUTPUT
-          import glob, json, os, re, urllib.parse, urllib.request
+          import glob, json, os, re
 
-          manual_stage = os.getenv("MANUAL_STAGE", "").strip() or "auto"
-          token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-          chat_id = str(os.getenv("TELEGRAM_CHAT_ID", "")).strip()
-
+          mode = (os.getenv("MANUAL_MODE") or "autopilot").strip()
           if os.getenv("MANUAL_DAY"):
               day = int(os.getenv("MANUAL_DAY").strip())
           else:
@@ -63,90 +58,28 @@ jobs:
               unpublished = sorted(d for d, pub in days.items() if not pub)
               day = unpublished[0] if unpublished else ((max(days) + 1) if days else 1)
 
-          def send_tg(msg: str):
-              if not token or not chat_id:
-                  return
-              payload = urllib.parse.urlencode({"chat_id": chat_id, "text": msg}).encode("utf-8")
-              try:
-                  urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=payload, timeout=15)
-              except Exception:
-                  pass
-
-          meta_path = f"out/day{day}.json"
-          has_pending = False
-          data = {}
-          if os.path.exists(meta_path):
-              try:
-                  data = json.load(open(meta_path, encoding="utf-8"))
-                  has_pending = not bool(data.get("_published"))
-              except Exception:
-                  pass
-
-          mode = "skip"
-          if manual_stage == "prepare":
-              mode = "prepare"
-          elif manual_stage == "publish":
-              mode = "publish_only"
-          elif not has_pending:
-              mode = "skip" if manual_stage == "check" else "prepare"
-          elif token and chat_id:
-              offset = int(data.get("_feedback_update_id", 0)) + 1
-              url = f"https://api.telegram.org/bot{token}/getUpdates?offset={offset}&limit=50"
-              latest_msg = None
-              try:
-                  res = json.loads(urllib.request.urlopen(url, timeout=15).read().decode("utf-8"))
-                  for upd in res.get("result", []):
-                      uid = int(upd.get("update_id", 0))
-                      msg = upd.get("message") or upd.get("edited_message") or {}
-                      if str(msg.get("chat", {}).get("id", "")) == chat_id and msg.get("text"):
-                          latest_msg = (uid, msg["text"].strip())
-              except Exception:
-                  pass
-
-              if latest_msg:
-                  uid, text = latest_msg
-                  low = text.lower().strip(" .!?,")
-                  if low in ("ok", "yes", "approve", "approved", "publish", "go", "good"):
-                      data["_approved"] = True
-                      data["_feedback_update_id"] = uid
-                      json.dump(data, open(meta_path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-                      send_tg(f"Approved! Publishing Day {day} now...")
-                      mode = "publish_only" if manual_stage == "check" else "publish_and_prepare_next"
-                  else:
-                      data["_approved"] = False
-                      data["_feedback"] = text
-                      data["_feedback_update_id"] = uid
-                      json.dump(data, open(meta_path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-                      send_tg(f"Got your edits for Day {day}:\n\"{text}\"\n\nResearching & regenerating now...")
-                      mode = "modify"
-
-          needs_setup = "false" if mode == "skip" else "true"
           print(f"day={day}")
           print(f"mode={mode}")
-          print(f"needs_setup={needs_setup}")
           EOF
 
       - name: Install FFmpeg & fonts
-        if: steps.meta.outputs.needs_setup == 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
 
       - name: Set up Python
-        if: steps.meta.outputs.needs_setup == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        if: steps.meta.outputs.needs_setup == 'true'
         run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends
 
-      - name: Execute Daily Pipeline
-        if: steps.meta.outputs.needs_setup == 'true'
+      - name: Run Autonomous Video Pipeline
         env:
           DAY: ${{ steps.meta.outputs.day }}
           MODE: ${{ steps.meta.outputs.mode }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -162,31 +95,23 @@ jobs:
           mkdir -p out
           [ -f plan.json ] || python make_plan.py
 
-          case "$MODE" in
-            prepare)
-              python make_script.py --day "$DAY"
-              python make_video.py --day "$DAY"
-              python tg_bridge.py send_video_for_approval "$DAY"
-              ;;
-            modify)
-              python make_script.py --day "$DAY" --revise
-              python make_video.py --day "$DAY"
-              python tg_bridge.py send_video_for_approval "$DAY"
-              ;;
-            publish_only)
-              python publish_all.py --day "$DAY"
-              ;;
-            publish_and_prepare_next)
-              python publish_all.py --day "$DAY"
-              NEXT_DAY=$((DAY + 1))
-              python make_script.py --day "$NEXT_DAY"
-              python make_video.py --day "$NEXT_DAY"
-              python tg_bridge.py send_video_for_approval "$NEXT_DAY"
-              ;;
-          esac
+          if [ "$MODE" = "autopilot" ]; then
+            python make_script.py --day "$DAY"
+            python make_video.py --day "$DAY"
+            python publish_all.py --day "$DAY"
+          elif [ "$MODE" = "preview" ]; then
+            python make_script.py --day "$DAY"
+            python make_video.py --day "$DAY"
+            python tg_bridge.py send_video_for_approval "$DAY"
+          elif [ "$MODE" = "revise" ]; then
+            python make_script.py --day "$DAY" --revise
+            python make_video.py --day "$DAY"
+            python tg_bridge.py send_video_for_approval "$DAY"
+          elif [ "$MODE" = "publish" ]; then
+            python publish_all.py --day "$DAY"
+          fi
 
-      - name: Commit ledger & JSON state (excludes .mp4)
-        if: steps.meta.outputs.needs_setup == 'true'
+      - name: Commit JSON state & ledger (excludes .mp4)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
