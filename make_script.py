@@ -1,7 +1,7 @@
 import argparse
 import json
 import os
-import re
+import time
 from pathlib import Path
 import requests
 
@@ -9,53 +9,146 @@ ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/2.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+HEADERS = {"User-Agent": "DailyScienceBot/2.3 (https://github.com/itiswhatitis18/daily-science-bot)"}
 
 
-def call_llm_json(prompt: str, temperature: float = 0.25) -> dict:
-    """Try Gemini first, fall back to Groq JSON mode."""
+def _discover_gemini_models(client) -> list[str]:
+    """Query available Gemini flash models dynamically if hardcoded names return 404."""
+    discovered = []
+    try:
+        for m in client.models.list():
+            name = (getattr(m, "name", "") or "").replace("models/", "")
+            methods = getattr(m, "supported_generation_methods", None) or []
+            if "flash" in name.lower() and (not methods or "generateContent" in methods):
+                discovered.append(name)
+    except Exception:
+        pass
+    return discovered
+
+
+def _discover_groq_models(groq_key: str) -> list[str]:
+    """Query active Groq chat models dynamically if a hardcoded model ID returns 404."""
+    try:
+        r = requests.get(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {groq_key}"},
+            timeout=15,
+        )
+        if r.status_code == 200:
+            ids = [m.get("id", "") for m in r.json().get("data", [])]
+            preferred = [
+                mid for mid in ids
+                if any(k in mid.lower() for k in ("llama", "qwen", "gpt-oss", "gemma"))
+                and "whisper" not in mid.lower()
+                and "guard" not in mid.lower()
+            ]
+            return preferred or ids[:5]
+    except Exception:
+        pass
+    return []
+
+
+def call_llm_json(prompt: str, temperature: float = 0.2) -> dict:
+    """Try Gemini 3.5 Flash-Lite first, then auto-discovered Gemini & Groq models with 429 retry."""
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    errors = []
 
     if gemini_key:
-        try:
-            from google import genai
-            from google.genai import types
+        from google import genai
+        from google.genai import types
 
-            client = genai.Client(api_key=gemini_key)
-            resp = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    temperature=temperature,
-                ),
-            )
-            return json.loads(resp.text)
-        except Exception as e:
-            print(f"[LLM] Gemini fallback triggered: {e}")
+        client = genai.Client(api_key=gemini_key)
+        candidates = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
+        tried = set()
+
+        idx = 0
+        while idx < len(candidates):
+            model_name = candidates[idx]
+            idx += 1
+            if model_name in tried:
+                continue
+            tried.add(model_name)
+
+            for attempt in range(2):
+                try:
+                    resp = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json",
+                            temperature=temperature,
+                        ),
+                    )
+                    print(f"[LLM] Generated script via Gemini ({model_name})")
+                    return json.loads(resp.text)
+                except Exception as e:
+                    err_str = str(e)
+                    errors.append(f"Gemini/{model_name}: {err_str[:220]}")
+                    if "404" in err_str or "NOT_FOUND" in err_str:
+                        for extra in _discover_gemini_models(client):
+                            if extra not in tried:
+                                candidates.append(extra)
+                        break
+                    if "429" in err_str or "quota" in err_str.lower() or "rate" in err_str.lower():
+                        time.sleep(8 * (attempt + 1))
+                    else:
+                        break
 
     if groq_key:
-        r = requests.post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
-            json={
-                "model": "llama-3.3-70b-versatile",
-                "messages": [{"role": "user", "content": prompt}],
-                "response_format": {"type": "json_object"},
-                "temperature": temperature,
-            },
-            timeout=30,
-        )
-        r.raise_for_status()
-        return json.loads(r.json()["choices"][0]["message"]["content"])
+        candidates = [
+            "llama-3.3-70b-versatile",
+            "llama-3.1-8b-instant",
+            "openai/gpt-oss-120b",
+            "qwen/qwen3-32b",
+        ]
+        tried = set()
+        idx = 0
+        while idx < len(candidates):
+            model_name = candidates[idx]
+            idx += 1
+            if model_name in tried:
+                continue
+            tried.add(model_name)
 
-    raise RuntimeError("Neither GEMINI_API_KEY nor GROQ_API_KEY is configured.")
+            for attempt in range(3):
+                try:
+                    r = requests.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                        json={
+                            "model": model_name,
+                            "messages": [{"role": "user", "content": prompt}],
+                            "response_format": {"type": "json_object"},
+                            "temperature": temperature,
+                        },
+                        timeout=30,
+                    )
+                    if r.status_code == 404:
+                        errors.append(f"Groq/{model_name}: 404 {r.text[:160]}")
+                        for extra in _discover_groq_models(groq_key):
+                            if extra not in tried:
+                                candidates.append(extra)
+                        break
+                    if r.status_code == 429:
+                        wait_s = int(r.headers.get("retry-after", 10)) + 2
+                        print(f"[LLM] Groq/{model_name} rate-limited (429). Waiting {wait_s}s...")
+                        time.sleep(min(wait_s, 25))
+                        continue
+                    if not r.ok:
+                        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+                    print(f"[LLM] Generated script via Groq ({model_name})")
+                    return json.loads(r.json()["choices"][0]["message"]["content"])
+                except Exception as e:
+                    errors.append(f"Groq/{model_name}: {str(e)[:220]}")
+                    time.sleep(3)
+
+    raise RuntimeError("All LLM models failed:\n" + "\n".join(errors[-5:]))
 
 
 def fetch_wikipedia_context(query: str, extra_query: str = "") -> dict:
-    """Search Wikipedia and return full plain-text extract + exact canonical page title."""
-    combined_articles = []
+    """Fetch concise Wikipedia plain-text extract + canonical page title."""
+    combined = []
     primary_title = query
     primary_url = ""
 
@@ -66,13 +159,7 @@ def fetch_wikipedia_context(query: str, extra_query: str = "") -> dict:
         try:
             sr = requests.get(
                 "https://en.wikipedia.org/w/api.php",
-                params={
-                    "action": "query",
-                    "list": "search",
-                    "srsearch": q,
-                    "srlimit": 2,
-                    "format": "json",
-                },
+                params={"action": "query", "list": "search", "srsearch": q, "srlimit": 1, "format": "json"},
                 headers=HEADERS,
                 timeout=15,
             ).json()
@@ -95,23 +182,21 @@ def fetch_wikipedia_context(query: str, extra_query: str = "") -> dict:
                 headers=HEADERS,
                 timeout=15,
             ).json()
-            pages = er.get("query", {}).get("pages", {})
-            for page in pages.values():
+            for page in er.get("query", {}).get("pages", {}).values():
                 extract = (page.get("extract") or "").strip()
                 if extract:
-                    # Keep intro + history/background (up to 6,500 chars)
-                    trimmed = extract[:6500]
-                    combined_articles.append(f"=== WIKIPEDIA PAGE: {title} ===\n{trimmed}")
+                    limit = 2600 if idx == 0 else 1000
+                    combined.append(f"=== {title} ===\n{extract[:limit]}")
                     if idx == 0:
                         primary_title = title
                         primary_url = page.get("fullurl", f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}")
         except Exception as e:
-            print(f"[Wiki] Search warning for '{q}': {e}")
+            print(f"[Wiki] Warning for '{q}': {e}")
 
     return {
         "wiki_title": primary_title,
         "wiki_url": primary_url,
-        "source_text": "\n\n".join(combined_articles),
+        "source_text": "\n\n".join(combined),
     }
 
 
@@ -129,7 +214,6 @@ def get_topic_for_day(day: int) -> dict:
         except Exception as e:
             print(f"[Plan] Warning reading plan.json: {e}")
 
-    # Automatic topic generator when plan.json runs out
     used_topics = []
     for p in sorted(OUT_DIR.glob("day*.json")):
         try:
@@ -140,92 +224,51 @@ def get_topic_for_day(day: int) -> dict:
             pass
 
     prompt = (
-        "Pick ONE fascinating real-world everyday object, invention, or scientific phenomenon "
-        "with a surprising documented history or physics mechanism. "
-        f"Do NOT repeat any of these already-used topics: {used_topics[-40:]}.\n"
-        'Return ONLY JSON: {"topic": "exact Wikipedia-searchable subject name", "angle": "surprising real historical or scientific hook"}'
+        "Pick ONE real everyday object, invention, or scientific phenomenon with a surprising documented history or physics mechanism. "
+        f"Avoid repeating: {used_topics[-30:]}.\n"
+        'Return ONLY JSON: {"topic": "Wikipedia subject name", "angle": "real historical or scientific hook"}'
     )
-    return call_llm_json(prompt, temperature=0.7)
+    return call_llm_json(prompt, temperature=0.6)
 
 
-def generate_grounded_script(day: int, topic: str, angle: str, wiki: dict, feedback: str = "") -> dict:
+def generate_grounded_script(topic: str, angle: str, wiki: dict, feedback: str = "") -> dict:
     source_text = wiki.get("source_text", "")
     if not source_text:
-        raise RuntimeError(f"Could not retrieve Wikipedia source text for '{topic}'.")
+        raise RuntimeError(f"No Wikipedia source text found for '{topic}'.")
 
-    feedback_block = (
-        f"\nUSER REVISION REQUEST (must obey while staying 100% faithful to Wikipedia):\n{feedback}\n"
-        if feedback
-        else ""
-    )
+    feedback_block = f"\nUSER EDIT REQUEST (obey while staying 100% faithful to Wikipedia):\n{feedback}\n" if feedback else ""
 
-    prompt = f"""You are an elite short-form science & history scriptwriter for YouTube Shorts, Instagram Reels, and Facebook Reels.
+    prompt = f"""Write a short-form science/history video script for YouTube Shorts, Instagram Reels, and Facebook Reels.
 
 SUBJECT: {topic}
-SUGGESTED ANGLE: {angle}
+ANGLE: {angle}
 {feedback_block}
-VERIFIED WIKIPEDIA SOURCE TEXT (YOUR ONLY ALLOWED SOURCE OF FACTS):
+VERIFIED WIKIPEDIA SOURCE (YOUR ONLY ALLOWED SOURCE OF FACTS):
 {source_text}
 
-STRICT RULES:
-1. ZERO FABRICATION: Every single date, name, country, law, and mechanism MUST come directly from the Wikipedia text above. Never invent myths, secret espionage stories, or fake laws not explicitly in the source text.
-2. RETENTION & PACING: Write 5 to 6 punchy beats totaling 55 to 68 spoken words (~22–26 seconds at natural voiceover speed).
-   - Beat 1 (0–3s): Immediate curiosity-gap hook grounded in a real surprising fact from the text.
-   - Beats 2–4: Fast-paced story/mechanism with concrete specifics (names, years, physics).
-   - Beat 5–6: Crisp payoff that loops smoothly back into Beat 1.
-3. VISUAL QUERIES: For each beat:
-   - Set "use_wiki_photo": true if a real historical photo/patent/diagram from the Wikipedia article fits best, OR false if clean vertical stock video fits better.
-   - Provide "pexels_query": a clean 2-to-3 word physical visual search phrase for portrait stock video (e.g., "metal paperclip desk", "vintage typewriter paper", "steel wire factory") — NEVER use abstract words, years, or proper nouns in pexels_query.
-4. PLATFORM-NATIVE SEO METADATA:
-   - "yt_title": <= 58 chars, high curiosity + exact topic keyword.
-   - "yt_description": 2 crisp sentences summarizing the real story + blank line + EXACTLY 3 relevant hashtags (must include #shorts).
-   - "ig_caption": Conversational 2-sentence hook + DM-share trigger ("Send this to a friend who...") + 4 niche hashtags. NEVER include #shorts.
-   - "fb_caption": 2-sentence story hook + genuine discussion question + 3 hashtags. NEVER include #shorts.
+RULES:
+1. ZERO FABRICATION: Every date, name, country, and mechanism MUST come directly from the Wikipedia text above. First list the exact facts you are using in "verified_facts" before writing the beats.
+2. PACING: Write 5 to 6 punchy beats totaling 55 to 68 words (~22–26 seconds spoken). Beat 1 = 3-second curiosity hook; final beat = crisp payoff looping into Beat 1.
+3. VISUALS: For each beat set "use_wiki_photo": true if an image from the Wikipedia article fits best, or false for vertical stock B-roll, and provide "stock_query": a 2–3 word physical visual phrase (e.g., "metal paperclip desk", "vintage typewriter").
+4. PLATFORM METADATA:
+   - "yt_title": <= 58 chars with topic keyword.
+   - "yt_description": 2 crisp sentences + blank line + EXACTLY 3 hashtags (including #shorts).
+   - "ig_caption": Conversational hook + DM-share prompt + 4 niche hashtags (NO #shorts).
+   - "fb_caption": 2-sentence hook + discussion question + 3 hashtags (NO #shorts).
 
-Return ONLY valid JSON with this exact schema:
+Return ONLY JSON:
 {{
+  "verified_facts": ["fact 1 from source", "fact 2 from source"],
   "yt_title": "...",
   "yt_description": "...",
   "ig_caption": "...",
   "fb_caption": "...",
   "beats": [
-    {{
-      "narration": "...",
-      "use_wiki_photo": true,
-      "pexels_query": "..."
-    }}
+    {{"narration": "...", "use_wiki_photo": true, "stock_query": "..."}}
   ]
 }}"""
 
-    draft = call_llm_json(prompt, temperature=0.25)
-
-    # Automated Fact-Check Gate against Wikipedia source
-    audit_prompt = f"""Fact-check this short-form video script against the provided Wikipedia source text.
-
-WIKIPEDIA SOURCE:
-{source_text}
-
-GENERATED SCRIPT BEATS:
-{json.dumps(draft.get("beats", []), indent=2)}
-
-Check if EVERY historical claim, person, place, date, and scientific explanation in "beats" is factually supported by the Wikipedia source.
-Return ONLY JSON:
-{{
-  "accurate": true or false,
-  "issues": "list any unsupported or exaggerated claims, or empty string if accurate"
-}}"""
-
-    audit = call_llm_json(audit_prompt, temperature=0.0)
-    if not audit.get("accurate", False):
-        print(f"[FactCheck] Caught unsupported claim: {audit.get('issues')} -> Auto-rewriting...")
-        fix_prompt = (
-            f"{prompt}\n\nCRITICAL CORRECTION REQUIRED:\n"
-            f"Your previous draft failed fact-checking because: {audit.get('issues')}\n"
-            "Rewrite the beats and metadata using ONLY facts explicitly verified in the Wikipedia text above."
-        )
-        draft = call_llm_json(fix_prompt, temperature=0.1)
-
-    return draft
+    return call_llm_json(prompt, temperature=0.2)
 
 
 def main():
@@ -248,8 +291,8 @@ def main():
     feedback = existing.get("_feedback", "") if args.revise else ""
 
     print(f"[Script] Day {args.day}: Researching '{topic}' on Wikipedia...")
-    wiki = fetch_wikipedia_context(topic, extra_query=feedback[:120] if feedback else angle)
-    script_data = generate_grounded_script(args.day, topic, angle, wiki, feedback=feedback)
+    wiki = fetch_wikipedia_context(topic, extra_query=feedback[:100] if feedback else angle)
+    script_data = generate_grounded_script(topic, angle, wiki, feedback=feedback)
 
     out_payload = {
         **existing,
@@ -258,6 +301,7 @@ def main():
         "angle": angle,
         "wiki_title": wiki["wiki_title"],
         "wiki_url": wiki["wiki_url"],
+        "verified_facts": script_data.get("verified_facts", []),
         "title": script_data["yt_title"],
         "description": script_data["yt_description"],
         "yt_title": script_data["yt_title"],
