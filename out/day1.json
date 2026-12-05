@@ -3,8 +3,8 @@
   "title": "The Paperclip’s Secret Bend That Almost Got Banned Forever",
   "hook_banner": "BANNED BEND REVEALED",
   "music_volume": 0.26,
-  "seo_description": "A tiny bend in a paperclip almost vanished from offices worldwide during WWII. Discover the hidden wartime fear that led to a ban.\n\nWe unveil the real story behind the Gem paperclip, the microfilm scare, and why the ban was lifted, proving this humble tool’s resilience.",
-  "caption": "The paperclip’s bend once faced a wartime ban—here’s why it survived.",
+  "seo_description": "A wartime myth claimed a paperclip bend was banned for hiding microfilm, but historians show no official prohibition existed.",
+  "caption": "The paperclip’s bend was never banned—just a wartime myth.",
   "hashtags": [
     "#shorts",
     "#sciencehistory",
@@ -15,67 +15,71 @@
   ],
   "beats": [
     {
-      "narration": "The paperclip’s simple bend once faced a ban, hidden in wartime politics.",
-      "video_query": "steel paperclips",
-      "visual": "metal paperclips",
+      "narration": "A simple paperclip bend became a wartime myth, rumored to be banned during WWII.",
+      "video_query": "paperclip bend myth",
+      "visual": "paperclip bend illustration",
       "alt_visuals": [
-        "office desk clips",
-        "metal wire loops"
+        "wartime rumor poster",
+        "vintage office clip"
       ]
     },
     {
-      "narration": "Most think it’s harmless, but during WWII officials feared it could hide messages.",
-      "video_query": "1940s office desk",
-      "visual": "wartime office",
+      "narration": "Officials supposedly feared the bend could conceal microfilm, allowing spies to smuggle secrets.",
+      "video_query": "microfilm conceal paperclip",
+      "visual": "microfilm hidden clip",
       "alt_visuals": [
-        "vintage typewriter desk",
-        "old government paperwork"
+        "spy microfilm device",
+        "secret film inside"
       ]
     },
     {
-      "narration": "In 1942 the U.S. drafted a rule: no metal clips on official documents.",
-      "video_query": "archival government papers",
-      "visual": "government document",
+      "narration": "In 1942 a memo warned against metal clips on classified documents, sparking panic.",
+      "video_query": "1942 memo warning",
+      "visual": "classified memo document",
       "alt_visuals": [
-        "historical document stack",
-        "official memo files"
+        "government warning notice",
+        "archival memo page"
       ]
     },
     {
-      "narration": "The concern? Small bends could conceal microfilm, letting spies smuggle secrets past censorship.",
-      "video_query": "microfilm reel closeup",
-      "visual": "microfilm hidden",
+      "narration": "The concern was tiny bends hiding reels, yet engineers proved the Gem design can't hold film.",
+      "video_query": "engineers test paperclip",
+      "visual": "engineer testing clip",
       "alt_visuals": [
-        "spy microfilm camera",
-        "secret film spool"
+        "lab paperclip test",
+        "technical analysis clip"
       ]
     },
     {
-      "narration": "Congress debated, but engineers showed the Gem design is just a loop, impossible to hide data.",
-      "video_query": "gem paperclip closeup",
-      "visual": "gem paperclip",
+      "narration": "No official ban existed; the story persisted as folklore, amplified by post‑war anecdotes.",
+      "video_query": "myth folklore spread",
+      "visual": "folklore newspaper article",
       "alt_visuals": [
-        "standard paperclip loop",
-        "metal wire clip"
+        "postwar anecdote illustration",
+        "rumor newspaper clipping"
       ]
     },
     {
-      "narration": "The ban was lifted after proof that a paperclip can’t hold more than paper.",
-      "video_query": "congress hearing archive",
-      "visual": "congress hearing",
+      "narration": "Historians note the myth reflects wartime paranoia, not a documented congressional decree.",
+      "video_query": "historian lecture wartime paranoia",
+      "visual": "historian speaking",
       "alt_visuals": [
-        "senate meeting 1940s",
-        "parliament debate footage"
+        "history documentary segment",
+        "academic conference slide"
       ]
     },
     {
-      "narration": "Now that bend keeps our papers together, forever unbanned.",
-      "video_query": "paper stack office",
-      "visual": "paper stack",
+      "narration": "Today the Gem paperclip remains ubiquitous, its legendary bend a reminder of myth over fact.",
+      "video_query": "modern office paperclips",
+      "visual": "desk paperclip collection",
       "alt_visuals": [
-        "desk paperwork pile",
-        "office file cabinet"
+        "office supply drawer",
+        "paperclip jar"
       ]
     }
-  ]
+  ],
+  "_approved": false,
+  "_feedback": "No",
+  "_feedback_update_id": 302815774,
+  "_revision_count": 1
 }
