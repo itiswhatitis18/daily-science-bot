@@ -28,7 +28,10 @@ DEFAULT_MUSIC_VOLUME = float(os.environ.get("MUSIC_VOLUME", "0.26"))
 HEADERS = {"User-Agent": "DailyScienceBot/1.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
 BAD_TITLES = (
     "nasa direct", "press conference", "briefing", "slate", "vab",
-    "interview", "wikipedia", "screenshot", "logo", "icon", "flag", "map", "chart", "floppy"
+    "interview", "wikipedia", "screenshot", "logo", "icon", "flag", "map",
+    "chart", "floppy", "covid", "coronavirus", "pandemic", "vaccine",
+    "facemask", "face mask", "c-span", "senator", "congressman",
+    "hospital", "patient", "surgery", "meme", "infographic", "diagram"
 )
 STOPWORDS = {
     "the", "and", "for", "with", "from", "into", "that", "this", "were",
@@ -201,20 +204,18 @@ def get_background_music(tmp: Path, total_dur: float) -> Path:
 
 
 def _title_is_relevant(title: str, query: str, narration: str, topic: str) -> bool:
-    """Fast local + Groq/Gemini relevance check so unrelated clips (kilt bands, train riders) are rejected."""
     global _QA_CALLS
     low_title = title.lower()
     if any(b in low_title for b in BAD_TITLES):
         return False
 
-    q_tokens = {w for w in re.findall(r"[a-z0-9]+", f"{query} {topic}".lower()) if w not in STOPWORDS and len(w) > 2}
-    t_tokens = set(re.findall(r"[a-z0-9]+", low_title))
-    if q_tokens & t_tokens:
+    # Require full multi-word query phrase match locally; otherwise verify with Groq
+    clean_q = re.sub(r"\s+", " ", query.lower().strip())
+    if len(clean_q.split()) >= 2 and clean_q in low_title:
         return True
 
-    # If title shares zero tokens with query/topic, ask Groq (fast, high quota) if it fits
     groq_key = os.environ.get("GROQ_API_KEY")
-    if groq_key and _QA_CALLS < 12:
+    if groq_key and _QA_CALLS < 16:
         try:
             _QA_CALLS += 1
             r = requests.post(
@@ -226,7 +227,8 @@ def _title_is_relevant(title: str, query: str, narration: str, topic: str) -> bo
                         "role": "user",
                         "content": (
                             f"Topic: '{topic}'\nNarration: '{narration}'\nMedia filename/title: '{title}'\n"
-                            "Is this media directly relevant to the topic/narration (not random dancing, sports, or unrelated people)? "
+                            "Does this media directly depict the physical object, historical era, or scientific concept described "
+                            "(no unrelated people, politicians, hospitals, masks, or text diagrams)? "
                             'Reply ONLY JSON: {"ok": true or false}'
                         )
                     }],
