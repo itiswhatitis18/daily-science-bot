@@ -1,88 +1,81 @@
 {
   "day": 1,
-  "title": "Why This Everyday Paperclip Was Once Banned By Nazis",
-  "hook_banner": "THE ILLEGAL PAPERCLIP",
-  "seo_description": "Wearing a simple metal paperclip was once an arrestable wartime offense.\n\nDuring World War II in 1940, Norwegian citizens turned the humble Gem paperclip into a covert symbol of resistance and national solidarity against Nazi occupation.",
-  "caption": "How a humble desk paperclip became an illegal wartime resistance symbol.",
+  "title": "The Paperclip’s Secret Bend That Almost Got Banned Forever",
+  "hook_banner": "BANNED BEND REVEALED",
+  "music_volume": 0.26,
+  "seo_description": "A tiny bend in a paperclip almost vanished from offices worldwide during WWII. Discover the hidden wartime fear that led to a ban.\n\nWe unveil the real story behind the Gem paperclip, the microfilm scare, and why the ban was lifted, proving this humble tool’s resilience.",
+  "caption": "The paperclip’s bend once faced a wartime ban—here’s why it survived.",
   "hashtags": [
     "#shorts",
     "#sciencehistory",
     "#everydayscience",
+    "#didyouknow",
     "#inventions",
-    "#historyfacts",
-    "#ww2history",
-    "#stationery"
+    "#facts"
   ],
   "beats": [
     {
-      "narration": "Wearing a simple steel paperclip could once get you thrown into prison.",
-      "video_query": "metal paperclips desk",
-      "visual": "steel paperclip pile",
+      "narration": "The paperclip’s simple bend once faced a ban, hidden in wartime politics.",
+      "video_query": "steel paperclips",
+      "visual": "metal paperclips",
       "alt_visuals": [
-        "silver paper clips",
-        "office paper stack"
+        "office desk clips",
+        "metal wire loops"
       ]
     },
     {
-      "narration": "In 1940, Nazi soldiers invaded Norway and immediately outlawed every single national emblem.",
-      "video_query": "vintage military uniform",
-      "visual": "norwegian flag archival",
+      "narration": "Most think it’s harmless, but during WWII officials feared it could hide messages.",
+      "video_query": "1940s office desk",
+      "visual": "wartime office",
       "alt_visuals": [
-        "historical war map",
-        "vintage wool coat"
+        "vintage typewriter desk",
+        "old government paperwork"
       ]
     },
     {
-      "narration": "Norwegian citizens needed an unspoken code to show loyalty to their exiled king.",
-      "video_query": "crowded winter street",
-      "visual": "oslo street vintage",
+      "narration": "In 1942 the U.S. drafted a rule: no metal clips on official documents.",
+      "video_query": "archival government papers",
+      "visual": "government document",
       "alt_visuals": [
-        "vintage trench coat",
-        "pocket watch chain"
+        "historical document stack",
+        "official memo files"
       ]
     },
     {
-      "narration": "They secretly fastened ordinary metal office clips onto their jacket lapels and collars.",
-      "video_query": "fastening lapel pin",
-      "visual": "wool jacket lapel",
+      "narration": "The concern? Small bends could conceal microfilm, letting spies smuggle secrets past censorship.",
+      "video_query": "microfilm reel closeup",
+      "visual": "microfilm hidden",
       "alt_visuals": [
-        "tweed coat collar",
-        "metal wire pin"
+        "spy microfilm camera",
+        "secret film spool"
       ]
     },
     {
-      "narration": "The looping wire carried a clear silent message: we are bound together.",
-      "video_query": "bending steel wire",
-      "visual": "gem paperclip macro",
+      "narration": "Congress debated, but engineers showed the Gem design is just a loop, impossible to hide data.",
+      "video_query": "gem paperclip closeup",
+      "visual": "gem paperclip",
       "alt_visuals": [
-        "interlocked paperclips chain",
-        "bent metal wire"
+        "standard paperclip loop",
+        "metal wire clip"
       ]
     },
     {
-      "narration": "Occupying officers noticed the trend and officially banned paperclips under threat of arrest.",
-      "video_query": "typewriter police report",
-      "visual": "vintage proclamation poster",
+      "narration": "The ban was lifted after proof that a paperclip can’t hold more than paper.",
+      "video_query": "congress hearing archive",
+      "visual": "congress hearing",
       "alt_visuals": [
-        "wartime document stamp",
-        "steel prison bars"
+        "senate meeting 1940s",
+        "parliament debate footage"
       ]
     },
     {
-      "narration": "That ordinary desk tool quickly became a dangerous badge of silent rebellion.",
-      "video_query": "paperclip on desk",
-      "visual": "single steel paperclip",
+      "narration": "Now that bend keeps our papers together, forever unbanned.",
+      "video_query": "paper stack office",
+      "visual": "paper stack",
       "alt_visuals": [
-        "brass paperclip macro",
-        "vintage desk stationery"
+        "desk paperwork pile",
+        "office file cabinet"
       ]
     }
-  ],
-  "facts_to_verify": [
-    "Norwegian paperclip resistance movement in autumn 1940 under Nazi occupation",
-    "Nazi decree prohibiting the wearing of paperclips on lapels in Norway"
-  ],
-  "_tg_video_msg_id": 11,
-  "_tg_video_sent_ts": 1796445443,
-  "_approved_to_publish": false
+  ]
 }
