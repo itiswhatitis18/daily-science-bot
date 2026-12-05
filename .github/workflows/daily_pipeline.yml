@@ -2,8 +2,8 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'               # 09:00 IST: prepare next unpublished day (starts at Day 1) & send video to Telegram
-    - cron: '30 6,9,13 * * *'          # 12:00, 15:00 & 19:00 IST: check for 'ok'/'yes' & publish to YT + IG + FB
+    - cron: '30 3 * * *'               # 09:00 IST: prepare next unpublished day (starts at Day 1) & send to Telegram
+    - cron: '*/30 * * * *'             # Every 30 min: check Telegram for 'ok' (publish) or edit instructions (research & regenerate)
   workflow_dispatch:
     inputs:
       stage:
@@ -13,6 +13,7 @@ on:
         type: choice
         options:
           - prepare
+          - check
           - publish
       day:
         description: 'Day number (leave blank to auto-pick Day 1 / next unpublished day)'
@@ -49,10 +50,10 @@ jobs:
           MANUAL_STAGE: ${{ github.event.inputs.stage }}
           CRON_SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$CRON_SCHEDULE" != "30 3 * * *" ]; then
-            STAGE="publish"
-          elif [ "$MANUAL_STAGE" = "publish" ]; then
-            STAGE="publish"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$CRON_SCHEDULE" = "*/30 * * * *" ]; then
+            STAGE="check"
+          elif [ -n "$MANUAL_STAGE" ]; then
+            STAGE="$MANUAL_STAGE"
           else
             STAGE="prepare"
           fi
@@ -92,24 +93,16 @@ jobs:
         run: |
           mkdir -p out
           [ -f plan.json ] || python make_plan.py
-          NEED_SCRIPT=$(python -c "
-          import json, os
-          p = 'out/day${{ steps.meta.outputs.day }}.json'
-          if not os.path.exists(p):
-              print('1')
-          else:
-              d = json.load(open(p, encoding='utf-8'))
-              print('0' if d.get('seo_description') and d.get('hook_banner') else '1')
-          ")
-          if [ "$NEED_SCRIPT" = "1" ]; then
-            python make_script.py --day ${{ steps.meta.outputs.day }}
-          fi
+          python make_script.py --day ${{ steps.meta.outputs.day }}
           python make_video.py --day ${{ steps.meta.outputs.day }}
           python tg_bridge.py send_video_for_approval ${{ steps.meta.outputs.day }}
 
-      - name: Stage 2 - Check 'ok'/'yes' reply & publish to YouTube, Instagram & Facebook
-        if: steps.meta.outputs.stage == 'publish'
+      - name: Stage 2 - Check Telegram reply (Publish on 'ok', or Research & Regenerate on edits)
+        if: steps.meta.outputs.stage == 'check' || steps.meta.outputs.stage == 'publish'
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -121,8 +114,20 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python tg_bridge.py check_publish_approval ${{ steps.meta.outputs.day }}
-          python publish_all.py --day ${{ steps.meta.outputs.day }}
+          if [ "${{ steps.meta.outputs.stage }}" = "publish" ]; then
+            ACTION="ACTION=publish"
+          else
+            ACTION=$(python tg_bridge.py check_telegram ${{ steps.meta.outputs.day }})
+          fi
+          echo "Telegram check result: $ACTION"
+
+          if [ "$ACTION" = "ACTION=publish" ]; then
+            python publish_all.py --day ${{ steps.meta.outputs.day }}
+          elif [ "$ACTION" = "ACTION=modify" ]; then
+            python make_script.py --day ${{ steps.meta.outputs.day }} --revise
+            python make_video.py --day ${{ steps.meta.outputs.day }}
+            python tg_bridge.py send_video_for_approval ${{ steps.meta.outputs.day }}
+          fi
 
       - name: Commit ledger & JSON state (excludes .mp4)
         run: |
