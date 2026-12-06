@@ -7,5 +7,3 @@ file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/pause.wav
 file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/voice_3.wav'
 file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/pause.wav'
 file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/voice_4.wav'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/pause.wav'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/voice_5.wav'

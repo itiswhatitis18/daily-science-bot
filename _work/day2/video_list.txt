@@ -3,4 +3,3 @@ file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/seg_1.mp4
 file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/seg_2.mp4'
 file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/seg_3.mp4'
 file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/seg_4.mp4'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day2/seg_5.mp4'
