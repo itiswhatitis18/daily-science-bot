@@ -5,48 +5,78 @@
   "wiki_title": "Post-it note",
   "wiki_url": "https://en.wikipedia.org/wiki/Post-it_note",
   "verified_facts": [
-    "In 1968, Spencer Silver at 3M accidentally created a low-tack, reusable adhesive while trying to make a super-strong one.",
-    "In 1974, Arthur Fry used the adhesive to anchor his bookmark in a hymn book.",
-    "The original canary yellow color was chosen by chance from scrap paper next door.",
-    "3M test marketed the product as Press 'n Peel."
+    "In 1968, Spencer Silver at 3M attempted to develop a super-strong adhesive but accidentally created a low-tack, reusable pressure-sensitive adhesive.",
+    "Silver promoted his solution without a problem for five years before colleague Arthur Fry used it in 1974 to anchor a bookmark in his hymn book.",
+    "Fry used 3M's permitted bootlegging policy to develop the idea, and the canary yellow color was chosen by chance from scrap paper next door.",
+    "After disappointing results with Press 'n Peel in 1977, 3M launched the Boise Blitz marketing campaign in 1978, giving free samples to offices in Boise, Idaho.",
+    "Post-it Notes were officially launched across the United States in 1980 and patented by Fry in 1993."
   ],
-  "title": "The Accidental Invention of Post-it Notes",
-  "description": "Discover how a failed super-strong adhesive led to the creation of iconic Post-it notes by 3M employees.\n\n#shorts #history #invention",
-  "yt_title": "The Accidental Invention of Post-it Notes",
-  "yt_description": "Discover how a failed super-strong adhesive led to the creation of iconic Post-it notes by 3M employees.\n\n#shorts #history #invention",
-  "ig_caption": "What happens when an invention completely fails? It becomes a billion-dollar office staple! Send this to a friend who loves stationery. #postit #stationery #historyfacts #innovation",
-  "fb_caption": "A failed experiment turned into one of the most useful office supplies in history. What is your favorite way to use sticky notes? #PostIt #History #Inventions",
+  "title": "The Accidental Glue That Created Post-it Notes",
+  "description": "Discover how a failed super-strong adhesive experiment at 3M accidentally led to the creation of iconic yellow Post-it Notes. Learn about the five-year struggle to find a purpose for this low-tack glue and the brilliant bookmark idea that changed everything. What is your favorite way to use sticky notes in your daily life?\n\n#shorts #science #history #facts #didyouknow #invention #office #3M #innovation #learning #education #curiosity",
+  "yt_title": "The Accidental Glue That Created Post-it Notes",
+  "yt_description": "Discover how a failed super-strong adhesive experiment at 3M accidentally led to the creation of iconic yellow Post-it Notes. Learn about the five-year struggle to find a purpose for this low-tack glue and the brilliant bookmark idea that changed everything. What is your favorite way to use sticky notes in your daily life?\n\n#shorts #science #history #facts #didyouknow #invention #office #3M #innovation #learning #education #curiosity",
+  "ig_caption": "What happens when a scientist tries to build a super-strong glue, but creates something that barely sticks instead? You get one of the greatest office inventions in history! For five years, Spencer Silver's low-tack adhesive was a solution without a problem, until a colleague named Arthur Fry used it to hold his hymnal bookmark in place. Save this post and share it with a friend who loves fascinating history facts!\n\n#historyfacts #sciencehistory #inventors #innovation #officelife #curiousfacts #learningeveryday #historygeek #businesshistory #creativemind #knowledgeispower #smartideas #mindblown #historicalfacts #educational",
+  "fb_caption": "A failed experiment with a super-strong glue led to the accidental creation of the iconic Post-it Note by 3M scientists Spencer Silver and Arthur Fry. After a slow start in test markets, a massive free-sample campaign in Boise, Idaho turned these repositionable notes into a global phenomenon. How many sticky notes do you use on a typical work day?\n\n#PostItNotes #InventionHistory #ScienceFacts #Innovation #OfficeSupplies #History #DidYouKnow #Learning #BusinessSuccess #Curiosity",
   "beats": [
     {
-      "narration": "This office staple was a total accident.",
+      "narration": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
       "use_wiki_photo": true,
-      "stock_query": "yellow sticky note"
+      "stock_query": "science laboratory desk"
     },
     {
-      "narration": "In 1968, 3M scientist Spencer Silver tried making a super-strong glue.",
+      "narration": "Instead, he accidentally invented a low-tack, reusable glue that could stick, peel off, and leave zero residue.",
       "use_wiki_photo": false,
-      "stock_query": "scientist laboratory desk"
+      "stock_query": "sticky note peeling"
     },
     {
-      "narration": "Instead, he made a weak, reusable adhesive—a solution without a problem.",
+      "narration": "For five long years, Silver promoted his unusual creation as a solution without a problem, but nobody wanted it.",
       "use_wiki_photo": false,
-      "stock_query": "sticky note peel"
+      "stock_query": "frustrated office worker"
     },
     {
-      "narration": "By 1974, Arthur Fry used it for a bookmark, sparking the idea.",
+      "narration": "Then, in nineteen seventy four, colleague Arthur Fry attended one of Silver's seminars and had a sudden flash of inspiration.",
+      "use_wiki_photo": true,
+      "stock_query": "hymn book reading"
+    },
+    {
+      "narration": "Fry wanted a reliable way to anchor paper bookmarks in his hymn book without tearing the delicate pages.",
       "use_wiki_photo": false,
-      "stock_query": "open book hymn"
+      "stock_query": "bookmark in book"
     },
     {
-      "narration": "Their iconic yellow color? Just scrap paper from the lab next door.",
+      "narration": "Using the company's permitted bootlegging policy, Fry developed prototypes, choosing canary yellow simply because scrap paper was available nearby.",
       "use_wiki_photo": false,
       "stock_query": "yellow scrap paper"
     },
     {
-      "narration": "And that is how this office staple was a total accident.",
+      "narration": "After a slow start during early test marketing, a massive nineteen seventy eight campaign in Boise, Idaho proved over ninety percent of users loved them.",
+      "use_wiki_photo": false,
+      "stock_query": "office building exterior"
+    },
+    {
+      "narration": "Post-its officially launched across America in nineteen eighty, transforming an accidental mistake into an absolute workplace staple.",
       "use_wiki_photo": true,
-      "stock_query": "yellow sticky note"
+      "stock_query": "yellow sticky notes"
     }
   ],
-  "_fact_checked": true
+  "_fact_checked": true,
+  "_feedback": "Voice is not proper, it gets muted some places , increase the content size and script",
+  "_revised": true,
+  "yt_tags": [
+    "Post-it notes",
+    "3M history",
+    "Spencer Silver",
+    "Arthur Fry",
+    "accidental inventions",
+    "science history",
+    "office supplies",
+    "Boise Blitz",
+    "reusable adhesive",
+    "innovation history",
+    "did you know",
+    "how it was made",
+    "business history",
+    "invention stories",
+    "facts"
+  ]
 }
