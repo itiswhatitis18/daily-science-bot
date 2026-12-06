@@ -18,8 +18,8 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 WORK_DIR.mkdir(parents=True, exist_ok=True)
 MUSIC_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/2.2 (https://github.com/itiswhatitis18/daily-science-bot)"}
-DEFAULT_MUSIC_VOLUME = 0.24
+HEADERS = {"User-Agent": "DailyScienceBot/3.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+DEFAULT_MUSIC_VOLUME = 0.16  # Subtle music bed so voice never gets drowned out
 
 BAD_IMAGE_TERMS = (
     ".svg", ".gif", "icon", "logo", "flag", "map", "chart", "diagram",
@@ -43,77 +43,77 @@ def get_duration(media_path: Path) -> float:
     return float(res.stdout.strip())
 
 
-async def _synth_edge_tts(text: str, out_mp3: Path, voice: str = "en-US-AndrewNeural"):
+async def _synth_edge_tts_single(text: str, out_mp3: Path, voice: str = "en-US-AndrewNeural"):
     import edge_tts
-    comm = edge_tts.Communicate(text, voice=voice, rate="+4%")
+    comm = edge_tts.Communicate(text, voice=voice, rate="+0%", pitch="+0Hz")
     await comm.save(str(out_mp3))
 
 
-def synthesize_voice(beats: list[dict], work_dir: Path) -> tuple[Path, list[dict]]:
-    """Synthesize each beat cleanly and concatenate with tiny natural pauses so caption timing is exact."""
-    beat_clips = []
-    timed_beats = []
-    cursor = 0.0
-    pause_sec = 0.14
-
-    silence_wav = work_dir / "pause.wav"
-    run_cmd([
-        "ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-        "-t", str(pause_sec), str(silence_wav)
-    ])
-
-    for i, beat in enumerate(beats):
-        text = re.sub(r"\s+", " ", beat.get("narration", "")).strip()
-        if not text:
-            continue
-        raw_mp3 = work_dir / f"voice_{i}.mp3"
-        norm_wav = work_dir / f"voice_{i}.wav"
-
+def _try_edge_full(full_text: str, out_mp3: Path) -> bool:
+    for voice in ("en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural"):
         try:
-            asyncio.run(_synth_edge_tts(text, raw_mp3))
-            if not raw_mp3.exists() or raw_mp3.stat().st_size < 1000:
-                raise RuntimeError("Empty edge-tts output")
+            asyncio.run(_synth_edge_tts_single(full_text, out_mp3, voice=voice))
+            if out_mp3.exists() and out_mp3.stat().st_size > 3000:
+                print(f"[TTS] Synthesized unified narration with {voice}")
+                return True
         except Exception as e:
-            print(f"[TTS] Falling back to gTTS for beat {i}: {e}")
-            from gtts import gTTS
-            gTTS(text=text, lang="en").save(str(raw_mp3))
+            print(f"[TTS] {voice} unavailable ({e}), trying next...")
+    return False
 
-        run_cmd([
-            "ffmpeg", "-y", "-i", str(raw_mp3),
-            "-ar", "44100", "-ac", "2", "-af", "silenceremove=1:0:-50dB",
-            str(norm_wav)
-        ])
-        dur = get_duration(norm_wav)
-        if dur < 0.4:
-            raise RuntimeError(f"Beat {i} voiceover too short ({dur:.2f}s)")
 
-        beat_clips.append(norm_wav)
-        timed_beats.append({
-            **beat,
-            "start": cursor,
-            "end": cursor + dur + (pause_sec if i < len(beats) - 1 else 0.0),
-            "duration": dur + (pause_sec if i < len(beats) - 1 else 0.0),
-        })
-        cursor += dur
-        if i < len(beats) - 1:
-            beat_clips.append(silence_wav)
-            cursor += pause_sec
+def synthesize_voice(beats: list[dict], work_dir: Path) -> tuple[Path, list[dict]]:
+    """Synthesize continuous, unclipped narration in a single consistent voice."""
+    cleaned_beats = []
+    for b in beats:
+        t = re.sub(r"\s+", " ", b.get("narration", "")).strip()
+        if t:
+            if t[-1] not in ".!?":
+                t += "."
+            cleaned_beats.append({**b, "narration": t})
+    if not cleaned_beats:
+        raise RuntimeError("No narration text found in beats.")
 
-    concat_list = work_dir / "voice_list.txt"
-    with open(concat_list, "w", encoding="utf-8") as f:
-        for p in beat_clips:
-            f.write(f"file '{p.as_posix()}'\n")
+    full_text = "  ".join(b["narration"] for b in cleaned_beats)
+    full_mp3 = work_dir / "full_voice_raw.mp3"
 
+    if not _try_edge_full(full_text, full_mp3):
+        from gtts import gTTS
+        gTTS(text=full_text, lang="en", tld="com", slow=False).save(str(full_mp3))
+        print("[TTS] Synthesized unified narration with gTTS")
+
+    # Convert cleanly with gentle dynamic compression (NO silenceremove so soft syllables never mute)
     full_voice = work_dir / "full_voice.wav"
     run_cmd([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-        "-i", str(concat_list), "-c:a", "pcm_s16le", str(full_voice)
+        "ffmpeg", "-y", "-i", str(full_mp3),
+        "-af", "acompressor=threshold=-20dB:ratio=3:attack=10:release=120,apad=pad_dur=0.35",
+        "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le",
+        str(full_voice)
     ])
+    total_dur = get_duration(full_voice)
+    if total_dur < 2.0:
+        raise RuntimeError(f"Synthesized voice too short ({total_dur:.2f}s).")
+
+    # Align beat timings proportionally by character length (captures punctuation pauses accurately)
+    weights = [max(4, len(b["narration"])) for b in cleaned_beats]
+    total_w = sum(weights)
+    cursor = 0.0
+    timed_beats = []
+    for i, (b, w) in enumerate(zip(cleaned_beats, weights)):
+        dur = (total_dur * w) / total_w
+        if i == len(cleaned_beats) - 1:
+            dur = max(0.5, total_dur - cursor)
+        timed_beats.append({
+            **b,
+            "start": cursor,
+            "end": cursor + dur,
+            "duration": dur,
+        })
+        cursor += dur
+
     return full_voice, timed_beats
 
 
 def get_background_music(work_dir: Path) -> Path:
-    """Use local repo music/*.mp3 if available; otherwise fetch a verified CC0 instrumental track."""
     local_tracks = sorted(
         list(MUSIC_DIR.glob("*.mp3")) + list(MUSIC_DIR.glob("*.wav")) + list(MUSIC_DIR.glob("*.m4a"))
     )
@@ -138,24 +138,22 @@ def get_background_music(work_dir: Path) -> Path:
                 raw_ogg.write_bytes(r.content)
                 run_cmd([
                     "ffmpeg", "-y", "-ss", "3", "-i", str(raw_ogg),
-                    "-t", "90", "-ar", "44100", "-ac", "2", str(cached)
+                    "-t", "120", "-ar", "44100", "-ac", "2", str(cached)
                 ])
                 if cached.exists() and cached.stat().st_size > 30_000:
-                    print("[Music] Downloaded fallback CC0 instrumental track")
                     return cached
         except Exception as e:
             print(f"[Music] Fallback download warning: {e}")
 
     run_cmd([
         "ffmpeg", "-y", "-f", "lavfi",
-        "-i", "anoisesrc=color=pink:amplitude=0.015:d=60",
-        "-af", "lowpass=f=320", "-ar", "44100", "-ac", "2", str(cached)
+        "-i", "anoisesrc=color=pink:amplitude=0.012:d=90",
+        "-af", "lowpass=f=300", "-ar", "44100", "-ac", "2", str(cached)
     ])
     return cached
 
 
 def fetch_wiki_page_images(wiki_title: str, work_dir: Path) -> list[Path]:
-    """Fetch high-resolution photos directly from the matched Wikipedia page's own media list."""
     saved = []
     if not wiki_title:
         return saved
@@ -223,7 +221,6 @@ def fetch_wiki_page_images(wiki_title: str, work_dir: Path) -> list[Path]:
 
 
 def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) -> bool:
-    """Fetch vertical HD stock video from Pixabay first, then Coverr as fallback."""
     pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if pixabay_key:
         try:
@@ -234,7 +231,7 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
                     "key": pixabay_key,
                     "q": query,
                     "orientation": "vertical",
-                    "per_page": 10,
+                    "per_page": 12,
                     "safesearch": "true",
                 },
                 timeout=15,
@@ -289,7 +286,6 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
 
 
 def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float, zoom_in: bool = True):
-    """Render static Wikipedia photo into 1080x1920 30fps vertical clip with blurred backdrop + Ken Burns motion."""
     frames = max(30, int(math.ceil(duration * 30)))
     zoom_expr = (
         "min(zoom+0.0012,1.14)" if zoom_in else "if(eq(on,1),1.14,max(zoom-0.0012,1.0))"
@@ -309,7 +305,6 @@ def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float
 
 
 def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float):
-    """Trim/loop stock video clip to exact beat duration at 1080x1920 30fps."""
     vf = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
         "crop=1080:1920,fps=30,format=yuv420p"
@@ -323,7 +318,6 @@ def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float):
 
 
 def build_ass_subtitles(timed_beats: list[dict], ass_path: Path):
-    """Create high-contrast word-grouped ASS captions in the safe center-lower Shorts zone."""
     header = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -368,7 +362,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def qa_verify_final_video(video_path: Path, expected_dur: float):
-    """Automated QA gate: fail build if video is missing, truncated, or silent."""
     if not video_path.exists() or video_path.stat().st_size < 150_000:
         raise RuntimeError("QA Failed: Final MP4 missing or suspiciously small.")
 
@@ -404,7 +397,7 @@ def main():
         shutil.rmtree(day_work)
     day_work.mkdir(parents=True, exist_ok=True)
 
-    print(f"[Video] Day {args.day}: Synthesizing uninterrupted voiceover...")
+    print(f"[Video] Day {args.day}: Synthesizing voiceover...")
     full_voice, timed_beats = synthesize_voice(beats, day_work)
     total_dur = get_duration(full_voice)
 
