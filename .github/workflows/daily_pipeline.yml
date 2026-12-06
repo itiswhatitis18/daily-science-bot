@@ -7,17 +7,18 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode (preview asks TG approval; autopilot publishes directly; revise applies edits)'
+        description: 'Run mode'
         required: true
-        default: 'preview'
+        default: 'poll_tg'
         type: choice
         options:
+          - poll_tg
           - preview
-          - autopilot
           - revise
           - publish
+          - autopilot
       day:
-        description: 'Day number (leave blank to auto-pick next unpublished day)'
+        description: 'Day number (leave blank to auto-pick)'
         required: false
 
 permissions:
@@ -39,37 +40,44 @@ jobs:
           MANUAL_DAY: ${{ github.event.inputs.day }}
           MANUAL_MODE: ${{ github.event.inputs.mode }}
           EVENT_NAME: ${{ github.event_name }}
-          CRON_EXPR: ${{ github.schedule }}
         run: |
           python3 - << 'EOF' >> $GITHUB_OUTPUT
-          import glob, json, os, re
+          import datetime, glob, json, os, re
 
           event_name = (os.getenv("EVENT_NAME") or "").strip()
-          cron_expr = (os.getenv("CRON_EXPR") or "").strip()
           manual_mode = (os.getenv("MANUAL_MODE") or "").strip()
 
-          if event_name == "workflow_dispatch":
-              mode = manual_mode or "preview"
-          elif event_name == "schedule" and cron_expr == "*/15 * * * *":
-              mode = "poll_tg"
-          else:
-              mode = "preview"
+          # Find unpublished vs published days
+          days = {}
+          for p in glob.glob("out/day*.json"):
+              m = re.search(r"day(\d+)\.json$", p)
+              if m:
+                  d = int(m.group(1))
+                  try:
+                      data = json.load(open(p, encoding="utf-8"))
+                  except Exception:
+                      data = {}
+                  days[d] = bool(data.get("_published"))
 
-          if os.getenv("MANUAL_DAY"):
-              day = int(os.getenv("MANUAL_DAY").strip())
+          unpublished = sorted(d for d, pub in days.items() if not pub)
+          day = int(os.getenv("MANUAL_DAY").strip()) if os.getenv("MANUAL_DAY") else (
+              unpublished[0] if unpublished else ((max(days) + 1) if days else 1)
+          )
+
+          if event_name == "workflow_dispatch":
+              mode = manual_mode or "poll_tg"
           else:
-              days = {}
-              for p in glob.glob("out/day*.json"):
-                  m = re.search(r"day(\d+)\.json$", p)
-                  if m:
-                      d = int(m.group(1))
-                      try:
-                          data = json.load(open(p, encoding="utf-8"))
-                      except Exception:
-                          data = {}
-                      days[d] = bool(data.get("_published"))
-              unpublished = sorted(d for d, pub in days.items() if not pub)
-              day = unpublished[0] if unpublished else ((max(days) + 1) if days else 1)
+              # Only generate a brand-new preview during 03:20-04:10 UTC (08:50-09:40 IST)
+              # AND only if there isn't already a pending preview waiting for Telegram approval!
+              now_utc = datetime.datetime.now(datetime.timezone.utc)
+              mins = now_utc.hour * 60 + now_utc.minute
+              in_morning_window = (200 <= mins <= 250)
+              has_pending_preview = os.path.exists(f"out/day{day}.json") and not days.get(day, False)
+
+              if in_morning_window and not has_pending_preview:
+                  mode = "preview"
+              else:
+                  mode = "poll_tg"
 
           print(f"day={day}")
           print(f"mode={mode}")
