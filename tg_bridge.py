@@ -1,106 +1,201 @@
-"""Telegram approval & interactive modification bridge for Daily Science Bot."""
-import os
-import sys
+import argparse
 import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
 import requests
-from common import OUT
 
-TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
-API = f"https://api.telegram.org/bot{TOKEN}"
+ROOT = Path(__file__).resolve().parent
+OUT_DIR = ROOT / "out"
+STATE_PATH = OUT_DIR / "tg_state.json"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+APPROVE_WORDS = {"ok", "okay", "k", "approve", "approved", "yes", "y", "publish", "post", "go"}
 
 
-def _send_text(text: str):
-    if not TOKEN or not CHAT_ID:
-        return
-    requests.post(f"{API}/sendMessage", json={"chat_id": CHAT_ID, "text": text}, timeout=20)
+def _tg_base() -> str:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("Missing TELEGRAM_BOT_TOKEN.")
+    return f"https://api.telegram.org/bot{token}"
+
+
+def _chat_id() -> str:
+    cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not cid:
+        raise RuntimeError("Missing TELEGRAM_CHAT_ID.")
+    return cid
+
+
+def send_message(text: str):
+    try:
+        requests.post(
+            f"{_tg_base()}/sendMessage",
+            data={"chat_id": _chat_id(), "text": text, "disable_web_page_preview": "true"},
+            timeout=20,
+        )
+    except Exception as e:
+        print(f"[TG] sendMessage warning: {e}")
 
 
 def send_video_for_approval(day: int):
-    mp4 = OUT / f"day{day}.mp4"
-    meta_file = OUT / f"day{day}.json"
-    if not mp4.exists():
-        raise SystemExit(f"Missing {mp4}")
+    meta_path = OUT_DIR / f"day{day}.json"
+    video_path = OUT_DIR / f"day{day}.mp4"
+    if not meta_path.exists() or not video_path.exists():
+        raise FileNotFoundError(f"Missing {meta_path} or {video_path}")
 
-    data = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.exists() else {}
-    title = data.get("title", f"Day {day}")
-    rev = int(data.get("_revision_count", 0))
-    rev_tag = f" (Rev #{rev})" if rev > 0 else ""
+    data = json.load(open(meta_path, encoding="utf-8"))
+    title = data.get("yt_title") or data.get("title") or f"Day {day}"
+    topic = data.get("topic", "")
+    narration = " ".join(b.get("narration", "").strip() for b in data.get("beats", []) if b.get("narration"))
 
     caption = (
-        f"Day {day}{rev_tag}: {title}\n\n"
-        "• Reply 'ok' or 'yes' to publish to YouTube, Instagram & Facebook.\n"
-        "• Or reply with ANY edits you want (e.g., fix voice/music, change clips, verify facts) — "
-        "I will research your changes and regenerate the video."
-    )
+        f"🎬 *Day {day} Preview* — {title}\n"
+        f"Topic: {topic}\n\n"
+        f"{narration[:700]}\n\n"
+        f"Reply *ok* to publish now, or reply with *edit instructions* to revise."
+    )[:1020]
 
-    with open(mp4, "rb") as f:
-        r = requests.post(
-            f"{API}/sendVideo",
-            data={"chat_id": CHAT_ID, "caption": caption[:1024]},
-            files={"video": (mp4.name, f, "video/mp4")},
-            timeout=120,
+    with open(video_path, "rb") as vf:
+        res = requests.post(
+            f"{_tg_base()}/sendVideo",
+            data={"chat_id": _chat_id(), "caption": caption, "parse_mode": "Markdown"},
+            files={"video": (video_path.name, vf, "video/mp4")},
+            timeout=180,
         )
-    r.raise_for_status()
-
-    seo = data.get("seo_description", "")
-    tags = " ".join(data.get("hashtags", []))
-    if seo or tags:
-        _send_text(f"SEO Metadata for Day {day}:\n\nTitle: {title}\n\n{seo}\n\n{tags}")
-    print(f"Sent Day {day}{rev_tag} video + SEO metadata to Telegram.")
+    if not res.ok:
+        print(f"[TG] sendVideo failed ({res.status_code}): {res.text[:300]} — falling back to text.")
+        send_message(caption.replace("*", ""))
 
 
-def check_telegram(day: int):
-    meta_file = OUT / f"day{day}.json"
-    if not meta_file.exists():
-        print("ACTION=wait")
+def _load_state() -> dict:
+    if STATE_PATH.exists():
+        try:
+            return json.load(open(STATE_PATH, encoding="utf-8"))
+        except Exception:
+            pass
+    return {"last_update_id": 0, "pending_day": None}
+
+
+def _save_state(state: dict):
+    STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+def _find_pending_day(state: dict) -> int | None:
+    if state.get("pending_day"):
+        p = OUT_DIR / f"day{state['pending_day']}.json"
+        if p.exists():
+            d = json.load(open(p, encoding="utf-8"))
+            if not d.get("_published"):
+                return int(state["pending_day"])
+
+    candidates = []
+    for p in sorted(OUT_DIR.glob("day*.json")):
+        try:
+            d = json.load(open(p, encoding="utf-8"))
+            if "day" in d and not d.get("_published"):
+                candidates.append(int(d["day"]))
+        except Exception:
+            continue
+    return max(candidates) if candidates else None
+
+
+def poll_updates():
+    """Poll Telegram for approval ('ok') or revision feedback on the latest unpublished preview."""
+    state = _load_state()
+    offset = int(state.get("last_update_id", 0)) + 1
+    expected_chat = str(_chat_id())
+
+    try:
+        r = requests.get(
+            f"{_tg_base()}/getUpdates",
+            params={"offset": offset, "timeout": 5, "allowed_updates": json.dumps(["message"])},
+            timeout=20,
+        )
+        r.raise_for_status()
+        updates = r.json().get("result", [])
+    except Exception as e:
+        print(f"[TG] getUpdates error: {e}")
         return
 
-    data = json.loads(meta_file.read_text(encoding="utf-8"))
-    if data.get("_published"):
-        print("ACTION=done")
+    if not updates:
+        print("[TG] No new Telegram replies.")
         return
 
-    last_handled_id = int(data.get("_feedback_update_id", 0))
-    r = requests.get(f"{API}/getUpdates", params={"offset": last_handled_id + 1, "limit": 50}, timeout=20)
-    r.raise_for_status()
+    latest_cmd = None
+    for upd in updates:
+        uid = upd.get("update_id", 0)
+        if uid >= offset:
+            state["last_update_id"] = uid
 
-    latest_msg = None
-    max_uid = last_handled_id
-    for upd in r.json().get("result", []):
-        uid = int(upd.get("update_id", 0))
-        if uid > max_uid:
-            max_uid = uid
-        msg = upd.get("message") or upd.get("edited_message") or {}
-        if str(msg.get("chat", {}).get("id", "")) == CHAT_ID and msg.get("text"):
-            latest_msg = (uid, msg["text"].strip())
+        msg = upd.get("message") or {}
+        chat = msg.get("chat") or {}
+        if str(chat.get("id", "")) != expected_chat:
+            continue
+        text = (msg.get("text") or "").strip()
+        if text:
+            latest_cmd = text
 
-    if not latest_msg:
-        print("ACTION=wait")
+    _save_state(state)
+
+    if not latest_cmd:
+        print("[TG] No text commands found in new updates.")
         return
 
-    uid, text = latest_msg
-    low = text.lower().strip(" .!?,")
+    day = _find_pending_day(state)
+    if day is None:
+        print(f"[TG] Received '{latest_cmd}', but no unpublished day is waiting for approval.")
+        return
 
-    if low in ("ok", "yes", "approve", "approved", "publish", "go", "good"):
-        data["_approved"] = True
-        data["_feedback_update_id"] = uid
-        meta_file.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-        _send_text(f"Approved! Publishing Day {day} to YouTube, Instagram & Facebook now...")
-        print("ACTION=publish")
+    meta_path = OUT_DIR / f"day{day}.json"
+    data = json.load(open(meta_path, encoding="utf-8"))
+
+    if latest_cmd.lower() in APPROVE_WORDS:
+        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Publishing...")
+        send_message(f"🚀 Approved Day {day}! Publishing to YouTube, Instagram, and Facebook now...")
+        subprocess.run([sys.executable, "publish_all.py", "--day", str(day)], check=True)
+        state["pending_day"] = None
+        _save_state(state)
     else:
-        data["_approved"] = False
-        data["_feedback"] = text
-        data["_feedback_update_id"] = uid
-        meta_file.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-        _send_text(f"Got your modification request for Day {day}:\n\"{text}\"\n\nResearching facts, updating script & regenerating video now...")
-        print("ACTION=modify")
+        print(f"[TG] Revision requested for Day {day}: {latest_cmd}")
+        data["_feedback"] = latest_cmd
+        data["_revised"] = True
+        meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating script & video now...")
+        subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
+        subprocess.run([sys.executable, "make_video.py", "--day", str(day)], check=True)
+        send_video_for_approval(day)
+        state["pending_day"] = day
+        _save_state(state)
+
+
+def set_pending_day(day: int):
+    state = _load_state()
+    state["pending_day"] = day
+    _save_state(state)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["send_video_for_approval", "poll_updates", "set_pending"])
+    parser.add_argument("day", type=int, nargs="?")
+    args = parser.parse_args()
+
+    if args.action == "send_video_for_approval":
+        if args.day is None:
+            raise ValueError("Day argument required for send_video_for_approval")
+        set_pending_day(args.day)
+        send_video_for_approval(args.day)
+    elif args.action == "set_pending":
+        if args.day is None:
+            raise ValueError("Day argument required for set_pending")
+        set_pending_day(args.day)
+    elif args.action == "poll_updates":
+        poll_updates()
 
 
 if __name__ == "__main__":
-    cmd = sys.argv[1]
-    day_num = int(sys.argv[2])
-    if cmd == "send_video_for_approval":
-        send_video_for_approval(day_num)
-    elif cmd == "check_telegram":
-        check_telegram(day_num)
+    main()
