@@ -6,45 +6,45 @@
   "wiki_url": "https://en.wikipedia.org/wiki/Post-it_note",
   "verified_facts": [
     "In 1968, Spencer Silver at 3M attempted to develop a super-strong adhesive but accidentally created a low-tack, reusable adhesive.",
-    "In 1974, Arthur Fry used the adhesive to anchor his bookmark in his hymn book.",
+    "In 1974, Arthur Fry used the adhesive to anchor a bookmark in his hymn book.",
     "The original notes' canary yellow color was chosen by chance from scrap paper next door."
   ],
   "title": "The Accidental Invention of Post-it Notes",
-  "description": "Discover how a failed super-strong adhesive became the iconic Post-it note. Watch to see how a simple bookmark idea changed offices forever.\n\n#shorts #history #science",
+  "description": "Discover how a failed glue experiment created the iconic Post-it note.\n\n#shorts #history #invention",
   "yt_title": "The Accidental Invention of Post-it Notes",
-  "yt_description": "Discover how a failed super-strong adhesive became the iconic Post-it note. Watch to see how a simple bookmark idea changed offices forever.\n\n#shorts #history #science",
-  "ig_caption": "What happens when an experiment goes completely wrong? You get a billion-dollar office staple! Send this to a friend who lives by sticky notes.\n\n#postitnotes #innovation #historyfacts #randomfacts",
-  "fb_caption": "An accidental invention in 1968 created one of the most famous office supplies in history. How many sticky notes are on your desk right now?\n\n#PostIt #History #Inventions",
+  "yt_description": "Discover how a failed glue experiment created the iconic Post-it note.\n\n#shorts #history #invention",
+  "ig_caption": "What's your favorite office supply? Share this with a stationery lover!\n\n#PostIt #Stationery #HistoryFacts #Innovation",
+  "fb_caption": "A failed glue experiment led to one of the world's most useful office supplies. How do you use your Post-it notes?\n\n#PostIt #History #Invention",
   "beats": [
     {
-      "narration": "What happens when you try to invent a super-strong glue and fail?",
+      "narration": "This office staple was actually a total accident.",
       "use_wiki_photo": false,
-      "stock_query": "messy office desk"
+      "stock_query": "yellow sticky notes"
     },
     {
-      "narration": "In 1968, 3M scientist Spencer Silver accidentally made a weak, reusable adhesive.",
+      "narration": "In 1968, 3M scientist Spencer Silver tried making a super-strong glue.",
       "use_wiki_photo": false,
-      "stock_query": "scientist in lab"
+      "stock_query": "scientist in laboratory"
     },
     {
-      "narration": "For five years, it was a solution without a problem.",
+      "narration": "Instead, he accidentally created a reusable, low-tack adhesive.",
       "use_wiki_photo": false,
-      "stock_query": "blank sticky notes"
+      "stock_query": "sticky note peeling"
     },
     {
-      "narration": "Then in 1974, Arthur Fry used it to anchor his bookmark.",
+      "narration": "By 1974, colleague Arthur Fry used it to anchor his hymn book bookmark.",
       "use_wiki_photo": false,
-      "stock_query": "open book hymn"
+      "stock_query": "vintage book pages"
     },
     {
-      "narration": "Their iconic yellow color was just chosen by chance from scrap paper!",
+      "narration": "Even their canary yellow color was chosen completely by chance.",
       "use_wiki_photo": false,
-      "stock_query": "yellow paper stack"
+      "stock_query": "yellow scrap paper"
     },
     {
-      "narration": "And that is how a mistake became a staple, starting with what happens when...",
+      "narration": "That's why this office staple was actually a total accident.",
       "use_wiki_photo": false,
-      "stock_query": "sticky note wall"
+      "stock_query": "office desk setup"
     }
   ],
   "_fact_checked": true
