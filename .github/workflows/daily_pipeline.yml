@@ -2,17 +2,18 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'               # Once daily at 09:00 IST: research -> fact-check -> render -> QA -> publish
+    - cron: '30 3 * * *'               # 09:00 IST daily: generate script + render video + send TG preview
+    - cron: '*/15 * * * *'             # Every 15m: check TG reply ('ok' to publish, or edit text to revise)
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode (autopilot publishes immediately; preview sends to Telegram without publishing)'
+        description: 'Run mode (preview asks TG approval; autopilot publishes directly; revise applies edits)'
         required: true
-        default: 'autopilot'
+        default: 'preview'
         type: choice
         options:
-          - autopilot
           - preview
+          - autopilot
           - revise
           - publish
       day:
@@ -37,11 +38,23 @@ jobs:
         env:
           MANUAL_DAY: ${{ github.event.inputs.day }}
           MANUAL_MODE: ${{ github.event.inputs.mode }}
+          EVENT_NAME: ${{ github.event_name }}
+          CRON_EXPR: ${{ github.schedule }}
         run: |
           python3 - << 'EOF' >> $GITHUB_OUTPUT
           import glob, json, os, re
 
-          mode = (os.getenv("MANUAL_MODE") or "autopilot").strip()
+          event_name = (os.getenv("EVENT_NAME") or "").strip()
+          cron_expr = (os.getenv("CRON_EXPR") or "").strip()
+          manual_mode = (os.getenv("MANUAL_MODE") or "").strip()
+
+          if event_name == "workflow_dispatch":
+              mode = manual_mode or "preview"
+          elif event_name == "schedule" and cron_expr == "*/15 * * * *":
+              mode = "poll_tg"
+          else:
+              mode = "preview"
+
           if os.getenv("MANUAL_DAY"):
               day = int(os.getenv("MANUAL_DAY").strip())
           else:
@@ -95,14 +108,16 @@ jobs:
           mkdir -p out
           [ -f plan.json ] || python make_plan.py
 
-          if [ "$MODE" = "autopilot" ]; then
-            python make_script.py --day "$DAY"
-            python make_video.py --day "$DAY"
-            python publish_all.py --day "$DAY"
+          if [ "$MODE" = "poll_tg" ]; then
+            python tg_bridge.py poll_updates
           elif [ "$MODE" = "preview" ]; then
             python make_script.py --day "$DAY"
             python make_video.py --day "$DAY"
             python tg_bridge.py send_video_for_approval "$DAY"
+          elif [ "$MODE" = "autopilot" ]; then
+            python make_script.py --day "$DAY"
+            python make_video.py --day "$DAY"
+            python publish_all.py --day "$DAY"
           elif [ "$MODE" = "revise" ]; then
             python make_script.py --day "$DAY" --revise
             python make_video.py --day "$DAY"
