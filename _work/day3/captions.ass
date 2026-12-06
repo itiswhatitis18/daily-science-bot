@@ -1,0 +1,38 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.64,Default,,0,0,0,,WHAT HAPPENS {\c&H0019E6FF&}WHEN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:00.64,0:00:01.29,Default,,0,0,0,,YOU FAIL {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.29,0:00:01.93,Default,,0,0,0,,MAKE A {\c&H0019E6FF&}SUPER-STRONG{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.93,0:00:02.57,Default,,0,0,0,,{\c&H0019E6FF&}GLUE?{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.57,0:00:03.93,Default,,0,0,0,,IN 1968, {\c&H0019E6FF&}3M{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.93,0:00:05.29,Default,,0,0,0,,SCIENTIST SPENCER {\c&H0019E6FF&}SILVER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.29,0:00:06.65,Default,,0,0,0,,ACCIDENTALLY MADE {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.65,0:00:08.01,Default,,0,0,0,,REUSABLE, LOW-TACK {\c&H0019E6FF&}ADHESIVE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.01,0:00:09.37,Default,,0,0,0,,{\c&H0019E6FF&}INSTEAD.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.37,0:00:10.10,Default,,0,0,0,,FOR FIVE {\c&H0019E6FF&}YEARS,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.10,0:00:10.84,Default,,0,0,0,,IT WAS {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.84,0:00:11.57,Default,,0,0,0,,SOLUTION WITHOUT {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.57,0:00:12.30,Default,,0,0,0,,{\c&H0019E6FF&}PROBLEM.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.30,0:00:13.20,Default,,0,0,0,,THEN IN {\c&H0019E6FF&}1974,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.20,0:00:14.10,Default,,0,0,0,,ARTHUR FRY {\c&H0019E6FF&}USED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.10,0:00:15.00,Default,,0,0,0,,IT TO {\c&H0019E6FF&}ANCHOR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.00,0:00:15.90,Default,,0,0,0,,HIS HYMN {\c&H0019E6FF&}BOOK{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.90,0:00:16.80,Default,,0,0,0,,{\c&H0019E6FF&}BOOKMARK.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.80,0:00:17.80,Default,,0,0,0,,THE FAMOUS {\c&H0019E6FF&}CANARY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.80,0:00:18.80,Default,,0,0,0,,YELLOW COLOR {\c&H0019E6FF&}WAS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.80,0:00:19.80,Default,,0,0,0,,CHOSEN COMPLETELY {\c&H0019E6FF&}BY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.80,0:00:20.80,Default,,0,0,0,,CHANCE FROM {\c&H0019E6FF&}SCRAP{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.80,0:00:21.80,Default,,0,0,0,,PAPER NEXT {\c&H0019E6FF&}DOOR.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.80,0:00:22.52,Default,,0,0,0,,PROVING THAT {\c&H0019E6FF&}WHAT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.52,0:00:23.24,Default,,0,0,0,,HAPPENS WHEN {\c&H0019E6FF&}YOU{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.24,0:00:23.96,Default,,0,0,0,,{\c&H0019E6FF&}FAIL...{\c&H00FFFFFF&}

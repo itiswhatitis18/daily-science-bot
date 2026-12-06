@@ -1,0 +1,51 @@
+{
+  "day": 3,
+  "topic": "Post‑it Notes",
+  "angle": "The accidental glue that turned a mistake into a staple",
+  "wiki_title": "Post-it note",
+  "wiki_url": "https://en.wikipedia.org/wiki/Post-it_note",
+  "verified_facts": [
+    "In 1968, Spencer Silver at 3M attempted to develop a super-strong adhesive but accidentally created a low-tack, reusable adhesive.",
+    "In 1974, Arthur Fry used the adhesive to anchor his bookmark in his hymn book.",
+    "The original notes' canary yellow color was chosen by chance from scrap paper next door."
+  ],
+  "title": "The Accidental Invention of Post-it Notes",
+  "description": "Discover how a failed super-glue experiment in 1968 led to the iconic sticky note we use today.\n\n#shorts #history #science",
+  "yt_title": "The Accidental Invention of Post-it Notes",
+  "yt_description": "Discover how a failed super-glue experiment in 1968 led to the iconic sticky note we use today.\n\n#shorts #history #science",
+  "ig_caption": "What's the best accidental invention you've ever heard of? Send this to a coworker who uses sticky notes every single day!\n\n#PostIt #Innovation #OfficeSupplies #HistoryFacts",
+  "fb_caption": "An accidental mistake in 1968 created one of the most useful office supplies in history. Have you ever used a Post-it note today?",
+  "beats": [
+    {
+      "narration": "What happens when you fail to make a super-strong glue?",
+      "use_wiki_photo": false,
+      "stock_query": "messy office desk"
+    },
+    {
+      "narration": "In 1968, 3M scientist Spencer Silver accidentally made a reusable, low-tack adhesive instead.",
+      "use_wiki_photo": true,
+      "stock_query": "vintage laboratory flask"
+    },
+    {
+      "narration": "For five years, it was a solution without a problem.",
+      "use_wiki_photo": false,
+      "stock_query": "person thinking confused"
+    },
+    {
+      "narration": "Then in 1974, Arthur Fry used it to anchor his hymn book bookmark.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage book pages"
+    },
+    {
+      "narration": "The famous canary yellow color was chosen completely by chance from scrap paper next door.",
+      "use_wiki_photo": false,
+      "stock_query": "yellow paper stack"
+    },
+    {
+      "narration": "Proving that what happens when you fail...",
+      "use_wiki_photo": false,
+      "stock_query": "sticky notes wall"
+    }
+  ],
+  "_fact_checked": true
+}
