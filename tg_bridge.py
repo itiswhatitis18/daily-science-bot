@@ -3,7 +3,6 @@ import json
 import os
 import subprocess
 import sys
-import time
 from pathlib import Path
 import requests
 
@@ -103,7 +102,6 @@ def _find_pending_day(state: dict) -> int | None:
 
 
 def poll_updates():
-    """Poll Telegram for approval ('ok') or revision feedback on the latest unpublished preview."""
     state = _load_state()
     offset = int(state.get("last_update_id", 0)) + 1
     expected_chat = str(_chat_id())
@@ -152,9 +150,14 @@ def poll_updates():
     meta_path = OUT_DIR / f"day{day}.json"
     data = json.load(open(meta_path, encoding="utf-8"))
 
-    if latest_cmd.lower() in APPROVE_WORDS:
-        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Publishing...")
-        send_message(f"🚀 Approved Day {day}! Publishing to YouTube, Instagram, and Facebook now...")
+    # Strip punctuation so "Ok." or "ok!" matches cleanly
+    clean_word = latest_cmd.lower().strip(".,!? ")
+    if clean_word in APPROVE_WORDS:
+        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Rendering & publishing...")
+        send_message(f"🚀 Approved Day {day}! Rendering final video & publishing to YouTube, Instagram, and Facebook...")
+        video_path = OUT_DIR / f"day{day}.mp4"
+        if not video_path.exists():
+            subprocess.run([sys.executable, "make_video.py", "--day", str(day)], check=True)
         subprocess.run([sys.executable, "publish_all.py", "--day", str(day)], check=True)
         state["pending_day"] = None
         _save_state(state)
@@ -164,7 +167,7 @@ def poll_updates():
         data["_revised"] = True
         meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating script & video now...")
+        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating longer script & clean voiceover now...")
         subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
         subprocess.run([sys.executable, "make_video.py", "--day", str(day)], check=True)
         send_video_for_approval(day)
