@@ -4,29 +4,34 @@
   "summary": "A melted chocolate bar in an engineer’s pocket sparked the idea that microwaves could cook food, leading to the first commercial microwave oven, the Radarange, in 1947.",
   "beats": [
     {
-      "narration": "A melted chocolate bar accidentally launched a kitchen revolution!",
+      "narration": "Ever wonder how your microwave was born?",
       "use_wiki_photo": false,
-      "stock_query": "melted chocolate bar"
+      "stock_query": "modern kitchen microwave"
     },
     {
-      "narration": "In 1947, American engineer Percy Spencer built the first commercial microwave oven.",
+      "narration": "In 1947, engineer Percy Spencer used British radar technology to create the Radarange.",
       "use_wiki_photo": true,
       "stock_query": "vintage radar equipment"
     },
     {
-      "narration": "He based his invention on British radar technology from World War II.",
-      "use_wiki_photo": true,
-      "stock_query": "world war ii radar"
+      "narration": "It works by emitting electromagnetic radiation.",
+      "use_wiki_photo": false,
+      "stock_query": "glowing energy waves"
     },
     {
-      "narration": "It used a cavity magnetron to generate electromagnetic waves that heat water molecules.",
+      "narration": "This forces polar molecules in your food to rotate rapidly.",
       "use_wiki_photo": false,
-      "stock_query": "glowing microwave interior"
+      "stock_query": "spinning water molecules"
     },
     {
-      "narration": "That accidental melt gave us the modern kitchen staple, starting right from a...",
+      "narration": "This dielectric heating creates thermal energy instantly.",
       "use_wiki_photo": false,
-      "stock_query": "sweet chocolate bar"
+      "stock_query": "steaming hot food"
+    },
+    {
+      "narration": "That’s how a melted snack sparked a kitchen revolution.",
+      "use_wiki_photo": false,
+      "stock_query": "melting chocolate bar"
     }
   ],
   "facts": [
@@ -53,15 +58,16 @@
   "wiki_title": "Microwave oven",
   "wiki_url": "https://en.wikipedia.org/wiki/Microwave_oven",
   "verified_facts": [
-    "American electrical engineer Percy Spencer is credited with developing and patenting the world's first commercial microwave oven, the Raytheon Radarange, sold in 1947.",
-    "He based it on British radar technology developed before and during World War II, utilizing the cavity magnetron.",
-    "Microwave ovens rapidly heat foods that easily burn in conventional pans, such as chocolate."
+    "Percy Spencer developed the first commercial microwave oven, the Radarange, in 1947.",
+    "The invention was based on British radar technology.",
+    "Microwaves heat food by inducing polar molecules to rotate and produce thermal energy.",
+    "The process is known as dielectric heating."
   ],
-  "description": "Discover how a simple melted chocolate bar and World War II radar tech created the first microwave oven in 1947.\n\n#shorts #history #science",
+  "description": "Did you know the microwave was born from radar technology? See how a simple accident changed kitchens forever.\n\n#microwave #science #shorts",
   "yt_title": "How a Melted Chocolate Bar Invented the Microwave",
-  "yt_description": "Discover how a simple melted chocolate bar and World War II radar tech created the first microwave oven in 1947.\n\n#shorts #history #science",
-  "ig_caption": "Did you know the microwave was invented thanks to a melted chocolate bar? Send this to a friend who loves kitchen history! #foodscience #microwave #inventors #historyfacts",
-  "fb_caption": "A melted chocolate bar and WWII radar technology changed kitchens forever when the first microwave was sold in 1947. What is your favorite thing to heat up in yours? #sciencehistory #kitchengadgets #foodtech",
+  "yt_description": "Did you know the microwave was born from radar technology? See how a simple accident changed kitchens forever.\n\n#microwave #science #shorts",
+  "ig_caption": "Ever wonder how your microwave actually works? It all started with a melted snack! Send this to a friend who loves kitchen hacks. #kitchenscience #foodtech #historyfacts #innovation",
+  "fb_caption": "The microwave oven was actually inspired by radar technology and a happy accident. Can you imagine your kitchen without one? Let us know in the comments! #kitchenappliances #sciencehistory #innovation",
   "_fact_checked": true,
   "_published": true,
   "published_results": {
