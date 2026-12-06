@@ -1,35 +1,32 @@
 {
-  "title": "The Melted Chocolate That Invented the Microwave",
+  "title": "How a Melted Chocolate Bar Invented the Microwave",
   "hook": "A melted chocolate bar sparked the microwave",
   "summary": "A melted chocolate bar in an engineer’s pocket sparked the idea that microwaves could cook food, leading to the first commercial microwave oven, the Radarange, in 1947.",
   "beats": [
     {
-      "narration": "A melted chocolate bar sparked the microwave",
-      "visual": "melted chocolate bar closeup"
+      "narration": "A melted chocolate bar accidentally launched a kitchen revolution!",
+      "use_wiki_photo": false,
+      "stock_query": "melted chocolate bar"
     },
     {
-      "narration": "We treat microwaves like magic, but they began by accident in a wartime radar lab that was building equipment for aircraft",
-      "visual": "1940s radar lab stock footage"
+      "narration": "In 1947, American engineer Percy Spencer built the first commercial microwave oven.",
+      "use_wiki_photo": true,
+      "stock_query": "vintage radar equipment"
     },
     {
-      "narration": "In 1945, Raytheon engineer Percy Spencer was testing a radar magnetron when the candy bar in his pocket melted",
-      "visual": "engineer holding candy bar pocket old lab"
+      "narration": "He based his invention on British radar technology from World War II.",
+      "use_wiki_photo": true,
+      "stock_query": "world war ii radar"
     },
     {
-      "narration": "A magnetron sends out invisible microwaves that make water molecules vibrate, like tiny lightning bolts inside food",
-      "visual": "microwave radiation animation"
+      "narration": "It used a cavity magnetron to generate electromagnetic waves that heat water molecules.",
+      "use_wiki_photo": false,
+      "stock_query": "glowing microwave interior"
     },
     {
-      "narration": "Spencer placed popcorn kernels near the magnetron; they popped instantly, proving heat could be generated without fire",
-      "visual": "popcorn kernels popping near magnetron"
-    },
-    {
-      "narration": "That demo led to the Radarange in 1947, the first kitchen microwave that heats food in seconds",
-      "visual": "1950s Radarange kitchen"
-    },
-    {
-      "narration": "What other everyday gadget began with a sweet surprise? Follow for more hidden origins",
-      "visual": "question mark overlay on kitchen appliances"
+      "narration": "That accidental melt gave us the modern kitchen staple, starting right from a...",
+      "use_wiki_photo": false,
+      "stock_query": "sweet chocolate bar"
     }
   ],
   "facts": [
@@ -49,5 +46,25 @@
     "curiosity"
   ],
   "_tg_msg_id": 3,
-  "_tg_sent_ts": 1796374061
+  "_tg_sent_ts": 1796374061,
+  "day": 2,
+  "topic": "Microwave Oven",
+  "angle": "How a melted chocolate bar sparked kitchen heat",
+  "wiki_title": "Microwave oven",
+  "wiki_url": "https://en.wikipedia.org/wiki/Microwave_oven",
+  "verified_facts": [
+    "American electrical engineer Percy Spencer is credited with developing and patenting the world's first commercial microwave oven, the Raytheon Radarange, sold in 1947.",
+    "He based it on British radar technology developed before and during World War II, utilizing the cavity magnetron.",
+    "Microwave ovens rapidly heat foods that easily burn in conventional pans, such as chocolate."
+  ],
+  "description": "Discover how a simple melted chocolate bar and World War II radar tech created the first microwave oven in 1947.\n\n#shorts #history #science",
+  "yt_title": "How a Melted Chocolate Bar Invented the Microwave",
+  "yt_description": "Discover how a simple melted chocolate bar and World War II radar tech created the first microwave oven in 1947.\n\n#shorts #history #science",
+  "ig_caption": "Did you know the microwave was invented thanks to a melted chocolate bar? Send this to a friend who loves kitchen history! #foodscience #microwave #inventors #historyfacts",
+  "fb_caption": "A melted chocolate bar and WWII radar technology changed kitchens forever when the first microwave was sold in 1947. What is your favorite thing to heat up in yours? #sciencehistory #kitchengadgets #foodtech",
+  "_fact_checked": true,
+  "_published": true,
+  "published_results": {
+    "youtube": "https://youtube.com/shorts/6AKSm6A12fc"
+  }
 }

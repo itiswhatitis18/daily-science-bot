@@ -1,0 +1,33 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.14,Default,,0,0,0,,A MELTED {\c&H0019E6FF&}CHOCOLATE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.14,0:00:02.29,Default,,0,0,0,,BAR ACCIDENTALLY {\c&H0019E6FF&}LAUNCHED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.29,0:00:03.43,Default,,0,0,0,,A KITCHEN {\c&H0019E6FF&}REVOLUTION!{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.43,0:00:04.85,Default,,0,0,0,,IN 1947, {\c&H0019E6FF&}AMERICAN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.85,0:00:06.27,Default,,0,0,0,,ENGINEER PERCY {\c&H0019E6FF&}SPENCER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.27,0:00:07.69,Default,,0,0,0,,BUILT THE {\c&H0019E6FF&}FIRST{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.69,0:00:09.10,Default,,0,0,0,,COMMERCIAL MICROWAVE {\c&H0019E6FF&}OVEN.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.10,0:00:10.11,Default,,0,0,0,,HE BASED {\c&H0019E6FF&}HIS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.11,0:00:11.12,Default,,0,0,0,,INVENTION ON {\c&H0019E6FF&}BRITISH{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.12,0:00:12.12,Default,,0,0,0,,RADAR TECHNOLOGY {\c&H0019E6FF&}FROM{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.12,0:00:13.13,Default,,0,0,0,,WORLD WAR {\c&H0019E6FF&}II.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.13,0:00:14.12,Default,,0,0,0,,IT USED {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.12,0:00:15.12,Default,,0,0,0,,CAVITY MAGNETRON {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.12,0:00:16.11,Default,,0,0,0,,GENERATE ELECTROMAGNETIC {\c&H0019E6FF&}WAVES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.11,0:00:17.11,Default,,0,0,0,,THAT HEAT {\c&H0019E6FF&}WATER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.11,0:00:18.10,Default,,0,0,0,,{\c&H0019E6FF&}MOLECULES.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.10,0:00:18.99,Default,,0,0,0,,THAT ACCIDENTAL {\c&H0019E6FF&}MELT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.99,0:00:19.87,Default,,0,0,0,,GAVE US {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.87,0:00:20.76,Default,,0,0,0,,MODERN KITCHEN {\c&H0019E6FF&}STAPLE,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.76,0:00:21.64,Default,,0,0,0,,STARTING RIGHT {\c&H0019E6FF&}FROM{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.64,0:00:22.53,Default,,0,0,0,,{\c&H0019E6FF&}A...{\c&H00FFFFFF&}
