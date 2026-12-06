@@ -9,11 +9,10 @@ ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/2.3 (https://github.com/itiswhatitis18/daily-science-bot)"}
+HEADERS = {"User-Agent": "DailyScienceBot/3.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
 
 
 def _discover_gemini_models(client) -> list[str]:
-    """Query available Gemini flash models dynamically if hardcoded names return 404."""
     discovered = []
     try:
         for m in client.models.list():
@@ -27,7 +26,6 @@ def _discover_gemini_models(client) -> list[str]:
 
 
 def _discover_groq_models(groq_key: str) -> list[str]:
-    """Query active Groq chat models dynamically if a hardcoded model ID returns 404."""
     try:
         r = requests.get(
             "https://api.groq.com/openai/v1/models",
@@ -48,8 +46,7 @@ def _discover_groq_models(groq_key: str) -> list[str]:
     return []
 
 
-def call_llm_json(prompt: str, temperature: float = 0.2) -> dict:
-    """Try Gemini 3.5 Flash-Lite first, then auto-discovered Gemini & Groq models with 429 retry."""
+def call_llm_json(prompt: str, temperature: float = 0.25) -> dict:
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     errors = []
@@ -61,7 +58,6 @@ def call_llm_json(prompt: str, temperature: float = 0.2) -> dict:
         client = genai.Client(api_key=gemini_key)
         candidates = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
         tried = set()
-
         idx = 0
         while idx < len(candidates):
             model_name = candidates[idx]
@@ -147,7 +143,6 @@ def call_llm_json(prompt: str, temperature: float = 0.2) -> dict:
 
 
 def fetch_wikipedia_context(query: str, extra_query: str = "") -> dict:
-    """Fetch concise Wikipedia plain-text extract + canonical page title."""
     combined = []
     primary_title = query
     primary_url = ""
@@ -185,7 +180,7 @@ def fetch_wikipedia_context(query: str, extra_query: str = "") -> dict:
             for page in er.get("query", {}).get("pages", {}).values():
                 extract = (page.get("extract") or "").strip()
                 if extract:
-                    limit = 2600 if idx == 0 else 1000
+                    limit = 3400 if idx == 0 else 1200
                     combined.append(f"=== {title} ===\n{extract[:limit]}")
                     if idx == 0:
                         primary_title = title
@@ -236,9 +231,9 @@ def generate_grounded_script(topic: str, angle: str, wiki: dict, feedback: str =
     if not source_text:
         raise RuntimeError(f"No Wikipedia source text found for '{topic}'.")
 
-    feedback_block = f"\nUSER EDIT REQUEST (obey while staying 100% faithful to Wikipedia):\n{feedback}\n" if feedback else ""
+    feedback_block = f"\nUSER EDIT REQUEST (obey carefully while staying 100% faithful to Wikipedia):\n{feedback}\n" if feedback else ""
 
-    prompt = f"""Write a short-form science/history video script for YouTube Shorts, Instagram Reels, and Facebook Reels.
+    prompt = f"""Write an engaging, detailed short-form science/history narration script for YouTube Shorts, Instagram Reels, and Facebook Reels.
 
 SUBJECT: {topic}
 ANGLE: {angle}
@@ -247,19 +242,22 @@ VERIFIED WIKIPEDIA SOURCE (YOUR ONLY ALLOWED SOURCE OF FACTS):
 {source_text}
 
 RULES:
-1. ZERO FABRICATION: Every date, name, country, and mechanism MUST come directly from the Wikipedia text above. First list the exact facts you are using in "verified_facts" before writing the beats.
-2. PACING: Write 5 to 6 punchy beats totaling 55 to 68 words (~22–26 seconds spoken). Beat 1 = 3-second curiosity hook; final beat = crisp payoff looping into Beat 1.
-3. VISUALS: For each beat set "use_wiki_photo": true if an image from the Wikipedia article fits best, or false for vertical stock B-roll, and provide "stock_query": a 2–3 word physical visual phrase (e.g., "metal paperclip desk", "vintage typewriter").
-4. PLATFORM METADATA:
-   - "yt_title": <= 58 chars with topic keyword.
-   - "yt_description": 2 crisp sentences + blank line + EXACTLY 3 hashtags (including #shorts).
-   - "ig_caption": Conversational hook + DM-share prompt + 4 niche hashtags (NO #shorts).
-   - "fb_caption": 2-sentence hook + discussion question + 3 hashtags (NO #shorts).
+1. ZERO FABRICATION: Every date, name, company, country, and scientific mechanism MUST come directly from the Wikipedia text above. First list the exact facts you are using in "verified_facts".
+2. FULL STORYTELLING LENGTH (42–52 SECONDS): Write 7 to 8 rich, conversational beats totaling **105 to 130 words**. Explain the backstory, the exact turning point, and the real science behind how it works—never rush or cut the story short.
+3. ENGAGING SPOKEN FLOW: Use natural storytelling rhythm with clear commas and periods so text-to-speech reads smoothly with expressive pauses. Start Beat 1 with an irresistible hook and end the final beat with a memorable takeaway.
+4. VISUALS: For each beat set "use_wiki_photo": true if an image from the Wikipedia article fits best, or false for vertical stock B-roll, and provide "stock_query": a 2–3 word physical visual phrase (e.g., "yellow sticky notes", "science laboratory desk").
+5. HIGH-REACH METADATA & TAGS:
+   - "yt_title": <= 62 chars, curiosity-driven with main keyword.
+   - "yt_tags": list of 15 high-volume search keywords/phrases (no # symbols).
+   - "yt_description": 3 engaging sentences summarizing the story + a question for comments + blank line + 12 high-reach hashtags including #shorts #science #history #facts #didyouknow.
+   - "ig_caption": Engaging hook + story teaser + save/share CTA + blank line + 15 high-reach niche & viral hashtags (NO #shorts).
+   - "fb_caption": Engaging 3-sentence story hook + discussion question + blank line + 10 high-reach hashtags (NO #shorts).
 
 Return ONLY JSON:
 {{
-  "verified_facts": ["fact 1 from source", "fact 2 from source"],
+  "verified_facts": ["fact 1", "fact 2", "fact 3"],
   "yt_title": "...",
+  "yt_tags": ["tag1", "tag2"],
   "yt_description": "...",
   "ig_caption": "...",
   "fb_caption": "...",
@@ -268,7 +266,7 @@ Return ONLY JSON:
   ]
 }}"""
 
-    return call_llm_json(prompt, temperature=0.2)
+    return call_llm_json(prompt, temperature=0.25)
 
 
 def main():
@@ -286,7 +284,7 @@ def main():
             existing = {}
 
     topic_info = get_topic_for_day(args.day)
-    topic = existing.get("topic") or topic_info.get("topic", "Paperclip")
+    topic = existing.get("topic") or topic_info.get("topic", "Post-it Notes")
     angle = existing.get("angle") or topic_info.get("angle", "")
     feedback = existing.get("_feedback", "") if args.revise else ""
 
@@ -305,6 +303,7 @@ def main():
         "title": script_data["yt_title"],
         "description": script_data["yt_description"],
         "yt_title": script_data["yt_title"],
+        "yt_tags": script_data.get("yt_tags", []),
         "yt_description": script_data["yt_description"],
         "ig_caption": script_data["ig_caption"],
         "fb_caption": script_data["fb_caption"],
@@ -317,7 +316,8 @@ def main():
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(out_payload, f, indent=2, ensure_ascii=False)
 
-    print(f"[Script] Saved verified script -> {meta_path} ({len(script_data['beats'])} beats)")
+    total_words = sum(len(b.get("narration", "").split()) for b in script_data["beats"])
+    print(f"[Script] Saved verified script -> {meta_path} ({len(script_data['beats'])} beats, {total_words} words)")
 
 
 if __name__ == "__main__":
