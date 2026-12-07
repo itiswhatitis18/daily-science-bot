@@ -9,11 +9,11 @@ on:
       mode:
         description: 'Run mode'
         required: true
-        default: 'poll_tg'
+        default: 'preview'
         type: choice
         options:
-          - poll_tg
           - preview
+          - poll_tg
           - revise
           - publish
           - autopilot
@@ -47,8 +47,12 @@ jobs:
           event_name = (os.getenv("EVENT_NAME") or "").strip()
           manual_mode = (os.getenv("MANUAL_MODE") or "").strip()
 
-          # Find unpublished vs published days
+          ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+          now_ist = datetime.datetime.now(ist)
+          today_str = now_ist.strftime("%Y-%m-%d")
+
           days = {}
+          generated_today = False
           for p in glob.glob("out/day*.json"):
               m = re.search(r"day(\d+)\.json$", p)
               if m:
@@ -58,6 +62,8 @@ jobs:
                   except Exception:
                       data = {}
                   days[d] = bool(data.get("_published"))
+                  if data.get("_generated_date") == today_str or (data.get("_published_at") or "").startswith(today_str):
+                      generated_today = True
 
           unpublished = sorted(d for d, pub in days.items() if not pub)
           day = int(os.getenv("MANUAL_DAY").strip()) if os.getenv("MANUAL_DAY") else (
@@ -65,22 +71,21 @@ jobs:
           )
 
           if event_name == "workflow_dispatch":
-              mode = manual_mode or "poll_tg"
+              mode = manual_mode or "preview"
           else:
-              # Only generate a brand-new preview during 03:20-04:10 UTC (08:50-09:40 IST)
-              # AND only if there isn't already a pending preview waiting for Telegram approval!
-              now_utc = datetime.datetime.now(datetime.timezone.utc)
-              mins = now_utc.hour * 60 + now_utc.minute
-              in_morning_window = (200 <= mins <= 250)
+              # Once it is at least 08:30 IST, generate today's preview once regardless of cron delay;
+              # all other scheduled runs poll Telegram for approval/edits.
+              past_morning_trigger = (now_ist.hour > 8) or (now_ist.hour == 8 and now_ist.minute >= 30)
               has_pending_preview = os.path.exists(f"out/day{day}.json") and not days.get(day, False)
 
-              if in_morning_window and not has_pending_preview:
+              if past_morning_trigger and not generated_today and not has_pending_preview:
                   mode = "preview"
               else:
                   mode = "poll_tg"
 
           print(f"day={day}")
           print(f"mode={mode}")
+          print(f"today_ist={today_str}")
           EOF
 
       - name: Install FFmpeg & fonts
@@ -98,6 +103,7 @@ jobs:
         env:
           DAY: ${{ steps.meta.outputs.day }}
           MODE: ${{ steps.meta.outputs.mode }}
+          TODAY_IST: ${{ steps.meta.outputs.today_ist }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -120,6 +126,13 @@ jobs:
             python tg_bridge.py poll_updates
           elif [ "$MODE" = "preview" ]; then
             python make_script.py --day "$DAY"
+            python3 - << 'EOF'
+          import json, os
+          p = f"out/day{os.environ['DAY']}.json"
+          d = json.load(open(p, encoding="utf-8"))
+          d["_generated_date"] = os.environ["TODAY_IST"]
+          json.dump(d, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+          EOF
             python make_video.py --day "$DAY"
             python tg_bridge.py send_video_for_approval "$DAY"
           elif [ "$MODE" = "autopilot" ]; then
