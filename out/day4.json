@@ -1,0 +1,81 @@
+{
+  "day": 4,
+  "topic": "Velcro",
+  "angle": "What burrs on a shirt taught engineers to stick together",
+  "wiki_title": "Velcro",
+  "wiki_url": "https://en.wikipedia.org/wiki/Velcro",
+  "verified_facts": [
+    "Velcro was conceived in 1941 by Swiss engineer George de Mestral after a hunting trip in the Alps with his dog.",
+    "The idea came from examining burrs of burdock that stuck to clothes and fur, which had hundreds of hooks under a microscope.",
+    "The name Velcro is a portmanteau of the French words 'velours' (velvet) and 'crochet' (hook).",
+    "De Mestral miniaturized hook-and-eye closures, creating a two-dimensional surface with indeterminate match-up.",
+    "After cotton failed, he selected nylon which forms small hook shapes when sewn under hot infrared light."
+  ],
+  "title": "How a Pesky Burr Invented Velcro",
+  "description": "Discover how a simple hunting trip and a pesky burr led to the invention of Velcro in 1941 by Swiss engineer George de Mestral. Learn how microscopic hooks and nylon transformed how we fasten everything today. What is your favorite everyday invention inspired by nature?\n\n#shorts #science #history #facts #didyouknow #velcro #engineering #inventors #nylon #nature #learning #education",
+  "yt_title": "How a Pesky Burr Invented Velcro",
+  "yt_tags": [
+    "Velcro",
+    "George de Mestral",
+    "history of velcro",
+    "how velcro works",
+    "biomimicry",
+    "bionics",
+    "inventions",
+    "science history",
+    "nylon",
+    "burdock burrs",
+    "Swiss engineer",
+    "accidental inventions",
+    "everyday objects",
+    "facts",
+    "engineering"
+  ],
+  "yt_description": "Discover how a simple hunting trip and a pesky burr led to the invention of Velcro in 1941 by Swiss engineer George de Mestral. Learn how microscopic hooks and nylon transformed how we fasten everything today. What is your favorite everyday invention inspired by nature?\n\n#shorts #science #history #facts #didyouknow #velcro #engineering #inventors #nylon #nature #learning #education",
+  "ig_caption": "What happens when a Swiss engineer takes a closer look at a burr stuck to his dog's fur? In 1941, George de Mestral discovered nature's own fastener, leading to the creation of Velcro using nylon and microscopic hooks! Save this post if you love surprising science history.",
+  "fb_caption": "A routine hunting trip in the Alps in 1941 changed everyday fastening forever when Swiss engineer George de Mestral examined pesky burrs under a microscope. By miniaturizing hooks and loops with nylon, he unlocked a brilliant invention inspired by nature. Did you know the word Velcro comes from the French words for velvet and hook?",
+  "beats": [
+    {
+      "narration": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
+      "use_wiki_photo": false,
+      "stock_query": "burdock burrs shirt"
+    },
+    {
+      "narration": "Back in nineteen forty-one, Swiss engineer George de Mestral returned from a hunting trip with his dog.",
+      "use_wiki_photo": true,
+      "stock_query": "Swiss Alps mountains"
+    },
+    {
+      "narration": "His clothes and his dog's fur were completely covered in burrs of burdock.",
+      "use_wiki_photo": false,
+      "stock_query": "dog fur burrs"
+    },
+    {
+      "narration": "Instead of just brushing them off, he placed them under a microscope.",
+      "use_wiki_photo": false,
+      "stock_query": "scientific microscope lens"
+    },
+    {
+      "narration": "He discovered hundreds of tiny hooks catching onto loops in the fabric.",
+      "use_wiki_photo": false,
+      "stock_query": "macro hook loop"
+    },
+    {
+      "narration": "De Mestral realized he could duplicate this mechanism by miniaturizing hook-and-eye closures.",
+      "use_wiki_photo": false,
+      "stock_query": "engineer blueprints desk"
+    },
+    {
+      "narration": "After cotton failed, he tested synthetic fibers and selected nylon, which formed tiny hooks under hot infrared light.",
+      "use_wiki_photo": false,
+      "stock_query": "nylon threads factory"
+    },
+    {
+      "narration": "He named his creation Velcro, blending the French words for velvet and hook.",
+      "use_wiki_photo": true,
+      "stock_query": "velcro strap fastening"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-07"
+}

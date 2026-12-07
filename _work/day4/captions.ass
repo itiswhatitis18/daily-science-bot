@@ -1,0 +1,50 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.08,Default,,0,0,0,,EVER WONDER {\c&H0019E6FF&}HOW{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.08,0:00:02.15,Default,,0,0,0,,A STICKY {\c&H0019E6FF&}PLANT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.15,0:00:03.23,Default,,0,0,0,,BURR SPARKED {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.23,0:00:04.30,Default,,0,0,0,,MULTI-BILLION DOLLAR {\c&H0019E6FF&}INVENTION?{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.30,0:00:05.26,Default,,0,0,0,,BACK IN {\c&H0019E6FF&}NINETEEN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.26,0:00:06.22,Default,,0,0,0,,FORTY-ONE, SWISS {\c&H0019E6FF&}ENGINEER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.22,0:00:07.18,Default,,0,0,0,,GEORGE DE {\c&H0019E6FF&}MESTRAL{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.18,0:00:08.14,Default,,0,0,0,,RETURNED FROM {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.14,0:00:09.10,Default,,0,0,0,,HUNTING TRIP {\c&H0019E6FF&}WITH{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.10,0:00:10.06,Default,,0,0,0,,HIS {\c&H0019E6FF&}DOG.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.06,0:00:10.89,Default,,0,0,0,,HIS CLOTHES {\c&H0019E6FF&}AND{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.89,0:00:11.71,Default,,0,0,0,,HIS DOG'S {\c&H0019E6FF&}FUR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.71,0:00:12.54,Default,,0,0,0,,WERE COMPLETELY {\c&H0019E6FF&}COVERED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.54,0:00:13.37,Default,,0,0,0,,IN BURRS {\c&H0019E6FF&}OF{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.37,0:00:14.20,Default,,0,0,0,,{\c&H0019E6FF&}BURDOCK.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.20,0:00:15.16,Default,,0,0,0,,INSTEAD OF {\c&H0019E6FF&}JUST{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.16,0:00:16.12,Default,,0,0,0,,BRUSHING THEM {\c&H0019E6FF&}OFF,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.12,0:00:17.09,Default,,0,0,0,,HE PLACED {\c&H0019E6FF&}THEM{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.09,0:00:18.05,Default,,0,0,0,,UNDER A {\c&H0019E6FF&}MICROSCOPE.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.05,0:00:19.04,Default,,0,0,0,,HE DISCOVERED {\c&H0019E6FF&}HUNDREDS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.04,0:00:20.04,Default,,0,0,0,,OF TINY {\c&H0019E6FF&}HOOKS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.04,0:00:21.03,Default,,0,0,0,,CATCHING ONTO {\c&H0019E6FF&}LOOPS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.03,0:00:22.02,Default,,0,0,0,,IN THE {\c&H0019E6FF&}FABRIC.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.02,0:00:23.32,Default,,0,0,0,,DE MESTRAL {\c&H0019E6FF&}REALIZED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.32,0:00:24.62,Default,,0,0,0,,HE COULD {\c&H0019E6FF&}DUPLICATE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.62,0:00:25.92,Default,,0,0,0,,THIS MECHANISM {\c&H0019E6FF&}BY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:25.92,0:00:27.22,Default,,0,0,0,,MINIATURIZING HOOK-AND-EYE {\c&H0019E6FF&}CLOSURES.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:27.22,0:00:28.31,Default,,0,0,0,,AFTER COTTON {\c&H0019E6FF&}FAILED,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.31,0:00:29.40,Default,,0,0,0,,HE TESTED {\c&H0019E6FF&}SYNTHETIC{\c&H00FFFFFF&}
+Dialogue: 0,0:00:29.40,0:00:30.49,Default,,0,0,0,,FIBERS AND {\c&H0019E6FF&}SELECTED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:30.49,0:00:31.58,Default,,0,0,0,,NYLON, WHICH {\c&H0019E6FF&}FORMED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:31.58,0:00:32.67,Default,,0,0,0,,TINY HOOKS {\c&H0019E6FF&}UNDER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.67,0:00:33.76,Default,,0,0,0,,HOT INFRARED {\c&H0019E6FF&}LIGHT.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:33.76,0:00:34.61,Default,,0,0,0,,HE NAMED {\c&H0019E6FF&}HIS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:34.61,0:00:35.46,Default,,0,0,0,,CREATION VELCRO, {\c&H0019E6FF&}BLENDING{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.46,0:00:36.31,Default,,0,0,0,,THE FRENCH {\c&H0019E6FF&}WORDS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:36.31,0:00:37.16,Default,,0,0,0,,FOR VELVET {\c&H0019E6FF&}AND{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.16,0:00:38.01,Default,,0,0,0,,{\c&H0019E6FF&}HOOK.{\c&H00FFFFFF&}
