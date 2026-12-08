@@ -1,0 +1,82 @@
+{
+  "day": 5,
+  "topic": "QWERTY Keyboard",
+  "angle": "Did a jammed typewriter shape the way we type?",
+  "wiki_title": "QWERTY",
+  "wiki_url": "https://en.wikipedia.org/wiki/QWERTY",
+  "verified_facts": [
+    "In October 1867, Christopher Latham Sholes filed a patent application for an early writing machine created in Kenosha, Wisconsin, which initially used a piano-like keyboard arranged alphabetically.",
+    "Sholes spent five years making trial-and-error rearrangements of the key layout, influenced by letter frequency studies and feedback from American Morse telegraph operators (such as placing 'e' and 'r' adjacent).",
+    "In 1873, James Densmore sold the manufacturing rights to E. Remington and Sons, whose mechanics finalized the keyboard layout.",
+    "Remington mechanics adjusted the layout, including moving the 'R' key to the top row, supposedly allowing salesmen to type 'TYPE WRITER QUOTE' from one row.",
+    "Vestiges of the original alphabetical layout remained in the home row sequence DFGHJKL.",
+    "The QWERTY layout became widespread with the commercial success of the Remington No. 2 in 1878."
+  ],
+  "title": "Why Is Your Keyboard QWERTY?",
+  "description": "Before QWERTY became the universal typing standard, early writing machines actually used simple alphabetical key layouts. Inventor Christopher Latham Sholes spent five years rearranging keys using telegraph feedback and letter frequencies to streamline typing. Eventually finalized by Remington mechanics in 1873, this design became an iconic part of our daily modern technology.\n\nDid you know the home row still hides alphabetical letters?\n\n#shorts #science #history #facts #didyouknow #qwerty #techhistory #typewriter #inventions #technology #typing #education",
+  "yt_title": "Why Is Your Keyboard QWERTY?",
+  "yt_tags": [
+    "QWERTY keyboard",
+    "history of typewriter",
+    "Christopher Latham Sholes",
+    "Remington typewriter",
+    "keyboard layout",
+    "why is keyboard qwerty",
+    "typewriter history",
+    "inventions history",
+    "how typing was invented",
+    "qwerty history",
+    "computer keyboard",
+    "typing history",
+    "tech history",
+    "remington no 2",
+    "keyboard design"
+  ],
+  "yt_description": "Before QWERTY became the universal typing standard, early writing machines actually used simple alphabetical key layouts. Inventor Christopher Latham Sholes spent five years rearranging keys using telegraph feedback and letter frequencies to streamline typing. Eventually finalized by Remington mechanics in 1873, this design became an iconic part of our daily modern technology.\n\nDid you know the home row still hides alphabetical letters?\n\n#shorts #science #history #facts #didyouknow #qwerty #techhistory #typewriter #inventions #technology #typing #education",
+  "ig_caption": "Ever wonder why our keyboards use QWERTY instead of ABC? ⌨️\n\nBack in 1867, inventor Christopher Latham Sholes started with an alphabetical layout, but spent five years redesigning it based on telegraph operators' feedback and letter pairings. Remnants of that original design, like DFGHJKL, are still sitting right under your fingers today!\n\nSave this reel and share it with a tech fan!\n\n#keyboard #qwerty #techhistory #typewriter #inventions #historyfacts #funfacts #didyouknow #designhistory #typing #technology #sciencefacts #historicalfacts #retrotech #stem",
+  "fb_caption": "In the 1870s, Christopher Latham Sholes revolutionized written communication by redesigning early alphabetical typewriters. Through years of trial and error, feedback from telegraph operators, and tweaks by Remington mechanics, the iconic QWERTY layout was born. Amazingly, vestiges of the original alphabetical layout like DFGHJKL still remain on your keyboard today.\n\nHave you ever tried typing on an alternative keyboard layout like Dvorak?\n\n#qwerty #keyboard #typewriter #history #inventions #techhistory #facts #didyouknow #technology #science",
+  "beats": [
+    {
+      "narration": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
+      "use_wiki_photo": false,
+      "stock_query": "computer keyboard typing"
+    },
+    {
+      "narration": "In 1867, Christopher Latham Sholes built an early writing machine in Kenosha, Wisconsin, using a piano-like alphabetical keyboard.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage typewriter paper"
+    },
+    {
+      "narration": "Sholes spent five years reworking key arrangements through trial and error to enable quick English typing.",
+      "use_wiki_photo": false,
+      "stock_query": "mechanical key mechanism"
+    },
+    {
+      "narration": "He rearranged letter pairs like E and R based on telegraph operator feedback and letter frequency studies.",
+      "use_wiki_photo": false,
+      "stock_query": "telegraph operator machine"
+    },
+    {
+      "narration": "In 1873, manufacturing rights were sold to E. Remington and Sons, where mechanics finalized the key arrangement.",
+      "use_wiki_photo": true,
+      "stock_query": "old factory machinery"
+    },
+    {
+      "narration": "Remington placed R on the top row, supposedly letting salesmen quickly peck out TYPE WRITER QUOTE.",
+      "use_wiki_photo": false,
+      "stock_query": "salesman typing desk"
+    },
+    {
+      "narration": "Yet vestiges of the old alphabet survived in the home row sequence D, F, G, H, J, K, L.",
+      "use_wiki_photo": false,
+      "stock_query": "close up keyboard"
+    },
+    {
+      "narration": "Launched in 1878, the Remington Number 2 locked QWERTY as the universal standard we use today!",
+      "use_wiki_photo": true,
+      "stock_query": "modern laptop typing"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-08"
+}
