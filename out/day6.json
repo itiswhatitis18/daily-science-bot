@@ -1,0 +1,81 @@
+{
+  "day": 6,
+  "topic": "Traffic Light",
+  "angle": "Why a railway signal became the city’s stop‑go guide",
+  "wiki_title": "Traffic light",
+  "wiki_url": "https://en.wikipedia.org/wiki/Traffic_light",
+  "verified_facts": [
+    "Traffic lights were first introduced in December 1868 on Parliament Square in London to reduce the need for police officers to control traffic.",
+    "They were invented by John Peake Knight, using semaphore arms and gas-powered lights at night.",
+    "This early traffic signal exploded on 2 January 1869 and was taken down.",
+    "In 1912, the first electric traffic light was developed by Lester Wire, a policeman in Salt Lake City, Utah.",
+    "In 1920, the first four-way, three-color traffic light including an amber caution light was created by William Potts in Detroit, Michigan."
+  ],
+  "title": "How a Railway Signal Became Our City Stop-Go Guide",
+  "description": "Discover how early railway-style signals transformed into the modern city stop-go guides we use today. From an 1868 gas-lit experiment in London to William Potts inventing the three-color system in Detroit, city traffic control changed forever. Did you know the very first traffic light actually exploded just weeks after installation? Drop a comment below with your favorite urban history fact!\n\n#shorts #science #history #facts #didyouknow #trafficlight #london #detroit #inventors #urbanhistory #education #learning",
+  "yt_title": "How a Railway Signal Became Our City Stop-Go Guide",
+  "yt_tags": [
+    "traffic light",
+    "history of traffic lights",
+    "science history",
+    "london 1868",
+    "john peake knight",
+    "william potts",
+    "lester wire",
+    "detroit Michigan",
+    "inventions",
+    "city streets",
+    "railway signals",
+    "historical facts",
+    "short documentary",
+    "urban design",
+    "did you know"
+  ],
+  "yt_description": "Discover how early railway-style signals transformed into the modern city stop-go guides we use today. From an 1868 gas-lit experiment in London to William Potts inventing the three-color system in Detroit, city traffic control changed forever. Did you know the very first traffic light actually exploded just weeks after installation? Drop a comment below with your favorite urban history fact!\n\n#shorts #science #history #facts #didyouknow #trafficlight #london #detroit #inventors #urbanhistory #education #learning",
+  "ig_caption": "Ever wonder how our modern city stop-go guides actually began? Long before digital grids, inventor John Peake Knight brought railway-style semaphore signals to the streets of London in December 1868! Save this post and share it with a friend who loves weird history facts.\n\n#history #trafficlight #urbanhistory #historicalfacts #sciencehistory #londonhistory #detroit #inventors #engineering #citylife #didyouknow #learnsomethingnew #historical trivia #mindblown #education",
+  "fb_caption": "City traffic lights trace their surprising roots back to nineteenth-century railway signaling methods. When John Peake Knight installed the first gas-powered semaphore system outside the Houses of Parliament in London, it completely changed how cities managed crowds. Would you trust a manually operated signal officer on your daily commute today?\n\n#TrafficLight #HistoryFacts #UrbanHistory #Inventions #ScienceHistory #London #Detroit #Education #DidYouKnow #HistoricalFacts",
+  "beats": [
+    {
+      "narration": "Ever wonder why city streets rely on stoplights?",
+      "use_wiki_photo": false,
+      "stock_query": "busy city street"
+    },
+    {
+      "narration": "The story started in December 1868 on Parliament Square in London.",
+      "use_wiki_photo": true,
+      "stock_query": "houses of parliament"
+    },
+    {
+      "narration": "Inventor John Peake Knight built a railway-style signal to control carriage traffic.",
+      "use_wiki_photo": false,
+      "stock_query": "historic railway signal"
+    },
+    {
+      "narration": "A police constable operated semaphore arms by day and gas-powered lights at night.",
+      "use_wiki_photo": false,
+      "stock_query": "police officer directing"
+    },
+    {
+      "narration": "Remarkably, this early traffic signal exploded on January 2, 1869, and was taken down.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage street explosion"
+    },
+    {
+      "narration": "Decades later, in 1912, policeman Lester Wire developed the first electric traffic light in Utah.",
+      "use_wiki_photo": false,
+      "stock_query": "early electric bulb"
+    },
+    {
+      "narration": "Then, in 1920, William Potts created the four-way, three-color light in Detroit, adding amber.",
+      "use_wiki_photo": false,
+      "stock_query": "detroit michigan street"
+    },
+    {
+      "narration": "That clever railway-inspired design became our modern city guide.",
+      "use_wiki_photo": true,
+      "stock_query": "modern traffic light"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-09"
+}

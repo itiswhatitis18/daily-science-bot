@@ -1,0 +1,46 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.07,Default,,0,0,0,,EVER WONDER {\c&H0019E6FF&}WHY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.07,0:00:02.14,Default,,0,0,0,,CITY STREETS {\c&H0019E6FF&}RELY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.14,0:00:03.21,Default,,0,0,0,,ON {\c&H0019E6FF&}STOPLIGHTS?{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.21,0:00:04.31,Default,,0,0,0,,THE STORY {\c&H0019E6FF&}STARTED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.31,0:00:05.42,Default,,0,0,0,,IN DECEMBER {\c&H0019E6FF&}1868{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.42,0:00:06.52,Default,,0,0,0,,ON PARLIAMENT {\c&H0019E6FF&}SQUARE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.52,0:00:07.63,Default,,0,0,0,,IN {\c&H0019E6FF&}LONDON.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.63,0:00:09.03,Default,,0,0,0,,INVENTOR JOHN {\c&H0019E6FF&}PEAKE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.03,0:00:10.43,Default,,0,0,0,,KNIGHT BUILT {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.43,0:00:11.84,Default,,0,0,0,,RAILWAY-STYLE SIGNAL {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.84,0:00:13.24,Default,,0,0,0,,CONTROL CARRIAGE {\c&H0019E6FF&}TRAFFIC.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.24,0:00:14.34,Default,,0,0,0,,A POLICE {\c&H0019E6FF&}CONSTABLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.34,0:00:15.44,Default,,0,0,0,,OPERATED SEMAPHORE {\c&H0019E6FF&}ARMS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.44,0:00:16.54,Default,,0,0,0,,BY DAY {\c&H0019E6FF&}AND{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.54,0:00:17.63,Default,,0,0,0,,GAS-POWERED LIGHTS {\c&H0019E6FF&}AT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.63,0:00:18.73,Default,,0,0,0,,{\c&H0019E6FF&}NIGHT.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.73,0:00:19.88,Default,,0,0,0,,REMARKABLY, THIS {\c&H0019E6FF&}EARLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.88,0:00:21.03,Default,,0,0,0,,TRAFFIC SIGNAL {\c&H0019E6FF&}EXPLODED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.03,0:00:22.18,Default,,0,0,0,,ON JANUARY {\c&H0019E6FF&}2,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.18,0:00:23.33,Default,,0,0,0,,1869, AND {\c&H0019E6FF&}WAS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.33,0:00:24.48,Default,,0,0,0,,TAKEN {\c&H0019E6FF&}DOWN.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.48,0:00:25.78,Default,,0,0,0,,DECADES LATER, {\c&H0019E6FF&}IN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:25.78,0:00:27.08,Default,,0,0,0,,1912, POLICEMAN {\c&H0019E6FF&}LESTER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:27.08,0:00:28.38,Default,,0,0,0,,WIRE DEVELOPED {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.38,0:00:29.67,Default,,0,0,0,,FIRST ELECTRIC {\c&H0019E6FF&}TRAFFIC{\c&H00FFFFFF&}
+Dialogue: 0,0:00:29.67,0:00:30.97,Default,,0,0,0,,LIGHT IN {\c&H0019E6FF&}UTAH.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:30.97,0:00:32.23,Default,,0,0,0,,THEN, IN {\c&H0019E6FF&}1920,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.23,0:00:33.49,Default,,0,0,0,,WILLIAM POTTS {\c&H0019E6FF&}CREATED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:33.49,0:00:34.74,Default,,0,0,0,,THE FOUR-WAY, {\c&H0019E6FF&}THREE-COLOR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:34.74,0:00:36.00,Default,,0,0,0,,LIGHT IN {\c&H0019E6FF&}DETROIT,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:36.00,0:00:37.26,Default,,0,0,0,,ADDING {\c&H0019E6FF&}AMBER.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.26,0:00:38.71,Default,,0,0,0,,THAT CLEVER {\c&H0019E6FF&}RAILWAY-INSPIRED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:38.71,0:00:40.16,Default,,0,0,0,,DESIGN BECAME {\c&H0019E6FF&}OUR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.16,0:00:41.61,Default,,0,0,0,,MODERN CITY {\c&H0019E6FF&}GUIDE.{\c&H00FFFFFF&}
