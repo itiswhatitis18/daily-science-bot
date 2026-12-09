@@ -77,5 +77,10 @@
     }
   ],
   "_fact_checked": true,
-  "_generated_date": "2026-12-09"
+  "_generated_date": "2026-12-09",
+  "_published": true,
+  "published_results": {
+    "youtube": "https://youtube.com/shorts/bCTzgnww7E8",
+    "facebook": "2427826591293449"
+  }
 }
