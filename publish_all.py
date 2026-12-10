@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import time
 from pathlib import Path
 import requests
@@ -175,6 +176,23 @@ def publish_facebook_reel(video_path: Path, data: dict) -> str:
     return str(video_id)
 
 
+def _prepare_ig_compatible_mp4(src_mp4: Path, dst_mp4: Path) -> Path:
+    cmd = [
+        "ffmpeg", "-y", "-i", str(src_mp4),
+        "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
+        "-preset", "fast", "-crf", "22", "-r", "30",
+        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
+        "-movflags", "+faststart",
+        str(dst_mp4),
+    ]
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if res.returncode != 0 or not dst_mp4.exists() or dst_mp4.stat().st_size < 50_000:
+        print(f"[Instagram Debug] FFmpeg normalize fallback ({res.stderr[-400:]})")
+        return src_mp4
+    return dst_mp4
+
+
 def publish_instagram_reel(video_path: Path, data: dict) -> str:
     access_token = _require_env("META_ACCESS_TOKEN")
     ig_user_id = _require_env("IG_USER_ID")
@@ -187,7 +205,11 @@ def publish_instagram_reel(video_path: Path, data: dict) -> str:
     )
     print(f"[Instagram Debug] Account check ({acct_resp.status_code}): {acct_resp.text[:300]}")
 
-    file_size = video_path.stat().st_size
+    ig_mp4 = _prepare_ig_compatible_mp4(video_path, Path("/tmp/ig_reel_upload.mp4"))
+    video_bytes = ig_mp4.read_bytes()
+    file_size = len(video_bytes)
+    print(f"[Instagram Debug] Uploading {ig_mp4.name} ({file_size} bytes)")
+
     init_resp = requests.post(
         f"{GRAPH_BASE}/{ig_user_id}/media",
         params={
@@ -209,17 +231,18 @@ def publish_instagram_reel(video_path: Path, data: dict) -> str:
     if not creation_id or not upload_url:
         raise RuntimeError(f"Instagram container response missing id/uri: {init_resp.text}")
 
-    with open(video_path, "rb") as vf:
-        up_resp = requests.post(
-            upload_url,
-            headers={
-                "Authorization": f"OAuth {access_token}",
-                "offset": "0",
-                "file_size": str(file_size),
-            },
-            data=vf,
-            timeout=240,
-        )
+    up_resp = requests.post(
+        upload_url,
+        headers={
+            "Authorization": f"OAuth {access_token}",
+            "offset": "0",
+            "file_size": str(file_size),
+            "Content-Type": "application/octet-stream",
+            "Content-Length": str(file_size),
+        },
+        data=video_bytes,
+        timeout=240,
+    )
     print(f"[Instagram Debug] Upload ({up_resp.status_code}): {up_resp.text}")
     if not up_resp.ok:
         raise RuntimeError(f"Instagram Binary Upload HTTP {up_resp.status_code}: {up_resp.text}")
@@ -282,6 +305,64 @@ def main():
         raise FileNotFoundError(f"Missing {video_path}")
 
     data = json.load(open(meta_path, encoding="utf-8"))
+    title = data.get("yt_title") or data.get("title") or f"Day {args.day}"
+
+    successes: list[str] = []
+    errors: list[str] = []
+
+    try:
+        yt_url = publish_youtube(video_path, data)
+        data["yt_url"] = yt_url
+        successes.append(f"• YouTube Shorts: {yt_url}")
+        print(f"[YouTube] Published -> {yt_url}")
+    except Exception as e:
+        err = f"YouTube: {e}"
+        errors.append(err)
+        print(f"[YouTube ERROR] {e}")
+
+    try:
+        fb_id = publish_facebook_reel(video_path, data)
+        data["fb_reel_id"] = fb_id
+        successes.append(f"• Facebook Reel ID: {fb_id}")
+        print(f"[Facebook] Published -> {fb_id}")
+    except Exception as e:
+        err = f"Facebook: {e}"
+        errors.append(err)
+        print(f"[Facebook ERROR] {e}")
+
+    try:
+        ig_id = publish_instagram_reel(video_path, data)
+        data["ig_media_id"] = ig_id
+        successes.append(f"• Instagram Reel ID: {ig_id}")
+        print(f"[Instagram] Published -> {ig_id}")
+    except Exception as e:
+        err = f"Instagram: {e}"
+        errors.append(err)
+        print(f"[Instagram ERROR] {e}")
+
+    if successes:
+        data["_published"] = True
+        data["_published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+    with open(meta_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+    if not successes:
+        msg = f"❌ Day {args.day} failed on all platforms:\n" + "\n".join(errors)
+        _notify_telegram(msg)
+        raise RuntimeError(msg)
+
+    report = f"✅ Day {args.day} Published ({title})\n" + "\n".join(successes)
+    if errors:
+        report += "\n\n⚠️ Partial warnings:\n" + "\n".join(errors)
+
+    _notify_telegram(report)
+    print(report)
+
+
+if __name__ == "__main__":
+    main()
+a = json.load(open(meta_path, encoding="utf-8"))
     title = data.get("yt_title") or data.get("title") or f"Day {args.day}"
 
     successes: list[str] = []
