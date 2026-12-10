@@ -1,0 +1,77 @@
+{
+  "day": 7,
+  "topic": "Selfie Stick",
+  "angle": "From a fishing pole to a phone‑holding craze",
+  "wiki_title": "Selfie stick",
+  "wiki_url": "https://en.wikipedia.org/wiki/Selfie_stick",
+  "verified_facts": [
+    "A 1925 photo shows a man using a long stick to take a self-portrait.",
+    "Ueda Hiroshi and Mima Yujiro patented a telescopic extender for cameras in 1983.",
+    "Wayne Fromm patented the Quik Pod in 2005.",
+    "The term 'selfie stick' became widely used in 2014.",
+    "Selfie sticks are banned at Disney Parks and Universal resorts due to safety concerns.",
+    "The stick is thickest at the handle to provide balance when held aloft."
+  ],
+  "title": "The Bizarre History of the Selfie Stick",
+  "description": "Did you know the selfie stick has roots dating back to 1925? From a mocked Japanese invention to a global phenomenon, discover the evolution of this controversial tool. Would you still use one today, or are they too annoying? \n\n#shorts #science #history #facts #didyouknow #technology #photography #innovation #invention #selfie #culture #trending",
+  "yt_title": "The Bizarre History of the Selfie Stick",
+  "yt_tags": [
+    "selfie stick",
+    "history of technology",
+    "inventions",
+    "photography",
+    "how it works",
+    "tech history",
+    "viral trends",
+    "camera gear",
+    "did you know",
+    "science facts",
+    "innovation",
+    "smartphones",
+    "photography hacks",
+    "weird inventions",
+    "time magazine"
+  ],
+  "yt_description": "Did you know the selfie stick has roots dating back to 1925? From a mocked Japanese invention to a global phenomenon, discover the evolution of this controversial tool. Would you still use one today, or are they too annoying? \n\n#shorts #science #history #facts #didyouknow #technology #photography #innovation #invention #selfie #culture #trending",
+  "ig_caption": "Before it was a travel essential, the selfie stick was considered a 'useless' invention. 📸 From 1925 DIY setups to the 2014 global craze, this tool changed how we capture our lives. Save this post to impress your friends with some tech history! \n\n#history #technology #photography #innovation #invention #selfie #culture #trending #tech #science #facts #didyouknow #camera #gadgets #design",
+  "fb_caption": "The selfie stick has a surprisingly long history, dating all the way back to a 1925 self-portrait attempt! While once dismissed as a useless invention, it eventually became a global sensation. Do you think these sticks are helpful tools or just a public nuisance? \n\n#history #technology #photography #innovation #invention #selfie #culture #trending #science #facts",
+  "beats": [
+    {
+      "narration": "Think the selfie stick is a modern invention? Think again. As early as 1925, people were using long sticks to capture self-portraits.",
+      "use_wiki_photo": true,
+      "stock_query": "vintage camera photo"
+    },
+    {
+      "narration": "By 1983, inventors Ueda Hiroshi and Mima Yujiro patented a telescopic extender, but it was famously dismissed as a useless Japanese invention.",
+      "use_wiki_photo": false,
+      "stock_query": "old patent document"
+    },
+    {
+      "narration": "The game changed in 2005 when Wayne Fromm patented the Quik Pod, finally bringing the concept to the commercial market.",
+      "use_wiki_photo": false,
+      "stock_query": "modern selfie stick"
+    },
+    {
+      "narration": "Scientifically, these sticks are engineered to be thickest at the handle, providing the perfect balance and grip when held high above your head.",
+      "use_wiki_photo": false,
+      "stock_query": "hand holding stick"
+    },
+    {
+      "narration": "The term 'selfie stick' didn't even go mainstream until 2014, eventually landing on Time magazine's list of best inventions.",
+      "use_wiki_photo": false,
+      "stock_query": "smartphone taking photo"
+    },
+    {
+      "narration": "But popularity came with a price. Due to safety concerns, they are now banned at major venues like Disney Parks and Universal resorts.",
+      "use_wiki_photo": false,
+      "stock_query": "no selfie stick sign"
+    },
+    {
+      "narration": "From a simple fishing-pole style hack to a global craze, the selfie stick remains one of history's most polarizing gadgets.",
+      "use_wiki_photo": false,
+      "stock_query": "crowd taking selfies"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-10"
+}
