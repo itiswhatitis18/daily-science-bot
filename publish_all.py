@@ -52,7 +52,7 @@ def _build_yt_description(data: dict) -> str:
     return desc[:4900]
 
 
-def publish_youtube(video_path: Path, data: dict) -> str:
+def publish_youtube(video_path: Path, data: dict) -> tuple[str, str]:
     client_id = _require_env("YT_CLIENT_ID")
     client_secret = _require_env("YT_CLIENT_SECRET")
     refresh_token = _require_env("YT_REFRESH_TOKEN")
@@ -75,7 +75,7 @@ def publish_youtube(video_path: Path, data: dict) -> str:
             "title": title,
             "description": description,
             "tags": clean_tags,
-            "categoryId": "28",  # Science & Technology
+            "categoryId": "28",
         },
         "status": {
             "privacyStatus": privacy,
@@ -120,7 +120,7 @@ def publish_youtube(video_path: Path, data: dict) -> str:
     video_id = up_resp.json().get("id")
     if not video_id:
         raise RuntimeError(f"YouTube upload response missing video id: {up_resp.text}")
-    return f"https://youtube.com/shorts/{video_id}"
+    return str(video_id), f"https://youtube.com/shorts/{video_id}"
 
 
 def publish_facebook_reel(video_path: Path, data: dict) -> str:
@@ -311,65 +311,8 @@ def main():
     errors: list[str] = []
 
     try:
-        yt_url = publish_youtube(video_path, data)
-        data["yt_url"] = yt_url
-        successes.append(f"• YouTube Shorts: {yt_url}")
-        print(f"[YouTube] Published -> {yt_url}")
-    except Exception as e:
-        err = f"YouTube: {e}"
-        errors.append(err)
-        print(f"[YouTube ERROR] {e}")
-
-    try:
-        fb_id = publish_facebook_reel(video_path, data)
-        data["fb_reel_id"] = fb_id
-        successes.append(f"• Facebook Reel ID: {fb_id}")
-        print(f"[Facebook] Published -> {fb_id}")
-    except Exception as e:
-        err = f"Facebook: {e}"
-        errors.append(err)
-        print(f"[Facebook ERROR] {e}")
-
-    try:
-        ig_id = publish_instagram_reel(video_path, data)
-        data["ig_media_id"] = ig_id
-        successes.append(f"• Instagram Reel ID: {ig_id}")
-        print(f"[Instagram] Published -> {ig_id}")
-    except Exception as e:
-        err = f"Instagram: {e}"
-        errors.append(err)
-        print(f"[Instagram ERROR] {e}")
-
-    if successes:
-        data["_published"] = True
-        data["_published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-
-    if not successes:
-        msg = f"❌ Day {args.day} failed on all platforms:\n" + "\n".join(errors)
-        _notify_telegram(msg)
-        raise RuntimeError(msg)
-
-    report = f"✅ Day {args.day} Published ({title})\n" + "\n".join(successes)
-    if errors:
-        report += "\n\n⚠️ Partial warnings:\n" + "\n".join(errors)
-
-    _notify_telegram(report)
-    print(report)
-
-
-if __name__ == "__main__":
-    main()
-a = json.load(open(meta_path, encoding="utf-8"))
-    title = data.get("yt_title") or data.get("title") or f"Day {args.day}"
-
-    successes: list[str] = []
-    errors: list[str] = []
-
-    try:
-        yt_url = publish_youtube(video_path, data)
+        yt_id, yt_url = publish_youtube(video_path, data)
+        data["yt_video_id"] = yt_id
         data["yt_url"] = yt_url
         successes.append(f"• YouTube Shorts: {yt_url}")
         print(f"[YouTube] Published -> {yt_url}")
