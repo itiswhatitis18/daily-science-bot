@@ -2,8 +2,8 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'               # 09:00 IST daily: collect analytics + generate preview
-    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok' to publish, or edit text to revise)
+    - cron: '30 3 * * *'               # 09:00 IST daily: check 7-day matured videos + generate preview
+    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'stats', 'upgrade', or edit text)
   workflow_dispatch:
     inputs:
       mode:
@@ -17,7 +17,7 @@ on:
           - revise
           - publish
           - autopilot
-          - analytics
+          - week1_upgrade
       day:
         description: 'Day number (leave blank to auto-pick)'
         required: false
@@ -78,15 +78,15 @@ jobs:
 
           if [ "$MODE" = "poll_tg" ]; then
             python tg_bridge.py poll_updates
-          elif [ "$MODE" = "analytics" ]; then
-            python analytics_feedback.py
+          elif [ "$MODE" = "week1_upgrade" ]; then
+            python analytics_feedback.py --mode force
           elif [ "$MODE" = "preview" ]; then
-            python analytics_feedback.py || true
+            python analytics_feedback.py --mode auto || true
             python make_script.py --day "$DAY"
             python make_video.py --day "$DAY"
             python tg_bridge.py send_video_for_approval "$DAY"
           elif [ "$MODE" = "autopilot" ]; then
-            python analytics_feedback.py || true
+            python analytics_feedback.py --mode auto || true
             python make_script.py --day "$DAY"
             python make_video.py --day "$DAY"
             python publish_all.py --day "$DAY"
