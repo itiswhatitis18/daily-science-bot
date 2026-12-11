@@ -1,6 +1,9 @@
 import argparse
+import datetime
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -12,6 +15,48 @@ STATE_PATH = OUT_DIR / "tg_state.json"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 APPROVE_WORDS = {"ok", "okay", "k", "approve", "approved", "yes", "y", "publish", "post", "go"}
+
+
+def resolve_workflow():
+    event_name = (os.getenv("EVENT_NAME") or "").strip()
+    manual_mode = (os.getenv("MANUAL_MODE") or "").strip()
+    manual_day = (os.getenv("MANUAL_DAY") or "").strip()
+
+    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+    now_ist = datetime.datetime.now(ist)
+    today_str = now_ist.strftime("%Y-%m-%d")
+
+    days = {}
+    generated_today = False
+    for p in glob.glob(str(OUT_DIR / "day*.json")):
+        m = re.search(r"day(\d+)\.json$", p)
+        if m:
+            d = int(m.group(1))
+            try:
+                data = json.load(open(p, encoding="utf-8"))
+            except Exception:
+                data = {}
+            days[d] = bool(data.get("_published"))
+            if data.get("_generated_date") == today_str or (data.get("_published_at") or "").startswith(today_str):
+                generated_today = True
+
+    unpublished = sorted(d for d, pub in days.items() if not pub)
+    day = int(manual_day) if manual_day else (
+        unpublished[0] if unpublished else ((max(days) + 1) if days else 1)
+    )
+
+    if event_name == "workflow_dispatch":
+        mode = manual_mode or "preview"
+    else:
+        past_morning_trigger = (now_ist.hour > 8) or (now_ist.hour == 8 and now_ist.minute >= 30)
+        has_pending_preview = (OUT_DIR / f"day{day}.json").exists() and not days.get(day, False)
+        if past_morning_trigger and not generated_today and not has_pending_preview:
+            mode = "preview"
+        else:
+            mode = "poll_tg"
+
+    print(f"day={day}")
+    print(f"mode={mode}")
 
 
 def _tg_base() -> str:
@@ -150,7 +195,6 @@ def poll_updates():
     meta_path = OUT_DIR / f"day{day}.json"
     data = json.load(open(meta_path, encoding="utf-8"))
 
-    # Strip punctuation so "Ok." or "ok!" matches cleanly
     clean_word = latest_cmd.lower().strip(".,!? ")
     if clean_word in APPROVE_WORDS:
         print(f"[TG] Approved Day {day} via '{latest_cmd}'. Rendering & publishing...")
@@ -167,7 +211,7 @@ def poll_updates():
         data["_revised"] = True
         meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating longer script & clean voiceover now...")
+        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating script & clean voiceover now...")
         subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
         subprocess.run([sys.executable, "make_video.py", "--day", str(day)], check=True)
         send_video_for_approval(day)
@@ -183,11 +227,16 @@ def set_pending_day(day: int):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["send_video_for_approval", "poll_updates", "set_pending"])
+    parser.add_argument(
+        "action",
+        choices=["resolve_workflow", "send_video_for_approval", "poll_updates", "set_pending"],
+    )
     parser.add_argument("day", type=int, nargs="?")
     args = parser.parse_args()
 
-    if args.action == "send_video_for_approval":
+    if args.action == "resolve_workflow":
+        resolve_workflow()
+    elif args.action == "send_video_for_approval":
         if args.day is None:
             raise ValueError("Day argument required for send_video_for_approval")
         set_pending_day(args.day)
