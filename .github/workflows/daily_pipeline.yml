@@ -35,10 +35,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install FFmpeg & fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends
 
       - name: Resolve target day & mode
         id: meta
@@ -47,12 +53,6 @@ jobs:
           MANUAL_MODE: ${{ github.event.inputs.mode }}
           EVENT_NAME: ${{ github.event_name }}
         run: python tg_bridge.py resolve_workflow >> "$GITHUB_OUTPUT"
-
-      - name: Install FFmpeg & fonts
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
-
-      - name: Install Python dependencies
-        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends
 
       - name: Run Autonomous Video Pipeline
         env:
