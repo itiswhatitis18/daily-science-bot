@@ -246,6 +246,7 @@ def _default_strategy(matured: list[dict], maturing: list[dict]) -> dict:
         "maturing_count": len(maturing),
         "best_video": {
             "day": best["day"] if best else None,
+            "lang": best["lang"] if best else "en",
             "topic": best["topic"] if best else "N/A",
             "title": best["title"] if best else "Waiting for first 7-day video",
             "week1_views": best["total_views"] if best else 0,
@@ -253,41 +254,24 @@ def _default_strategy(matured: list[dict], maturing: list[dict]) -> dict:
             "why_it_won": "Highest 7-day combined views and engagement across platforms." if best else "Collecting 7-day baseline data.",
         },
         "target_audience": {
-            "primary_demographic": "Curious tech, science, and everyday-history enthusiasts aged 18–34 on mobile feeds",
-            "core_interests": ["hidden history of everyday inventions", "applied physics & engineering", "surprising origin stories"],
-            "curiosity_triggers": ["counterintuitive origin facts", "accidental discoveries", "how everyday objects actually work"],
-            "platform_fit": "High completion on punchy 45–55s vertical stories with bold visual contrast in the first 3 seconds",
+            "primary_demographic": "Curious tech, science, pop-culture, and everyday-history enthusiasts aged 18–34",
+            "core_interests": ["hidden history of everyday inventions", "regional cinema & cultural science", "applied physics & engineering"],
+            "curiosity_triggers": ["counterintuitive origin facts", "accidental discoveries", "native-language cultural pride"],
+            "platform_fit": "High completion on punchy 45–55s vertical stories in both English and peak regional languages",
         },
         "script_upgrades": {
             "target_word_count": 120,
             "beat_count": 8,
-            "hook_formula": "Open with a bold contradiction or surprising year/fact in under 12 words before naming the invention.",
-            "storytelling_structure": "Hook -> Accidental/Origin Turning Point -> Real Science Mechanism -> Surprising Modern Impact -> Loop Ending",
-            "prompt_guidance": "Write 115–130 words across 8 crisp beats. Open with a pattern-interrupt hook, explain the exact science mechanism clearly, and end with a memorable loop back to the opening.",
-        },
-        "tag_upgrades": {
-            "yt_tags": [
-                "science shorts", "how things work", "everyday inventions", "did you know science",
-                "hidden history", "engineering explained", "science facts", "invention story",
-                "technology history", "curious minds", "stem facts", "daily science"
-            ],
-            "yt_hashtags": ["#shorts", "#science", "#history", "#facts", "#didyouknow", "#engineering", "#technology", "#howthingswork"],
-            "ig_hashtags": [
-                "#sciencefacts", "#didyouknow", "#engineering", "#technology", "#historyfacts",
-                "#howthingswork", "#inventions", "#curiosity", "#stem", "#mindblown",
-                "#learnontiktok", "#reelsscience", "#everydayscience", "#techhistory"
-            ],
-            "fb_hashtags": [
-                "#ScienceFacts", "#DidYouKnow", "#HowThingsWork", "#Inventions",
-                "#HistoryFacts", "#Engineering", "#Technology", "#DailyScience"
-            ],
+            "hook_formula": "Open with a bold contradiction or surprising year/fact in under 12 words before naming the subject.",
+            "storytelling_structure": "Hook -> Turning Point -> Real Science/Behind-the-Scenes Mechanism -> Modern Impact -> Loop Ending",
+            "prompt_guidance": "Write 115–130 words across 8 crisp beats. Open with a pattern-interrupt hook and end with a seamless loop.",
         },
         "video_quality_upgrades": {
             "tts_voice": "en-US-AndrewNeural",
             "tts_rate": "+3%",
             "music_volume": 0.14,
             "words_per_caption": 2,
-            "caption_font_size": 68,
+            "caption_font_size": 66,
             "zoom_speed": 0.0016,
             "prefer_stock_video_ratio": 0.75,
         },
@@ -304,15 +288,13 @@ def generate_upgraded_strategy(matured: list[dict], maturing: list[dict]) -> dic
     compact_cohort = [
         {
             "day": m["day"],
+            "lang": m["lang"],
             "topic": m["topic"],
             "title": m["title"],
             "word_count": m["word_count"],
-            "beat_count": m["beat_count"],
             "hook": m["hook"],
-            "tags_used": m["yt_tags"][:10],
             "week1_views": m["total_views"],
             "week1_likes": m["total_likes"],
-            "week1_comments": m["total_comments"],
             "engagement_pct": m["engagement_pct"],
             "youtube": m["youtube"],
             "instagram": m["instagram"],
@@ -321,29 +303,29 @@ def generate_upgraded_strategy(matured: list[dict], maturing: list[dict]) -> dic
         for m in base["matured_videos"]
     ]
 
-    prompt = f"""You are a Short-Form Video Growth Strategist & Production Engineer for a Daily Science & Invention channel on YouTube Shorts, Instagram Reels, and Facebook Reels.
+    prompt = f"""You are a Multilingual Short-Form Video Growth Strategist analyzing 7-day-matured videos across English and Regional languages on YouTube Shorts, Instagram Reels, and Facebook Reels.
 
-Analyze ONLY these 7-day-matured videos (each measured at 1 full week post-publish):
+7-DAY COHORT DATA:
 {json.dumps(compact_cohort, indent=2, ensure_ascii=False)}
 
 TASK:
-1. Identify the #1 Best Video from the 7-day cohort and explain specifically why its hook, topic, pacing, and platform resonance outperformed the rest.
-2. Define the exact Target Audience based on which topics/hooks earned the highest 1-week views, likes, and engagement rate.
-3. Upgrade the content formula (word count, beat count, hook formula, storytelling structure) to maximize retention and shares.
-4. Upgrade the SEO tags & hashtags for YouTube Shorts, Instagram Reels, and Facebook Reels (removing weak tags and doubling down on high-discovery clusters).
-5. Tune the video rendering quality parameters within safe bounds:
+1. Identify the #1 Best Video from the 7-day cohort (including its language code) and explain why it outperformed.
+2. Define the Target Audience across English and regional segments.
+3. Upgrade the content formula (word count, beat count, hook formula, storytelling structure).
+4. Tune rendering parameters within safe bounds:
    - "tts_voice": "en-US-AndrewNeural" or "en-US-BrianNeural"
    - "tts_rate": between "+0%" and "+6%"
    - "music_volume": float between 0.11 and 0.18
-   - "words_per_caption": integer 2 or 3 (2 = faster kinetic captions)
-   - "caption_font_size": integer between 64 and 74
+   - "words_per_caption": integer 2 or 3
+   - "caption_font_size": integer between 62 and 72
    - "zoom_speed": float between 0.0012 and 0.0020
    - "prefer_stock_video_ratio": float between 0.50 and 0.85
 
-Return ONLY valid JSON matching this exact schema:
+Return ONLY valid JSON:
 {{
   "best_video": {{
     "day": 1,
+    "lang": "en",
     "topic": "...",
     "title": "...",
     "week1_views": 0,
@@ -363,18 +345,12 @@ Return ONLY valid JSON matching this exact schema:
     "storytelling_structure": "...",
     "prompt_guidance": "..."
   }},
-  "tag_upgrades": {{
-    "yt_tags": ["tag1", "tag2"],
-    "yt_hashtags": ["#shorts", "#science"],
-    "ig_hashtags": ["#sciencefacts", "#didyouknow"],
-    "fb_hashtags": ["#ScienceFacts", "#DidYouKnow"]
-  }},
   "video_quality_upgrades": {{
     "tts_voice": "en-US-AndrewNeural",
     "tts_rate": "+3%",
     "music_volume": 0.14,
     "words_per_caption": 2,
-    "caption_font_size": 68,
+    "caption_font_size": 66,
     "zoom_speed": 0.0016,
     "prefer_stock_video_ratio": 0.75
   }}
@@ -384,22 +360,16 @@ Return ONLY valid JSON matching this exact schema:
     if not llm_out:
         return base
 
-    # Merge validated LLM upgrades onto base defaults
     if isinstance(llm_out.get("best_video"), dict):
         base["best_video"].update(llm_out["best_video"])
     if isinstance(llm_out.get("target_audience"), dict):
         base["target_audience"].update(llm_out["target_audience"])
     if isinstance(llm_out.get("script_upgrades"), dict):
-        su = llm_out["script_upgrades"]
-        base["script_upgrades"].update(su)
+        base["script_upgrades"].update(llm_out["script_upgrades"])
         wc = int(base["script_upgrades"].get("target_word_count", 120) or 120)
         base["script_upgrades"]["target_word_count"] = max(95, min(145, wc))
         bc = int(base["script_upgrades"].get("beat_count", 8) or 8)
         base["script_upgrades"]["beat_count"] = max(6, min(9, bc))
-    if isinstance(llm_out.get("tag_upgrades"), dict):
-        for k in ("yt_tags", "yt_hashtags", "ig_hashtags", "fb_hashtags"):
-            if isinstance(llm_out["tag_upgrades"].get(k), list) and llm_out["tag_upgrades"][k]:
-                base["tag_upgrades"][k] = llm_out["tag_upgrades"][k][:16]
     if isinstance(llm_out.get("video_quality_upgrades"), dict):
         vq = llm_out["video_quality_upgrades"]
         if vq.get("tts_voice") in {"en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural"}:
@@ -411,7 +381,7 @@ Return ONLY valid JSON matching this exact schema:
         if isinstance(vq.get("words_per_caption"), int):
             base["video_quality_upgrades"]["words_per_caption"] = max(2, min(3, int(vq["words_per_caption"])))
         if isinstance(vq.get("caption_font_size"), int):
-            base["video_quality_upgrades"]["caption_font_size"] = max(60, min(76, int(vq["caption_font_size"])))
+            base["video_quality_upgrades"]["caption_font_size"] = max(60, min(74, int(vq["caption_font_size"])))
         if isinstance(vq.get("zoom_speed"), (int, float)):
             base["video_quality_upgrades"]["zoom_speed"] = max(0.0010, min(0.0022, float(vq["zoom_speed"])))
         if isinstance(vq.get("prefer_stock_video_ratio"), (int, float)):
@@ -420,18 +390,17 @@ Return ONLY valid JSON matching this exact schema:
     return base
 
 
-def format_telegram_upgrade_report(strategy: dict, newly_matured_days: list[int]) -> str:
+def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[str]) -> str:
     matured = strategy.get("matured_videos") or []
     maturing = strategy.get("maturing_videos") or []
     best = strategy.get("best_video") or {}
     aud = strategy.get("target_audience") or {}
     su = strategy.get("script_upgrades") or {}
-    vq = strategy.get("video_quality_upgrades") or {}
 
     header_note = (
-        f"🆕 Newly reached 1-week mark: {', '.join(f'Day {d}' for d in newly_matured_days)}"
-        if newly_matured_days
-        else "📋 1-Week Cohort Status Check"
+        f"🆕 Newly reached 1-week mark: {', '.join(newly_matured_labels)}"
+        if newly_matured_labels
+        else "📋 1-Week Multilingual Cohort Status"
     )
 
     lines = [
@@ -443,9 +412,9 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_days: list[int]
 
     if best.get("day"):
         lines.extend([
-            f"🏆 Best 1-Week Video: Day {best['day']} — {best.get('title', best.get('topic', ''))}",
+            f"🏆 Best 1-Week Video: Day {best['day']} [{str(best.get('lang', 'en')).upper()}] — {best.get('title', best.get('topic', ''))}",
             f"   Stats: {best.get('week1_views', 0):,} views | {best.get('week1_likes', 0):,} likes",
-            f"   Why it won: {best.get('why_it_won', '')[:180]}",
+            f"   Why it won: {best.get('why_it_won', '')[:170]}",
             "",
         ])
 
@@ -456,7 +425,7 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_days: list[int]
             ig = m.get("instagram") or {}
             fb = m.get("facebook") or {}
             lines.append(
-                f"• Day {m['day']} ({m['topic'][:20]}): "
+                f"• Day {m['day']} [{m['lang'].upper()}] ({m['topic'][:18]}): "
                 f"YT {yt.get('views', 0)}v/{yt.get('likes', 0)}♥ | "
                 f"IG {ig.get('views', 0)}v/{ig.get('likes', 0)}♥ | "
                 f"FB {fb.get('views', 0)}v/{fb.get('likes', 0)}♥"
@@ -464,21 +433,21 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_days: list[int]
         lines.append("")
 
     if maturing:
-        waiting_str = ", ".join(
-            f"Day {x['day']} ({max(0.1, round(MATURATION_DAYS - x['age_days'], 1))}d left)"
-            for x in maturing[:6]
-        )
-        lines.append(f"⏳ Waiting for 7-day window: {waiting_str}")
+        lines.append("⏳ Maturing (<7 days old):")
+        for x in maturing[:6]:
+            yt = x.get("youtube") or {}
+            ig = x.get("instagram") or {}
+            fb = x.get("facebook") or {}
+            rem = max(0.1, round(MATURATION_DAYS - x["age_days"], 1))
+            lines.append(
+                f"• Day {x['day']} [{x['lang'].upper()}] ({rem}d left): "
+                f"YT {yt.get('views', 0)}v | IG {ig.get('views', 0)}v | FB {fb.get('views', 0)}v"
+            )
         lines.append("")
 
     lines.extend([
-        f"🎯 Target Audience: {aud.get('primary_demographic', '')[:180]}",
-        f"   Triggers: {', '.join((aud.get('curiosity_triggers') or [])[:3])}",
-        "",
-        "⚙️ Applied Upgrades for Next Video:",
-        f"• Script: ~{su.get('target_word_count', 120)} words, {su.get('beat_count', 8)} beats",
-        f"• Hook: {su.get('hook_formula', '')[:140]}",
-        f"• Quality: {vq.get('tts_voice')} ({vq.get('tts_rate')}), {vq.get('words_per_caption')}-word captions ({vq.get('caption_font_size')}px), {int(vq.get('prefer_stock_video_ratio', 0.75)*100)}% motion B-roll",
+        f"🎯 Target Audience: {aud.get('primary_demographic', '')[:170]}",
+        f"⚙️ Upgraded Formula: ~{su.get('target_word_count', 120)} words, {su.get('beat_count', 8)} beats | {su.get('hook_formula', '')[:120]}",
     ])
 
     return "\n".join(lines)[:3950]
@@ -488,54 +457,60 @@ def _send_telegram(text: str):
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
-        print("[Analytics] Skipping Telegram send (missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID).")
         return
     try:
-        r = requests.post(
+        requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             data={"chat_id": chat_id, "text": text, "disable_web_page_preview": "true"},
             timeout=20,
         )
-        if r.ok:
-            print("[Analytics] Sent 1-week upgrade report to Telegram.")
-        else:
-            print(f"[Analytics] Telegram send HTTP {r.status_code}: {r.text[:200]}")
     except Exception as e:
         print(f"[Analytics] Telegram send warning: {e}")
 
 
 def run_week1_cycle(mode: str = "auto") -> dict:
-    """
-    mode='auto'   -> Lock any newly matured >=7d videos; ONLY run LLM upgrade & TG report if new 7d videos matured.
-    mode='status' -> Lock any newly matured >=7d videos and send TG status report without re-running LLM unless needed.
-    mode='force'  -> Lock any newly matured >=7d videos, force full LLM cohort upgrade, and send TG upgrade report.
-    """
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     meta_token = os.environ.get("META_ACCESS_TOKEN", "").strip()
     yt_token = _refresh_yt_token()
 
-    loaded_days = []
+    all_files = sorted(OUT_DIR.glob("day*.json"))
+    variant_days = {
+        int(m.group(1))
+        for p in all_files
+        if (m := re.search(r"day(\d+)_[a-z]+\.json$", p.name))
+    }
+
+    loaded_items = []
     yt_ids = []
-    for p in sorted(OUT_DIR.glob("day*.json")):
+    for p in all_files:
+        m_var = re.search(r"day(\d+)_([a-z]+)\.json$", p.name)
+        m_leg = re.search(r"day(\d+)\.json$", p.name)
+        if m_var:
+            day_num, lang_code = int(m_var.group(1)), m_var.group(2)
+        elif m_leg:
+            day_num = int(m_leg.group(1))
+            if day_num in variant_days:
+                continue
+            lang_code = "en"
+        else:
+            continue
+
         try:
             d = json.load(open(p, encoding="utf-8"))
         except Exception:
             continue
-        if "day" not in d:
-            continue
         yt_id = _extract_yt_id(d)
         if yt_id:
             yt_ids.append(yt_id)
-        loaded_days.append((p, int(d["day"]), yt_id, d))
+        loaded_items.append((p, day_num, lang_code, yt_id, d))
 
     yt_map = fetch_youtube_stats(yt_ids, yt_token)
-
     matured_records = []
     maturing_records = []
-    newly_matured_days = []
+    newly_matured_labels = []
 
-    for p, day_num, yt_id, d in loaded_days:
+    for p, day_num, lang_code, yt_id, d in loaded_items:
         ig_id = str(d.get("ig_media_id") or "").strip()
         fb_id = str(d.get("fb_reel_id") or "").strip()
         if not (yt_id or ig_id or fb_id or d.get("_published")):
@@ -557,8 +532,7 @@ def run_week1_cycle(mode: str = "auto") -> dict:
                 }
                 d["_week1_locked"] = True
                 p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
-                newly_matured_days.append(day_num)
-                print(f"[Week1] Locked 1-week benchmark for Day {day_num} (age={age_days}d)")
+                newly_matured_labels.append(f"Day {day_num}[{lang_code.upper()}]")
 
             w1 = d.get("week1_stats") or {}
             yt_s = w1.get("youtube") or live_yt or {}
@@ -567,22 +541,19 @@ def run_week1_cycle(mode: str = "auto") -> dict:
 
             total_views = int(yt_s.get("views", 0)) + int(ig_s.get("views", 0)) + int(fb_s.get("views", 0))
             total_likes = int(yt_s.get("likes", 0)) + int(ig_s.get("likes", 0)) + int(fb_s.get("likes", 0))
-            total_comments = int(yt_s.get("comments", 0)) + int(ig_s.get("comments", 0)) + int(fb_s.get("comments", 0))
             eng_pct = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
             words = sum(len(b.get("narration", "").split()) for b in d.get("beats", []))
 
             matured_records.append({
                 "day": day_num,
+                "lang": lang_code,
                 "age_days": age_days,
                 "topic": d.get("topic", ""),
                 "title": d.get("yt_title") or d.get("title", ""),
                 "word_count": words,
-                "beat_count": len(d.get("beats", [])),
                 "hook": (d.get("beats") or [{}])[0].get("narration", "")[:140],
-                "yt_tags": d.get("yt_tags", []),
                 "total_views": total_views,
                 "total_likes": total_likes,
-                "total_comments": total_comments,
                 "engagement_pct": eng_pct,
                 "youtube": yt_s,
                 "instagram": ig_s,
@@ -591,29 +562,14 @@ def run_week1_cycle(mode: str = "auto") -> dict:
         else:
             maturing_records.append({
                 "day": day_num,
+                "lang": lang_code,
                 "age_days": age_days,
                 "topic": d.get("topic", ""),
                 "title": d.get("yt_title") or d.get("title", ""),
-                "youtube": live_yt,
-                "instagram": live_ig,
-                "facebook": live_fb,
+                "youtube": live_yt or {},
+                "instagram": live_ig or {},
+                "facebook": live_fb or {},
             })
-
-    # Save ledger snapshot
-    history = []
-    if ANALYTICS_PATH.exists():
-        try:
-            history = json.load(open(ANALYTICS_PATH, encoding="utf-8"))
-        except Exception:
-            history = []
-    history.append({
-        "collected_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "matured_count": len(matured_records),
-        "maturing_count": len(maturing_records),
-        "matured": matured_records,
-        "maturing": maturing_records,
-    })
-    ANALYTICS_PATH.write_text(json.dumps(history[-60:], indent=2, ensure_ascii=False), encoding="utf-8")
 
     existing_strategy = None
     if STRATEGY_PATH.exists():
@@ -622,13 +578,8 @@ def run_week1_cycle(mode: str = "auto") -> dict:
         except Exception:
             existing_strategy = None
 
-    should_recompute_llm = (
-        mode == "force"
-        or bool(newly_matured_days)
-        or existing_strategy is None
-    )
-
-    if should_recompute_llm:
+    should_recompute = mode == "force" or bool(newly_matured_labels) or existing_strategy is None
+    if should_recompute:
         strategy = generate_upgraded_strategy(matured_records, maturing_records)
     else:
         strategy = existing_strategy
@@ -641,15 +592,9 @@ def run_week1_cycle(mode: str = "auto") -> dict:
         strategy["maturing_videos"] = maturing_records
 
     STRATEGY_PATH.write_text(json.dumps(strategy, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(
-        f"[Week1] Matured={len(matured_records)} (new={newly_matured_days}), "
-        f"Maturing={len(maturing_records)}, Upgraded={should_recompute_llm}"
-    )
 
-    if mode in {"force", "status"} or newly_matured_days:
-        _send_telegram(format_telegram_upgrade_report(strategy, newly_matured_days))
-    else:
-        print("[Week1] No videos reached the 7-day mark today; skipping daily Telegram spam.")
+    if mode in {"force", "status"} or newly_matured_labels:
+        _send_telegram(format_telegram_upgrade_report(strategy, newly_matured_labels))
 
     return strategy
 
