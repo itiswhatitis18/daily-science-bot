@@ -7,9 +7,19 @@ import requests
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
+STRATEGY_PATH = OUT_DIR / "strategy_profile.json"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/3.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+HEADERS = {"User-Agent": "DailyScienceBot/4.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+
+
+def _load_strategy() -> dict:
+    if STRATEGY_PATH.exists():
+        try:
+            return json.load(open(STRATEGY_PATH, encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
 
 
 def _discover_gemini_models(client) -> list[str]:
@@ -195,7 +205,7 @@ def fetch_wikipedia_context(query: str, extra_query: str = "") -> dict:
     }
 
 
-def get_topic_for_day(day: int) -> dict:
+def get_topic_for_day(day: int, strategy: dict) -> dict:
     plan_path = ROOT / "plan.json"
     if plan_path.exists():
         try:
@@ -218,40 +228,73 @@ def get_topic_for_day(day: int) -> dict:
         except Exception:
             pass
 
+    aud = strategy.get("target_audience") or {}
+    interests = aud.get("core_interests") or ["everyday inventions", "applied physics"]
     prompt = (
-        "Pick ONE real everyday object, invention, or scientific phenomenon with a surprising documented history or physics mechanism. "
-        f"Avoid repeating: {used_topics[-30:]}.\n"
+        f"Pick ONE real everyday object, invention, or scientific phenomenon tailored to this target audience: {aud.get('primary_demographic', 'curious science & tech viewers')} "
+        f"with interests in {interests}. Avoid repeating: {used_topics[-30:]}.\n"
         'Return ONLY JSON: {"topic": "Wikipedia subject name", "angle": "real historical or scientific hook"}'
     )
     return call_llm_json(prompt, temperature=0.6)
 
 
-def generate_grounded_script(topic: str, angle: str, wiki: dict, feedback: str = "") -> dict:
+def generate_grounded_script(topic: str, angle: str, wiki: dict, strategy: dict, feedback: str = "") -> dict:
     source_text = wiki.get("source_text", "")
     if not source_text:
         raise RuntimeError(f"No Wikipedia source text found for '{topic}'.")
 
-    feedback_block = f"\nUSER EDIT REQUEST (obey carefully while staying 100% faithful to Wikipedia):\n{feedback}\n" if feedback else ""
+    aud = strategy.get("target_audience") or {}
+    su = strategy.get("script_upgrades") or {}
+    tu = strategy.get("tag_upgrades") or {}
+    vq = strategy.get("video_quality_upgrades") or {}
+    best = strategy.get("best_video") or {}
 
-    prompt = f"""Write an engaging, detailed short-form science/history narration script for YouTube Shorts, Instagram Reels, and Facebook Reels.
+    target_words = int(su.get("target_word_count", 120) or 120)
+    beat_count = int(su.get("beat_count", 8) or 8)
+    stock_ratio = float(vq.get("prefer_stock_video_ratio", 0.75) or 0.75)
+
+    audience_block = ""
+    if aud or su or best.get("day"):
+        audience_block = f"""
+1-WEEK PERFORMANCE STRATEGY & TARGET AUDIENCE (APPLY TO MAXIMIZE RETENTION & REACH):
+- Target Audience: {aud.get('primary_demographic', 'Curious science & tech enthusiasts aged 18–34')}
+- Curiosity Triggers: {', '.join(aud.get('curiosity_triggers') or ['counterintuitive origins', 'accidental inventions'])}
+- Proven Best 1-Week Benchmark: Day {best.get('day', '?')} ({best.get('title', '')}) — {best.get('why_it_won', '')}
+- Upgraded Hook Formula: {su.get('hook_formula', 'Open with a bold contradiction or surprising fact in under 12 words.')}
+- Upgraded Story Structure: {su.get('storytelling_structure', 'Hook -> Turning Point -> Real Science -> Modern Impact -> Loop Ending')}
+- Guidance: {su.get('prompt_guidance', '')}
+- Recommended High-Performing Tag Pool:
+  * YouTube Tags: {tu.get('yt_tags', [])}
+  * YouTube Hashtags: {tu.get('yt_hashtags', ['#shorts', '#science', '#history', '#facts'])}
+  * Instagram Hashtags: {tu.get('ig_hashtags', ['#sciencefacts', '#didyouknow', '#engineering'])}
+  * Facebook Hashtags: {tu.get('fb_hashtags', ['#ScienceFacts', '#DidYouKnow', '#HowThingsWork'])}
+"""
+
+    feedback_block = (
+        f"\nUSER EDIT REQUEST (obey carefully while staying 100% faithful to Wikipedia):\n{feedback}\n"
+        if feedback
+        else ""
+    )
+
+    prompt = f"""Write an engaging, high-retention short-form science/history narration script for YouTube Shorts, Instagram Reels, and Facebook Reels.
 
 SUBJECT: {topic}
 ANGLE: {angle}
-{feedback_block}
+{audience_block}{feedback_block}
 VERIFIED WIKIPEDIA SOURCE (YOUR ONLY ALLOWED SOURCE OF FACTS):
 {source_text}
 
 RULES:
 1. ZERO FABRICATION: Every date, name, company, country, and scientific mechanism MUST come directly from the Wikipedia text above. First list the exact facts you are using in "verified_facts".
-2. FULL STORYTELLING LENGTH (42–52 SECONDS): Write 7 to 8 rich, conversational beats totaling **105 to 130 words**. Explain the backstory, the exact turning point, and the real science behind how it works—never rush or cut the story short.
-3. ENGAGING SPOKEN FLOW: Use natural storytelling rhythm with clear commas and periods so text-to-speech reads smoothly with expressive pauses. Start Beat 1 with an irresistible hook and end the final beat with a memorable takeaway.
-4. VISUALS: For each beat set "use_wiki_photo": true if an image from the Wikipedia article fits best, or false for vertical stock B-roll, and provide "stock_query": a 2–3 word physical visual phrase (e.g., "yellow sticky notes", "science laboratory desk").
-5. HIGH-REACH METADATA & TAGS:
-   - "yt_title": <= 62 chars, curiosity-driven with main keyword.
+2. UPGRADED LENGTH & PACING: Write {beat_count} crisp beats totaling **{target_words - 10} to {target_words + 10} words** (~45–55 seconds). Start Beat 1 with the upgraded hook formula, build momentum through the turning point and science mechanism, and end the final beat so it loops smoothly back into Beat 1.
+3. SPOKEN CLARITY: Use natural conversational rhythm with clear commas and periods so TTS reads expressively without run-on sentences.
+4. DYNAMIC VISUAL MIX: Set "use_wiki_photo": true for roughly {int((1 - stock_ratio) * 100)}% of beats (where authentic historical/encyclopedic photos shine) and false for {int(stock_ratio * 100)}% of beats (using vivid 2–3 word "stock_query" phrases for vertical motion B-roll).
+5. HIGH-REACH PLATFORM METADATA (blend topic-specific keywords with the Recommended High-Performing Tag Pool above):
+   - "yt_title": <= 60 chars, curiosity-gap title with main keyword.
    - "yt_tags": list of 15 high-volume search keywords/phrases (no # symbols).
-   - "yt_description": 3 engaging sentences summarizing the story + a question for comments + blank line + 12 high-reach hashtags including #shorts #science #history #facts #didyouknow.
-   - "ig_caption": Engaging hook + story teaser + save/share CTA + blank line + 15 high-reach niche & viral hashtags (NO #shorts).
-   - "fb_caption": Engaging 3-sentence story hook + discussion question + blank line + 10 high-reach hashtags (NO #shorts).
+   - "yt_description": 3 punchy sentences + comment-trigger question + blank line + 12 high-reach YouTube hashtags (must include #shorts).
+   - "ig_caption": Scroll-stopping first line + 2-sentence story teaser + save/share CTA + blank line + 15 high-reach Instagram hashtags (NO #shorts).
+   - "fb_caption": 3-sentence story hook + discussion question + blank line + 10 high-reach Facebook hashtags (NO #shorts).
 
 Return ONLY JSON:
 {{
@@ -275,6 +318,7 @@ def main():
     parser.add_argument("--revise", action="store_true")
     args = parser.parse_args()
 
+    strategy = _load_strategy()
     meta_path = OUT_DIR / f"day{args.day}.json"
     existing = {}
     if meta_path.exists():
@@ -283,14 +327,14 @@ def main():
         except Exception:
             existing = {}
 
-    topic_info = get_topic_for_day(args.day)
+    topic_info = get_topic_for_day(args.day, strategy)
     topic = existing.get("topic") or topic_info.get("topic", "Post-it Notes")
     angle = existing.get("angle") or topic_info.get("angle", "")
     feedback = existing.get("_feedback", "") if args.revise else ""
 
     print(f"[Script] Day {args.day}: Researching '{topic}' on Wikipedia...")
     wiki = fetch_wikipedia_context(topic, extra_query=feedback[:100] if feedback else angle)
-    script_data = generate_grounded_script(topic, angle, wiki, feedback=feedback)
+    script_data = generate_grounded_script(topic, angle, wiki, strategy, feedback=feedback)
 
     out_payload = {
         **existing,
@@ -309,6 +353,7 @@ def main():
         "fb_caption": script_data["fb_caption"],
         "beats": script_data["beats"],
         "_fact_checked": True,
+        "_strategy_applied_at": strategy.get("updated_at", "default"),
     }
     if args.revise:
         out_payload["_revised"] = True
@@ -317,7 +362,7 @@ def main():
         json.dump(out_payload, f, indent=2, ensure_ascii=False)
 
     total_words = sum(len(b.get("narration", "").split()) for b in script_data["beats"])
-    print(f"[Script] Saved verified script -> {meta_path} ({len(script_data['beats'])} beats, {total_words} words)")
+    print(f"[Script] Saved strategy-upgraded script -> {meta_path} ({len(script_data['beats'])} beats, {total_words} words)")
 
 
 if __name__ == "__main__":
