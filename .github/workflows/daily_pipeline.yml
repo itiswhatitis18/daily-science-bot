@@ -2,8 +2,8 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'               # 09:00 IST daily: check 7-day matured videos + generate preview
-    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'stats', 'upgrade', or edit text)
+    - cron: '30 3 * * *'               # 09:00 IST daily: 7-day cohort check + research & generate EN + Regional videos
+    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'stats', 'upgrade', edits) + 6h auto-publish fallback
   workflow_dispatch:
     inputs:
       mode:
@@ -35,8 +35,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install FFmpeg & fonts
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+      - name: Install FFmpeg & Multilingual Unicode Fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -54,10 +56,11 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: python tg_bridge.py resolve_workflow >> "$GITHUB_OUTPUT"
 
-      - name: Run Autonomous Video Pipeline
+      - name: Run Intelligent Dual-Language Pipeline
         env:
           DAY: ${{ steps.meta.outputs.day }}
           MODE: ${{ steps.meta.outputs.mode }}
+          AUTO_PUBLISH_HOURS: "6"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -74,7 +77,23 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p out
-          [ -f plan.json ] || python make_plan.py
+
+          publish_dual_day() {
+            local d="$1"
+            for variant_json in out/day${d}_*.json; do
+              [ -f "$variant_json" ] || continue
+              local base="${variant_json%.json}"
+              local variant_mp4="${base}.mp4"
+              if grep -q '"_published": true' "$variant_json"; then
+                echo "Skipping already published $variant_json"
+                continue
+              fi
+              cp "$variant_json" "out/day${d}.json"
+              [ -f "$variant_mp4" ] && cp "$variant_mp4" "out/day${d}.mp4"
+              python publish_all.py --day "$d"
+              cp "out/day${d}.json" "$variant_json"
+            done
+          }
 
           if [ "$MODE" = "poll_tg" ]; then
             python tg_bridge.py poll_updates
@@ -83,22 +102,22 @@ jobs:
           elif [ "$MODE" = "preview" ]; then
             python analytics_feedback.py --mode auto || true
             python make_script.py --day "$DAY"
-            python make_video.py --day "$DAY"
+            python make_video.py --day "$DAY" --lang all
             python tg_bridge.py send_video_for_approval "$DAY"
           elif [ "$MODE" = "autopilot" ]; then
             python analytics_feedback.py --mode auto || true
             python make_script.py --day "$DAY"
-            python make_video.py --day "$DAY"
-            python publish_all.py --day "$DAY"
+            python make_video.py --day "$DAY" --lang all
+            publish_dual_day "$DAY"
           elif [ "$MODE" = "revise" ]; then
             python make_script.py --day "$DAY" --revise
-            python make_video.py --day "$DAY"
+            python make_video.py --day "$DAY" --lang all
             python tg_bridge.py send_video_for_approval "$DAY"
           elif [ "$MODE" = "publish" ]; then
-            python publish_all.py --day "$DAY"
+            publish_dual_day "$DAY"
           fi
 
-      - name: Commit JSON state & ledger (excludes .mp4)
+      - name: Commit JSON state & strategy ledger (excludes .mp4)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
