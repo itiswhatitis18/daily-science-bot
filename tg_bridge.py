@@ -4,6 +4,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +19,13 @@ STATS_WORDS = {"stats", "stat", "views", "analytics", "report", "metrics"}
 UPGRADE_WORDS = {"upgrade", "optimize", "strategy", "audience", "best"}
 
 
+def _day_variant_files(day: int) -> list[Path]:
+    variants = sorted(OUT_DIR.glob(f"day{day}_*.json"))
+    if not variants and (OUT_DIR / f"day{day}.json").exists():
+        variants = [OUT_DIR / f"day{day}.json"]
+    return variants
+
+
 def resolve_workflow():
     event_name = (os.getenv("EVENT_NAME") or "").strip()
     manual_mode = (os.getenv("MANUAL_MODE") or "").strip()
@@ -30,14 +38,15 @@ def resolve_workflow():
     days = {}
     generated_today = False
     for p in glob.glob(str(OUT_DIR / "day*.json")):
-        m = re.search(r"day(\d+)\.json$", p)
+        m = re.search(r"day(\d+)(?:_[a-z]+)?\.json$", p)
         if m:
             d = int(m.group(1))
             try:
                 data = json.load(open(p, encoding="utf-8"))
             except Exception:
                 data = {}
-            days[d] = bool(data.get("_published"))
+            pub = bool(data.get("_published"))
+            days[d] = days.get(d, True) and pub if d in days else pub
             if data.get("_generated_date") == today_str or (data.get("_published_at") or "").startswith(today_str):
                 generated_today = True
 
@@ -50,7 +59,7 @@ def resolve_workflow():
         mode = manual_mode or "preview"
     else:
         past_morning_trigger = (now_ist.hour > 8) or (now_ist.hour == 8 and now_ist.minute >= 30)
-        has_pending_preview = (OUT_DIR / f"day{day}.json").exists() and not days.get(day, False)
+        has_pending_preview = bool(_day_variant_files(day)) and not days.get(day, False)
         if past_morning_trigger and not generated_today and not has_pending_preview:
             mode = "preview"
         else:
@@ -88,33 +97,50 @@ def send_message(text: str):
 
 def send_video_for_approval(day: int):
     import requests
-    meta_path = OUT_DIR / f"day{day}.json"
-    video_path = OUT_DIR / f"day{day}.mp4"
-    if not meta_path.exists() or not video_path.exists():
-        raise FileNotFoundError(f"Missing {meta_path} or {video_path}")
+    variants = _day_variant_files(day)
+    if not variants:
+        raise FileNotFoundError(f"No metadata files found for Day {day}")
 
-    data = json.load(open(meta_path, encoding="utf-8"))
-    title = data.get("yt_title") or data.get("title") or f"Day {day}"
-    topic = data.get("topic", "")
-    narration = " ".join(b.get("narration", "").strip() for b in data.get("beats", []) if b.get("narration"))
+    for idx, meta_path in enumerate(variants):
+        data = json.load(open(meta_path, encoding="utf-8"))
+        lang_code = str(data.get("lang") or "en").lower()
+        lang_name = data.get("lang_name") or ("English" if lang_code == "en" else lang_code.upper())
+        video_path = OUT_DIR / f"day{day}_{lang_code}.mp4"
+        if not video_path.exists():
+            video_path = OUT_DIR / f"day{day}.mp4"
+        if not video_path.exists():
+            raise FileNotFoundError(f"Missing video file {video_path}")
 
-    caption = (
-        f"🎬 *Day {day} Preview* — {title}\n"
-        f"Topic: {topic}\n\n"
-        f"{narration[:640]}\n\n"
-        f"Reply *ok* to publish, *stats* for 1-week leaderboard, *upgrade* to tune strategy, or send *edit instructions*."
-    )[:1020]
+        title = data.get("yt_title") or data.get("title") or f"Day {day}"
+        topic = data.get("topic", "")
+        rationale = data.get("viewership_rationale", "")
+        tags_preview = " ".join((data.get("researched_hashtags") or [])[:8])
+        narration = " ".join(b.get("narration", "").strip() for b in data.get("beats", []) if b.get("narration"))
 
-    with open(video_path, "rb") as vf:
-        res = requests.post(
-            f"{_tg_base()}/sendVideo",
-            data={"chat_id": _chat_id(), "caption": caption, "parse_mode": "Markdown"},
-            files={"video": (video_path.name, vf, "video/mp4")},
-            timeout=180,
+        footer = (
+            f"\n\nReply *ok* to publish BOTH now (auto-publishes in 6h), *stats* for leaderboard, or send *edit instructions*."
+            if idx == len(variants) - 1
+            else ""
         )
-    if not res.ok:
-        print(f"[TG] sendVideo failed ({res.status_code}): {res.text[:300]} — falling back to text.")
-        send_message(caption.replace("*", ""))
+
+        caption = (
+            f"🎬 *Day {day} [{lang_name}]* — {title}\n"
+            f"Topic: {topic}"
+            + (f"\nAudience Match: {rationale}" if rationale else "")
+            + f"\nTags ({len(data.get('researched_hashtags') or [])}): {tags_preview}\n\n"
+            f"{narration[:500]}{footer}"
+        )[:1020]
+
+        with open(video_path, "rb") as vf:
+            res = requests.post(
+                f"{_tg_base()}/sendVideo",
+                data={"chat_id": _chat_id(), "caption": caption, "parse_mode": "Markdown"},
+                files={"video": (video_path.name, vf, "video/mp4")},
+                timeout=180,
+            )
+        if not res.ok:
+            print(f"[TG] sendVideo failed ({res.status_code}): {res.text[:300]} — falling back to text.")
+            send_message(caption.replace("*", ""))
 
 
 def _load_state() -> dict:
@@ -123,7 +149,7 @@ def _load_state() -> dict:
             return json.load(open(STATE_PATH, encoding="utf-8"))
         except Exception:
             pass
-    return {"last_update_id": 0, "pending_day": None}
+    return {"last_update_id": 0, "pending_day": None, "preview_sent_at": None}
 
 
 def _save_state(state: dict):
@@ -132,11 +158,11 @@ def _save_state(state: dict):
 
 def _find_pending_day(state: dict) -> int | None:
     if state.get("pending_day"):
-        p = OUT_DIR / f"day{state['pending_day']}.json"
-        if p.exists():
+        d_num = int(state["pending_day"])
+        for p in _day_variant_files(d_num):
             d = json.load(open(p, encoding="utf-8"))
             if not d.get("_published"):
-                return int(state["pending_day"])
+                return d_num
 
     candidates = []
     for p in sorted(OUT_DIR.glob("day*.json")):
@@ -149,12 +175,46 @@ def _find_pending_day(state: dict) -> int | None:
     return max(candidates) if candidates else None
 
 
+def _publish_all_variants(day: int):
+    variants = _day_variant_files(day)
+    for meta_path in variants:
+        data = json.load(open(meta_path, encoding="utf-8"))
+        if data.get("_published"):
+            continue
+        lang_code = str(data.get("lang") or "en").lower()
+        video_path = OUT_DIR / f"day{day}_{lang_code}.mp4"
+        if not video_path.exists():
+            subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", lang_code], check=True)
+
+        legacy_json = OUT_DIR / f"day{day}.json"
+        legacy_mp4 = OUT_DIR / f"day{day}.mp4"
+        shutil.copy2(meta_path, legacy_json)
+        shutil.copy2(video_path, legacy_mp4)
+
+        subprocess.run([sys.executable, "publish_all.py", "--day", str(day)], check=True)
+        shutil.copy2(legacy_json, meta_path)
+
+
+def _should_auto_publish(state: dict) -> bool:
+    hours_limit = float(os.environ.get("AUTO_PUBLISH_HOURS", "6") or "6")
+    sent_ts = state.get("preview_sent_at")
+    if not sent_ts:
+        return False
+    try:
+        dt = datetime.datetime.fromisoformat(str(sent_ts).replace("Z", "+00:00"))
+        elapsed_h = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 3600.0
+        return elapsed_h >= hours_limit
+    except Exception:
+        return False
+
+
 def poll_updates():
     import requests
     state = _load_state()
     offset = int(state.get("last_update_id", 0)) + 1
     expected_chat = str(_chat_id())
 
+    updates = []
     try:
         r = requests.get(
             f"{_tg_base()}/getUpdates",
@@ -165,11 +225,6 @@ def poll_updates():
         updates = r.json().get("result", [])
     except Exception as e:
         print(f"[TG] getUpdates error: {e}")
-        return
-
-    if not updates:
-        print("[TG] No new Telegram replies.")
-        return
 
     latest_cmd = None
     for upd in updates:
@@ -188,7 +243,16 @@ def poll_updates():
     _save_state(state)
 
     if not latest_cmd:
-        print("[TG] No text commands found in new updates.")
+        day = _find_pending_day(state)
+        if day is not None and _should_auto_publish(state):
+            print(f"[TG] Auto-publishing Day {day} after 6h timeout.")
+            send_message(f"⏰ 6 hours elapsed with no edits — automatically publishing Day {day} English + Regional videos now!")
+            _publish_all_variants(day)
+            state["pending_day"] = None
+            state["preview_sent_at"] = None
+            _save_state(state)
+        else:
+            print("[TG] No new Telegram replies.")
         return
 
     clean_word = latest_cmd.lower().strip(".,!?/ ")
@@ -207,35 +271,32 @@ def poll_updates():
         print(f"[TG] Received '{latest_cmd}', but no unpublished day is waiting for approval.")
         return
 
-    meta_path = OUT_DIR / f"day{day}.json"
-    data = json.load(open(meta_path, encoding="utf-8"))
-
     if clean_word in APPROVE_WORDS:
-        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Rendering & publishing...")
-        send_message(f"🚀 Approved Day {day}! Rendering final video & publishing to YouTube, Instagram, and Facebook...")
-        video_path = OUT_DIR / f"day{day}.mp4"
-        if not video_path.exists():
-            subprocess.run([sys.executable, "make_video.py", "--day", str(day)], check=True)
-        subprocess.run([sys.executable, "publish_all.py", "--day", str(day)], check=True)
+        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Publishing English + Regional videos...")
+        send_message(f"🚀 Approved Day {day}! Publishing BOTH English & Regional videos to YouTube, Instagram, and Facebook...")
+        _publish_all_variants(day)
         state["pending_day"] = None
+        state["preview_sent_at"] = None
         _save_state(state)
     else:
         print(f"[TG] Revision requested for Day {day}: {latest_cmd}")
-        data["_feedback"] = latest_cmd
-        data["_revised"] = True
-        meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        for meta_path in _day_variant_files(day):
+            data = json.load(open(meta_path, encoding="utf-8"))
+            data["_feedback"] = latest_cmd
+            data["_revised"] = True
+            meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating script & clean voiceover now...")
+        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating BOTH English & Regional scripts and videos now...")
         subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
-        subprocess.run([sys.executable, "make_video.py", "--day", str(day)], check=True)
+        subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all"], check=True)
         send_video_for_approval(day)
-        state["pending_day"] = day
-        _save_state(state)
+        set_pending_day(day)
 
 
 def set_pending_day(day: int):
     state = _load_state()
     state["pending_day"] = day
+    state["preview_sent_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     _save_state(state)
 
 
