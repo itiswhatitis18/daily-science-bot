@@ -54,7 +54,7 @@ def _deep_extract_ids(day_data: dict) -> dict[str, str]:
 
     yt_keys = ("yt_video_id", "youtube_video_id", "youtube_id", "yt_id")
     ig_keys = ("ig_media_id", "instagram_media_id", "instagram_id", "ig_id")
-    fb_keys = ("fb_reel_id", "fb_video_id", "facebook_reel_id", "facebook_video_id", "facebook_id", "fb_id")
+    fb_keys = ("fb_reel_id", "fb_video_id", "facebook_reel_id", "facebook_video_id", "facebook_id", "fb_id", "fb_post_id")
 
     def walk(obj, parent_key: str = ""):
         if isinstance(obj, dict):
@@ -89,12 +89,12 @@ def _deep_extract_ids(day_data: dict) -> dict[str, str]:
     return found
 
 
-def _refresh_yt_token() -> str:
+def _refresh_yt_token(diag: dict) -> str:
     cid = os.environ.get("YT_CLIENT_ID", "").strip()
     csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
     rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
     if not (cid and csec and rtok):
-        print("[Analytics] Missing YouTube OAuth secrets.")
+        diag["yt"] = "Missing YT secrets"
         return ""
     try:
         r = requests.post(
@@ -109,9 +109,10 @@ def _refresh_yt_token() -> str:
         )
         if r.ok:
             return r.json().get("access_token", "")
+        diag["yt"] = f"Token HTTP {r.status_code}"
         print(f"[Analytics] YT token refresh HTTP {r.status_code}: {r.text[:250]}")
     except Exception as e:
-        print(f"[Analytics] YT token refresh error: {e}")
+        diag["yt"] = f"Token error: {str(e)[:40]}"
     return ""
 
 
@@ -136,7 +137,7 @@ def _resolve_fb_page_token(meta_token: str, page_id: str) -> str:
 
 
 def _discover_recent_platform_posts(
-    yt_token: str, meta_token: str, page_token: str
+    yt_token: str, meta_token: str, page_token: str, diag: dict
 ) -> tuple[list[dict], list[dict], list[dict]]:
     yt_posts, ig_posts, fb_posts = [], [], []
     seen_yt, seen_fb = set(), set()
@@ -145,41 +146,44 @@ def _discover_recent_platform_posts(
         try:
             ch = requests.get(
                 "https://www.googleapis.com/youtube/v3/channels",
-                params={"part": "contentDetails", "mine": "true"},
+                params={"part": "contentDetails,statistics", "mine": "true"},
                 headers={"Authorization": f"Bearer {yt_token}"},
                 timeout=20,
             )
             if ch.ok:
                 items = ch.json().get("items") or []
-                uploads_id = (
-                    ((items[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", "")
-                    if items
-                    else ""
-                )
-                if uploads_id:
-                    pl = requests.get(
-                        "https://www.googleapis.com/youtube/v3/playlistItems",
-                        params={"part": "snippet,contentDetails", "playlistId": uploads_id, "maxResults": 50},
-                        headers={"Authorization": f"Bearer {yt_token}"},
-                        timeout=20,
-                    )
-                    if pl.ok:
-                        for it in pl.json().get("items") or []:
-                            snip = it.get("snippet") or {}
-                            cd = it.get("contentDetails") or {}
-                            vid = cd.get("videoId") or (snip.get("resourceId") or {}).get("videoId", "")
-                            if vid and vid not in seen_yt:
-                                seen_yt.add(vid)
-                                yt_posts.append({
-                                    "id": vid,
-                                    "title": snip.get("title", ""),
-                                    "description": snip.get("description", ""),
-                                    "published_at": cd.get("videoPublishedAt") or snip.get("publishedAt", ""),
-                                })
+                if not items:
+                    diag["yt"] = "0 channels on token"
+                else:
+                    ch_stats = items[0].get("statistics") or {}
+                    uploads_id = ((items[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", "")
+                    if uploads_id:
+                        pl = requests.get(
+                            "https://www.googleapis.com/youtube/v3/playlistItems",
+                            params={"part": "snippet,contentDetails", "playlistId": uploads_id, "maxResults": 50},
+                            headers={"Authorization": f"Bearer {yt_token}"},
+                            timeout=20,
+                        )
+                        if pl.ok:
+                            for it in pl.json().get("items") or []:
+                                snip = it.get("snippet") or {}
+                                cd = it.get("contentDetails") or {}
+                                vid = cd.get("videoId") or (snip.get("resourceId") or {}).get("videoId", "")
+                                if vid and vid not in seen_yt:
+                                    seen_yt.add(vid)
+                                    yt_posts.append({
+                                        "id": vid,
+                                        "title": snip.get("title", ""),
+                                        "description": snip.get("description", ""),
+                                        "published_at": cd.get("videoPublishedAt") or snip.get("publishedAt", ""),
+                                    })
+                        else:
+                            print(f"[Analytics] YT playlistItems HTTP {pl.status_code}: {pl.text[:220]}")
+                    diag["yt"] = f"{len(yt_posts)} vids (ch total {ch_stats.get('viewCount', '?')}v)"
             else:
+                diag["yt"] = f"Channels HTTP {ch.status_code}"
                 print(f"[Analytics] YT channels HTTP {ch.status_code}: {ch.text[:220]}")
 
-            # Backup search for Brand Account / recently uploaded videos
             sr = requests.get(
                 "https://www.googleapis.com/youtube/v3/search",
                 params={"part": "snippet", "forMine": "true", "type": "video", "order": "date", "maxResults": 50},
@@ -198,9 +202,8 @@ def _discover_recent_platform_posts(
                             "description": snip.get("description", ""),
                             "published_at": snip.get("publishedAt", ""),
                         })
-            print(f"[Analytics] Discovered {len(yt_posts)} YouTube channel videos.")
         except Exception as e:
-            print(f"[Analytics] YT channel discovery warning: {e}")
+            diag["yt"] = f"Err: {str(e)[:45]}"
 
     ig_user_id = os.environ.get("IG_USER_ID", "").strip()
     if meta_token and ig_user_id:
@@ -216,36 +219,65 @@ def _discover_recent_platform_posts(
             )
             if r.ok:
                 ig_posts = r.json().get("data") or []
-                print(f"[Analytics] Discovered {len(ig_posts)} Instagram media items.")
+                diag["ig"] = f"{len(ig_posts)} media"
             else:
+                err_msg = ((r.json().get("error") or {}).get("message") or r.text)[:60]
+                diag["ig"] = f"HTTP {r.status_code}: {err_msg}"
                 print(f"[Analytics] IG media list HTTP {r.status_code}: {r.text[:220]}")
         except Exception as e:
-            print(f"[Analytics] IG media discovery warning: {e}")
+            diag["ig"] = f"Err: {str(e)[:45]}"
+    else:
+        diag["ig"] = "Missing IG secrets"
 
     fb_page_id = os.environ.get("META_PAGE_ID", "").strip()
     if page_token and fb_page_id:
-        for edge in ("video_reels", "videos"):
-            try:
-                r = requests.get(
-                    f"{GRAPH_BASE}/{fb_page_id}/{edge}",
-                    params={
-                        "fields": "id,title,description,created_time,views,likes.summary(true),comments.summary(true)",
-                        "limit": 50,
-                        "access_token": page_token,
-                    },
-                    timeout=20,
-                )
-                if r.ok:
-                    for item in r.json().get("data") or []:
-                        fid = str(item.get("id") or "")
-                        if fid and fid not in seen_fb:
-                            seen_fb.add(fid)
-                            fb_posts.append(item)
-                else:
-                    print(f"[Analytics] FB {edge} HTTP {r.status_code}: {r.text[:220]}")
-            except Exception as e:
-                print(f"[Analytics] FB {edge} discovery warning: {e}")
-        print(f"[Analytics] Discovered {len(fb_posts)} total Facebook Page videos/reels.")
+        # 1) Query video_reels WITHOUT 'views' field (avoids Graph API 400 error on Reel edges)
+        try:
+            rr = requests.get(
+                f"{GRAPH_BASE}/{fb_page_id}/video_reels",
+                params={
+                    "fields": "id,description,created_time",
+                    "limit": 50,
+                    "access_token": page_token,
+                },
+                timeout=20,
+            )
+            if rr.ok:
+                for item in rr.json().get("data") or []:
+                    fid = str(item.get("id") or "")
+                    if fid and fid not in seen_fb:
+                        seen_fb.add(fid)
+                        fb_posts.append(item)
+            else:
+                print(f"[Analytics] FB video_reels HTTP {rr.status_code}: {rr.text[:220]}")
+        except Exception as e:
+            print(f"[Analytics] FB video_reels warning: {e}")
+
+        # 2) Also query standard Page videos
+        try:
+            vr = requests.get(
+                f"{GRAPH_BASE}/{fb_page_id}/videos",
+                params={
+                    "fields": "id,title,description,created_time,views,likes.summary(true),comments.summary(true)",
+                    "limit": 50,
+                    "access_token": page_token,
+                },
+                timeout=20,
+            )
+            if vr.ok:
+                for item in vr.json().get("data") or []:
+                    fid = str(item.get("id") or "")
+                    if fid and fid not in seen_fb:
+                        seen_fb.add(fid)
+                        fb_posts.append(item)
+            else:
+                print(f"[Analytics] FB videos HTTP {vr.status_code}: {vr.text[:220]}")
+        except Exception as e:
+            print(f"[Analytics] FB videos warning: {e}")
+
+        diag["fb"] = f"{len(fb_posts)} reels/vids"
+    else:
+        diag["fb"] = "Missing FB secrets"
 
     return yt_posts, ig_posts, fb_posts
 
@@ -263,11 +295,10 @@ def _match_posts_to_days(
     text_keys: tuple[str, ...],
     ts_key: str,
 ) -> dict[int, dict]:
-    """Match platform posts to day numbers via token overlap, then chronological pairing for remaining items."""
+    """Match platform posts to day files via: (1) saved ID, (2) keyword overlap, (3) ±18h publish-date proximity."""
     matched_by_idx: dict[int, dict] = {}
     used_post_ids: set[str] = set()
 
-    # Pre-bind any already-known IDs
     posts_by_id = {str(p.get("id")): p for p in posts if p.get("id")}
     for idx, (_, _, _, ids, _) in enumerate(loaded_items):
         existing_id = ids.get(id_slot, "")
@@ -275,7 +306,7 @@ def _match_posts_to_days(
             matched_by_idx[idx] = posts_by_id[existing_id]
             used_post_ids.add(existing_id)
 
-    # Pass 1: Token overlap matching
+    # Pass 1: Keyword overlap matching
     for idx, (_, _, _, ids, d) in enumerate(loaded_items):
         if idx in matched_by_idx or ids.get(id_slot):
             continue
@@ -296,7 +327,7 @@ def _match_posts_to_days(
                 continue
             overlap = len(day_tokens & post_tokens)
             ratio = overlap / max(1, min(len(day_tokens), len(post_tokens)))
-            if overlap >= 2 and ratio >= 0.40 and ratio > best_score:
+            if overlap >= 2 and ratio >= 0.35 and ratio > best_score:
                 best_score = ratio
                 best_post = post
 
@@ -304,28 +335,38 @@ def _match_posts_to_days(
             matched_by_idx[idx] = best_post
             used_post_ids.add(str(best_post["id"]))
 
-    # Pass 2: Chronological pairing for any remaining unmatched days (oldest -> newest)
-    unmatched_indices = [
-        idx for idx, (_, _, _, ids, _) in enumerate(loaded_items)
-        if idx not in matched_by_idx and not ids.get(id_slot)
-    ]
-    remaining_posts = [
-        p for p in posts
-        if str(p.get("id") or "") and str(p.get("id")) not in used_post_ids
-    ]
-    remaining_posts.sort(key=lambda p: str(p.get(ts_key) or ""))
+    # Pass 2: Date-proximity matching (only within ±18 hours of the day's known publish/generated timestamp)
+    for idx, (_, _, _, ids, d) in enumerate(loaded_items):
+        if idx in matched_by_idx or ids.get(id_slot):
+            continue
+        target_dt = _parse_iso_utc(str(d.get("_published_at") or ""))
+        if target_dt is None and d.get("_generated_date"):
+            target_dt = _parse_iso_utc(f"{d['_generated_date']}T03:30:00+00:00")
+        if target_dt is None:
+            continue
 
-    if unmatched_indices and len(remaining_posts) >= len(unmatched_indices):
-        # Take the most recent N posts ordered oldest-to-newest to align with Day 1..N
-        aligned_posts = remaining_posts[-len(unmatched_indices):]
-        for idx, post in zip(unmatched_indices, aligned_posts):
-            matched_by_idx[idx] = post
-            used_post_ids.add(str(post["id"]))
+        best_post = None
+        best_diff_sec = 18 * 3600.0
+        for post in posts:
+            pid = str(post.get("id") or "")
+            if not pid or pid in used_post_ids:
+                continue
+            post_dt = _parse_iso_utc(str(post.get(ts_key) or ""))
+            if post_dt is None:
+                continue
+            diff = abs((post_dt - target_dt).total_seconds())
+            if diff < best_diff_sec:
+                best_diff_sec = diff
+                best_post = post
+
+        if best_post:
+            matched_by_idx[idx] = best_post
+            used_post_ids.add(str(best_post["id"]))
 
     return matched_by_idx
 
 
-def fetch_youtube_stats(video_ids: list[str], yt_token: str) -> dict[str, dict]:
+def fetch_youtube_stats(video_ids: list[str], yt_token: str, diag: dict) -> dict[str, dict]:
     results = {}
     if not video_ids or not yt_token:
         return results
@@ -351,13 +392,14 @@ def fetch_youtube_stats(video_ids: list[str], yt_token: str) -> dict[str, dict]:
                         "published_at": snip.get("publishedAt", ""),
                     }
             else:
+                diag["yt"] = f"videos.list HTTP {r.status_code}"
                 print(f"[Analytics] YT videos.list HTTP {r.status_code}: {r.text[:250]}")
         except Exception as e:
             print(f"[Analytics] YT stats error: {e}")
     return results
 
 
-def fetch_ig_stats(media_id: str, meta_token: str, cached_post: dict | None = None) -> dict | None:
+def fetch_ig_stats(media_id: str, meta_token: str, diag: dict, cached_post: dict | None = None) -> dict | None:
     if not media_id or not meta_token:
         return None
     views = 0
@@ -377,9 +419,10 @@ def fetch_ig_stats(media_id: str, meta_token: str, cached_post: dict | None = No
             comments = int(body.get("comments_count", comments) or 0)
             published_at = str(body.get("timestamp") or published_at)
         else:
-            print(f"[Analytics] IG node HTTP {r.status_code} ({media_id}): {r.text[:200]}")
+            err_msg = ((r.json().get("error") or {}).get("message") or r.text)[:55]
+            diag["ig_err"] = f"node HTTP {r.status_code}: {err_msg}"
     except Exception as e:
-        print(f"[Analytics] IG media warning ({media_id}): {e}")
+        diag["ig_err"] = str(e)[:55]
 
     for metric_name in ("views", "plays", "ig_reels_aggregated_all_plays_count", "reach"):
         try:
@@ -397,9 +440,10 @@ def fetch_ig_stats(media_id: str, meta_token: str, cached_post: dict | None = No
                 if views > 0:
                     break
             else:
-                print(f"[Analytics] IG insights ({media_id}/{metric_name}) HTTP {ins.status_code}: {ins.text[:160]}")
+                err_msg = ((ins.json().get("error") or {}).get("message") or ins.text)[:55]
+                diag["ig_err"] = f"insights HTTP {ins.status_code}: {err_msg}"
         except Exception as e:
-            print(f"[Analytics] IG insights warning ({media_id}/{metric_name}): {e}")
+            diag["ig_err"] = str(e)[:55]
 
     return {
         "views": views,
@@ -409,7 +453,7 @@ def fetch_ig_stats(media_id: str, meta_token: str, cached_post: dict | None = No
     }
 
 
-def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, cached_post: dict | None = None) -> dict | None:
+def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, cached_post: dict | None = None) -> dict | None:
     if not reel_id or not (page_token or meta_token):
         return None
 
@@ -419,6 +463,32 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, cached_post: 
     published_at = str((cached_post or {}).get("created_time") or "")
 
     tokens_to_try = list(dict.fromkeys([t for t in (page_token, meta_token) if t]))
+
+    # 1) Try video_insights first (works for both Facebook Reels and Videos)
+    for tok in tokens_to_try:
+        for metric_name in ("total_video_views", "blue_reels_play_count", "fb_reels_total_plays", "post_impressions"):
+            try:
+                ins = requests.get(
+                    f"{GRAPH_BASE}/{reel_id}/video_insights",
+                    params={"metric": metric_name, "access_token": tok},
+                    timeout=20,
+                )
+                if ins.ok:
+                    for m_item in ins.json().get("data", []):
+                        vals = m_item.get("values") or []
+                        if vals:
+                            views = max(views, int(vals[0].get("value", 0) or 0))
+                    if views > 0:
+                        break
+                else:
+                    err_msg = ((ins.json().get("error") or {}).get("message") or ins.text)[:55]
+                    diag["fb_err"] = f"insights HTTP {ins.status_code}: {err_msg}"
+            except Exception:
+                continue
+        if views > 0:
+            break
+
+    # 2) Also check direct node fields
     for tok in tokens_to_try:
         try:
             r = requests.get(
@@ -438,27 +508,6 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, cached_post: 
                 break
         except Exception:
             continue
-
-    if views == 0:
-        for tok in tokens_to_try:
-            for metric_name in ("total_video_views", "blue_reels_play_count", "fb_reels_total_plays"):
-                try:
-                    ins = requests.get(
-                        f"{GRAPH_BASE}/{reel_id}/video_insights",
-                        params={"metric": metric_name, "access_token": tok},
-                        timeout=20,
-                    )
-                    if ins.ok:
-                        for m_item in ins.json().get("data", []):
-                            vals = m_item.get("values") or []
-                            if vals:
-                                views = max(views, int(vals[0].get("value", 0) or 0))
-                        if views > 0:
-                            break
-                except Exception:
-                    continue
-            if views > 0:
-                break
 
     return {
         "views": views,
@@ -488,7 +537,6 @@ def _call_strategy_llm(prompt: str) -> dict | None:
                             temperature=0.25,
                         ),
                     )
-                    print(f"[Strategy] Analyzed cohort via Gemini ({model_name})")
                     return json.loads(resp.text)
                 except Exception as e:
                     print(f"[Strategy] Gemini/{model_name} warning: {str(e)[:180]}")
@@ -510,7 +558,6 @@ def _call_strategy_llm(prompt: str) -> dict | None:
                     timeout=30,
                 )
                 if r.ok:
-                    print(f"[Strategy] Analyzed cohort via Groq ({model_name})")
                     return json.loads(r.json()["choices"][0]["message"]["content"])
             except Exception as e:
                 print(f"[Strategy] Groq/{model_name} warning: {str(e)[:180]}")
@@ -673,7 +720,7 @@ Return ONLY valid JSON:
     return base
 
 
-def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[str]) -> str:
+def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[str], diag: dict) -> str:
     matured = strategy.get("matured_videos") or []
     maturing = strategy.get("maturing_videos") or []
     best = strategy.get("best_video") or {}
@@ -729,9 +776,16 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[st
             )
         lines.append("")
 
+    diag_parts = [f"YT: {diag.get('yt', '?')}", f"IG: {diag.get('ig', '?')}", f"FB: {diag.get('fb', '?')}"]
+    if diag.get("ig_err"):
+        diag_parts.append(f"IG_note: {diag['ig_err']}")
+    if diag.get("fb_err"):
+        diag_parts.append(f"FB_note: {diag['fb_err']}")
+
     lines.extend([
-        f"🎯 Target Audience: {aud.get('primary_demographic', '')[:170]}",
-        f"⚙️ Upgraded Formula: ~{su.get('target_word_count', 120)} words, {su.get('beat_count', 8)} beats | {su.get('hook_formula', '')[:120]}",
+        f"🎯 Target Audience: {aud.get('primary_demographic', '')[:160]}",
+        f"⚙️ Upgraded Formula: ~{su.get('target_word_count', 120)} words, {su.get('beat_count', 8)} beats | {su.get('hook_formula', '')[:110]}",
+        f"🔌 API Diagnostics: {' | '.join(diag_parts)}",
     ])
 
     return "\n".join(lines)[:3950]
@@ -755,12 +809,14 @@ def _send_telegram(text: str):
 def run_week1_cycle(mode: str = "auto") -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     now_utc = datetime.datetime.now(datetime.timezone.utc)
+    diag: dict[str, str] = {}
+
     meta_token = os.environ.get("META_ACCESS_TOKEN", "").strip()
     fb_page_id = os.environ.get("META_PAGE_ID", "").strip()
     page_token = _resolve_fb_page_token(meta_token, fb_page_id)
-    yt_token = _refresh_yt_token()
+    yt_token = _refresh_yt_token(diag)
 
-    yt_posts, ig_posts, fb_posts = _discover_recent_platform_posts(yt_token, meta_token, page_token)
+    yt_posts, ig_posts, fb_posts = _discover_recent_platform_posts(yt_token, meta_token, page_token, diag)
     ig_by_id = {str(x.get("id")): x for x in ig_posts if x.get("id")}
     fb_by_id = {str(x.get("id")): x for x in fb_posts if x.get("id")}
 
@@ -826,7 +882,7 @@ def run_week1_cycle(mode: str = "auto") -> dict:
         if ids["yt"]:
             yt_ids.append(ids["yt"])
 
-    yt_map = fetch_youtube_stats(yt_ids, yt_token)
+    yt_map = fetch_youtube_stats(yt_ids, yt_token, diag)
     matured_records = []
     maturing_records = []
     newly_matured_labels = []
@@ -837,8 +893,8 @@ def run_week1_cycle(mode: str = "auto") -> dict:
             continue
 
         live_yt = yt_map.get(yt_id) if yt_id else None
-        live_ig = fetch_ig_stats(ig_id, meta_token, ig_by_id.get(ig_id) or ig_matches.get(idx)) if ig_id else None
-        live_fb = fetch_fb_stats(fb_id, page_token, meta_token, fb_by_id.get(fb_id) or fb_matches.get(idx)) if fb_id else None
+        live_ig = fetch_ig_stats(ig_id, meta_token, diag, ig_by_id.get(ig_id) or ig_matches.get(idx)) if ig_id else None
+        live_fb = fetch_fb_stats(fb_id, page_token, meta_token, diag, fb_by_id.get(fb_id) or fb_matches.get(idx)) if fb_id else None
 
         if not d.get("_published_at"):
             api_ts = (
@@ -943,7 +999,7 @@ def run_week1_cycle(mode: str = "auto") -> dict:
     STRATEGY_PATH.write_text(json.dumps(strategy, indent=2, ensure_ascii=False), encoding="utf-8")
 
     if mode in {"force", "status"} or newly_matured_labels:
-        _send_telegram(format_telegram_upgrade_report(strategy, newly_matured_labels))
+        _send_telegram(format_telegram_upgrade_report(strategy, newly_matured_labels, diag))
 
     return strategy
 
