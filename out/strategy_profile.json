@@ -1,36 +1,37 @@
 {
-  "updated_at": "2026-12-11T10:05:23Z",
+  "updated_at": "2026-12-11T10:40:56Z",
   "matured_count": 0,
   "maturing_count": 8,
   "best_video": {
-    "day": 1,
+    "day": 2,
     "lang": "en",
-    "topic": "Paperclip",
-    "title": "The Secret US Operation Paperclip",
-    "week1_views": 4,
-    "week1_likes": 2,
-    "why_it_won": "It generated the highest engagement metrics (views and likes) in the cohort, driven by a provocative historical hook about a clandestine government operation that immediately stimulated curiosity compared to routine household inventions."
+    "topic": "Microwave Oven",
+    "title": "How a Melted Chocolate Bar Invented the Microwave",
+    "week1_views": 1096,
+    "week1_likes": 5,
+    "why_it_won": "It leveraged a relatable everyday household item (chocolate) combined with an accidental discovery narrative, establishing a strong curiosity loop right from the first frame that maximized early algorithmic push."
   },
   "target_audience": {
-    "primary_demographic": "Curious minds, history buffs, and trivia enthusiasts aged 18-35 across English-speaking regions.",
+    "primary_demographic": "Curious minds and trivia enthusiasts aged 16 to 35 across global English and regional markets.",
     "core_interests": [
-      "Hidden history",
-      "Secret government operations",
-      "Unusual origins of everyday things",
-      "Educational micro-learning"
+      "Everyday history",
+      "Accidental inventions",
+      "Science facts",
+      "Quick educational entertainment"
     ],
     "curiosity_triggers": [
-      "Uncovering hidden conspiracies or classified government facts",
-      "Challenging common assumptions about historical timelines"
+      "Origin stories of familiar objects",
+      "Counterintuitive facts",
+      "Secret or unknown historical context"
     ],
-    "platform_fit": "High alignment with YouTube Shorts and Instagram Reels algorithm reward structures focused on initial retention and save/like ratios."
+    "platform_fit": "High velocity short-form feeds on YouTube Shorts, Instagram Reels, and Facebook Reels optimized for high retention."
   },
   "script_upgrades": {
     "target_word_count": 120,
     "beat_count": 8,
-    "hook_formula": "Open with a direct chronological timeline paired with a secretive, high-stakes premise ('Between [Year] and [Year], the US secretly...').",
-    "storytelling_structure": "Hook -> Context -> The Secret Twist -> Escalation -> Climax -> Resolution -> Open Loop Call to Action",
-    "prompt_guidance": "Focus on high-contrast historical archival footage, snappy pacing, and dynamic visual transitions that match every narrative beat."
+    "hook_formula": "The Surprise Ordinary Item + Counterintuitive Origin Question",
+    "storytelling_structure": "Hook -> Incident/Accident -> Escalation -> Immediate Utility -> Twist/Impact -> Satisfying Climax -> Open-Ended Loop/CTA",
+    "prompt_guidance": "Focus on high visual imagery in the first 2 seconds, keep sentences short and punchy, and eliminate preamble to drive maximum audience retention."
   },
   "video_quality_upgrades": {
     "tts_voice": "en-US-AndrewNeural",
@@ -46,15 +47,20 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 6.05,
+      "age_days": 6.08,
       "topic": "Paperclip",
       "title": "The Secret US Operation Paperclip",
       "word_count": 63,
       "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
-      "total_views": 4,
-      "total_likes": 2,
-      "engagement_pct": 50.0,
-      "youtube": {},
+      "total_views": 121,
+      "total_likes": 4,
+      "engagement_pct": 3.31,
+      "youtube": {
+        "views": 117,
+        "likes": 2,
+        "comments": 0,
+        "published_at": "2026-12-05T08:48:13Z"
+      },
       "instagram": {
         "views": 0,
         "likes": 1,
@@ -71,15 +77,20 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 5.41,
+      "age_days": 5.43,
       "topic": "Microwave Oven",
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "word_count": 52,
       "hook": "A melted chocolate bar changed kitchen history forever.",
-      "total_views": 0,
-      "total_likes": 0,
-      "engagement_pct": 0.0,
-      "youtube": {},
+      "total_views": 1096,
+      "total_likes": 5,
+      "engagement_pct": 0.46,
+      "youtube": {
+        "views": 1096,
+        "likes": 5,
+        "comments": 0,
+        "published_at": "2026-12-06T04:36:16Z"
+      },
       "instagram": {},
       "facebook": {
         "views": 0,
@@ -91,15 +102,20 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 4.77,
+      "age_days": 4.79,
       "topic": "Post‑it Notes",
       "title": "The Accidental Glue That Created Post-it Notes",
       "word_count": 153,
       "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
-      "total_views": 0,
-      "total_likes": 0,
-      "engagement_pct": 0.0,
-      "youtube": {},
+      "total_views": 39,
+      "total_likes": 1,
+      "engagement_pct": 2.56,
+      "youtube": {
+        "views": 39,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-06T15:40:11Z"
+      },
       "instagram": {},
       "facebook": {
         "views": 0,
@@ -111,15 +127,20 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 4.13,
+      "age_days": 4.15,
       "topic": "Velcro",
       "title": "How a Pesky Burr Invented Velcro",
       "word_count": 109,
       "hook": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
-      "total_views": 0,
-      "total_likes": 1,
-      "engagement_pct": 0.0,
-      "youtube": {},
+      "total_views": 20,
+      "total_likes": 2,
+      "engagement_pct": 10.0,
+      "youtube": {
+        "views": 20,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-07T07:02:31Z"
+      },
       "instagram": {
         "views": 0,
         "likes": 1,
@@ -136,15 +157,20 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 3.24,
+      "age_days": 3.27,
       "topic": "QWERTY Keyboard",
       "title": "Why Is Your Keyboard QWERTY?",
       "word_count": 131,
       "hook": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
-      "total_views": 0,
-      "total_likes": 1,
-      "engagement_pct": 0.0,
-      "youtube": {},
+      "total_views": 304,
+      "total_likes": 8,
+      "engagement_pct": 2.63,
+      "youtube": {
+        "views": 304,
+        "likes": 7,
+        "comments": 0,
+        "published_at": "2026-12-08T04:17:00Z"
+      },
       "instagram": {
         "views": 0,
         "likes": 1,
@@ -161,15 +187,20 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 1.71,
+      "age_days": 1.73,
       "topic": "Traffic Light",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "word_count": 96,
       "hook": "Ever wonder why city streets rely on stoplights?",
-      "total_views": 0,
-      "total_likes": 0,
-      "engagement_pct": 0.0,
-      "youtube": {},
+      "total_views": 18,
+      "total_likes": 1,
+      "engagement_pct": 5.56,
+      "youtube": {
+        "views": 18,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-09T17:06:36Z"
+      },
       "instagram": {},
       "facebook": {
         "views": 0,
@@ -181,15 +212,20 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 0.95,
+      "age_days": 0.97,
       "topic": "Selfie Stick",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "word_count": 107,
       "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
-      "total_views": 0,
-      "total_likes": 0,
-      "engagement_pct": 0.0,
-      "youtube": {},
+      "total_views": 25,
+      "total_likes": 1,
+      "engagement_pct": 4.0,
+      "youtube": {
+        "views": 25,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-10T04:49:14Z"
+      },
       "instagram": {},
       "facebook": {
         "views": 0,
@@ -201,15 +237,20 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 0.11,
+      "age_days": 0.13,
       "topic": "USB Flash Drive",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
       "word_count": 100,
       "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
-      "total_views": 0,
-      "total_likes": 0,
-      "engagement_pct": 0.0,
-      "youtube": {},
+      "total_views": 64,
+      "total_likes": 2,
+      "engagement_pct": 3.12,
+      "youtube": {
+        "views": 64,
+        "likes": 2,
+        "comments": 0,
+        "published_at": "2026-12-11T07:30:12Z"
+      },
       "instagram": {
         "views": 0,
         "likes": 0,
