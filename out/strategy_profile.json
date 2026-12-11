@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T09:30:37Z",
+  "updated_at": "2026-12-11T09:41:06Z",
   "matured_count": 0,
   "maturing_count": 8,
   "best_video": {
@@ -49,6 +49,11 @@
       "age_days": 6.03,
       "topic": "Paperclip",
       "title": "The Secret US Operation Paperclip",
+      "word_count": 63,
+      "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
+      "total_views": 4,
+      "total_likes": 2,
+      "engagement_pct": 50.0,
       "youtube": {},
       "instagram": {
         "views": 0,
@@ -66,29 +71,54 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 0.0,
+      "age_days": 1.2,
       "topic": "Microwave Oven",
       "title": "How a Melted Chocolate Bar Invented the Microwave",
+      "word_count": 52,
+      "hook": "A melted chocolate bar changed kitchen history forever.",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
       "youtube": {},
       "instagram": {},
-      "facebook": {}
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-10T04:48:53+0000"
+      }
     },
     {
       "day": 3,
       "lang": "en",
-      "age_days": 0.0,
+      "age_days": 4.75,
       "topic": "Post‑it Notes",
       "title": "The Accidental Glue That Created Post-it Notes",
+      "word_count": 153,
+      "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
       "youtube": {},
       "instagram": {},
-      "facebook": {}
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-06T15:39:45+0000"
+      }
     },
     {
       "day": 4,
       "lang": "en",
-      "age_days": 4.1,
+      "age_days": 4.11,
       "topic": "Velcro",
       "title": "How a Pesky Burr Invented Velcro",
+      "word_count": 109,
+      "hook": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
+      "total_views": 0,
+      "total_likes": 1,
+      "engagement_pct": 0.0,
       "youtube": {},
       "instagram": {
         "views": 0,
@@ -106,9 +136,14 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 3.22,
+      "age_days": 3.23,
       "topic": "QWERTY Keyboard",
       "title": "Why Is Your Keyboard QWERTY?",
+      "word_count": 131,
+      "hook": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
       "youtube": {},
       "instagram": {},
       "facebook": {
@@ -121,9 +156,14 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 1.68,
+      "age_days": 1.69,
       "topic": "Traffic Light",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
+      "word_count": 96,
+      "hook": "Ever wonder why city streets rely on stoplights?",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
       "youtube": {},
       "instagram": {},
       "facebook": {
@@ -136,9 +176,14 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 0.92,
+      "age_days": 0.93,
       "topic": "Selfie Stick",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
+      "word_count": 107,
+      "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
       "youtube": {},
       "instagram": {},
       "facebook": {
@@ -151,9 +196,14 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 0.08,
+      "age_days": 0.09,
       "topic": "USB Flash Drive",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
+      "word_count": 100,
+      "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
       "youtube": {},
       "instagram": {
         "views": 0,
