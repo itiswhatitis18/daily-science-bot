@@ -19,13 +19,32 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 WORK_DIR.mkdir(parents=True, exist_ok=True)
 MUSIC_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/4.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+HEADERS = {"User-Agent": "DailyScienceBot/6.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
 
 BAD_IMAGE_TERMS = (
     ".svg", ".gif", "icon", "logo", "flag", "map", "chart", "diagram",
     "commons-logo", "wikidata", "wikisource", "ambox", "edit-clear",
     "padlock", "question_book", "symbol", "signature", "coat_of_arms"
 )
+
+LANG_VOICE_MAP = {
+    "en": ["en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural"],
+    "ta": ["ta-IN-ValluvarNeural", "ta-IN-PallaviNeural"],
+    "hi": ["hi-IN-MadhurNeural", "hi-IN-SwaraNeural"],
+    "te": ["te-IN-MohanNeural", "te-IN-ShrutiNeural"],
+    "ml": ["ml-IN-MidhunNeural", "ml-IN-SobhanaNeural"],
+    "kn": ["kn-IN-GaganNeural", "kn-IN-SapnaNeural"],
+    "bn": ["bn-IN-BashkarNeural", "bn-IN-TanishaaNeural"],
+    "mr": ["mr-IN-ManoharNeural", "mr-IN-AarohiNeural"],
+    "gu": ["gu-IN-NiranjanNeural", "gu-IN-DhwaniNeural"],
+    "ja": ["ja-JP-KeitaNeural", "ja-JP-NanamiNeural"],
+    "ko": ["ko-KR-InJoonNeural", "ko-KR-SunHiNeural"],
+    "es": ["es-ES-AlvaroNeural", "es-MX-JorgeNeural"],
+    "pt": ["pt-BR-AntonioNeural", "pt-BR-FranciscaNeural"],
+    "fr": ["fr-FR-HenriNeural", "fr-FR-DeniseNeural"],
+    "de": ["de-DE-ConradNeural", "de-DE-KatjaNeural"],
+    "ar": ["ar-EG-ShakirNeural", "ar-AE-FatimaNeural"],
+}
 
 
 def load_video_quality_config() -> dict:
@@ -34,7 +53,7 @@ def load_video_quality_config() -> dict:
         "tts_rate": "+3%",
         "music_volume": 0.14,
         "words_per_caption": 2,
-        "caption_font_size": 68,
+        "caption_font_size": 66,
         "zoom_speed": 0.0016,
         "prefer_stock_video_ratio": 0.75,
     }
@@ -69,44 +88,45 @@ async def _synth_edge_tts_single(text: str, out_mp3: Path, voice: str, rate: str
     await comm.save(str(out_mp3))
 
 
-def _try_edge_full(full_text: str, out_mp3: Path, preferred_voice: str, rate: str) -> bool:
-    voices = [preferred_voice] + [
-        v for v in ("en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural") if v != preferred_voice
-    ]
+def _try_edge_full(full_text: str, out_mp3: Path, lang_code: str, preferred_voice: str, rate: str) -> bool:
+    base_list = LANG_VOICE_MAP.get(lang_code, ["en-US-AndrewNeural"])
+    voices = []
+    for v in [preferred_voice] + base_list:
+        if v and v not in voices:
+            voices.append(v)
+
     for voice in voices:
         try:
             asyncio.run(_synth_edge_tts_single(full_text, out_mp3, voice=voice, rate=rate))
             if out_mp3.exists() and out_mp3.stat().st_size > 3000:
-                print(f"[TTS] Synthesized unified narration with {voice} (rate={rate})")
+                print(f"[TTS] Synthesized ({lang_code}) narration with {voice} (rate={rate})")
                 return True
         except Exception as e:
             print(f"[TTS] {voice} unavailable ({e}), trying next...")
     return False
 
 
-def synthesize_voice(beats: list[dict], work_dir: Path, vq: dict) -> tuple[Path, list[dict]]:
+def synthesize_voice(beats: list[dict], work_dir: Path, lang_code: str, preferred_voice: str, rate: str) -> tuple[Path, list[dict]]:
     cleaned_beats = []
     for b in beats:
         t = re.sub(r"\s+", " ", b.get("narration", "")).strip()
         if t:
-            if t[-1] not in ".!?":
+            if t[-1] not in ".!?।。！？":
                 t += "."
             cleaned_beats.append({**b, "narration": t})
     if not cleaned_beats:
         raise RuntimeError("No narration text found in beats.")
 
     full_text = "  ".join(b["narration"] for b in cleaned_beats)
-    full_mp3 = work_dir / "full_voice_raw.mp3"
+    full_mp3 = work_dir / f"full_voice_{lang_code}.mp3"
 
-    preferred_voice = str(vq.get("tts_voice") or "en-US-AndrewNeural")
-    tts_rate = str(vq.get("tts_rate") or "+3%")
-
-    if not _try_edge_full(full_text, full_mp3, preferred_voice, tts_rate):
+    if not _try_edge_full(full_text, full_mp3, lang_code, preferred_voice, rate):
         from gtts import gTTS
-        gTTS(text=full_text, lang="en", tld="com", slow=False).save(str(full_mp3))
-        print("[TTS] Synthesized unified narration with gTTS")
+        gtts_lang = lang_code if lang_code in LANG_VOICE_MAP else "en"
+        gTTS(text=full_text, lang=gtts_lang, slow=False).save(str(full_mp3))
+        print(f"[TTS] Synthesized ({lang_code}) narration with gTTS")
 
-    full_voice = work_dir / "full_voice.wav"
+    full_voice = work_dir / f"full_voice_{lang_code}.wav"
     run_cmd([
         "ffmpeg", "-y", "-i", str(full_mp3),
         "-af", "acompressor=threshold=-20dB:ratio=3:attack=10:release=120,apad=pad_dur=0.35",
@@ -136,7 +156,7 @@ def synthesize_voice(beats: list[dict], work_dir: Path, vq: dict) -> tuple[Path,
     return full_voice, timed_beats
 
 
-def get_background_music(work_dir: Path) -> Path:
+def get_background_music(shared_dir: Path) -> Path:
     local_tracks = sorted(
         list(MUSIC_DIR.glob("*.mp3")) + list(MUSIC_DIR.glob("*.wav")) + list(MUSIC_DIR.glob("*.m4a"))
     )
@@ -145,7 +165,7 @@ def get_background_music(work_dir: Path) -> Path:
         print(f"[Music] Using repository track: {chosen.name}")
         return chosen
 
-    cached = work_dir / "bg_ambient.mp3"
+    cached = shared_dir / "bg_ambient.mp3"
     if cached.exists() and cached.stat().st_size > 50_000:
         return cached
 
@@ -157,7 +177,7 @@ def get_background_music(work_dir: Path) -> Path:
         try:
             r = requests.get(url, headers=HEADERS, timeout=25)
             if r.status_code == 200 and len(r.content) > 50_000:
-                raw_ogg = work_dir / "bg_raw.ogg"
+                raw_ogg = shared_dir / "bg_raw.ogg"
                 raw_ogg.write_bytes(r.content)
                 run_cmd([
                     "ffmpeg", "-y", "-ss", "3", "-i", str(raw_ogg),
@@ -176,7 +196,11 @@ def get_background_music(work_dir: Path) -> Path:
     return cached
 
 
-def fetch_wiki_page_images(wiki_title: str, work_dir: Path) -> list[Path]:
+def fetch_wiki_page_images(wiki_title: str, shared_dir: Path) -> list[Path]:
+    existing = sorted(shared_dir.glob("wiki_photo_*.jpg"))
+    if existing:
+        return existing
+
     saved = []
     if not wiki_title:
         return saved
@@ -231,7 +255,7 @@ def fetch_wiki_page_images(wiki_title: str, work_dir: Path) -> list[Path]:
             try:
                 img_resp = requests.get(url, headers=HEADERS, timeout=20)
                 if img_resp.status_code == 200 and len(img_resp.content) > 15_000:
-                    out_p = work_dir / f"wiki_photo_{idx}.jpg"
+                    out_p = shared_dir / f"wiki_photo_{idx}.jpg"
                     out_p.write_bytes(img_resp.content)
                     saved.append(out_p)
             except Exception:
@@ -244,6 +268,9 @@ def fetch_wiki_page_images(wiki_title: str, work_dir: Path) -> list[Path]:
 
 
 def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) -> bool:
+    if out_mp4.exists() and out_mp4.stat().st_size > 80_000:
+        return True
+
     pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if pixabay_key:
         try:
@@ -341,7 +368,10 @@ def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float):
     ])
 
 
-def build_ass_subtitles(timed_beats: list[dict], ass_path: Path, words_per_chunk: int = 2, font_size: int = 68):
+def build_ass_subtitles(timed_beats: list[dict], ass_path: Path, lang_code: str, words_per_chunk: int = 2, font_size: int = 66):
+    font_name = "Noto Sans CJK JP" if lang_code in {"ja", "ko", "zh"} else "Noto Sans"
+    effective_size = max(54, font_size - 6) if lang_code != "en" else font_size
+
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -350,7 +380,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Sans,{font_size},&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
+Style: Default,{font_name},{effective_size},&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -365,17 +395,24 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     lines = [header]
     step_words = max(2, min(3, int(words_per_chunk)))
     for beat in timed_beats:
-        words = re.sub(r"\s+", " ", beat["narration"]).strip().split(" ")
-        if not words:
+        raw_line = re.sub(r"\s+", " ", beat["narration"]).strip()
+        if not raw_line:
             continue
-        chunks = [" ".join(words[i:i + step_words]) for i in range(0, len(words), step_words)]
+        if lang_code == "ja" and " " not in raw_line:
+            chunks = [raw_line[i:i + 10] for i in range(0, len(raw_line), 10)]
+        else:
+            words = raw_line.split(" ")
+            chunks = [" ".join(words[i:i + step_words]) for i in range(0, len(words), step_words)]
+
         b_start = beat["start"]
         b_dur = max(0.3, beat["end"] - beat["start"])
         step = b_dur / len(chunks)
         for idx, chunk in enumerate(chunks):
             c_start = b_start + idx * step
             c_end = b_start + (idx + 1) * step
-            safe_txt = chunk.replace("{", "").replace("}", "").upper()
+            safe_txt = chunk.replace("{", "").replace("}", "")
+            if lang_code == "en":
+                safe_txt = safe_txt.upper()
             parts = safe_txt.split(" ")
             if len(parts) > 1:
                 styled = " ".join(parts[:-1]) + r" {\c&H0019E6FF&}" + parts[-1] + r"{\c&H00FFFFFF&}"
@@ -388,7 +425,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 def qa_verify_final_video(video_path: Path, expected_dur: float):
     if not video_path.exists() or video_path.stat().st_size < 150_000:
-        raise RuntimeError("QA Failed: Final MP4 missing or suspiciously small.")
+        raise RuntimeError(f"QA Failed: {video_path} missing or suspiciously small.")
 
     actual_dur = get_duration(video_path)
     if abs(actual_dur - expected_dur) > 1.2:
@@ -400,43 +437,37 @@ def qa_verify_final_video(video_path: Path, expected_dur: float):
     m = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", vol.stderr)
     if m and float(m.group(1)) < -42.0:
         raise RuntimeError(f"QA Failed: Audio track too quiet ({m.group(1)} dB).")
-    print(f"[QA] Passed! Duration={actual_dur:.2f}s, MeanVolume={m.group(1) if m else 'OK'} dB")
+    print(f"[QA] Passed {video_path.name}! Duration={actual_dur:.2f}s, MeanVolume={m.group(1) if m else 'OK'} dB")
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--day", type=int, required=True)
-    args = parser.parse_args()
-
-    vq = load_video_quality_config()
-    print(f"[Video] Loaded quality profile: {vq}")
-
-    meta_path = OUT_DIR / f"day{args.day}.json"
-    if not meta_path.exists():
-        raise FileNotFoundError(f"Missing {meta_path}. Run make_script.py first.")
-
+def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict):
     data = json.load(open(meta_path, encoding="utf-8"))
+    day = int(data["day"])
+    lang_code = str(data.get("lang") or "en").strip().lower()
     beats = data.get("beats", [])
     if not beats:
-        raise RuntimeError("No script beats found in metadata.")
+        raise RuntimeError(f"No script beats found in {meta_path}.")
 
-    day_work = WORK_DIR / f"day{args.day}"
-    if day_work.exists():
-        shutil.rmtree(day_work)
-    day_work.mkdir(parents=True, exist_ok=True)
+    lang_work = shared_dir / f"lang_{lang_code}"
+    if lang_work.exists():
+        shutil.rmtree(lang_work)
+    lang_work.mkdir(parents=True, exist_ok=True)
 
-    print(f"[Video] Day {args.day}: Synthesizing voiceover...")
-    full_voice, timed_beats = synthesize_voice(beats, day_work, vq)
+    preferred_voice = str(data.get("tts_voice") or (vq.get("tts_voice") if lang_code == "en" else ""))
+    tts_rate = str(vq.get("tts_rate") or "+3%")
+
+    print(f"[Video] Day {day} [{lang_code.upper()}]: Synthesizing voiceover...")
+    full_voice, timed_beats = synthesize_voice(beats, lang_work, lang_code, preferred_voice, tts_rate)
     total_dur = get_duration(full_voice)
 
-    wiki_photos = fetch_wiki_page_images(data.get("wiki_title", data.get("topic", "")), day_work)
+    wiki_photos = fetch_wiki_page_images(data.get("wiki_title", data.get("topic", "")), shared_dir)
     wiki_idx = 0
     used_stock_ids: set[str] = set()
     visual_segments = []
     zoom_speed = float(vq.get("zoom_speed", 0.0016))
 
     for i, beat in enumerate(timed_beats):
-        seg_mp4 = day_work / f"seg_{i}.mp4"
+        seg_mp4 = lang_work / f"seg_{i}.mp4"
         dur = beat["duration"]
         prefer_wiki = bool(beat.get("use_wiki_photo", False))
         s_query = (
@@ -454,7 +485,7 @@ def main():
             wiki_idx += 1
             rendered = True
         else:
-            raw_vid = day_work / f"stock_{i}.mp4"
+            raw_vid = shared_dir / f"stock_{i}.mp4"
             if fetch_stock_portrait_video(s_query, raw_vid, used_stock_ids):
                 normalize_video_to_portrait(raw_vid, seg_mp4, dur)
                 rendered = True
@@ -474,27 +505,28 @@ def main():
             raise RuntimeError(f"No verified visual available for beat {i} ('{s_query}').")
         visual_segments.append(seg_mp4)
 
-    seg_list = day_work / "video_list.txt"
+    seg_list = lang_work / "video_list.txt"
     with open(seg_list, "w", encoding="utf-8") as f:
         for p in visual_segments:
             f.write(f"file '{p.as_posix()}'\n")
 
-    raw_concat = day_work / "raw_video.mp4"
+    raw_concat = lang_work / "raw_video.mp4"
     run_cmd([
         "ffmpeg", "-y", "-f", "concat", "-safe", "0",
         "-i", str(seg_list), "-c", "copy", str(raw_concat)
     ])
 
-    ass_path = day_work / "captions.ass"
+    ass_path = lang_work / "captions.ass"
     build_ass_subtitles(
         timed_beats,
         ass_path,
+        lang_code=lang_code,
         words_per_chunk=int(vq.get("words_per_caption", 2)),
-        font_size=int(vq.get("caption_font_size", 68)),
+        font_size=int(vq.get("caption_font_size", 66)),
     )
 
-    music_path = get_background_music(day_work)
-    final_mp4 = OUT_DIR / f"day{args.day}.mp4"
+    music_path = get_background_music(shared_dir)
+    final_mp4 = OUT_DIR / f"day{day}_{lang_code}.mp4"
     music_vol = float(vq.get("music_volume", 0.14))
 
     ass_escaped = ass_path.as_posix().replace(":", "\\:")
@@ -521,7 +553,34 @@ def main():
     ])
 
     qa_verify_final_video(final_mp4, total_dur)
+    if lang_code == "en":
+        shutil.copy2(final_mp4, OUT_DIR / f"day{day}.mp4")
     print(f"[Video] Rendered production Short -> {final_mp4}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--day", type=int, required=True)
+    parser.add_argument("--lang", default="all", help="Language code ('en', 'ta', etc.) or 'all'")
+    args = parser.parse_args()
+
+    vq = load_video_quality_config()
+    shared_dir = WORK_DIR / f"day{args.day}"
+    shared_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.lang == "all":
+        variants = sorted(OUT_DIR.glob(f"day{args.day}_*.json"))
+        if not variants and (OUT_DIR / f"day{args.day}.json").exists():
+            variants = [OUT_DIR / f"day{args.day}.json"]
+    else:
+        cand = OUT_DIR / f"day{args.day}_{args.lang}.json"
+        variants = [cand] if cand.exists() else [OUT_DIR / f"day{args.day}.json"]
+
+    if not variants:
+        raise FileNotFoundError(f"No metadata files found for Day {args.day}.")
+
+    for meta_path in variants:
+        render_single_variant(meta_path, shared_dir, vq)
 
 
 if __name__ == "__main__":
