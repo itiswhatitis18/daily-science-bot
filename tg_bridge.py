@@ -7,7 +7,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-import requests
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
@@ -74,6 +73,7 @@ def _chat_id() -> str:
 
 
 def send_message(text: str):
+    import requests
     try:
         requests.post(
             f"{_tg_base()}/sendMessage",
@@ -85,6 +85,7 @@ def send_message(text: str):
 
 
 def send_video_for_approval(day: int):
+    import requests
     meta_path = OUT_DIR / f"day{day}.json"
     video_path = OUT_DIR / f"day{day}.mp4"
     if not meta_path.exists() or not video_path.exists():
@@ -147,6 +148,7 @@ def _find_pending_day(state: dict) -> int | None:
 
 
 def poll_updates():
+    import requests
     state = _load_state()
     offset = int(state.get("last_update_id", 0)) + 1
     expected_chat = str(_chat_id())
