@@ -15,6 +15,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 APPROVE_WORDS = {"ok", "okay", "k", "approve", "approved", "yes", "y", "publish", "post", "go"}
 STATS_WORDS = {"stats", "stat", "views", "analytics", "report", "metrics"}
+UPGRADE_WORDS = {"upgrade", "optimize", "strategy", "audience", "best"}
 
 
 def resolve_workflow():
@@ -100,8 +101,8 @@ def send_video_for_approval(day: int):
     caption = (
         f"🎬 *Day {day} Preview* — {title}\n"
         f"Topic: {topic}\n\n"
-        f"{narration[:660]}\n\n"
-        f"Reply *ok* to publish, *stats* for YT/IG/FB views, or send *edit instructions*."
+        f"{narration[:640]}\n\n"
+        f"Reply *ok* to publish, *stats* for 1-week leaderboard, *upgrade* to tune strategy, or send *edit instructions*."
     )[:1020]
 
     with open(video_path, "rb") as vf:
@@ -192,8 +193,13 @@ def poll_updates():
 
     clean_word = latest_cmd.lower().strip(".,!?/ ")
     if clean_word in STATS_WORDS:
-        print("[TG] Stats requested via Telegram. Running analytics_feedback.py...")
-        subprocess.run([sys.executable, "analytics_feedback.py"], check=True)
+        print("[TG] 1-week stats status requested via Telegram.")
+        subprocess.run([sys.executable, "analytics_feedback.py", "--mode", "status"], check=True)
+        return
+
+    if clean_word in UPGRADE_WORDS:
+        print("[TG] 1-week strategy upgrade forced via Telegram.")
+        subprocess.run([sys.executable, "analytics_feedback.py", "--mode", "force"], check=True)
         return
 
     day = _find_pending_day(state)
