@@ -1,0 +1,141 @@
+{
+  "updated_at": "2026-12-11T09:11:07Z",
+  "matured_count": 0,
+  "maturing_count": 8,
+  "best_video": {
+    "day": null,
+    "lang": "en",
+    "topic": "N/A",
+    "title": "Waiting for first 7-day video",
+    "week1_views": 0,
+    "week1_likes": 0,
+    "why_it_won": "Collecting 7-day baseline data."
+  },
+  "target_audience": {
+    "primary_demographic": "Curious tech, science, pop-culture, and everyday-history enthusiasts aged 18–34",
+    "core_interests": [
+      "hidden history of everyday inventions",
+      "regional cinema & cultural science",
+      "applied physics & engineering"
+    ],
+    "curiosity_triggers": [
+      "counterintuitive origin facts",
+      "accidental discoveries",
+      "native-language cultural pride"
+    ],
+    "platform_fit": "High completion on punchy 45–55s vertical stories in both English and peak regional languages"
+  },
+  "script_upgrades": {
+    "target_word_count": 120,
+    "beat_count": 8,
+    "hook_formula": "Open with a bold contradiction or surprising year/fact in under 12 words before naming the subject.",
+    "storytelling_structure": "Hook -> Turning Point -> Real Science/Behind-the-Scenes Mechanism -> Modern Impact -> Loop Ending",
+    "prompt_guidance": "Write 115–130 words across 8 crisp beats. Open with a pattern-interrupt hook and end with a seamless loop."
+  },
+  "video_quality_upgrades": {
+    "tts_voice": "en-US-AndrewNeural",
+    "tts_rate": "+3%",
+    "music_volume": 0.14,
+    "words_per_caption": 2,
+    "caption_font_size": 66,
+    "zoom_speed": 0.0016,
+    "prefer_stock_video_ratio": 0.75
+  },
+  "matured_videos": [],
+  "maturing_videos": [
+    {
+      "day": 1,
+      "lang": "en",
+      "age_days": 0.0,
+      "topic": "Paperclip",
+      "title": "The Secret US Operation Paperclip",
+      "youtube": {},
+      "instagram": {},
+      "facebook": {}
+    },
+    {
+      "day": 2,
+      "lang": "en",
+      "age_days": 0.0,
+      "topic": "Microwave Oven",
+      "title": "How a Melted Chocolate Bar Invented the Microwave",
+      "youtube": {},
+      "instagram": {},
+      "facebook": {}
+    },
+    {
+      "day": 3,
+      "lang": "en",
+      "age_days": 0.0,
+      "topic": "Post‑it Notes",
+      "title": "The Accidental Glue That Created Post-it Notes",
+      "youtube": {},
+      "instagram": {},
+      "facebook": {}
+    },
+    {
+      "day": 4,
+      "lang": "en",
+      "age_days": 4.24,
+      "topic": "Velcro",
+      "title": "How a Pesky Burr Invented Velcro",
+      "youtube": {},
+      "instagram": {},
+      "facebook": {}
+    },
+    {
+      "day": 5,
+      "lang": "en",
+      "age_days": 3.24,
+      "topic": "QWERTY Keyboard",
+      "title": "Why Is Your Keyboard QWERTY?",
+      "youtube": {},
+      "instagram": {},
+      "facebook": {}
+    },
+    {
+      "day": 6,
+      "lang": "en",
+      "age_days": 2.24,
+      "topic": "Traffic Light",
+      "title": "How a Railway Signal Became Our City Stop-Go Guide",
+      "youtube": {},
+      "instagram": {},
+      "facebook": {}
+    },
+    {
+      "day": 7,
+      "lang": "en",
+      "age_days": 0.91,
+      "topic": "Selfie Stick",
+      "title": "How the Selfie Stick Went From Useless to Global Craze",
+      "youtube": {},
+      "instagram": {},
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    {
+      "day": 8,
+      "lang": "en",
+      "age_days": 0.07,
+      "topic": "USB Flash Drive",
+      "title": "How a Tiny Stick Killed the Floppy Disk Forever",
+      "youtube": {},
+      "instagram": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "saves": 0,
+        "shares": 0
+      },
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0
+      }
+    }
+  ]
+}
