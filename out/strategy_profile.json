@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T09:11:07Z",
+  "updated_at": "2026-12-11T09:30:37Z",
   "matured_count": 0,
   "maturing_count": 8,
   "best_video": {
@@ -46,12 +46,22 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 0.0,
+      "age_days": 6.03,
       "topic": "Paperclip",
       "title": "The Secret US Operation Paperclip",
       "youtube": {},
-      "instagram": {},
-      "facebook": {}
+      "instagram": {
+        "views": 0,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-05T08:51:31+0000"
+      },
+      "facebook": {
+        "views": 4,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-05T08:50:51+0000"
+      }
     },
     {
       "day": 2,
@@ -76,37 +86,57 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 4.24,
+      "age_days": 4.1,
       "topic": "Velcro",
       "title": "How a Pesky Burr Invented Velcro",
       "youtube": {},
-      "instagram": {},
-      "facebook": {}
+      "instagram": {
+        "views": 0,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-07T07:02:51+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-07T07:01:51+0000"
+      }
     },
     {
       "day": 5,
       "lang": "en",
-      "age_days": 3.24,
+      "age_days": 3.22,
       "topic": "QWERTY Keyboard",
       "title": "Why Is Your Keyboard QWERTY?",
       "youtube": {},
       "instagram": {},
-      "facebook": {}
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-08T04:16:39+0000"
+      }
     },
     {
       "day": 6,
       "lang": "en",
-      "age_days": 2.24,
+      "age_days": 1.68,
       "topic": "Traffic Light",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "youtube": {},
       "instagram": {},
-      "facebook": {}
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-09T17:06:16+0000"
+      }
     },
     {
       "day": 7,
       "lang": "en",
-      "age_days": 0.91,
+      "age_days": 0.92,
       "topic": "Selfie Stick",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "youtube": {},
@@ -114,13 +144,14 @@
       "facebook": {
         "views": 0,
         "likes": 0,
-        "comments": 0
+        "comments": 0,
+        "published_at": "2026-12-10T11:21:47+0000"
       }
     },
     {
       "day": 8,
       "lang": "en",
-      "age_days": 0.07,
+      "age_days": 0.08,
       "topic": "USB Flash Drive",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
       "youtube": {},
@@ -128,13 +159,13 @@
         "views": 0,
         "likes": 0,
         "comments": 0,
-        "saves": 0,
-        "shares": 0
+        "published_at": "2026-12-11T07:31:12+0000"
       },
       "facebook": {
         "views": 0,
         "likes": 0,
-        "comments": 0
+        "comments": 0,
+        "published_at": "2026-12-11T07:29:31+0000"
       }
     }
   ]
