@@ -1,0 +1,225 @@
+{
+  "updated_at": "2026-12-11T07:26:56Z",
+  "videos_tracked": 7,
+  "total_views_all": 0,
+  "total_likes_all": 0,
+  "recommended_word_count": 105,
+  "top_performers": [
+    {
+      "day": 1,
+      "topic": "Paperclip",
+      "title": "The Secret US Operation Paperclip",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 63,
+      "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
+      "top_tags": [],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 2,
+      "topic": "Microwave Oven",
+      "title": "How a Melted Chocolate Bar Invented the Microwave",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 52,
+      "hook": "A melted chocolate bar changed kitchen history forever.",
+      "top_tags": [],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 3,
+      "topic": "Post‑it Notes",
+      "title": "The Accidental Glue That Created Post-it Notes",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 153,
+      "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
+      "top_tags": [
+        "Post-it notes",
+        "3M history",
+        "Spencer Silver",
+        "Arthur Fry",
+        "accidental inventions",
+        "science history"
+      ],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    }
+  ],
+  "winning_tags": [
+    "Post-it notes",
+    "3M history",
+    "Spencer Silver",
+    "Arthur Fry",
+    "accidental inventions",
+    "science history"
+  ],
+  "prompt_guidance": "Top-performing video so far is Day 1 ('Paperclip') with 0 views and 0 likes. Target around 105 words (7–8 beats) with a sharp, curiosity-driven opening hook similar to: \"Between 1945 and 1959, the US launched a secret program called Operation Paperclip.\". Prioritize high-performing tag themes like: Post-it notes, 3M history, Spencer Silver, Arthur Fry, accidental inventions, science history.",
+  "all_videos": [
+    {
+      "day": 1,
+      "topic": "Paperclip",
+      "title": "The Secret US Operation Paperclip",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 63,
+      "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
+      "top_tags": [],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 2,
+      "topic": "Microwave Oven",
+      "title": "How a Melted Chocolate Bar Invented the Microwave",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 52,
+      "hook": "A melted chocolate bar changed kitchen history forever.",
+      "top_tags": [],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 3,
+      "topic": "Post‑it Notes",
+      "title": "The Accidental Glue That Created Post-it Notes",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 153,
+      "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
+      "top_tags": [
+        "Post-it notes",
+        "3M history",
+        "Spencer Silver",
+        "Arthur Fry",
+        "accidental inventions",
+        "science history"
+      ],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 4,
+      "topic": "Velcro",
+      "title": "How a Pesky Burr Invented Velcro",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 109,
+      "hook": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
+      "top_tags": [
+        "Velcro",
+        "George de Mestral",
+        "history of velcro",
+        "how velcro works",
+        "biomimicry",
+        "bionics"
+      ],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 5,
+      "topic": "QWERTY Keyboard",
+      "title": "Why Is Your Keyboard QWERTY?",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 131,
+      "hook": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
+      "top_tags": [
+        "QWERTY keyboard",
+        "history of typewriter",
+        "Christopher Latham Sholes",
+        "Remington typewriter",
+        "keyboard layout",
+        "why is keyboard qwerty"
+      ],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 6,
+      "topic": "Traffic Light",
+      "title": "How a Railway Signal Became Our City Stop-Go Guide",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 96,
+      "hook": "Ever wonder why city streets rely on stoplights?",
+      "top_tags": [
+        "traffic light",
+        "history of traffic lights",
+        "science history",
+        "london 1868",
+        "john peake knight",
+        "william potts"
+      ],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {}
+      }
+    },
+    {
+      "day": 7,
+      "topic": "Selfie Stick",
+      "title": "How the Selfie Stick Went From Useless to Global Craze",
+      "total_views": 0,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "word_count": 107,
+      "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
+      "top_tags": [
+        "selfie stick history",
+        "ueda hiroshi",
+        "wayne fromm",
+        "quik pod",
+        "photography history",
+        "vintage camera gadgets"
+      ],
+      "platforms": {
+        "youtube": {},
+        "instagram": {},
+        "facebook": {
+          "views": 0,
+          "likes": 0
+        }
+      }
+    }
+  ]
+}

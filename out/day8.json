@@ -7,68 +7,78 @@
   "verified_facts": [
     "A USB flash drive includes flash memory with an integrated USB interface.",
     "First offered for sale in late 2000.",
-    "Storage capacities ranged from 8 megabytes to 1 terabyte, with 4 TB drives in production by 2024.",
-    "Compared with floppy disks or CDs, they are smaller, faster, have significantly more capacity, and are more durable due to a lack of moving parts.",
-    "Floppy disk drives became obsolete after widespread adoption of USB ports and larger USB capacities compared to the 1.44 megabyte 3.5-inch floppy disk.",
-    "Most flash drives use a standard Type-A USB connection and draw power from the computer via the USB connection."
+    "Storage capacities ranged from 8 megabytes to 1 terabyte, reaching 4 TB in production by 2024.",
+    "Floppy disk drives became obsolete after widespread adoption of USB ports and larger USB drive capacities compared to the 1.44 megabyte 3.5-inch floppy disk.",
+    "USB drives are smaller, faster, have significantly more capacity, and are more durable due to a lack of moving parts compared with floppy disks or CDs."
   ],
-  "title": "How Tiny USB Flash Drives Killed Floppy Disks Forever",
-  "description": "Discover how tiny USB flash drives revolutionized data storage and made bulky 1.44 megabyte floppy disks completely obsolete forever. First offered for sale in late 2000, these portable memory sticks transformed how we transfer and back up computer files.\n\nDid you ever use a floppy disk, or did you grow up entirely in the age of USB drives? Let us know in the comments below!\n\n#shorts #science #history #facts #didyouknow #tech #technology #usb #floppydisk #computers #education #learning",
-  "yt_title": "How Tiny USB Flash Drives Killed Floppy Disks Forever",
+  "title": "How a Tiny Stick Killed the Floppy Disk Forever",
+  "description": "Discover how the tiny USB flash drive revolutionized data storage and made the classic floppy disk completely obsolete. First sold in late 2000, these pocket-sized sticks brought massive capacity and durability without any moving parts. What is the oldest piece of technology you still own today?\n\n#shorts #science #history #facts #didyouknow #tech #technology #usb #floppydisk #computers #engineering #education",
+  "yt_title": "How a Tiny Stick Killed the Floppy Disk Forever",
   "yt_tags": [
     "USB flash drive",
+    "history of technology",
     "floppy disk",
-    "tech history",
-    "memory stick",
-    "thumb drive",
     "computer history",
-    "data storage",
-    "science history",
-    "technology facts",
+    "storage device",
+    "tech evolution",
     "flash memory",
-    "gadget evolution",
+    "science history",
+    "tech facts",
+    "thumb drive",
     "retro tech",
-    "how it works",
     "digital storage",
-    "USB technology"
+    "innovation",
+    "how it works",
+    "computer science"
   ],
-  "yt_description": "Discover how tiny USB flash drives revolutionized data storage and made bulky 1.44 megabyte floppy disks completely obsolete forever. First offered for sale in late 2000, these portable memory sticks transformed how we transfer and back up computer files.\n\nDid you ever use a floppy disk, or did you grow up entirely in the age of USB drives? Let us know in the comments below!\n\n#shorts #science #history #facts #didyouknow #tech #technology #usb #floppydisk #computers #education #learning",
-  "ig_caption": "Remember when storing files meant dealing with fragile, low-capacity floppy disks? Everything changed when USB flash drives were first offered for sale in late 2000, bringing faster speeds, massive durability, and zero moving parts into our pockets. Share this video with a tech lover and save it for your next trivia night!\n\n#techhistory #usbflashdrive #computerglobal #technologynews #digitalhistory #gadgetgeek #nostalgiatech #techfacts #historyoftech #memorycard #datastorage #inventors #sciencefacts #techcommunity #engineering",
-  "fb_caption": "The tiny USB flash drive completely changed computing by replacing fragile floppy disks with fast, durable, and high-capacity flash memory. Since arriving on the market in late 2000, these portable memory sticks became an essential tool for transferring and backing up computer files everywhere. What is the oldest type of storage media you have ever personally used?\n\n#TechHistory #USBFlashDrive #ComputerScience #DigitalEvolution #TechFacts #HistoryOfTechnology #DataStorage #ScienceEducation #EngineeringHistory #RetroTech",
+  "yt_description": "Discover how the tiny USB flash drive revolutionized data storage and made the classic floppy disk completely obsolete. First sold in late 2000, these pocket-sized sticks brought massive capacity and durability without any moving parts. What is the oldest piece of technology you still own today?\n\n#shorts #science #history #facts #didyouknow #tech #technology #usb #floppydisk #computers #engineering #education",
+  "ig_caption": "Remember when a single floppy disk could only hold 1.44 megabytes? Everything changed in late 2000 when the USB flash drive hit the market, offering incredible speed, durability, and massive storage in a device smaller than an optical disc. Save this post if you used to carry a thumb drive everywhere!\n\n#technology #techhistory #computers #datastorage #innovation #engineering #retrocomputing #science #history #geek #techgeek #futuretech #digitalart #learning #discovery",
+  "fb_caption": "Before cloud storage and tiny memory sticks ruled the world, computer users relied on fragile floppy disks and optical discs. The introduction of the USB flash drive changed everything by combining flash memory with an integrated USB interface for unmatched speed and durability. Do you still have any old USB drives lying around your house?\n\n#TechHistory #USBFlashDrive #ComputerScience #Innovation #Technology #History #ScienceFacts #DigitalStorage #TechTrends #Learning",
   "beats": [
     {
-      "narration": "Before pocketsized memory sticks existed, moving computer files meant relying on fragile 3.5inch floppy disks that held a tiny 1.44 megabytes.",
+      "narration": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
       "use_wiki_photo": false,
-      "stock_query": "retro floppy disk"
+      "stock_query": "retro computer floppy"
     },
     {
-      "narration": "That all changed when USB flash drives were first offered for sale in late 2000, introducing integrated flash memory with a standard USB connector.",
+      "narration": "Those magnetic disks scratched easily, suffered from interference, and ran painfully slow.",
+      "use_wiki_photo": false,
+      "stock_query": "dusty floppy disk"
+    },
+    {
+      "narration": "Everything changed in late 2000 when the USB flash drive first went on sale.",
+      "use_wiki_photo": false,
+      "stock_query": "early usb drive"
+    },
+    {
+      "narration": "Inside that tiny plastic or metal case sits a small printed circuit board with flash memory.",
       "use_wiki_photo": true,
-      "stock_query": "old usb drive"
-    },
-    {
-      "narration": "Unlike older formats, a typical USB drive contains no moving parts, making it significantly faster, much smaller, and far more durable.",
-      "use_wiki_photo": false,
       "stock_query": "circuit board macro"
     },
     {
-      "narration": "They also draw all their necessary electrical power directly from the computer via the USB connection, requiring no extra batteries.",
+      "narration": "Unlike hard disk drives, USB sticks have zero moving parts, making them remarkably durable.",
+      "use_wiki_photo": false,
+      "stock_query": "durable tech gear"
+    },
+    {
+      "narration": "They draw power directly from your computer and resist both surface scratches and electromagnetic interference.",
       "use_wiki_photo": false,
       "stock_query": "plugging in usb"
     },
     {
-      "narration": "As storage capacities rapidly scaled from 8 megabytes up to terabytes, desktop computers phased out floppy disk drives completely.",
-      "use_wiki_photo": false,
-      "stock_query": "computer motherboard ports"
-    },
-    {
-      "narration": "Protected inside plastic, metal, or rubberized cases, these tiny tools revolutionized how we store, back up, and transfer data today.",
-      "use_wiki_photo": false,
-      "stock_query": "colorful flash drives"
+      "narration": "With capacities soaring from eight megabytes to multiple terabytes, they completely replaced floppy drives forever.",
+      "use_wiki_photo": true,
+      "stock_query": "modern usb drive"
     }
   ],
   "_fact_checked": true,
   "_generated_date": "2026-12-11",
   "_feedback": "Increase the content, make sure no part is video uncovered, dubbing should be good still",
-  "_revised": true
+  "_revised": true,
+  "yt_video_id": "U8xAbTFa1m0",
+  "yt_url": "https://youtube.com/shorts/U8xAbTFa1m0",
+  "fb_reel_id": "1176363828221104",
+  "ig_media_id": "18065404943802222",
+  "_published": true,
+  "_published_at": "2026-12-11T07:31:18Z"
 }
