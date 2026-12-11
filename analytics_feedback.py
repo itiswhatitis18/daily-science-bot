@@ -17,6 +17,12 @@ GRAPH_VERSION = "v21.0"
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VERSION}"
 MATURATION_DAYS = 7.0
 
+STOPWORDS = {
+    "the", "and", "for", "that", "this", "with", "from", "your", "have", "what",
+    "when", "where", "which", "who", "why", "how", "into", "about", "shorts",
+    "science", "facts", "history", "didyouknow", "viral", "trending"
+}
+
 
 def _parse_iso_utc(ts: str) -> datetime.datetime | None:
     if not ts:
@@ -32,7 +38,7 @@ def _parse_iso_utc(ts: str) -> datetime.datetime | None:
         return None
 
 
-def _video_age_days(day_data: dict, file_path: Path, now_utc: datetime.datetime) -> float:
+def _video_age_days(day_data: dict, now_utc: datetime.datetime) -> float:
     pub_dt = _parse_iso_utc(str(day_data.get("_published_at") or day_data.get("published_at") or ""))
     if pub_dt is None:
         gen_date = str(day_data.get("_generated_date") or "").strip()
@@ -44,7 +50,6 @@ def _video_age_days(day_data: dict, file_path: Path, now_utc: datetime.datetime)
 
 
 def _deep_extract_ids(day_data: dict) -> dict[str, str]:
-    """Extract YouTube, Instagram, and Facebook post IDs regardless of nested JSON schema."""
     found = {"yt": "", "ig": "", "fb": ""}
 
     yt_keys = ("yt_video_id", "youtube_video_id", "youtube_id", "yt_id")
@@ -63,11 +68,11 @@ def _deep_extract_ids(day_data: dict) -> dict[str, str]:
                         found["ig"] = sv
                     elif not found["fb"] and kl in fb_keys:
                         found["fb"] = sv
-                    elif kl == "id" and "youtube" in parent_key:
+                    elif kl in ("id", "video_id") and "youtube" in parent_key:
                         found["yt"] = found["yt"] or sv
-                    elif kl == "id" and ("insta" in parent_key or parent_key == "ig"):
+                    elif kl in ("id", "media_id") and ("insta" in parent_key or parent_key == "ig"):
                         found["ig"] = found["ig"] or sv
-                    elif kl in ("id", "video_id") and ("face" in parent_key or parent_key == "fb"):
+                    elif kl in ("id", "video_id", "reel_id") and ("face" in parent_key or parent_key == "fb"):
                         found["fb"] = found["fb"] or sv
 
                     if not found["yt"] and ("youtu.be/" in sv or "youtube.com/" in sv):
@@ -89,7 +94,7 @@ def _refresh_yt_token() -> str:
     csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
     rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
     if not (cid and csec and rtok):
-        print("[Analytics] Missing YouTube OAuth secrets (YT_CLIENT_ID/SECRET/REFRESH_TOKEN).")
+        print("[Analytics] Missing YouTube OAuth secrets.")
         return ""
     try:
         r = requests.post(
@@ -123,6 +128,8 @@ def _resolve_fb_page_token(meta_token: str, page_id: str) -> str:
             pt = (r.json().get("access_token") or "").strip()
             if pt:
                 return pt
+        else:
+            print(f"[Analytics] Page token lookup HTTP {r.status_code}: {r.text[:200]}")
     except Exception as e:
         print(f"[Analytics] Page token lookup note: {e}")
     return meta_token
@@ -131,8 +138,8 @@ def _resolve_fb_page_token(meta_token: str, page_id: str) -> str:
 def _discover_recent_platform_posts(
     yt_token: str, meta_token: str, page_token: str
 ) -> tuple[list[dict], list[dict], list[dict]]:
-    """Fetch recent uploads directly from YT, IG, and FB to backfill missing IDs & publish dates."""
     yt_posts, ig_posts, fb_posts = [], [], []
+    seen_yt, seen_fb = set(), set()
 
     if yt_token:
         try:
@@ -161,15 +168,37 @@ def _discover_recent_platform_posts(
                             snip = it.get("snippet") or {}
                             cd = it.get("contentDetails") or {}
                             vid = cd.get("videoId") or (snip.get("resourceId") or {}).get("videoId", "")
-                            if vid:
+                            if vid and vid not in seen_yt:
+                                seen_yt.add(vid)
                                 yt_posts.append({
                                     "id": vid,
                                     "title": snip.get("title", ""),
+                                    "description": snip.get("description", ""),
                                     "published_at": cd.get("videoPublishedAt") or snip.get("publishedAt", ""),
                                 })
-                        print(f"[Analytics] Discovered {len(yt_posts)} YouTube channel videos.")
             else:
-                print(f"[Analytics] YT channels lookup HTTP {ch.status_code}: {ch.text[:220]}")
+                print(f"[Analytics] YT channels HTTP {ch.status_code}: {ch.text[:220]}")
+
+            # Backup search for Brand Account / recently uploaded videos
+            sr = requests.get(
+                "https://www.googleapis.com/youtube/v3/search",
+                params={"part": "snippet", "forMine": "true", "type": "video", "order": "date", "maxResults": 50},
+                headers={"Authorization": f"Bearer {yt_token}"},
+                timeout=20,
+            )
+            if sr.ok:
+                for it in sr.json().get("items") or []:
+                    vid = (it.get("id") or {}).get("videoId", "")
+                    snip = it.get("snippet") or {}
+                    if vid and vid not in seen_yt:
+                        seen_yt.add(vid)
+                        yt_posts.append({
+                            "id": vid,
+                            "title": snip.get("title", ""),
+                            "description": snip.get("description", ""),
+                            "published_at": snip.get("publishedAt", ""),
+                        })
+            print(f"[Analytics] Discovered {len(yt_posts)} YouTube channel videos.")
         except Exception as e:
             print(f"[Analytics] YT channel discovery warning: {e}")
 
@@ -179,7 +208,7 @@ def _discover_recent_platform_posts(
             r = requests.get(
                 f"{GRAPH_BASE}/{ig_user_id}/media",
                 params={
-                    "fields": "id,caption,timestamp,like_count,comments_count",
+                    "fields": "id,caption,media_product_type,timestamp,like_count,comments_count",
                     "limit": 50,
                     "access_token": meta_token,
                 },
@@ -195,45 +224,105 @@ def _discover_recent_platform_posts(
 
     fb_page_id = os.environ.get("META_PAGE_ID", "").strip()
     if page_token and fb_page_id:
-        try:
-            r = requests.get(
-                f"{GRAPH_BASE}/{fb_page_id}/videos",
-                params={
-                    "fields": "id,title,description,created_time,views,likes.summary(true),comments.summary(true)",
-                    "limit": 50,
-                    "access_token": page_token,
-                },
-                timeout=20,
-            )
-            if r.ok:
-                fb_posts = r.json().get("data") or []
-                print(f"[Analytics] Discovered {len(fb_posts)} Facebook Page videos.")
-            else:
-                print(f"[Analytics] FB videos list HTTP {r.status_code}: {r.text[:220]}")
-        except Exception as e:
-            print(f"[Analytics] FB video discovery warning: {e}")
+        for edge in ("video_reels", "videos"):
+            try:
+                r = requests.get(
+                    f"{GRAPH_BASE}/{fb_page_id}/{edge}",
+                    params={
+                        "fields": "id,title,description,created_time,views,likes.summary(true),comments.summary(true)",
+                        "limit": 50,
+                        "access_token": page_token,
+                    },
+                    timeout=20,
+                )
+                if r.ok:
+                    for item in r.json().get("data") or []:
+                        fid = str(item.get("id") or "")
+                        if fid and fid not in seen_fb:
+                            seen_fb.add(fid)
+                            fb_posts.append(item)
+                else:
+                    print(f"[Analytics] FB {edge} HTTP {r.status_code}: {r.text[:220]}")
+            except Exception as e:
+                print(f"[Analytics] FB {edge} discovery warning: {e}")
+        print(f"[Analytics] Discovered {len(fb_posts)} total Facebook Page videos/reels.")
 
     return yt_posts, ig_posts, fb_posts
 
 
-def _norm_text(s: str) -> str:
-    return re.sub(r"[^a-z0-9\u0900-\u0D7F]+", " ", (s or "").lower()).strip()
+def _tokenize(s: str) -> set[str]:
+    clean = re.sub(r"#\S+", " ", (s or "").lower())
+    words = re.findall(r"[a-z0-9\u0900-\u0D7F]{3,}", clean)
+    return {w for w in words if w not in STOPWORDS}
 
 
-def _match_post_to_day(d: dict, posts: list[dict], text_keys: tuple[str, ...]) -> dict | None:
-    title_norm = _norm_text(d.get("yt_title") or d.get("title") or "")
-    topic_norm = _norm_text(d.get("topic") or "")
-    if not (title_norm or topic_norm):
-        return None
-    for post in posts:
-        blob = _norm_text(" ".join(str(post.get(k) or "") for k in text_keys))
-        if not blob:
+def _match_posts_to_days(
+    loaded_items: list[tuple[Path, int, str, dict[str, str], dict]],
+    posts: list[dict],
+    id_slot: str,
+    text_keys: tuple[str, ...],
+    ts_key: str,
+) -> dict[int, dict]:
+    """Match platform posts to day numbers via token overlap, then chronological pairing for remaining items."""
+    matched_by_idx: dict[int, dict] = {}
+    used_post_ids: set[str] = set()
+
+    # Pre-bind any already-known IDs
+    posts_by_id = {str(p.get("id")): p for p in posts if p.get("id")}
+    for idx, (_, _, _, ids, _) in enumerate(loaded_items):
+        existing_id = ids.get(id_slot, "")
+        if existing_id and existing_id in posts_by_id:
+            matched_by_idx[idx] = posts_by_id[existing_id]
+            used_post_ids.add(existing_id)
+
+    # Pass 1: Token overlap matching
+    for idx, (_, _, _, ids, d) in enumerate(loaded_items):
+        if idx in matched_by_idx or ids.get(id_slot):
             continue
-        if (title_norm and len(title_norm) >= 10 and title_norm[:28] in blob) or (
-            topic_norm and len(topic_norm) >= 6 and topic_norm in blob
-        ):
-            return post
-    return None
+        day_tokens = _tokenize(
+            f"{d.get('yt_title', '')} {d.get('title', '')} {d.get('topic', '')} {d.get('angle', '')}"
+        )
+        if not day_tokens:
+            continue
+
+        best_post = None
+        best_score = 0.0
+        for post in posts:
+            pid = str(post.get("id") or "")
+            if not pid or pid in used_post_ids:
+                continue
+            post_tokens = _tokenize(" ".join(str(post.get(k) or "") for k in text_keys))
+            if not post_tokens:
+                continue
+            overlap = len(day_tokens & post_tokens)
+            ratio = overlap / max(1, min(len(day_tokens), len(post_tokens)))
+            if overlap >= 2 and ratio >= 0.40 and ratio > best_score:
+                best_score = ratio
+                best_post = post
+
+        if best_post:
+            matched_by_idx[idx] = best_post
+            used_post_ids.add(str(best_post["id"]))
+
+    # Pass 2: Chronological pairing for any remaining unmatched days (oldest -> newest)
+    unmatched_indices = [
+        idx for idx, (_, _, _, ids, _) in enumerate(loaded_items)
+        if idx not in matched_by_idx and not ids.get(id_slot)
+    ]
+    remaining_posts = [
+        p for p in posts
+        if str(p.get("id") or "") and str(p.get("id")) not in used_post_ids
+    ]
+    remaining_posts.sort(key=lambda p: str(p.get(ts_key) or ""))
+
+    if unmatched_indices and len(remaining_posts) >= len(unmatched_indices):
+        # Take the most recent N posts ordered oldest-to-newest to align with Day 1..N
+        aligned_posts = remaining_posts[-len(unmatched_indices):]
+        for idx, post in zip(unmatched_indices, aligned_posts):
+            matched_by_idx[idx] = post
+            used_post_ids.add(str(post["id"]))
+
+    return matched_by_idx
 
 
 def fetch_youtube_stats(video_ids: list[str], yt_token: str) -> dict[str, dict]:
@@ -307,8 +396,10 @@ def fetch_ig_stats(media_id: str, meta_token: str, cached_post: dict | None = No
                         views = val
                 if views > 0:
                     break
-        except Exception:
-            continue
+            else:
+                print(f"[Analytics] IG insights ({media_id}/{metric_name}) HTTP {ins.status_code}: {ins.text[:160]}")
+        except Exception as e:
+            print(f"[Analytics] IG insights warning ({media_id}/{metric_name}): {e}")
 
     return {
         "views": views,
@@ -397,7 +488,7 @@ def _call_strategy_llm(prompt: str) -> dict | None:
                             temperature=0.25,
                         ),
                     )
-                    print(f"[Strategy] Analyzed 1-week cohort via Gemini ({model_name})")
+                    print(f"[Strategy] Analyzed cohort via Gemini ({model_name})")
                     return json.loads(resp.text)
                 except Exception as e:
                     print(f"[Strategy] Gemini/{model_name} warning: {str(e)[:180]}")
@@ -419,7 +510,7 @@ def _call_strategy_llm(prompt: str) -> dict | None:
                     timeout=30,
                 )
                 if r.ok:
-                    print(f"[Strategy] Analyzed 1-week cohort via Groq ({model_name})")
+                    print(f"[Strategy] Analyzed cohort via Groq ({model_name})")
                     return json.loads(r.json()["choices"][0]["message"]["content"])
             except Exception as e:
                 print(f"[Strategy] Groq/{model_name} warning: {str(e)[:180]}")
@@ -470,9 +561,10 @@ def _default_strategy(matured: list[dict], maturing: list[dict]) -> dict:
     }
 
 
-def generate_upgraded_strategy(matured: list[dict], maturing: list[dict]) -> dict:
+def generate_upgraded_strategy(matured: list[dict], maturing: list[dict], provisional: bool = False) -> dict:
+    pool = matured if matured else maturing
     base = _default_strategy(matured, maturing)
-    if not matured:
+    if not pool:
         return base
 
     compact_cohort = [
@@ -481,25 +573,26 @@ def generate_upgraded_strategy(matured: list[dict], maturing: list[dict]) -> dic
             "lang": m["lang"],
             "topic": m["topic"],
             "title": m["title"],
-            "word_count": m["word_count"],
-            "hook": m["hook"],
-            "week1_views": m["total_views"],
-            "week1_likes": m["total_likes"],
-            "engagement_pct": m["engagement_pct"],
-            "youtube": m["youtube"],
-            "instagram": m["instagram"],
-            "facebook": m["facebook"],
+            "age_days": m.get("age_days", 0),
+            "word_count": m.get("word_count", 115),
+            "hook": m.get("hook", ""),
+            "views": m.get("total_views", 0),
+            "likes": m.get("total_likes", 0),
+            "youtube": m.get("youtube"),
+            "instagram": m.get("instagram"),
+            "facebook": m.get("facebook"),
         }
-        for m in base["matured_videos"]
+        for m in sorted(pool, key=lambda x: (x.get("total_views", 0), x.get("total_likes", 0)), reverse=True)
     ]
 
-    prompt = f"""You are a Multilingual Short-Form Video Growth Strategist analyzing 7-day-matured videos across English and Regional languages on YouTube Shorts, Instagram Reels, and Facebook Reels.
+    window_label = "provisional pre-7-day" if provisional else "7-day-matured"
+    prompt = f"""You are a Multilingual Short-Form Video Growth Strategist analyzing {window_label} videos across English and Regional languages on YouTube Shorts, Instagram Reels, and Facebook Reels.
 
-7-DAY COHORT DATA:
+COHORT DATA:
 {json.dumps(compact_cohort, indent=2, ensure_ascii=False)}
 
 TASK:
-1. Identify the #1 Best Video from the 7-day cohort (including its language code) and explain why it outperformed.
+1. Identify the #1 Best Video from this cohort (including its language code) and explain why it outperformed.
 2. Define the Target Audience across English and regional segments.
 3. Upgrade the content formula (word count, beat count, hook formula, storytelling structure).
 4. Tune rendering parameters within safe bounds:
@@ -601,8 +694,9 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[st
     ]
 
     if best.get("day"):
+        tag_label = "Best 1-Week Video" if matured else "Current Leader (Pre-7d)"
         lines.extend([
-            f"🏆 Best 1-Week Video: Day {best['day']} [{str(best.get('lang', 'en')).upper()}] — {best.get('title', best.get('topic', ''))}",
+            f"🏆 {tag_label}: Day {best['day']} [{str(best.get('lang', 'en')).upper()}] — {best.get('title', best.get('topic', ''))}",
             f"   Stats: {best.get('week1_views', 0):,} views | {best.get('week1_likes', 0):,} likes",
             f"   Why it won: {best.get('why_it_won', '')[:170]}",
             "",
@@ -624,7 +718,7 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[st
 
     if maturing:
         lines.append("⏳ Maturing (<7 days old):")
-        for x in maturing[:8]:
+        for x in maturing[:10]:
             yt = x.get("youtube") or {}
             ig = x.get("instagram") or {}
             fb = x.get("facebook") or {}
@@ -678,7 +772,6 @@ def run_week1_cycle(mode: str = "auto") -> dict:
     }
 
     loaded_items = []
-    yt_ids = []
     for p in all_files:
         m_var = re.search(r"day(\d+)_([a-z]+)\.json$", p.name)
         m_leg = re.search(r"day(\d+)\.json$", p.name)
@@ -698,57 +791,55 @@ def run_week1_cycle(mode: str = "auto") -> dict:
             continue
 
         ids = _deep_extract_ids(d)
+        loaded_items.append((p, day_num, lang_code, ids, d))
+
+    loaded_items.sort(key=lambda item: (item[1], 0 if item[2] == "en" else 1))
+
+    yt_matches = _match_posts_to_days(loaded_items, yt_posts, "yt", ("title", "description"), "published_at")
+    ig_matches = _match_posts_to_days(loaded_items, ig_posts, "ig", ("caption",), "timestamp")
+    fb_matches = _match_posts_to_days(loaded_items, fb_posts, "fb", ("title", "description"), "created_time")
+
+    yt_ids = []
+    for idx, (p, day_num, lang_code, ids, d) in enumerate(loaded_items):
         dirty = False
-
-        if not ids["yt"] and yt_posts:
-            matched_yt = _match_post_to_day(d, yt_posts, ("title",))
-            if matched_yt:
-                ids["yt"] = str(matched_yt["id"])
-                d["yt_video_id"] = ids["yt"]
-                if not d.get("_published_at") and matched_yt.get("published_at"):
-                    d["_published_at"] = matched_yt["published_at"]
-                dirty = True
-
-        if not ids["ig"] and ig_posts:
-            matched_ig = _match_post_to_day(d, ig_posts, ("caption",))
-            if matched_ig:
-                ids["ig"] = str(matched_ig["id"])
-                d["ig_media_id"] = ids["ig"]
-                if not d.get("_published_at") and matched_ig.get("timestamp"):
-                    d["_published_at"] = matched_ig["timestamp"]
-                dirty = True
-
-        if not ids["fb"] and fb_posts:
-            matched_fb = _match_post_to_day(d, fb_posts, ("title", "description"))
-            if matched_fb:
-                ids["fb"] = str(matched_fb["id"])
-                d["fb_reel_id"] = ids["fb"]
-                if not d.get("_published_at") and matched_fb.get("created_time"):
-                    d["_published_at"] = matched_fb["created_time"]
-                dirty = True
+        if not ids["yt"] and idx in yt_matches:
+            ids["yt"] = str(yt_matches[idx]["id"])
+            d["yt_video_id"] = ids["yt"]
+            if not d.get("_published_at") and yt_matches[idx].get("published_at"):
+                d["_published_at"] = yt_matches[idx]["published_at"]
+            dirty = True
+        if not ids["ig"] and idx in ig_matches:
+            ids["ig"] = str(ig_matches[idx]["id"])
+            d["ig_media_id"] = ids["ig"]
+            if not d.get("_published_at") and ig_matches[idx].get("timestamp"):
+                d["_published_at"] = ig_matches[idx]["timestamp"]
+            dirty = True
+        if not ids["fb"] and idx in fb_matches:
+            ids["fb"] = str(fb_matches[idx]["id"])
+            d["fb_reel_id"] = ids["fb"]
+            if not d.get("_published_at") and fb_matches[idx].get("created_time"):
+                d["_published_at"] = fb_matches[idx]["created_time"]
+            dirty = True
 
         if dirty:
             p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
-
         if ids["yt"]:
             yt_ids.append(ids["yt"])
-        loaded_items.append((p, day_num, lang_code, ids, d))
 
     yt_map = fetch_youtube_stats(yt_ids, yt_token)
     matured_records = []
     maturing_records = []
     newly_matured_labels = []
 
-    for p, day_num, lang_code, ids, d in loaded_items:
+    for idx, (p, day_num, lang_code, ids, d) in enumerate(loaded_items):
         yt_id, ig_id, fb_id = ids["yt"], ids["ig"], ids["fb"]
         if not (yt_id or ig_id or fb_id or d.get("_published")):
             continue
 
         live_yt = yt_map.get(yt_id) if yt_id else None
-        live_ig = fetch_ig_stats(ig_id, meta_token, ig_by_id.get(ig_id)) if ig_id else None
-        live_fb = fetch_fb_stats(fb_id, page_token, meta_token, fb_by_id.get(fb_id)) if fb_id else None
+        live_ig = fetch_ig_stats(ig_id, meta_token, ig_by_id.get(ig_id) or ig_matches.get(idx)) if ig_id else None
+        live_fb = fetch_fb_stats(fb_id, page_token, meta_token, fb_by_id.get(fb_id) or fb_matches.get(idx)) if fb_id else None
 
-        # Backfill true publish timestamp from live API metadata if missing in JSON
         if not d.get("_published_at"):
             api_ts = (
                 (live_yt or {}).get("published_at")
@@ -759,12 +850,20 @@ def run_week1_cycle(mode: str = "auto") -> dict:
                 d["_published_at"] = api_ts
                 p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        age_days = round(_video_age_days(d, p, now_utc), 2)
+        age_days = round(_video_age_days(d, now_utc), 2)
         print(
             f"[Analytics] Day {day_num}[{lang_code}] age={age_days}d | "
             f"IDs(yt={yt_id or '-'}, ig={ig_id or '-'}, fb={fb_id or '-'}) | "
             f"YT={live_yt} IG={live_ig} FB={live_fb}"
         )
+
+        yt_s = live_yt or {}
+        ig_s = live_ig or {}
+        fb_s = live_fb or {}
+        total_views = int(yt_s.get("views", 0)) + int(ig_s.get("views", 0)) + int(fb_s.get("views", 0))
+        total_likes = int(yt_s.get("likes", 0)) + int(ig_s.get("likes", 0)) + int(fb_s.get("likes", 0))
+        eng_pct = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
+        words = sum(len(b.get("narration", "").split()) for b in d.get("beats", []))
 
         if age_days >= MATURATION_DAYS:
             if not d.get("_week1_locked"):
@@ -780,14 +879,12 @@ def run_week1_cycle(mode: str = "auto") -> dict:
                 newly_matured_labels.append(f"Day {day_num}[{lang_code.upper()}]")
 
             w1 = d.get("week1_stats") or {}
-            yt_s = w1.get("youtube") or live_yt or {}
-            ig_s = w1.get("instagram") or live_ig or {}
-            fb_s = w1.get("facebook") or live_fb or {}
-
+            yt_s = w1.get("youtube") or yt_s
+            ig_s = w1.get("instagram") or ig_s
+            fb_s = w1.get("facebook") or fb_s
             total_views = int(yt_s.get("views", 0)) + int(ig_s.get("views", 0)) + int(fb_s.get("views", 0))
             total_likes = int(yt_s.get("likes", 0)) + int(ig_s.get("likes", 0)) + int(fb_s.get("likes", 0))
             eng_pct = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
-            words = sum(len(b.get("narration", "").split()) for b in d.get("beats", []))
 
             matured_records.append({
                 "day": day_num,
@@ -811,9 +908,14 @@ def run_week1_cycle(mode: str = "auto") -> dict:
                 "age_days": age_days,
                 "topic": d.get("topic", ""),
                 "title": d.get("yt_title") or d.get("title", ""),
-                "youtube": live_yt or {},
-                "instagram": live_ig or {},
-                "facebook": live_fb or {},
+                "word_count": words,
+                "hook": (d.get("beats") or [{}])[0].get("narration", "")[:140],
+                "total_views": total_views,
+                "total_likes": total_likes,
+                "engagement_pct": eng_pct,
+                "youtube": yt_s,
+                "instagram": ig_s,
+                "facebook": fb_s,
             })
 
     existing_strategy = None
@@ -825,7 +927,9 @@ def run_week1_cycle(mode: str = "auto") -> dict:
 
     should_recompute = mode == "force" or bool(newly_matured_labels) or existing_strategy is None
     if should_recompute:
-        strategy = generate_upgraded_strategy(matured_records, maturing_records)
+        strategy = generate_upgraded_strategy(
+            matured_records, maturing_records, provisional=(len(matured_records) == 0)
+        )
     else:
         strategy = existing_strategy
         strategy["updated_at"] = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
