@@ -14,6 +14,7 @@ STATE_PATH = OUT_DIR / "tg_state.json"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 APPROVE_WORDS = {"ok", "okay", "k", "approve", "approved", "yes", "y", "publish", "post", "go"}
+STATS_WORDS = {"stats", "stat", "views", "analytics", "report", "metrics"}
 
 
 def resolve_workflow():
@@ -99,8 +100,8 @@ def send_video_for_approval(day: int):
     caption = (
         f"🎬 *Day {day} Preview* — {title}\n"
         f"Topic: {topic}\n\n"
-        f"{narration[:700]}\n\n"
-        f"Reply *ok* to publish now, or reply with *edit instructions* to revise."
+        f"{narration[:660]}\n\n"
+        f"Reply *ok* to publish, *stats* for YT/IG/FB views, or send *edit instructions*."
     )[:1020]
 
     with open(video_path, "rb") as vf:
@@ -189,6 +190,12 @@ def poll_updates():
         print("[TG] No text commands found in new updates.")
         return
 
+    clean_word = latest_cmd.lower().strip(".,!?/ ")
+    if clean_word in STATS_WORDS:
+        print("[TG] Stats requested via Telegram. Running analytics_feedback.py...")
+        subprocess.run([sys.executable, "analytics_feedback.py"], check=True)
+        return
+
     day = _find_pending_day(state)
     if day is None:
         print(f"[TG] Received '{latest_cmd}', but no unpublished day is waiting for approval.")
@@ -197,7 +204,6 @@ def poll_updates():
     meta_path = OUT_DIR / f"day{day}.json"
     data = json.load(open(meta_path, encoding="utf-8"))
 
-    clean_word = latest_cmd.lower().strip(".,!? ")
     if clean_word in APPROVE_WORDS:
         print(f"[TG] Approved Day {day} via '{latest_cmd}'. Rendering & publishing...")
         send_message(f"🚀 Approved Day {day}! Rendering final video & publishing to YouTube, Instagram, and Facebook...")
