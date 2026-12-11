@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import argparse
 import datetime
 import json
@@ -20,7 +22,8 @@ def _parse_iso_utc(ts: str) -> datetime.datetime | None:
     if not ts:
         return None
     try:
-        clean = ts.strip().replace("Z", "+00:00")
+        clean = str(ts).strip().replace("Z", "+00:00")
+        clean = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", clean)
         dt = datetime.datetime.fromisoformat(clean)
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=datetime.timezone.utc)
@@ -30,24 +33,55 @@ def _parse_iso_utc(ts: str) -> datetime.datetime | None:
 
 
 def _video_age_days(day_data: dict, file_path: Path, now_utc: datetime.datetime) -> float:
-    pub_dt = _parse_iso_utc(str(day_data.get("_published_at") or ""))
+    pub_dt = _parse_iso_utc(str(day_data.get("_published_at") or day_data.get("published_at") or ""))
     if pub_dt is None:
         gen_date = str(day_data.get("_generated_date") or "").strip()
         if gen_date:
             pub_dt = _parse_iso_utc(f"{gen_date}T03:30:00+00:00")
-    if pub_dt is None and file_path.exists():
-        pub_dt = datetime.datetime.fromtimestamp(file_path.stat().st_mtime, tz=datetime.timezone.utc)
     if pub_dt is None:
         return 0.0
     return max(0.0, (now_utc - pub_dt).total_seconds() / 86400.0)
 
 
-def _extract_yt_id(day_data: dict) -> str:
-    if day_data.get("yt_video_id"):
-        return str(day_data["yt_video_id"]).strip()
-    url = str(day_data.get("yt_url") or "")
-    m = re.search(r"shorts/([A-Za-z0-9_-]{6,})|[?&]v=([A-Za-z0-9_-]{6,})", url)
-    return (m.group(1) or m.group(2)) if m else ""
+def _deep_extract_ids(day_data: dict) -> dict[str, str]:
+    """Extract YouTube, Instagram, and Facebook post IDs regardless of nested JSON schema."""
+    found = {"yt": "", "ig": "", "fb": ""}
+
+    yt_keys = ("yt_video_id", "youtube_video_id", "youtube_id", "yt_id")
+    ig_keys = ("ig_media_id", "instagram_media_id", "instagram_id", "ig_id")
+    fb_keys = ("fb_reel_id", "fb_video_id", "facebook_reel_id", "facebook_video_id", "facebook_id", "fb_id")
+
+    def walk(obj, parent_key: str = ""):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                kl = str(k).lower()
+                if isinstance(v, (str, int)) and str(v).strip():
+                    sv = str(v).strip()
+                    if not found["yt"] and kl in yt_keys:
+                        found["yt"] = sv
+                    elif not found["ig"] and kl in ig_keys:
+                        found["ig"] = sv
+                    elif not found["fb"] and kl in fb_keys:
+                        found["fb"] = sv
+                    elif kl == "id" and "youtube" in parent_key:
+                        found["yt"] = found["yt"] or sv
+                    elif kl == "id" and ("insta" in parent_key or parent_key == "ig"):
+                        found["ig"] = found["ig"] or sv
+                    elif kl in ("id", "video_id") and ("face" in parent_key or parent_key == "fb"):
+                        found["fb"] = found["fb"] or sv
+
+                    if not found["yt"] and ("youtu.be/" in sv or "youtube.com/" in sv):
+                        m = re.search(r"(?:shorts/|youtu\.be/|[?&]v=)([A-Za-z0-9_-]{8,15})", sv)
+                        if m:
+                            found["yt"] = m.group(1)
+                elif isinstance(v, (dict, list)):
+                    walk(v, kl)
+        elif isinstance(obj, list):
+            for item in obj:
+                walk(item, parent_key)
+
+    walk(day_data)
+    return found
 
 
 def _refresh_yt_token() -> str:
@@ -55,6 +89,7 @@ def _refresh_yt_token() -> str:
     csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
     rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
     if not (cid and csec and rtok):
+        print("[Analytics] Missing YouTube OAuth secrets (YT_CLIENT_ID/SECRET/REFRESH_TOKEN).")
         return ""
     try:
         r = requests.post(
@@ -69,21 +104,149 @@ def _refresh_yt_token() -> str:
         )
         if r.ok:
             return r.json().get("access_token", "")
+        print(f"[Analytics] YT token refresh HTTP {r.status_code}: {r.text[:250]}")
     except Exception as e:
-        print(f"[Analytics] YT token refresh warning: {e}")
+        print(f"[Analytics] YT token refresh error: {e}")
     return ""
+
+
+def _resolve_fb_page_token(meta_token: str, page_id: str) -> str:
+    if not (meta_token and page_id):
+        return meta_token
+    try:
+        r = requests.get(
+            f"{GRAPH_BASE}/{page_id}",
+            params={"fields": "access_token", "access_token": meta_token},
+            timeout=15,
+        )
+        if r.ok:
+            pt = (r.json().get("access_token") or "").strip()
+            if pt:
+                return pt
+    except Exception as e:
+        print(f"[Analytics] Page token lookup note: {e}")
+    return meta_token
+
+
+def _discover_recent_platform_posts(
+    yt_token: str, meta_token: str, page_token: str
+) -> tuple[list[dict], list[dict], list[dict]]:
+    """Fetch recent uploads directly from YT, IG, and FB to backfill missing IDs & publish dates."""
+    yt_posts, ig_posts, fb_posts = [], [], []
+
+    if yt_token:
+        try:
+            ch = requests.get(
+                "https://www.googleapis.com/youtube/v3/channels",
+                params={"part": "contentDetails", "mine": "true"},
+                headers={"Authorization": f"Bearer {yt_token}"},
+                timeout=20,
+            )
+            if ch.ok:
+                items = ch.json().get("items") or []
+                uploads_id = (
+                    ((items[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", "")
+                    if items
+                    else ""
+                )
+                if uploads_id:
+                    pl = requests.get(
+                        "https://www.googleapis.com/youtube/v3/playlistItems",
+                        params={"part": "snippet,contentDetails", "playlistId": uploads_id, "maxResults": 50},
+                        headers={"Authorization": f"Bearer {yt_token}"},
+                        timeout=20,
+                    )
+                    if pl.ok:
+                        for it in pl.json().get("items") or []:
+                            snip = it.get("snippet") or {}
+                            cd = it.get("contentDetails") or {}
+                            vid = cd.get("videoId") or (snip.get("resourceId") or {}).get("videoId", "")
+                            if vid:
+                                yt_posts.append({
+                                    "id": vid,
+                                    "title": snip.get("title", ""),
+                                    "published_at": cd.get("videoPublishedAt") or snip.get("publishedAt", ""),
+                                })
+                        print(f"[Analytics] Discovered {len(yt_posts)} YouTube channel videos.")
+            else:
+                print(f"[Analytics] YT channels lookup HTTP {ch.status_code}: {ch.text[:220]}")
+        except Exception as e:
+            print(f"[Analytics] YT channel discovery warning: {e}")
+
+    ig_user_id = os.environ.get("IG_USER_ID", "").strip()
+    if meta_token and ig_user_id:
+        try:
+            r = requests.get(
+                f"{GRAPH_BASE}/{ig_user_id}/media",
+                params={
+                    "fields": "id,caption,timestamp,like_count,comments_count",
+                    "limit": 50,
+                    "access_token": meta_token,
+                },
+                timeout=20,
+            )
+            if r.ok:
+                ig_posts = r.json().get("data") or []
+                print(f"[Analytics] Discovered {len(ig_posts)} Instagram media items.")
+            else:
+                print(f"[Analytics] IG media list HTTP {r.status_code}: {r.text[:220]}")
+        except Exception as e:
+            print(f"[Analytics] IG media discovery warning: {e}")
+
+    fb_page_id = os.environ.get("META_PAGE_ID", "").strip()
+    if page_token and fb_page_id:
+        try:
+            r = requests.get(
+                f"{GRAPH_BASE}/{fb_page_id}/videos",
+                params={
+                    "fields": "id,title,description,created_time,views,likes.summary(true),comments.summary(true)",
+                    "limit": 50,
+                    "access_token": page_token,
+                },
+                timeout=20,
+            )
+            if r.ok:
+                fb_posts = r.json().get("data") or []
+                print(f"[Analytics] Discovered {len(fb_posts)} Facebook Page videos.")
+            else:
+                print(f"[Analytics] FB videos list HTTP {r.status_code}: {r.text[:220]}")
+        except Exception as e:
+            print(f"[Analytics] FB video discovery warning: {e}")
+
+    return yt_posts, ig_posts, fb_posts
+
+
+def _norm_text(s: str) -> str:
+    return re.sub(r"[^a-z0-9\u0900-\u0D7F]+", " ", (s or "").lower()).strip()
+
+
+def _match_post_to_day(d: dict, posts: list[dict], text_keys: tuple[str, ...]) -> dict | None:
+    title_norm = _norm_text(d.get("yt_title") or d.get("title") or "")
+    topic_norm = _norm_text(d.get("topic") or "")
+    if not (title_norm or topic_norm):
+        return None
+    for post in posts:
+        blob = _norm_text(" ".join(str(post.get(k) or "") for k in text_keys))
+        if not blob:
+            continue
+        if (title_norm and len(title_norm) >= 10 and title_norm[:28] in blob) or (
+            topic_norm and len(topic_norm) >= 6 and topic_norm in blob
+        ):
+            return post
+    return None
 
 
 def fetch_youtube_stats(video_ids: list[str], yt_token: str) -> dict[str, dict]:
     results = {}
     if not video_ids or not yt_token:
         return results
-    for i in range(0, len(video_ids), 50):
-        chunk = video_ids[i:i + 50]
+    unique_ids = list(dict.fromkeys(video_ids))
+    for i in range(0, len(unique_ids), 50):
+        chunk = unique_ids[i:i + 50]
         try:
             r = requests.get(
                 "https://www.googleapis.com/youtube/v3/videos",
-                params={"part": "statistics", "id": ",".join(chunk)},
+                params={"part": "snippet,statistics", "id": ",".join(chunk)},
                 headers={"Authorization": f"Bearer {yt_token}"},
                 timeout=20,
             )
@@ -91,100 +254,127 @@ def fetch_youtube_stats(video_ids: list[str], yt_token: str) -> dict[str, dict]:
                 for item in r.json().get("items", []):
                     vid = item.get("id", "")
                     stats = item.get("statistics", {})
+                    snip = item.get("snippet", {})
                     results[vid] = {
                         "views": int(stats.get("viewCount", 0) or 0),
                         "likes": int(stats.get("likeCount", 0) or 0),
                         "comments": int(stats.get("commentCount", 0) or 0),
+                        "published_at": snip.get("publishedAt", ""),
                     }
+            else:
+                print(f"[Analytics] YT videos.list HTTP {r.status_code}: {r.text[:250]}")
         except Exception as e:
             print(f"[Analytics] YT stats error: {e}")
     return results
 
 
-def fetch_ig_stats(media_id: str, meta_token: str) -> dict | None:
+def fetch_ig_stats(media_id: str, meta_token: str, cached_post: dict | None = None) -> dict | None:
     if not media_id or not meta_token:
         return None
     views = 0
-    likes = 0
-    comments = 0
-    saves = 0
-    shares = 0
+    likes = int((cached_post or {}).get("like_count", 0) or 0)
+    comments = int((cached_post or {}).get("comments_count", 0) or 0)
+    published_at = str((cached_post or {}).get("timestamp") or "")
+
     try:
         r = requests.get(
             f"{GRAPH_BASE}/{media_id}",
-            params={"fields": "like_count,comments_count", "access_token": meta_token},
+            params={"fields": "like_count,comments_count,timestamp", "access_token": meta_token},
             timeout=20,
         )
         if r.ok:
             body = r.json()
-            likes = int(body.get("like_count", 0) or 0)
-            comments = int(body.get("comments_count", 0) or 0)
+            likes = int(body.get("like_count", likes) or 0)
+            comments = int(body.get("comments_count", comments) or 0)
+            published_at = str(body.get("timestamp") or published_at)
+        else:
+            print(f"[Analytics] IG node HTTP {r.status_code} ({media_id}): {r.text[:200]}")
     except Exception as e:
         print(f"[Analytics] IG media warning ({media_id}): {e}")
 
-    for metric_query in ("views,reach,saved,shares", "views"):
+    for metric_name in ("views", "plays", "ig_reels_aggregated_all_plays_count", "reach"):
         try:
             ins = requests.get(
                 f"{GRAPH_BASE}/{media_id}/insights",
-                params={"metric": metric_query, "access_token": meta_token},
-                timeout=20,
-            )
-            if ins.ok:
-                for m_item in ins.json().get("data", []):
-                    name = m_item.get("name")
-                    vals = m_item.get("values") or []
-                    val = int(vals[0].get("value", 0) or 0) if vals else 0
-                    if name == "views":
-                        views = val
-                    elif name == "saved":
-                        saves = val
-                    elif name == "shares":
-                        shares = val
-                break
-        except Exception as e:
-            print(f"[Analytics] IG insights warning ({media_id}): {e}")
-
-    return {"views": views, "likes": likes, "comments": comments, "saves": saves, "shares": shares}
-
-
-def fetch_fb_stats(reel_id: str, meta_token: str) -> dict | None:
-    if not reel_id or not meta_token:
-        return None
-    views = 0
-    likes = 0
-    comments = 0
-    try:
-        r = requests.get(
-            f"{GRAPH_BASE}/{reel_id}",
-            params={"fields": "likes.summary(true),comments.summary(true)", "access_token": meta_token},
-            timeout=20,
-        )
-        if r.ok:
-            body = r.json()
-            likes = int(((body.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
-            comments = int(((body.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0)
-    except Exception as e:
-        print(f"[Analytics] FB engagement warning ({reel_id}): {e}")
-
-    for metric_name in ("total_video_views", "blue_reels_play_count", "fb_reels_total_plays"):
-        try:
-            ins = requests.get(
-                f"{GRAPH_BASE}/{reel_id}/video_insights",
                 params={"metric": metric_name, "access_token": meta_token},
                 timeout=20,
             )
             if ins.ok:
                 for m_item in ins.json().get("data", []):
-                    if m_item.get("name") == metric_name:
-                        vals = m_item.get("values") or []
-                        if vals and int(vals[0].get("value", 0) or 0) > 0:
-                            views = int(vals[0].get("value", 0) or 0)
+                    vals = m_item.get("values") or []
+                    val = int(vals[0].get("value", 0) or 0) if vals else 0
+                    if val > views:
+                        views = val
                 if views > 0:
                     break
-        except Exception as e:
-            print(f"[Analytics] FB views warning ({reel_id}/{metric_name}): {e}")
+        except Exception:
+            continue
 
-    return {"views": views, "likes": likes, "comments": comments}
+    return {
+        "views": views,
+        "likes": likes,
+        "comments": comments,
+        "published_at": published_at,
+    }
+
+
+def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, cached_post: dict | None = None) -> dict | None:
+    if not reel_id or not (page_token or meta_token):
+        return None
+
+    views = int((cached_post or {}).get("views", 0) or 0)
+    likes = int((((cached_post or {}).get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
+    comments = int((((cached_post or {}).get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0)
+    published_at = str((cached_post or {}).get("created_time") or "")
+
+    tokens_to_try = list(dict.fromkeys([t for t in (page_token, meta_token) if t]))
+    for tok in tokens_to_try:
+        try:
+            r = requests.get(
+                f"{GRAPH_BASE}/{reel_id}",
+                params={
+                    "fields": "views,created_time,likes.summary(true),comments.summary(true)",
+                    "access_token": tok,
+                },
+                timeout=20,
+            )
+            if r.ok:
+                body = r.json()
+                views = max(views, int(body.get("views", 0) or 0))
+                likes = max(likes, int(((body.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0))
+                comments = max(comments, int(((body.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0))
+                published_at = str(body.get("created_time") or published_at)
+                break
+        except Exception:
+            continue
+
+    if views == 0:
+        for tok in tokens_to_try:
+            for metric_name in ("total_video_views", "blue_reels_play_count", "fb_reels_total_plays"):
+                try:
+                    ins = requests.get(
+                        f"{GRAPH_BASE}/{reel_id}/video_insights",
+                        params={"metric": metric_name, "access_token": tok},
+                        timeout=20,
+                    )
+                    if ins.ok:
+                        for m_item in ins.json().get("data", []):
+                            vals = m_item.get("values") or []
+                            if vals:
+                                views = max(views, int(vals[0].get("value", 0) or 0))
+                        if views > 0:
+                            break
+                except Exception:
+                    continue
+            if views > 0:
+                break
+
+    return {
+        "views": views,
+        "likes": likes,
+        "comments": comments,
+        "published_at": published_at,
+    }
 
 
 def _call_strategy_llm(prompt: str) -> dict | None:
@@ -420,7 +610,7 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[st
 
     if matured:
         lines.append("📊 1-Week Leaderboard (YT / IG / FB):")
-        for m in matured[:6]:
+        for m in matured[:8]:
             yt = m.get("youtube") or {}
             ig = m.get("instagram") or {}
             fb = m.get("facebook") or {}
@@ -434,7 +624,7 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[st
 
     if maturing:
         lines.append("⏳ Maturing (<7 days old):")
-        for x in maturing[:6]:
+        for x in maturing[:8]:
             yt = x.get("youtube") or {}
             ig = x.get("instagram") or {}
             fb = x.get("facebook") or {}
@@ -472,7 +662,13 @@ def run_week1_cycle(mode: str = "auto") -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     meta_token = os.environ.get("META_ACCESS_TOKEN", "").strip()
+    fb_page_id = os.environ.get("META_PAGE_ID", "").strip()
+    page_token = _resolve_fb_page_token(meta_token, fb_page_id)
     yt_token = _refresh_yt_token()
+
+    yt_posts, ig_posts, fb_posts = _discover_recent_platform_posts(yt_token, meta_token, page_token)
+    ig_by_id = {str(x.get("id")): x for x in ig_posts if x.get("id")}
+    fb_by_id = {str(x.get("id")): x for x in fb_posts if x.get("id")}
 
     all_files = sorted(OUT_DIR.glob("day*.json"))
     variant_days = {
@@ -500,26 +696,75 @@ def run_week1_cycle(mode: str = "auto") -> dict:
             d = json.load(open(p, encoding="utf-8"))
         except Exception:
             continue
-        yt_id = _extract_yt_id(d)
-        if yt_id:
-            yt_ids.append(yt_id)
-        loaded_items.append((p, day_num, lang_code, yt_id, d))
+
+        ids = _deep_extract_ids(d)
+        dirty = False
+
+        if not ids["yt"] and yt_posts:
+            matched_yt = _match_post_to_day(d, yt_posts, ("title",))
+            if matched_yt:
+                ids["yt"] = str(matched_yt["id"])
+                d["yt_video_id"] = ids["yt"]
+                if not d.get("_published_at") and matched_yt.get("published_at"):
+                    d["_published_at"] = matched_yt["published_at"]
+                dirty = True
+
+        if not ids["ig"] and ig_posts:
+            matched_ig = _match_post_to_day(d, ig_posts, ("caption",))
+            if matched_ig:
+                ids["ig"] = str(matched_ig["id"])
+                d["ig_media_id"] = ids["ig"]
+                if not d.get("_published_at") and matched_ig.get("timestamp"):
+                    d["_published_at"] = matched_ig["timestamp"]
+                dirty = True
+
+        if not ids["fb"] and fb_posts:
+            matched_fb = _match_post_to_day(d, fb_posts, ("title", "description"))
+            if matched_fb:
+                ids["fb"] = str(matched_fb["id"])
+                d["fb_reel_id"] = ids["fb"]
+                if not d.get("_published_at") and matched_fb.get("created_time"):
+                    d["_published_at"] = matched_fb["created_time"]
+                dirty = True
+
+        if dirty:
+            p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        if ids["yt"]:
+            yt_ids.append(ids["yt"])
+        loaded_items.append((p, day_num, lang_code, ids, d))
 
     yt_map = fetch_youtube_stats(yt_ids, yt_token)
     matured_records = []
     maturing_records = []
     newly_matured_labels = []
 
-    for p, day_num, lang_code, yt_id, d in loaded_items:
-        ig_id = str(d.get("ig_media_id") or "").strip()
-        fb_id = str(d.get("fb_reel_id") or "").strip()
+    for p, day_num, lang_code, ids, d in loaded_items:
+        yt_id, ig_id, fb_id = ids["yt"], ids["ig"], ids["fb"]
         if not (yt_id or ig_id or fb_id or d.get("_published")):
             continue
 
-        age_days = round(_video_age_days(d, p, now_utc), 2)
         live_yt = yt_map.get(yt_id) if yt_id else None
-        live_ig = fetch_ig_stats(ig_id, meta_token) if ig_id else None
-        live_fb = fetch_fb_stats(fb_id, meta_token) if fb_id else None
+        live_ig = fetch_ig_stats(ig_id, meta_token, ig_by_id.get(ig_id)) if ig_id else None
+        live_fb = fetch_fb_stats(fb_id, page_token, meta_token, fb_by_id.get(fb_id)) if fb_id else None
+
+        # Backfill true publish timestamp from live API metadata if missing in JSON
+        if not d.get("_published_at"):
+            api_ts = (
+                (live_yt or {}).get("published_at")
+                or (live_ig or {}).get("published_at")
+                or (live_fb or {}).get("published_at")
+            )
+            if api_ts:
+                d["_published_at"] = api_ts
+                p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        age_days = round(_video_age_days(d, p, now_utc), 2)
+        print(
+            f"[Analytics] Day {day_num}[{lang_code}] age={age_days}d | "
+            f"IDs(yt={yt_id or '-'}, ig={ig_id or '-'}, fb={fb_id or '-'}) | "
+            f"YT={live_yt} IG={live_ig} FB={live_fb}"
+        )
 
         if age_days >= MATURATION_DAYS:
             if not d.get("_week1_locked"):
