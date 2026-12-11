@@ -66,6 +66,7 @@ def fetch_youtube_stats(video_ids: list[str], yt_token: str) -> dict[str, dict]:
                     results[vid] = {
                         "views": int(stats.get("viewCount", 0) or 0),
                         "likes": int(stats.get("likeCount", 0) or 0),
+                        "comments": int(stats.get("commentCount", 0) or 0),
                     }
         except Exception as e:
             print(f"[Analytics] YT stats error: {e}")
@@ -77,33 +78,38 @@ def fetch_ig_stats(media_id: str, meta_token: str) -> dict | None:
         return None
     views = 0
     likes = 0
+    comments = 0
     try:
         r = requests.get(
             f"{GRAPH_BASE}/{media_id}",
-            params={"fields": "like_count", "access_token": meta_token},
+            params={"fields": "like_count,comments_count", "access_token": meta_token},
             timeout=20,
         )
         if r.ok:
-            likes = int(r.json().get("like_count", 0) or 0)
+            body = r.json()
+            likes = int(body.get("like_count", 0) or 0)
+            comments = int(body.get("comments_count", 0) or 0)
     except Exception as e:
         print(f"[Analytics] IG media warning ({media_id}): {e}")
 
-    try:
-        ins = requests.get(
-            f"{GRAPH_BASE}/{media_id}/insights",
-            params={"metric": "views,reach,saved", "access_token": meta_token},
-            timeout=20,
-        )
-        if ins.ok:
-            for m_item in ins.json().get("data", []):
-                if m_item.get("name") == "views":
-                    vals = m_item.get("values") or []
-                    if vals:
-                        views = int(vals[0].get("value", 0) or 0)
-    except Exception as e:
-        print(f"[Analytics] IG insights warning ({media_id}): {e}")
+    for metric_query in ("views,reach,saved,shares", "views"):
+        try:
+            ins = requests.get(
+                f"{GRAPH_BASE}/{media_id}/insights",
+                params={"metric": metric_query, "access_token": meta_token},
+                timeout=20,
+            )
+            if ins.ok:
+                for m_item in ins.json().get("data", []):
+                    if m_item.get("name") == "views":
+                        vals = m_item.get("values") or []
+                        if vals:
+                            views = int(vals[0].get("value", 0) or 0)
+                break
+        except Exception as e:
+            print(f"[Analytics] IG insights warning ({media_id}): {e}")
 
-    return {"views": views, "likes": likes}
+    return {"views": views, "likes": likes, "comments": comments}
 
 
 def fetch_fb_stats(reel_id: str, meta_token: str) -> dict | None:
@@ -111,35 +117,39 @@ def fetch_fb_stats(reel_id: str, meta_token: str) -> dict | None:
         return None
     views = 0
     likes = 0
+    comments = 0
     try:
         r = requests.get(
             f"{GRAPH_BASE}/{reel_id}",
-            params={"fields": "likes.summary(true)", "access_token": meta_token},
+            params={"fields": "likes.summary(true),comments.summary(true)", "access_token": meta_token},
             timeout=20,
         )
         if r.ok:
-            likes = int(
-                ((r.json().get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0
+            body = r.json()
+            likes = int(((body.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
+            comments = int(((body.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0)
+    except Exception as e:
+        print(f"[Analytics] FB engagement warning ({reel_id}): {e}")
+
+    for metric_name in ("total_video_views", "blue_reels_play_count", "fb_reels_total_plays"):
+        try:
+            ins = requests.get(
+                f"{GRAPH_BASE}/{reel_id}/video_insights",
+                params={"metric": metric_name, "access_token": meta_token},
+                timeout=20,
             )
-    except Exception as e:
-        print(f"[Analytics] FB likes warning ({reel_id}): {e}")
+            if ins.ok:
+                for m_item in ins.json().get("data", []):
+                    if m_item.get("name") == metric_name:
+                        vals = m_item.get("values") or []
+                        if vals and int(vals[0].get("value", 0) or 0) > 0:
+                            views = int(vals[0].get("value", 0) or 0)
+                if views > 0:
+                    break
+        except Exception as e:
+            print(f"[Analytics] FB views warning ({reel_id}/{metric_name}): {e}")
 
-    try:
-        ins = requests.get(
-            f"{GRAPH_BASE}/{reel_id}/video_insights",
-            params={"metric": "total_video_views", "access_token": meta_token},
-            timeout=20,
-        )
-        if ins.ok:
-            for m_item in ins.json().get("data", []):
-                if m_item.get("name") == "total_video_views":
-                    vals = m_item.get("values") or []
-                    if vals:
-                        views = int(vals[0].get("value", 0) or 0)
-    except Exception as e:
-        print(f"[Analytics] FB views warning ({reel_id}): {e}")
-
-    return {"views": views, "likes": likes}
+    return {"views": views, "likes": likes, "comments": comments}
 
 
 def build_performance_summary(records: list[dict]) -> dict:
@@ -150,6 +160,7 @@ def build_performance_summary(records: list[dict]) -> dict:
         fb = rec.get("facebook") or {}
         total_views = int(yt.get("views", 0)) + int(ig.get("views", 0)) + int(fb.get("views", 0))
         total_likes = int(yt.get("likes", 0)) + int(ig.get("likes", 0)) + int(fb.get("likes", 0))
+        total_comments = int(yt.get("comments", 0)) + int(ig.get("comments", 0)) + int(fb.get("comments", 0))
         eng_rate = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
         words = sum(len(b.get("narration", "").split()) for b in rec.get("beats", []))
         enriched.append({
@@ -158,6 +169,7 @@ def build_performance_summary(records: list[dict]) -> dict:
             "title": rec.get("title", ""),
             "total_views": total_views,
             "total_likes": total_likes,
+            "total_comments": total_comments,
             "engagement_pct": eng_rate,
             "word_count": words,
             "hook": (rec.get("beats") or [{}])[0].get("narration", "")[:140],
@@ -206,7 +218,61 @@ def build_performance_summary(records: list[dict]) -> dict:
     }
 
 
-def run_analytics():
+def format_telegram_stats(summary: dict, records: list[dict]) -> str:
+    if not records:
+        return "📊 Video Stats Report\nNo published videos found yet."
+
+    yt_v = sum((r.get("youtube") or {}).get("views", 0) for r in records)
+    yt_l = sum((r.get("youtube") or {}).get("likes", 0) for r in records)
+    ig_v = sum((r.get("instagram") or {}).get("views", 0) for r in records)
+    ig_l = sum((r.get("instagram") or {}).get("likes", 0) for r in records)
+    fb_v = sum((r.get("facebook") or {}).get("views", 0) for r in records)
+    fb_l = sum((r.get("facebook") or {}).get("likes", 0) for r in records)
+
+    lines = [
+        f"📊 Daily Video Stats ({len(records)} videos)",
+        f"Total: {summary['total_views_all']:,} views | {summary['total_likes_all']:,} likes",
+        f"• YouTube: {yt_v:,} views, {yt_l:,} likes",
+        f"• Instagram: {ig_v:,} views, {ig_l:,} likes",
+        f"• Facebook: {fb_v:,} views, {fb_l:,} likes",
+        "",
+        "Recent Videos:",
+    ]
+
+    for rec in sorted(records, key=lambda x: x["day"], reverse=True)[:7]:
+        yt = rec.get("youtube") or {}
+        ig = rec.get("instagram") or {}
+        fb = rec.get("facebook") or {}
+        topic = (rec.get("topic") or rec.get("title") or f"Day {rec['day']}")[:28]
+        yt_txt = f"YT {yt.get('views', 0)}v/{yt.get('likes', 0)}♥" if rec.get("youtube") is not None else "YT —"
+        ig_txt = f"IG {ig.get('views', 0)}v/{ig.get('likes', 0)}♥" if rec.get("instagram") is not None else "IG —"
+        fb_txt = f"FB {fb.get('views', 0)}v/{fb.get('likes', 0)}♥" if rec.get("facebook") is not None else "FB —"
+        lines.append(f"Day {rec['day']} ({topic}): {yt_txt} | {ig_txt} | {fb_txt}")
+
+    return "\n".join(lines)[:3900]
+
+
+def _send_telegram(text: str):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        print("[Analytics] Skipping Telegram send (missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID).")
+        return
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data={"chat_id": chat_id, "text": text, "disable_web_page_preview": "true"},
+            timeout=20,
+        )
+        if r.ok:
+            print("[Analytics] Sent stats report to Telegram.")
+        else:
+            print(f"[Analytics] Telegram send HTTP {r.status_code}: {r.text[:200]}")
+    except Exception as e:
+        print(f"[Analytics] Telegram send warning: {e}")
+
+
+def run_analytics(notify_tg: bool = True) -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     meta_token = os.environ.get("META_ACCESS_TOKEN", "").strip()
     yt_token = _refresh_yt_token()
@@ -262,12 +328,17 @@ def run_analytics():
     print(f"[Analytics] Collected metrics for {len(records)} videos -> {SUMMARY_PATH}")
     print(f"[Analytics] Guidance: {summary['prompt_guidance']}")
 
+    if notify_tg:
+        _send_telegram(format_telegram_stats(summary, records))
+
+    return summary
+
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--collect", action="store_true", default=True)
-    parser.parse_args()
-    run_analytics()
+    parser.add_argument("--no-tg", action="store_true", help="Do not send Telegram message")
+    args = parser.parse_args()
+    run_analytics(notify_tg=not args.no_tg)
 
 
 if __name__ == "__main__":
