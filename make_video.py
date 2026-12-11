@@ -14,18 +14,38 @@ ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 WORK_DIR = ROOT / "_work"
 MUSIC_DIR = ROOT / "music"
+STRATEGY_PATH = OUT_DIR / "strategy_profile.json"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 WORK_DIR.mkdir(parents=True, exist_ok=True)
 MUSIC_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/3.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
-DEFAULT_MUSIC_VOLUME = 0.16  # Subtle music bed so voice never gets drowned out
+HEADERS = {"User-Agent": "DailyScienceBot/4.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
 
 BAD_IMAGE_TERMS = (
     ".svg", ".gif", "icon", "logo", "flag", "map", "chart", "diagram",
     "commons-logo", "wikidata", "wikisource", "ambox", "edit-clear",
     "padlock", "question_book", "symbol", "signature", "coat_of_arms"
 )
+
+
+def load_video_quality_config() -> dict:
+    defaults = {
+        "tts_voice": "en-US-AndrewNeural",
+        "tts_rate": "+3%",
+        "music_volume": 0.14,
+        "words_per_caption": 2,
+        "caption_font_size": 68,
+        "zoom_speed": 0.0016,
+        "prefer_stock_video_ratio": 0.75,
+    }
+    if STRATEGY_PATH.exists():
+        try:
+            st = json.load(open(STRATEGY_PATH, encoding="utf-8"))
+            vq = st.get("video_quality_upgrades") or {}
+            defaults.update({k: v for k, v in vq.items() if v is not None})
+        except Exception:
+            pass
+    return defaults
 
 
 def run_cmd(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess:
@@ -43,26 +63,28 @@ def get_duration(media_path: Path) -> float:
     return float(res.stdout.strip())
 
 
-async def _synth_edge_tts_single(text: str, out_mp3: Path, voice: str = "en-US-AndrewNeural"):
+async def _synth_edge_tts_single(text: str, out_mp3: Path, voice: str, rate: str):
     import edge_tts
-    comm = edge_tts.Communicate(text, voice=voice, rate="+0%", pitch="+0Hz")
+    comm = edge_tts.Communicate(text, voice=voice, rate=rate, pitch="+0Hz")
     await comm.save(str(out_mp3))
 
 
-def _try_edge_full(full_text: str, out_mp3: Path) -> bool:
-    for voice in ("en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural"):
+def _try_edge_full(full_text: str, out_mp3: Path, preferred_voice: str, rate: str) -> bool:
+    voices = [preferred_voice] + [
+        v for v in ("en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural") if v != preferred_voice
+    ]
+    for voice in voices:
         try:
-            asyncio.run(_synth_edge_tts_single(full_text, out_mp3, voice=voice))
+            asyncio.run(_synth_edge_tts_single(full_text, out_mp3, voice=voice, rate=rate))
             if out_mp3.exists() and out_mp3.stat().st_size > 3000:
-                print(f"[TTS] Synthesized unified narration with {voice}")
+                print(f"[TTS] Synthesized unified narration with {voice} (rate={rate})")
                 return True
         except Exception as e:
             print(f"[TTS] {voice} unavailable ({e}), trying next...")
     return False
 
 
-def synthesize_voice(beats: list[dict], work_dir: Path) -> tuple[Path, list[dict]]:
-    """Synthesize continuous, unclipped narration in a single consistent voice."""
+def synthesize_voice(beats: list[dict], work_dir: Path, vq: dict) -> tuple[Path, list[dict]]:
     cleaned_beats = []
     for b in beats:
         t = re.sub(r"\s+", " ", b.get("narration", "")).strip()
@@ -76,12 +98,14 @@ def synthesize_voice(beats: list[dict], work_dir: Path) -> tuple[Path, list[dict
     full_text = "  ".join(b["narration"] for b in cleaned_beats)
     full_mp3 = work_dir / "full_voice_raw.mp3"
 
-    if not _try_edge_full(full_text, full_mp3):
+    preferred_voice = str(vq.get("tts_voice") or "en-US-AndrewNeural")
+    tts_rate = str(vq.get("tts_rate") or "+3%")
+
+    if not _try_edge_full(full_text, full_mp3, preferred_voice, tts_rate):
         from gtts import gTTS
         gTTS(text=full_text, lang="en", tld="com", slow=False).save(str(full_mp3))
         print("[TTS] Synthesized unified narration with gTTS")
 
-    # Convert cleanly with gentle dynamic compression (NO silenceremove so soft syllables never mute)
     full_voice = work_dir / "full_voice.wav"
     run_cmd([
         "ffmpeg", "-y", "-i", str(full_mp3),
@@ -93,7 +117,6 @@ def synthesize_voice(beats: list[dict], work_dir: Path) -> tuple[Path, list[dict
     if total_dur < 2.0:
         raise RuntimeError(f"Synthesized voice too short ({total_dur:.2f}s).")
 
-    # Align beat timings proportionally by character length (captures punctuation pauses accurately)
     weights = [max(4, len(b["narration"])) for b in cleaned_beats]
     total_w = sum(weights)
     cursor = 0.0
@@ -242,7 +265,7 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
                 if vid_key in used_ids:
                     continue
                 vids = hit.get("videos", {})
-                cand = vids.get("medium") or vids.get("large") or vids.get("small") or {}
+                cand = vids.get("large") or vids.get("medium") or vids.get("small") or {}
                 link = cand.get("url")
                 if not link:
                     continue
@@ -250,7 +273,7 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
                 if vr.status_code == 200 and len(vr.content) > 80_000:
                     out_mp4.write_bytes(vr.content)
                     used_ids.add(vid_key)
-                    print(f"  [Pixabay] Downloaded vertical clip {vid_key} for '{query}'")
+                    print(f"  [Pixabay] Downloaded HD vertical clip {vid_key} for '{query}'")
                     return True
         except Exception as e:
             print(f"  [Pixabay] Warning for '{query}': {e}")
@@ -285,21 +308,22 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
     return False
 
 
-def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float, zoom_in: bool = True):
+def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float, zoom_in: bool = True, zoom_speed: float = 0.0016):
     frames = max(30, int(math.ceil(duration * 30)))
+    max_z = round(1.0 + min(0.22, zoom_speed * frames), 3)
     zoom_expr = (
-        "min(zoom+0.0012,1.14)" if zoom_in else "if(eq(on,1),1.14,max(zoom-0.0012,1.0))"
+        f"min(zoom+{zoom_speed},{max_z})" if zoom_in else f"if(eq(on,1),{max_z},max(zoom-{zoom_speed},1.0))"
     )
     vf = (
-        f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:6[bg];"
-        f"[0:v]scale=1020:-2:force_original_aspect_ratio=decrease,"
-        f"zoompan=z='{zoom_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1020x1360:fps=30[fg];"
-        f"[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p"
+        f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=26:8,eq=brightness=-0.06[bg];"
+        f"[0:v]scale=1030:-2:force_original_aspect_ratio=decrease,"
+        f"zoompan=z='{zoom_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1030x1380:fps=30[fg];"
+        f"[bg][fg]overlay=(W-w)/2:(H-h)/2,eq=contrast=1.04:saturation=1.08,format=yuv420p"
     )
     run_cmd([
         "ffmpeg", "-y", "-loop", "1", "-i", str(img_path),
         "-filter_complex", vf, "-t", f"{duration:.3f}",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-r", "30", "-an",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-r", "30", "-an",
         str(out_mp4)
     ])
 
@@ -307,18 +331,18 @@ def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float
 def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float):
     vf = (
         "scale=1080:1920:force_original_aspect_ratio=increase,"
-        "crop=1080:1920,fps=30,format=yuv420p"
+        "crop=1080:1920,fps=30,eq=contrast=1.04:saturation=1.08,format=yuv420p"
     )
     run_cmd([
         "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw_mp4),
         "-t", f"{duration:.3f}", "-vf", vf,
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-an",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-r", "30", "-an",
         str(out_mp4)
     ])
 
 
-def build_ass_subtitles(timed_beats: list[dict], ass_path: Path):
-    header = """[Script Info]
+def build_ass_subtitles(timed_beats: list[dict], ass_path: Path, words_per_chunk: int = 2, font_size: int = 68):
+    header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
@@ -326,7 +350,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Sans,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,2,70,70,430,1
+Style: Default,DejaVu Sans,{font_size},&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -339,11 +363,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         return f"{h}:{m:02d}:{s:05.2f}"
 
     lines = [header]
+    step_words = max(2, min(3, int(words_per_chunk)))
     for beat in timed_beats:
         words = re.sub(r"\s+", " ", beat["narration"]).strip().split(" ")
         if not words:
             continue
-        chunks = [" ".join(words[i:i + 3]) for i in range(0, len(words), 3)]
+        chunks = [" ".join(words[i:i + step_words]) for i in range(0, len(words), step_words)]
         b_start = beat["start"]
         b_dur = max(0.3, beat["end"] - beat["start"])
         step = b_dur / len(chunks)
@@ -383,6 +408,9 @@ def main():
     parser.add_argument("--day", type=int, required=True)
     args = parser.parse_args()
 
+    vq = load_video_quality_config()
+    print(f"[Video] Loaded quality profile: {vq}")
+
     meta_path = OUT_DIR / f"day{args.day}.json"
     if not meta_path.exists():
         raise FileNotFoundError(f"Missing {meta_path}. Run make_script.py first.")
@@ -398,13 +426,14 @@ def main():
     day_work.mkdir(parents=True, exist_ok=True)
 
     print(f"[Video] Day {args.day}: Synthesizing voiceover...")
-    full_voice, timed_beats = synthesize_voice(beats, day_work)
+    full_voice, timed_beats = synthesize_voice(beats, day_work, vq)
     total_dur = get_duration(full_voice)
 
     wiki_photos = fetch_wiki_page_images(data.get("wiki_title", data.get("topic", "")), day_work)
     wiki_idx = 0
     used_stock_ids: set[str] = set()
     visual_segments = []
+    zoom_speed = float(vq.get("zoom_speed", 0.0016))
 
     for i, beat in enumerate(timed_beats):
         seg_mp4 = day_work / f"seg_{i}.mp4"
@@ -419,7 +448,9 @@ def main():
 
         rendered = False
         if prefer_wiki and wiki_idx < len(wiki_photos):
-            render_image_to_portrait_clip(wiki_photos[wiki_idx], seg_mp4, dur, zoom_in=(i % 2 == 0))
+            render_image_to_portrait_clip(
+                wiki_photos[wiki_idx], seg_mp4, dur, zoom_in=(i % 2 == 0), zoom_speed=zoom_speed
+            )
             wiki_idx += 1
             rendered = True
         else:
@@ -428,11 +459,15 @@ def main():
                 normalize_video_to_portrait(raw_vid, seg_mp4, dur)
                 rendered = True
             elif wiki_idx < len(wiki_photos):
-                render_image_to_portrait_clip(wiki_photos[wiki_idx], seg_mp4, dur, zoom_in=(i % 2 == 0))
+                render_image_to_portrait_clip(
+                    wiki_photos[wiki_idx], seg_mp4, dur, zoom_in=(i % 2 == 0), zoom_speed=zoom_speed
+                )
                 wiki_idx += 1
                 rendered = True
             elif wiki_photos:
-                render_image_to_portrait_clip(wiki_photos[i % len(wiki_photos)], seg_mp4, dur, zoom_in=(i % 2 == 0))
+                render_image_to_portrait_clip(
+                    wiki_photos[i % len(wiki_photos)], seg_mp4, dur, zoom_in=(i % 2 == 0), zoom_speed=zoom_speed
+                )
                 rendered = True
 
         if not rendered:
@@ -451,15 +486,21 @@ def main():
     ])
 
     ass_path = day_work / "captions.ass"
-    build_ass_subtitles(timed_beats, ass_path)
+    build_ass_subtitles(
+        timed_beats,
+        ass_path,
+        words_per_chunk=int(vq.get("words_per_caption", 2)),
+        font_size=int(vq.get("caption_font_size", 68)),
+    )
 
     music_path = get_background_music(day_work)
     final_mp4 = OUT_DIR / f"day{args.day}.mp4"
+    music_vol = float(vq.get("music_volume", 0.14))
 
     ass_escaped = ass_path.as_posix().replace(":", "\\:")
     filter_complex = (
         f"[0:v]ass='{ass_escaped}'[vout];"
-        f"[2:a]volume={DEFAULT_MUSIC_VOLUME}[bgm];"
+        f"[2:a]volume={music_vol}[bgm];"
         f"[1:a][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,"
         f"loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
     )
@@ -472,8 +513,9 @@ def main():
         "-filter_complex", filter_complex,
         "-map", "[vout]", "-map", "[aout]",
         "-t", f"{total_dur:.3f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-        "-c:a", "aac", "-b:a", "192k",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
+        "-preset", "medium", "-crf", "19", "-r", "30",
+        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
         "-movflags", "+faststart",
         str(final_mp4)
     ])
