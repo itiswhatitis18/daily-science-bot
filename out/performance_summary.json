@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-11T07:26:56Z",
-  "videos_tracked": 7,
+  "updated_at": "2026-12-11T08:07:55Z",
+  "videos_tracked": 8,
   "total_views_all": 0,
   "total_likes_all": 0,
   "recommended_word_count": 105,
@@ -11,6 +11,7 @@
       "title": "The Secret US Operation Paperclip",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 63,
       "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
@@ -27,6 +28,7 @@
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 52,
       "hook": "A melted chocolate bar changed kitchen history forever.",
@@ -43,6 +45,7 @@
       "title": "The Accidental Glue That Created Post-it Notes",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 153,
       "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
@@ -77,6 +80,7 @@
       "title": "The Secret US Operation Paperclip",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 63,
       "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
@@ -93,6 +97,7 @@
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 52,
       "hook": "A melted chocolate bar changed kitchen history forever.",
@@ -109,6 +114,7 @@
       "title": "The Accidental Glue That Created Post-it Notes",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 153,
       "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
@@ -132,6 +138,7 @@
       "title": "How a Pesky Burr Invented Velcro",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 109,
       "hook": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
@@ -155,6 +162,7 @@
       "title": "Why Is Your Keyboard QWERTY?",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 131,
       "hook": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
@@ -178,6 +186,7 @@
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 96,
       "hook": "Ever wonder why city streets rely on stoplights?",
@@ -201,6 +210,7 @@
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "total_views": 0,
       "total_likes": 0,
+      "total_comments": 0,
       "engagement_pct": 0.0,
       "word_count": 107,
       "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
@@ -217,7 +227,40 @@
         "instagram": {},
         "facebook": {
           "views": 0,
-          "likes": 0
+          "likes": 0,
+          "comments": 0
+        }
+      }
+    },
+    {
+      "day": 8,
+      "topic": "USB Flash Drive",
+      "title": "How a Tiny Stick Killed the Floppy Disk Forever",
+      "total_views": 0,
+      "total_likes": 0,
+      "total_comments": 0,
+      "engagement_pct": 0.0,
+      "word_count": 100,
+      "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
+      "top_tags": [
+        "USB flash drive",
+        "history of technology",
+        "floppy disk",
+        "computer history",
+        "storage device",
+        "tech evolution"
+      ],
+      "platforms": {
+        "youtube": {},
+        "instagram": {
+          "views": 0,
+          "likes": 0,
+          "comments": 0
+        },
+        "facebook": {
+          "views": 0,
+          "likes": 0,
+          "comments": 0
         }
       }
     }

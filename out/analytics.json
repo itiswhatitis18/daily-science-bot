@@ -408,5 +408,486 @@
         }
       }
     ]
+  },
+  {
+    "collected_at": "2026-12-11T08:07:55Z",
+    "metrics": [
+      {
+        "day": 1,
+        "topic": "Paperclip",
+        "title": "The Secret US Operation Paperclip",
+        "beats": [
+          {
+            "narration": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
+            "use_wiki_photo": false,
+            "stock_query": "secret document stamp"
+          },
+          {
+            "narration": "They secretly brought over 1,600 German scientists and engineers straight into America.",
+            "use_wiki_photo": false,
+            "stock_query": "vintage airplane flight"
+          },
+          {
+            "narration": "Several recruits were confirmed former members of the Nazi Party, including the SS.",
+            "use_wiki_photo": false,
+            "stock_query": "old archive papers"
+          },
+          {
+            "narration": "Led by rocket scientist Wernher von Braun, these experts helped shape the US space program.",
+            "use_wiki_photo": false,
+            "stock_query": "rocket launch smoke"
+          },
+          {
+            "narration": "And that is how Operation Paperclip changed American history forever.",
+            "use_wiki_photo": false,
+            "stock_query": "secret document stamp"
+          }
+        ],
+        "yt_tags": [],
+        "youtube": null,
+        "instagram": null,
+        "facebook": null
+      },
+      {
+        "day": 2,
+        "topic": "Microwave Oven",
+        "title": "How a Melted Chocolate Bar Invented the Microwave",
+        "beats": [
+          {
+            "narration": "A melted chocolate bar changed kitchen history forever.",
+            "use_wiki_photo": false,
+            "stock_query": "melted chocolate bar"
+          },
+          {
+            "narration": "American engineer Percy Spencer based a new device on British radar tech.",
+            "use_wiki_photo": true,
+            "stock_query": "vintage radar equipment"
+          },
+          {
+            "narration": "The cavity magnetron produced microwaves to heat water molecules.",
+            "use_wiki_photo": false,
+            "stock_query": "glowing electronic tube"
+          },
+          {
+            "narration": "In 1947, Raytheon sold the first commercial microwave oven called the Radarange.",
+            "use_wiki_photo": true,
+            "stock_query": "vintage kitchen appliance"
+          },
+          {
+            "narration": "And that is how a melted chocolate bar started it all.",
+            "use_wiki_photo": false,
+            "stock_query": "chocolate bar sweet"
+          }
+        ],
+        "yt_tags": [],
+        "youtube": null,
+        "instagram": null,
+        "facebook": null
+      },
+      {
+        "day": 3,
+        "topic": "Post‑it Notes",
+        "title": "The Accidental Glue That Created Post-it Notes",
+        "beats": [
+          {
+            "narration": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
+            "use_wiki_photo": true,
+            "stock_query": "science laboratory desk"
+          },
+          {
+            "narration": "Instead, he accidentally invented a low-tack, reusable glue that could stick, peel off, and leave zero residue.",
+            "use_wiki_photo": false,
+            "stock_query": "sticky note peeling"
+          },
+          {
+            "narration": "For five long years, Silver promoted his unusual creation as a solution without a problem, but nobody wanted it.",
+            "use_wiki_photo": false,
+            "stock_query": "frustrated office worker"
+          },
+          {
+            "narration": "Then, in nineteen seventy four, colleague Arthur Fry attended one of Silver's seminars and had a sudden flash of inspiration.",
+            "use_wiki_photo": true,
+            "stock_query": "hymn book reading"
+          },
+          {
+            "narration": "Fry wanted a reliable way to anchor paper bookmarks in his hymn book without tearing the delicate pages.",
+            "use_wiki_photo": false,
+            "stock_query": "bookmark in book"
+          },
+          {
+            "narration": "Using the company's permitted bootlegging policy, Fry developed prototypes, choosing canary yellow simply because scrap paper was available nearby.",
+            "use_wiki_photo": false,
+            "stock_query": "yellow scrap paper"
+          },
+          {
+            "narration": "After a slow start during early test marketing, a massive nineteen seventy eight campaign in Boise, Idaho proved over ninety percent of users loved them.",
+            "use_wiki_photo": false,
+            "stock_query": "office building exterior"
+          },
+          {
+            "narration": "Post-its officially launched across America in nineteen eighty, transforming an accidental mistake into an absolute workplace staple.",
+            "use_wiki_photo": true,
+            "stock_query": "yellow sticky notes"
+          }
+        ],
+        "yt_tags": [
+          "Post-it notes",
+          "3M history",
+          "Spencer Silver",
+          "Arthur Fry",
+          "accidental inventions",
+          "science history",
+          "office supplies",
+          "Boise Blitz",
+          "reusable adhesive",
+          "innovation history",
+          "did you know",
+          "how it was made",
+          "business history",
+          "invention stories",
+          "facts"
+        ],
+        "youtube": null,
+        "instagram": null,
+        "facebook": null
+      },
+      {
+        "day": 4,
+        "topic": "Velcro",
+        "title": "How a Pesky Burr Invented Velcro",
+        "beats": [
+          {
+            "narration": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
+            "use_wiki_photo": false,
+            "stock_query": "burdock burrs shirt"
+          },
+          {
+            "narration": "Back in nineteen forty-one, Swiss engineer George de Mestral returned from a hunting trip with his dog.",
+            "use_wiki_photo": true,
+            "stock_query": "Swiss Alps mountains"
+          },
+          {
+            "narration": "His clothes and his dog's fur were completely covered in burrs of burdock.",
+            "use_wiki_photo": false,
+            "stock_query": "dog fur burrs"
+          },
+          {
+            "narration": "Instead of just brushing them off, he placed them under a microscope.",
+            "use_wiki_photo": false,
+            "stock_query": "scientific microscope lens"
+          },
+          {
+            "narration": "He discovered hundreds of tiny hooks catching onto loops in the fabric.",
+            "use_wiki_photo": false,
+            "stock_query": "macro hook loop"
+          },
+          {
+            "narration": "De Mestral realized he could duplicate this mechanism by miniaturizing hook-and-eye closures.",
+            "use_wiki_photo": false,
+            "stock_query": "engineer blueprints desk"
+          },
+          {
+            "narration": "After cotton failed, he tested synthetic fibers and selected nylon, which formed tiny hooks under hot infrared light.",
+            "use_wiki_photo": false,
+            "stock_query": "nylon threads factory"
+          },
+          {
+            "narration": "He named his creation Velcro, blending the French words for velvet and hook.",
+            "use_wiki_photo": true,
+            "stock_query": "velcro strap fastening"
+          }
+        ],
+        "yt_tags": [
+          "Velcro",
+          "George de Mestral",
+          "history of velcro",
+          "how velcro works",
+          "biomimicry",
+          "bionics",
+          "inventions",
+          "science history",
+          "nylon",
+          "burdock burrs",
+          "Swiss engineer",
+          "accidental inventions",
+          "everyday objects",
+          "facts",
+          "engineering"
+        ],
+        "youtube": null,
+        "instagram": null,
+        "facebook": null
+      },
+      {
+        "day": 5,
+        "topic": "QWERTY Keyboard",
+        "title": "Why Is Your Keyboard QWERTY?",
+        "beats": [
+          {
+            "narration": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
+            "use_wiki_photo": false,
+            "stock_query": "computer keyboard typing"
+          },
+          {
+            "narration": "In 1867, Christopher Latham Sholes built an early writing machine in Kenosha, Wisconsin, using a piano-like alphabetical keyboard.",
+            "use_wiki_photo": false,
+            "stock_query": "vintage typewriter paper"
+          },
+          {
+            "narration": "Sholes spent five years reworking key arrangements through trial and error to enable quick English typing.",
+            "use_wiki_photo": false,
+            "stock_query": "mechanical key mechanism"
+          },
+          {
+            "narration": "He rearranged letter pairs like E and R based on telegraph operator feedback and letter frequency studies.",
+            "use_wiki_photo": false,
+            "stock_query": "telegraph operator machine"
+          },
+          {
+            "narration": "In 1873, manufacturing rights were sold to E. Remington and Sons, where mechanics finalized the key arrangement.",
+            "use_wiki_photo": true,
+            "stock_query": "old factory machinery"
+          },
+          {
+            "narration": "Remington placed R on the top row, supposedly letting salesmen quickly peck out TYPE WRITER QUOTE.",
+            "use_wiki_photo": false,
+            "stock_query": "salesman typing desk"
+          },
+          {
+            "narration": "Yet vestiges of the old alphabet survived in the home row sequence D, F, G, H, J, K, L.",
+            "use_wiki_photo": false,
+            "stock_query": "close up keyboard"
+          },
+          {
+            "narration": "Launched in 1878, the Remington Number 2 locked QWERTY as the universal standard we use today!",
+            "use_wiki_photo": true,
+            "stock_query": "modern laptop typing"
+          }
+        ],
+        "yt_tags": [
+          "QWERTY keyboard",
+          "history of typewriter",
+          "Christopher Latham Sholes",
+          "Remington typewriter",
+          "keyboard layout",
+          "why is keyboard qwerty",
+          "typewriter history",
+          "inventions history",
+          "how typing was invented",
+          "qwerty history",
+          "computer keyboard",
+          "typing history",
+          "tech history",
+          "remington no 2",
+          "keyboard design"
+        ],
+        "youtube": null,
+        "instagram": null,
+        "facebook": null
+      },
+      {
+        "day": 6,
+        "topic": "Traffic Light",
+        "title": "How a Railway Signal Became Our City Stop-Go Guide",
+        "beats": [
+          {
+            "narration": "Ever wonder why city streets rely on stoplights?",
+            "use_wiki_photo": false,
+            "stock_query": "busy city street"
+          },
+          {
+            "narration": "The story started in December 1868 on Parliament Square in London.",
+            "use_wiki_photo": true,
+            "stock_query": "houses of parliament"
+          },
+          {
+            "narration": "Inventor John Peake Knight built a railway-style signal to control carriage traffic.",
+            "use_wiki_photo": false,
+            "stock_query": "historic railway signal"
+          },
+          {
+            "narration": "A police constable operated semaphore arms by day and gas-powered lights at night.",
+            "use_wiki_photo": false,
+            "stock_query": "police officer directing"
+          },
+          {
+            "narration": "Remarkably, this early traffic signal exploded on January 2, 1869, and was taken down.",
+            "use_wiki_photo": false,
+            "stock_query": "vintage street explosion"
+          },
+          {
+            "narration": "Decades later, in 1912, policeman Lester Wire developed the first electric traffic light in Utah.",
+            "use_wiki_photo": false,
+            "stock_query": "early electric bulb"
+          },
+          {
+            "narration": "Then, in 1920, William Potts created the four-way, three-color light in Detroit, adding amber.",
+            "use_wiki_photo": false,
+            "stock_query": "detroit michigan street"
+          },
+          {
+            "narration": "That clever railway-inspired design became our modern city guide.",
+            "use_wiki_photo": true,
+            "stock_query": "modern traffic light"
+          }
+        ],
+        "yt_tags": [
+          "traffic light",
+          "history of traffic lights",
+          "science history",
+          "london 1868",
+          "john peake knight",
+          "william potts",
+          "lester wire",
+          "detroit Michigan",
+          "inventions",
+          "city streets",
+          "railway signals",
+          "historical facts",
+          "short documentary",
+          "urban design",
+          "did you know"
+        ],
+        "youtube": null,
+        "instagram": null,
+        "facebook": null
+      },
+      {
+        "day": 7,
+        "topic": "Selfie Stick",
+        "title": "How the Selfie Stick Went From Useless to Global Craze",
+        "beats": [
+          {
+            "narration": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
+            "use_wiki_photo": false,
+            "stock_query": "person holding phone"
+          },
+          {
+            "narration": "A 1925 photograph shows a couple using a stick because early box cameras couldn't focus at arm's length.",
+            "use_wiki_photo": false,
+            "stock_query": "vintage black camera"
+          },
+          {
+            "narration": "In 1983, Ueda Hiroshi and Mima Yujiro patented a telescopic extender in Japan.",
+            "use_wiki_photo": false,
+            "stock_query": "patent document reading"
+          },
+          {
+            "narration": "Yet a 1995 book mocked the concept among 101 Un-Useless Japanese Inventions.",
+            "use_wiki_photo": false,
+            "stock_query": "reading old book"
+          },
+          {
+            "narration": "Inventors like Canadian Wayne Fromm with his 2005 Quik Pod revived the idea for digital devices.",
+            "use_wiki_photo": false,
+            "stock_query": "digital camera shooting"
+          },
+          {
+            "narration": "To work aloft, the stick arm was engineered thickest at the handle for better grip and balance.",
+            "use_wiki_photo": false,
+            "stock_query": "hand holding metal"
+          },
+          {
+            "narration": "Connected by Bluetooth or jack plugs, the selfie stick became Time's best invention of 2014!",
+            "use_wiki_photo": false,
+            "stock_query": "tourist taking photo"
+          }
+        ],
+        "yt_tags": [
+          "selfie stick history",
+          "ueda hiroshi",
+          "wayne fromm",
+          "quik pod",
+          "photography history",
+          "vintage camera gadgets",
+          "tech history",
+          "invention history",
+          "photography tech",
+          "selfie stick physics",
+          "telescoping arm",
+          "101 useless inventions",
+          "camera accessories",
+          "science history",
+          "viral gadgets"
+        ],
+        "youtube": null,
+        "instagram": null,
+        "facebook": {
+          "views": 0,
+          "likes": 0,
+          "comments": 0
+        }
+      },
+      {
+        "day": 8,
+        "topic": "USB Flash Drive",
+        "title": "How a Tiny Stick Killed the Floppy Disk Forever",
+        "beats": [
+          {
+            "narration": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
+            "use_wiki_photo": false,
+            "stock_query": "retro computer floppy"
+          },
+          {
+            "narration": "Those magnetic disks scratched easily, suffered from interference, and ran painfully slow.",
+            "use_wiki_photo": false,
+            "stock_query": "dusty floppy disk"
+          },
+          {
+            "narration": "Everything changed in late 2000 when the USB flash drive first went on sale.",
+            "use_wiki_photo": false,
+            "stock_query": "early usb drive"
+          },
+          {
+            "narration": "Inside that tiny plastic or metal case sits a small printed circuit board with flash memory.",
+            "use_wiki_photo": true,
+            "stock_query": "circuit board macro"
+          },
+          {
+            "narration": "Unlike hard disk drives, USB sticks have zero moving parts, making them remarkably durable.",
+            "use_wiki_photo": false,
+            "stock_query": "durable tech gear"
+          },
+          {
+            "narration": "They draw power directly from your computer and resist both surface scratches and electromagnetic interference.",
+            "use_wiki_photo": false,
+            "stock_query": "plugging in usb"
+          },
+          {
+            "narration": "With capacities soaring from eight megabytes to multiple terabytes, they completely replaced floppy drives forever.",
+            "use_wiki_photo": true,
+            "stock_query": "modern usb drive"
+          }
+        ],
+        "yt_tags": [
+          "USB flash drive",
+          "history of technology",
+          "floppy disk",
+          "computer history",
+          "storage device",
+          "tech evolution",
+          "flash memory",
+          "science history",
+          "tech facts",
+          "thumb drive",
+          "retro tech",
+          "digital storage",
+          "innovation",
+          "how it works",
+          "computer science"
+        ],
+        "youtube": null,
+        "instagram": {
+          "views": 0,
+          "likes": 0,
+          "comments": 0
+        },
+        "facebook": {
+          "views": 0,
+          "likes": 0,
+          "comments": 0
+        }
+      }
+    ]
   }
 ]
