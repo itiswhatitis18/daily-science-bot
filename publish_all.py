@@ -41,7 +41,6 @@ def _refresh_youtube_token(client_id: str, client_secret: str, refresh_token: st
 
 
 def _resolve_fb_page_token(user_or_page_token: str, page_id: str) -> str:
-    """Exchange a Meta User Access Token for the target Facebook Page Access Token."""
     try:
         resp = requests.get(
             f"{GRAPH_BASE}/{page_id}",
@@ -52,30 +51,24 @@ def _resolve_fb_page_token(user_or_page_token: str, page_id: str) -> str:
             page_token = (resp.json().get("access_token") or "").strip()
             if page_token:
                 return page_token
-        else:
-            print(f"[Facebook Debug] Page token exchange note ({resp.status_code}): {resp.text[:250]}")
     except Exception as e:
         print(f"[Facebook Debug] Page token exchange warning: {e}")
     return user_or_page_token
 
 
 def _ensure_video_rendered(meta_path: Path, video_path: Path, day: int, lang: str):
-    """Render the MP4 from existing JSON via make_video.py if missing on a fresh runner."""
     if video_path.exists() and video_path.stat().st_size > 50_000:
         return
 
     pre_data = json.load(open(meta_path, encoding="utf-8"))
-    preserved = {
-        k: pre_data[k]
-        for k in ("yt_video_id", "yt_url", "fb_reel_id", "ig_media_id", "_published_at")
-        if pre_data.get(k)
-    }
+    keys = ("yt_video_id", "yt_url", "fb_reel_id", "ig_media_id", "_published_at")
+    preserved = {k: pre_data[k] for k in keys if pre_data.get(k)}
 
     cmd = [sys.executable, str(ROOT / "make_video.py"), "--day", str(day)]
     if lang:
         cmd.extend(["--lang", lang])
 
-    print(f"[Render] {video_path.name} not found on runner — running: {' '.join(cmd)}")
+    print(f"[Render] Missing {video_path.name} -> running {' '.join(cmd)}")
     subprocess.run(cmd, check=True)
 
     if preserved and meta_path.exists():
@@ -96,11 +89,12 @@ def _ensure_video_rendered(meta_path: Path, video_path: Path, day: int, lang: st
 def _build_yt_description(data: dict) -> str:
     desc = (data.get("yt_description") or data.get("description") or "").strip()
     tags = data.get("yt_tags") or []
-    hashtag_str = " ".join(
-        "#" + re.sub(r"[^A-Za-z0-9_]", "", str(t).lstrip("#"))
-        for t in tags
-        if re.sub(r"[^A-Za-z0-9_]", "", str(t).lstrip("#"))
-    )
+    clean_list = []
+    for t in tags:
+        tag = re.sub(r"[^A-Za-z0-9_]", "", str(t).lstrip("#"))
+        if tag:
+            clean_list.append("#" + tag)
+    hashtag_str = " ".join(clean_list)
     if hashtag_str and hashtag_str.lower() not in desc.lower():
         desc = f"{desc}\n\n{hashtag_str}".strip()
     return desc[:4900]
@@ -115,14 +109,16 @@ def publish_youtube(video_path: Path, data: dict) -> tuple[str, str]:
         privacy = "public"
 
     access_token = _refresh_youtube_token(client_id, client_secret, refresh_token)
-    title = (data.get("yt_title") or data.get("title") or data.get("topic") or "Science Short")[:100]
+    raw_title = data.get("yt_title") or data.get("title") or data.get("topic")
+    title = (raw_title or "Science Short")[:100]
     description = _build_yt_description(data)
     raw_tags = data.get("yt_tags") or []
-    clean_tags = [
-        re.sub(r"[^A-Za-z0-9_ ]", "", str(t).lstrip("#")).strip()[:30]
-        for t in raw_tags
-        if re.sub(r"[^A-Za-z0-9_ ]", "", str(t).lstrip("#")).strip()
-    ][:25]
+    clean_tags = []
+    for t in raw_tags:
+        tag = re.sub(r"[^A-Za-z0-9_ ]", "", str(t).lstrip("#")).strip()[:30]
+        if tag:
+            clean_tags.append(tag)
+    clean_tags = clean_tags[:25]
 
     metadata = {
         "snippet": {
@@ -151,11 +147,11 @@ def publish_youtube(video_path: Path, data: dict) -> tuple[str, str]:
         timeout=30,
     )
     if not init_resp.ok:
-        raise RuntimeError(f"YouTube Upload Init HTTP {init_resp.status_code}: {init_resp.text}")
+        raise RuntimeError(f"YouTube Init HTTP {init_resp.status_code}: {init_resp.text}")
 
     upload_url = init_resp.headers.get("Location")
     if not upload_url:
-        raise RuntimeError("YouTube resumable upload missing Location header.")
+        raise RuntimeError("YouTube upload missing Location header.")
 
     with open(video_path, "rb") as vf:
         up_resp = requests.put(
@@ -169,11 +165,11 @@ def publish_youtube(video_path: Path, data: dict) -> tuple[str, str]:
             timeout=240,
         )
     if not up_resp.ok:
-        raise RuntimeError(f"YouTube Video Upload HTTP {up_resp.status_code}: {up_resp.text}")
+        raise RuntimeError(f"YouTube Upload HTTP {up_resp.status_code}: {up_resp.text}")
 
     video_id = up_resp.json().get("id")
     if not video_id:
-        raise RuntimeError(f"YouTube upload response missing video id: {up_resp.text}")
+        raise RuntimeError(f"YouTube response missing video id: {up_resp.text}")
     return str(video_id), f"https://youtube.com/shorts/{video_id}"
 
 
@@ -181,7 +177,8 @@ def publish_facebook_reel(video_path: Path, data: dict) -> str:
     raw_token = _require_env("META_ACCESS_TOKEN")
     page_id = _require_env("META_PAGE_ID")
     page_token = _resolve_fb_page_token(raw_token, page_id)
-    caption = (data.get("fb_caption") or data.get("description") or data.get("title") or "").strip()[:2200]
+    raw_cap = data.get("fb_caption") or data.get("description") or data.get("title")
+    caption = (raw_cap or "").strip()[:2200]
 
     file_size = video_path.stat().st_size
     init_resp = requests.post(
@@ -191,11 +188,12 @@ def publish_facebook_reel(video_path: Path, data: dict) -> str:
         timeout=30,
     )
     if not init_resp.ok:
-        raise RuntimeError(f"Facebook Video (Reels start) HTTP {init_resp.status_code}: {init_resp.text}")
+        raise RuntimeError(f"Facebook Reels start HTTP {init_resp.status_code}: {init_resp.text}")
 
     init_json = init_resp.json()
     video_id = init_json.get("video_id")
-    upload_url = init_json.get("upload_url") or f"https://rupload.facebook.com/video-upload/{GRAPH_VERSION}/{video_id}"
+    default_url = f"https://rupload.facebook.com/video-upload/{GRAPH_VERSION}/{video_id}"
+    upload_url = init_json.get("upload_url") or default_url
     if not video_id:
         raise RuntimeError(f"Facebook Reels start missing video_id: {init_resp.text}")
 
@@ -212,7 +210,7 @@ def publish_facebook_reel(video_path: Path, data: dict) -> str:
             timeout=240,
         )
     if not up_resp.ok:
-        raise RuntimeError(f"Facebook Reels Binary Upload HTTP {up_resp.status_code}: {up_resp.text}")
+        raise RuntimeError(f"Facebook Binary Upload HTTP {up_resp.status_code}: {up_resp.text}")
 
     fin_resp = requests.post(
         f"{GRAPH_BASE}/{page_id}/video_reels",
@@ -244,12 +242,17 @@ def _prepare_ig_compatible_mp4(src_mp4: Path, dst_mp4: Path) -> Path:
         text=True,
     )
     if probe.stdout.strip():
-        print(f"[Instagram Debug] Source probe ({src_mp4.name}): {probe.stdout.strip().replace(chr(10), ' | ')}")
+        summary = probe.stdout.strip().replace("\n", " | ")
+        print(f"[Instagram Debug] Probe ({src_mp4.name}): {summary}")
 
+    vf = (
+        "scale=1080:1920:force_original_aspect_ratio=decrease,"
+        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p"
+    )
     cmd = [
         "ffmpeg", "-y", "-i", str(src_mp4),
         "-t", "89.5",
-        "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p",
+        "-vf", vf,
         "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
         "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
         "-b:v", "3500k", "-maxrate", "4000k", "-bufsize", "8000k",
@@ -259,7 +262,7 @@ def _prepare_ig_compatible_mp4(src_mp4: Path, dst_mp4: Path) -> Path:
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0 or not dst_mp4.exists() or dst_mp4.stat().st_size < 50_000:
-        print(f"[Instagram Debug] FFmpeg normalize fallback ({res.stderr[-400:]})")
+        print(f"[Instagram Debug] FFmpeg normalize fallback: {res.stderr[-300:]}")
         return src_mp4
     return dst_mp4
 
@@ -267,11 +270,245 @@ def _prepare_ig_compatible_mp4(src_mp4: Path, dst_mp4: Path) -> Path:
 def publish_instagram_reel(video_path: Path, data: dict) -> str:
     access_token = _require_env("META_ACCESS_TOKEN")
     ig_user_id = _require_env("IG_USER_ID")
-    caption = (data.get("ig_caption") or data.get("description") or data.get("title") or "").strip()[:2200]
+    raw_cap = data.get("ig_caption") or data.get("description") or data.get("title")
+    caption = (raw_cap or "").strip()[:2200]
 
     acct_resp = requests.get(
         f"{GRAPH_BASE}/{ig_user_id}",
         params={"fields": "id,username", "access_token": access_token},
+        timeout=20,
+    )
+    print(f"[Instagram Debug] Account ({acct_resp.status_code}): {acct_resp.text[:200]}")
+    if not acct_resp.ok:
+        raise RuntimeError(f"Instagram Account HTTP {acct_resp.status_code}: {acct_resp.text}")
+
+    tmp_path = Path(f"/tmp/ig_reel_{video_path.stem}.mp4")
+    ig_mp4 = _prepare_ig_compatible_mp4(video_path, tmp_path)
+    video_bytes = ig_mp4.read_bytes()
+    file_size = len(video_bytes)
+    print(f"[Instagram Debug] File {ig_mp4.name} size={file_size}")
+
+    creation_id = ""
+    last_upload_err = ""
+    for attempt in range(1, 4):
+        init_resp = requests.post(
+            f"{GRAPH_BASE}/{ig_user_id}/media",
+            params={
+                "media_type": "REELS",
+                "upload_type": "resumable",
+                "caption": caption,
+                "share_to_feed": "true",
+                "access_token": access_token,
+            },
+            timeout=30,
+        )
+        print(f"[Instagram Debug] Init {attempt} ({init_resp.status_code}): {init_resp.text[:250]}")
+        if not init_resp.ok:
+            raise RuntimeError(f"Instagram Init HTTP {init_resp.status_code}: {init_resp.text}")
+
+        init_json = init_resp.json()
+        creation_id = str(init_json.get("id") or "")
+        upload_url = init_json.get("uri")
+        if not creation_id or not upload_url:
+            raise RuntimeError(f"Instagram init missing id/uri: {init_resp.text}")
+
+        up_resp = requests.post(
+            upload_url,
+            headers={
+                "Authorization": f"OAuth {access_token}",
+                "offset": "0",
+                "file_size": str(file_size),
+                "Content-Type": "application/octet-stream",
+            },
+            data=video_bytes,
+            timeout=240,
+        )
+        print(f"[Instagram Debug] Upload {attempt} ({up_resp.status_code}): {up_resp.text[:250]}")
+        if up_resp.ok:
+            last_upload_err = ""
+            break
+
+        last_upload_err = f"Instagram Binary Upload HTTP {up_resp.status_code}: {up_resp.text}"
+        if attempt < 3:
+            time.sleep(5 * attempt)
+
+    if last_upload_err:
+        raise RuntimeError(last_upload_err)
+
+    status_code = ""
+    for _ in range(30):
+        st_resp = requests.get(
+            f"{GRAPH_BASE}/{creation_id}",
+            params={"fields": "status_code,status", "access_token": access_token},
+            timeout=20,
+        )
+        if st_resp.ok:
+            st_json = st_resp.json()
+            status_code = (st_json.get("status_code") or "").upper()
+            if status_code == "FINISHED":
+                break
+            if status_code in {"ERROR", "EXPIRED"}:
+                raise RuntimeError(f"Instagram Processing Failed: {st_json}")
+        time.sleep(5)
+
+    if status_code != "FINISHED":
+        raise RuntimeError(f"Instagram timed out with status={status_code or 'UNKNOWN'}")
+
+    pub_resp = requests.post(
+        f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+        params={"creation_id": creation_id, "access_token": access_token},
+        timeout=30,
+    )
+    if not pub_resp.ok:
+        raise RuntimeError(f"Instagram Publish HTTP {pub_resp.status_code}: {pub_resp.text}")
+
+    return str(pub_resp.json().get("id") or creation_id)
+
+
+def _notify_telegram(text: str):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data={"chat_id": chat_id, "text": text, "disable_web_page_preview": "true"},
+            timeout=20,
+        )
+    except Exception as e:
+        print(f"[TG] Notification warning: {e}")
+
+
+def _publish_single_target(
+    meta_path: Path,
+    video_path: Path,
+    label: str,
+    day: int,
+    lang: str,
+    force: bool = False,
+):
+    _ensure_video_rendered(meta_path, video_path, day, lang)
+
+    data = json.load(open(meta_path, encoding="utf-8"))
+    title = data.get("yt_title") or data.get("title") or label
+
+    successes: list[str] = []
+    skipped: list[str] = []
+    errors: list[str] = []
+
+    def _save():
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+
+    if data.get("yt_video_id") and not force:
+        yt_url = data.get("yt_url") or f"https://youtube.com/shorts/{data['yt_video_id']}"
+        skipped.append(f"• YouTube Shorts (already live): {yt_url}")
+    else:
+        try:
+            yt_id, yt_url = publish_youtube(video_path, data)
+            data["yt_video_id"] = yt_id
+            data["yt_url"] = yt_url
+            _save()
+            successes.append(f"• YouTube Shorts: {yt_url}")
+        except Exception as e:
+            errors.append(f"YouTube: {e}")
+
+    if data.get("fb_reel_id") and not force:
+        skipped.append(f"• Facebook Reel (already live): {data['fb_reel_id']}")
+    else:
+        try:
+            fb_id = publish_facebook_reel(video_path, data)
+            data["fb_reel_id"] = fb_id
+            _save()
+            successes.append(f"• Facebook Reel ID: {fb_id}")
+        except Exception as e:
+            errors.append(f"Facebook: {e}")
+
+    if data.get("ig_media_id") and not force:
+        skipped.append(f"• Instagram Reel (already live): {data['ig_media_id']}")
+    else:
+        try:
+            ig_id = publish_instagram_reel(video_path, data)
+            data["ig_media_id"] = ig_id
+            _save()
+            successes.append(f"• Instagram Reel ID: {ig_id}")
+        except Exception as e:
+            errors.append(f"Instagram: {e}")
+
+    if successes or skipped:
+        data["_published"] = True
+        if not data.get("_published_at"):
+            data["_published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        _save()
+
+    if not successes and not skipped:
+        msg = f"❌ {label} failed on all platforms:\n" + "\n".join(errors)
+        _notify_telegram(msg)
+        raise RuntimeError(msg)
+
+    lines = [f"✅ {label} Published ({title})"]
+    if successes:
+        lines.extend(successes)
+    if skipped:
+        lines.extend(skipped)
+    if errors:
+        lines.append("\n⚠️ Partial warnings:")
+        lines.extend(errors)
+
+    report = "\n".join(lines)
+    _notify_telegram(report)
+    print(report)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--day", type=int, required=True)
+    parser.add_argument("--lang", type=str, default="")
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args()
+
+    targets: list[tuple[Path, Path, str, str]] = []
+    if args.lang:
+        lang = args.lang.strip().lower()
+        targets.append((
+            OUT_DIR / f"day{args.day}_{lang}.json",
+            OUT_DIR / f"day{args.day}_{lang}.mp4",
+            f"Day {args.day} [{lang.upper()}]",
+            lang,
+        ))
+    else:
+        variant_jsons = sorted(OUT_DIR.glob(f"day{args.day}_*.json"))
+        if variant_jsons:
+            for mp in variant_jsons:
+                lang = mp.stem.split("_", 1)[1]
+                targets.append((
+                    mp,
+                    OUT_DIR / f"{mp.stem}.mp4",
+                    f"Day {args.day} [{lang.upper()}]",
+                    lang,
+                ))
+        else:
+            targets.append((
+                OUT_DIR / f"day{args.day}.json",
+                OUT_DIR / f"day{args.day}.mp4",
+                f"Day {args.day}",
+                "",
+            ))
+
+    for idx, (meta_path, video_path, label, lang) in enumerate(targets):
+        if not meta_path.exists():
+            raise FileNotFoundError(f"Missing {meta_path}")
+        if idx > 0:
+            time.sleep(5)
+        _publish_single_target(
+            meta_path, video_path, label, args.day, lang, force=args.force
+        )
+
+
+if __name__ == "__main__":
+    main()
+,username", "access_token": access_token},
         timeout=20,
     )
     print(f"[Instagram Debug] Account check ({acct_resp.status_code}): {acct_resp.text[:300]}")
