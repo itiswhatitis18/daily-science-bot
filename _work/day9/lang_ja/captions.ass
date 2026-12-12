@@ -1,0 +1,54 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans CJK JP,60,&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.54,Default,,0,0,0,,{\c&H0019E6FF&}鉛筆で書いた文字を消{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.54,0:00:03.07,Default,,0,0,0,,{\c&H0019E6FF&}す、当たり前の道具「{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.07,0:00:04.61,Default,,0,0,0,,{\c&H0019E6FF&}消しゴム」。でも、こ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.61,0:00:06.14,Default,,0,0,0,,{\c&H0019E6FF&}れが発明される前、何{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.14,0:00:07.68,Default,,0,0,0,,{\c&H0019E6FF&}で消していたか知って{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.68,0:00:09.22,Default,,0,0,0,,{\c&H0019E6FF&}いますか？{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.22,0:00:10.82,Default,,0,0,0,,{\c&H0019E6FF&}答えはなんと「パン」{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.82,0:00:12.43,Default,,0,0,0,,{\c&H0019E6FF&}です。昔の学生は、硬{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.43,0:00:14.04,Default,,0,0,0,,{\c&H0019E6FF&}くなったパンを使って{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.04,0:00:15.65,Default,,0,0,0,,{\c&H0019E6FF&}鉛筆の跡をこすり落と{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.65,0:00:17.26,Default,,0,0,0,,{\c&H0019E6FF&}していたんです。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.26,0:00:18.90,Default,,0,0,0,,{\c&H0019E6FF&}1770年、イギリス{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.90,0:00:20.54,Default,,0,0,0,,{\c&H0019E6FF&}のジョゼフ・プリース{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.54,0:00:22.18,Default,,0,0,0,,{\c&H0019E6FF&}トリーが、ある物質に{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.18,0:00:23.83,Default,,0,0,0,,{\c&H0019E6FF&}文字を消す力があるこ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.83,0:00:25.47,Default,,0,0,0,,{\c&H0019E6FF&}とを発見しました。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:25.47,0:00:27.00,Default,,0,0,0,,{\c&H0019E6FF&}それが「ゴム」です。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:27.00,0:00:28.54,Default,,0,0,0,,{\c&H0019E6FF&}こすって消すことから{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.54,0:00:30.08,Default,,0,0,0,,{\c&H0019E6FF&}、英語で「こするもの{\c&H00FFFFFF&}
+Dialogue: 0,0:00:30.08,0:00:31.61,Default,,0,0,0,,{\c&H0019E6FF&}」を意味する「ラバー{\c&H00FFFFFF&}
+Dialogue: 0,0:00:31.61,0:00:33.15,Default,,0,0,0,,{\c&H0019E6FF&}」と呼ばれるようにな{\c&H00FFFFFF&}
+Dialogue: 0,0:00:33.15,0:00:34.68,Default,,0,0,0,,{\c&H0019E6FF&}りました。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:34.68,0:00:36.36,Default,,0,0,0,,{\c&H0019E6FF&}消しゴムの原理は、ゴ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:36.36,0:00:38.03,Default,,0,0,0,,{\c&H0019E6FF&}ムが黒鉛を包み込み、{\c&H00FFFFFF&}
+Dialogue: 0,0:00:38.03,0:00:39.71,Default,,0,0,0,,{\c&H0019E6FF&}削れながら紙から剥が{\c&H00FFFFFF&}
+Dialogue: 0,0:00:39.71,0:00:41.39,Default,,0,0,0,,{\c&H0019E6FF&}し取るという非常にシ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:41.39,0:00:43.06,Default,,0,0,0,,{\c&H0019E6FF&}ンプルな仕組みです。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:43.06,0:00:44.54,Default,,0,0,0,,{\c&H0019E6FF&}その後、1959年に{\c&H00FFFFFF&}
+Dialogue: 0,0:00:44.54,0:00:46.01,Default,,0,0,0,,{\c&H0019E6FF&}は日本でプラスチック{\c&H00FFFFFF&}
+Dialogue: 0,0:00:46.01,0:00:47.48,Default,,0,0,0,,{\c&H0019E6FF&}字消しが開発され、消{\c&H00FFFFFF&}
+Dialogue: 0,0:00:47.48,0:00:48.96,Default,,0,0,0,,{\c&H0019E6FF&}字性能が劇的に向上し{\c&H00FFFFFF&}
+Dialogue: 0,0:00:48.96,0:00:50.43,Default,,0,0,0,,{\c&H0019E6FF&}ました。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:50.43,0:00:52.08,Default,,0,0,0,,{\c&H0019E6FF&}今では当たり前の消し{\c&H00FFFFFF&}
+Dialogue: 0,0:00:52.08,0:00:53.72,Default,,0,0,0,,{\c&H0019E6FF&}ゴムですが、その歴史{\c&H00FFFFFF&}
+Dialogue: 0,0:00:53.72,0:00:55.36,Default,,0,0,0,,{\c&H0019E6FF&}を辿ると、パンから始{\c&H00FFFFFF&}
+Dialogue: 0,0:00:55.36,0:00:57.00,Default,,0,0,0,,{\c&H0019E6FF&}まった驚きの進化の物{\c&H00FFFFFF&}
+Dialogue: 0,0:00:57.00,0:00:58.64,Default,,0,0,0,,{\c&H0019E6FF&}語があったのです。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:58.64,0:01:00.29,Default,,0,0,0,,{\c&H0019E6FF&}そんな消しゴムの歴史{\c&H00FFFFFF&}
+Dialogue: 0,0:01:00.29,0:01:01.93,Default,,0,0,0,,{\c&H0019E6FF&}、もしパンが消しゴム{\c&H00FFFFFF&}
+Dialogue: 0,0:01:01.93,0:01:03.57,Default,,0,0,0,,{\c&H0019E6FF&}のままだったら、今の{\c&H00FFFFFF&}
+Dialogue: 0,0:01:03.57,0:01:05.21,Default,,0,0,0,,{\c&H0019E6FF&}学校生活はどうなって{\c&H00FFFFFF&}
+Dialogue: 0,0:01:05.21,0:01:06.85,Default,,0,0,0,,{\c&H0019E6FF&}いたと思いますか？{\c&H00FFFFFF&}

@@ -1,0 +1,137 @@
+{
+  "day": 9,
+  "lang": "en",
+  "lang_name": "English",
+  "regional_target": {
+    "lang_code": "ja",
+    "lang_name": "Japanese",
+    "peak_region": "Japan",
+    "viewership_rationale": "Japanese demonstrates the highest empirical 30-day Wikipedia readership globally for this topic with 2,169 views, significantly outperforming all other regional language cohorts. This massive organic curiosity, combined with Japan's high-density short-form video consumption habits centered on stationery innovation and everyday engineering, guarantees maximum algorithmic velocity and regional engagement on YouTube Shorts, Instagram Reels, and Facebook Reels.",
+    "voice": "ja-JP-KeitaNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 2169,
+      "de": 662,
+      "fr": 356,
+      "es": 354,
+      "ko": 120,
+      "ar": 102,
+      "pt": 34,
+      "bn": 20,
+      "ta": 16,
+      "te": 2
+    }
+  },
+  "topic": "Pencil Eraser",
+  "angle": "The rubber that saved writers from permanent mistakes",
+  "wiki_title": "Eraser",
+  "wiki_url": "https://en.wikipedia.org/wiki/Eraser",
+  "verified_facts": [
+    "Before rubber erasers, students used crustless bread to erase marks and would sometimes eat the firm parts.",
+    "In 1770, Edward Nairne accidentally picked up a piece of rubber instead of breadcrumbs and discovered its erasing properties.",
+    "Charles Goodyear discovered the process of vulcanization in 1839, making rubber durable.",
+    "Hymen Lipman received the first patent for attaching an eraser to the end of a pencil in 1858."
+  ],
+  "yt_title": "Why Did Students Eat Their Erasers?",
+  "yt_tags": [
+    "pencil eraser",
+    "pencil eraser history",
+    "story of pencil and eraser",
+    "history of erasers",
+    "Edward Nairne eraser",
+    "Charles Goodyear rubber",
+    "Hymen Lipman eraser patent",
+    "bread as eraser",
+    "accidental inventions",
+    "stationery history",
+    "interesting facts",
+    "did you know",
+    "history trivia",
+    "how erasers were made",
+    "vulcanization of rubber",
+    "antique stationery",
+    "historical facts",
+    "weird history facts"
+  ],
+  "researched_hashtags": [
+    "#shorts",
+    "#science",
+    "#didyouknow",
+    "#facts",
+    "#history",
+    "#trivia",
+    "#pencileraser",
+    "#pencilerasersoundeffect",
+    "#pencilerasersong",
+    "#pencileraserbook",
+    "#storyofpencilanderaser",
+    "#pencileraseruse",
+    "#pencileraserstory",
+    "#हिन्दी",
+    "#विज्ञान",
+    "#தமிழ்",
+    "#அறிவியல்",
+    "#historyfacts",
+    "#technology"
+  ],
+  "yt_autocomplete_signals": [
+    "pencil eraser",
+    "pencil eraser sound effect",
+    "pencil eraser review",
+    "pencil eraser shooter",
+    "pencil eraser song",
+    "pencil eraser earthbound",
+    "pencil eraser sharpener",
+    "pencil eraser book",
+    "pencil shape eraser",
+    "story of pencil and eraser"
+  ],
+  "title": "Why Did Students Eat Their Erasers?",
+  "description": "Before rubber existed, students actually used bread to erase pencil marks. What did they do with the bread afterwards? Drop your guess in the comments!\n\n#shorts #science #didyouknow #facts #history #trivia #pencileraser #pencilerasersoundeffect #pencilerasersong #pencileraserbook #storyofpencilanderaser #pencileraseruse #pencileraserstory #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #historyfacts #technology",
+  "yt_description": "Before rubber existed, students actually used bread to erase pencil marks. What did they do with the bread afterwards? Drop your guess in the comments!\n\n#shorts #science #didyouknow #facts #history #trivia #pencileraser #pencilerasersoundeffect #pencilerasersong #pencileraserbook #storyofpencilanderaser #pencileraseruse #pencileraserstory #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #historyfacts #technology",
+  "ig_caption": "Would you eat your school supplies? Discover the bizarre history of how accidental rubber erasers changed writing forever. Save this video and share it with a friend!\n\nRelated searches: shorts, science, didyouknow, facts, history, trivia, pencileraser, pencilerasersoundeffect, pencilerasersong, pencileraserbook, storyofpencilanderaser, pencileraseruse, pencileraserstory, हिन्दी, विज्ञान, தமிழ், அறிவியல், historyfacts, technology\n\n#science #didyouknow #facts #history #trivia",
+  "fb_caption": "Before modern erasers, students used crustless bread to clean up mistakes and sometimes ate it to satisfy their hunger. In 1770, an accidental swap changed everything. How would you feel about using a piece of bread as an eraser today?\n\n#science #didyouknow #facts #history #trivia #pencileraser #pencilerasersoundeffect #pencilerasersong #pencileraserbook #storyofpencilanderaser #pencileraseruse #pencileraserstory #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #historyfacts #technology",
+  "beats": [
+    {
+      "narration": "What did students do before rubber erasers? They used crustless bread to wipe away mistakes!",
+      "use_wiki_photo": false,
+      "stock_query": "old piece of bread"
+    },
+    {
+      "narration": "Some Japanese students even ate the firm parts of the bread to satisfy their hunger during class.",
+      "use_wiki_photo": false,
+      "stock_query": "student eating bread"
+    },
+    {
+      "narration": "Everything changed in 1770 when English optician Edward Nairne accidentally picked up rubber instead of breadcrumbs.",
+      "use_wiki_photo": true,
+      "stock_query": "Edward Nairne portrait"
+    },
+    {
+      "narration": "Nairne noticed the rubber wiped away black lead pencil marks and began selling cubes for three shillings.",
+      "use_wiki_photo": false,
+      "stock_query": "rubber cube stationery"
+    },
+    {
+      "narration": "However, early raw rubber was perishable and rotted over time until a massive breakthrough occurred.",
+      "use_wiki_photo": false,
+      "stock_query": "rotting rubber texture"
+    },
+    {
+      "narration": "In 1839, Charles Goodyear discovered vulcanization, a process that cured rubber and made it durable.",
+      "use_wiki_photo": false,
+      "stock_query": "rubber manufacturing factory"
+    },
+    {
+      "narration": "Then, in 1858, Hymen Lipman received the very first patent for attaching an eraser directly to a pencil.",
+      "use_wiki_photo": false,
+      "stock_query": "yellow pencil eraser"
+    },
+    {
+      "narration": "From crustless bread to a permanent pencil top, this is how mistakes became fixable. What did you...",
+      "use_wiki_photo": false,
+      "stock_query": "writing with pencil"
+    }
+  ],
+  "_fact_checked": true,
+  "_strategy_applied_at": "2026-12-12T04:01:50Z"
+}

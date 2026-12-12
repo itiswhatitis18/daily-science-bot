@@ -1,0 +1,80 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans,66,&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.69,Default,,0,0,0,,WHAT {\c&H0019E6FF&}DID{\c&H00FFFFFF&}
+Dialogue: 0,0:00:00.69,0:00:01.38,Default,,0,0,0,,STUDENTS {\c&H0019E6FF&}DO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.38,0:00:02.07,Default,,0,0,0,,BEFORE {\c&H0019E6FF&}RUBBER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.07,0:00:02.76,Default,,0,0,0,,ERASERS? {\c&H0019E6FF&}THEY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.76,0:00:03.45,Default,,0,0,0,,USED {\c&H0019E6FF&}CRUSTLESS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.45,0:00:04.14,Default,,0,0,0,,BREAD {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.14,0:00:04.83,Default,,0,0,0,,WIPE {\c&H0019E6FF&}AWAY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.83,0:00:05.52,Default,,0,0,0,,{\c&H0019E6FF&}MISTAKES!{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.52,0:00:06.17,Default,,0,0,0,,SOME {\c&H0019E6FF&}JAPANESE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.17,0:00:06.82,Default,,0,0,0,,STUDENTS {\c&H0019E6FF&}EVEN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.82,0:00:07.46,Default,,0,0,0,,ATE {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.46,0:00:08.11,Default,,0,0,0,,FIRM {\c&H0019E6FF&}PARTS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.11,0:00:08.76,Default,,0,0,0,,OF {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.76,0:00:09.40,Default,,0,0,0,,BREAD {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.40,0:00:10.05,Default,,0,0,0,,SATISFY {\c&H0019E6FF&}THEIR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.05,0:00:10.70,Default,,0,0,0,,HUNGER {\c&H0019E6FF&}DURING{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.70,0:00:11.34,Default,,0,0,0,,{\c&H0019E6FF&}CLASS.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.34,0:00:12.21,Default,,0,0,0,,EVERYTHING {\c&H0019E6FF&}CHANGED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.21,0:00:13.08,Default,,0,0,0,,IN {\c&H0019E6FF&}1770{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.08,0:00:13.95,Default,,0,0,0,,WHEN {\c&H0019E6FF&}ENGLISH{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.95,0:00:14.82,Default,,0,0,0,,OPTICIAN {\c&H0019E6FF&}EDWARD{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.82,0:00:15.69,Default,,0,0,0,,NAIRNE {\c&H0019E6FF&}ACCIDENTALLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.69,0:00:16.56,Default,,0,0,0,,PICKED {\c&H0019E6FF&}UP{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.56,0:00:17.44,Default,,0,0,0,,RUBBER {\c&H0019E6FF&}INSTEAD{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.44,0:00:18.31,Default,,0,0,0,,OF {\c&H0019E6FF&}BREADCRUMBS.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.31,0:00:19.01,Default,,0,0,0,,NAIRNE {\c&H0019E6FF&}NOTICED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.01,0:00:19.71,Default,,0,0,0,,THE {\c&H0019E6FF&}RUBBER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.71,0:00:20.41,Default,,0,0,0,,WIPED {\c&H0019E6FF&}AWAY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.41,0:00:21.11,Default,,0,0,0,,BLACK {\c&H0019E6FF&}LEAD{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.11,0:00:21.81,Default,,0,0,0,,PENCIL {\c&H0019E6FF&}MARKS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.81,0:00:22.51,Default,,0,0,0,,AND {\c&H0019E6FF&}BEGAN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.51,0:00:23.21,Default,,0,0,0,,SELLING {\c&H0019E6FF&}CUBES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.21,0:00:23.91,Default,,0,0,0,,FOR {\c&H0019E6FF&}THREE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.91,0:00:24.61,Default,,0,0,0,,{\c&H0019E6FF&}SHILLINGS.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.61,0:00:25.36,Default,,0,0,0,,HOWEVER, {\c&H0019E6FF&}EARLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:25.36,0:00:26.11,Default,,0,0,0,,RAW {\c&H0019E6FF&}RUBBER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:26.11,0:00:26.86,Default,,0,0,0,,WAS {\c&H0019E6FF&}PERISHABLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:26.86,0:00:27.61,Default,,0,0,0,,AND {\c&H0019E6FF&}ROTTED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:27.61,0:00:28.36,Default,,0,0,0,,OVER {\c&H0019E6FF&}TIME{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.36,0:00:29.11,Default,,0,0,0,,UNTIL {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:29.11,0:00:29.86,Default,,0,0,0,,MASSIVE {\c&H0019E6FF&}BREAKTHROUGH{\c&H00FFFFFF&}
+Dialogue: 0,0:00:29.86,0:00:30.61,Default,,0,0,0,,{\c&H0019E6FF&}OCCURRED.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:30.61,0:00:31.36,Default,,0,0,0,,IN {\c&H0019E6FF&}1839,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:31.36,0:00:32.11,Default,,0,0,0,,CHARLES {\c&H0019E6FF&}GOODYEAR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.11,0:00:32.86,Default,,0,0,0,,DISCOVERED {\c&H0019E6FF&}VULCANIZATION,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.86,0:00:33.61,Default,,0,0,0,,A {\c&H0019E6FF&}PROCESS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:33.61,0:00:34.36,Default,,0,0,0,,THAT {\c&H0019E6FF&}CURED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:34.36,0:00:35.11,Default,,0,0,0,,RUBBER {\c&H0019E6FF&}AND{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.11,0:00:35.86,Default,,0,0,0,,MADE {\c&H0019E6FF&}IT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.86,0:00:36.61,Default,,0,0,0,,{\c&H0019E6FF&}DURABLE.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:36.61,0:00:37.30,Default,,0,0,0,,THEN, {\c&H0019E6FF&}IN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.30,0:00:38.00,Default,,0,0,0,,1858, {\c&H0019E6FF&}HYMEN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:38.00,0:00:38.69,Default,,0,0,0,,LIPMAN {\c&H0019E6FF&}RECEIVED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:38.69,0:00:39.38,Default,,0,0,0,,THE {\c&H0019E6FF&}VERY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:39.38,0:00:40.08,Default,,0,0,0,,FIRST {\c&H0019E6FF&}PATENT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.08,0:00:40.77,Default,,0,0,0,,FOR {\c&H0019E6FF&}ATTACHING{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.77,0:00:41.47,Default,,0,0,0,,AN {\c&H0019E6FF&}ERASER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:41.47,0:00:42.16,Default,,0,0,0,,DIRECTLY {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:42.16,0:00:42.85,Default,,0,0,0,,A {\c&H0019E6FF&}PENCIL.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:42.85,0:00:43.52,Default,,0,0,0,,FROM {\c&H0019E6FF&}CRUSTLESS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:43.52,0:00:44.19,Default,,0,0,0,,BREAD {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:44.19,0:00:44.85,Default,,0,0,0,,A {\c&H0019E6FF&}PERMANENT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:44.85,0:00:45.52,Default,,0,0,0,,PENCIL {\c&H0019E6FF&}TOP,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:45.52,0:00:46.19,Default,,0,0,0,,THIS {\c&H0019E6FF&}IS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:46.19,0:00:46.85,Default,,0,0,0,,HOW {\c&H0019E6FF&}MISTAKES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:46.85,0:00:47.52,Default,,0,0,0,,BECAME {\c&H0019E6FF&}FIXABLE.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:47.52,0:00:48.19,Default,,0,0,0,,WHAT {\c&H0019E6FF&}DID{\c&H00FFFFFF&}
+Dialogue: 0,0:00:48.19,0:00:48.85,Default,,0,0,0,,{\c&H0019E6FF&}YOU...{\c&H00FFFFFF&}

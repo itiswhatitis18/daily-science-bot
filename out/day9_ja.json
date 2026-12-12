@@ -1,0 +1,119 @@
+{
+  "day": 9,
+  "lang": "ja",
+  "lang_name": "Japanese",
+  "tts_voice": "ja-JP-KeitaNeural",
+  "peak_region": "Japan",
+  "viewership_rationale": "Japanese demonstrates the highest empirical 30-day Wikipedia readership globally for this topic with 2,169 views, significantly outperforming all other regional language cohorts. This massive organic curiosity, combined with Japan's high-density short-form video consumption habits centered on stationery innovation and everyday engineering, guarantees maximum algorithmic velocity and regional engagement on YouTube Shorts, Instagram Reels, and Facebook Reels.",
+  "topic": "Pencil Eraser",
+  "angle": "The rubber that saved writers from permanent mistakes",
+  "wiki_title": "Eraser",
+  "wiki_url": "https://en.wikipedia.org/wiki/Eraser",
+  "verified_facts": [
+    "Before rubber erasers, people used bread to erase pencil marks.",
+    "Joseph Priestley discovered the erasing properties of rubber in 1770.",
+    "The word 'rubber' originated from the action of rubbing out marks."
+  ],
+  "yt_title": "消しゴムの歴史：昔はパンで消していた？驚きの真実",
+  "yt_tags": [
+    "消しゴム",
+    "文房具",
+    "歴史",
+    "雑学",
+    "豆知識",
+    "鉛筆",
+    "消しゴムの歴史",
+    "消しゴムの原理",
+    "昔の文房具",
+    "面白い雑学",
+    "驚きの事実",
+    "文房具の歴史",
+    "消しゴムの作り方",
+    "学校の道具",
+    "トリビア",
+    "科学の歴史",
+    "消しゴムの成分",
+    "消しゴムの進化"
+  ],
+  "researched_hashtags": [
+    "#shorts",
+    "#雑学",
+    "#歴史",
+    "#豆知識",
+    "#文房具",
+    "#科学",
+    "#消しゴム",
+    "#鉛筆",
+    "#トリビア",
+    "#驚き",
+    "#勉強",
+    "#面白い",
+    "#知恵袋",
+    "#日本",
+    "#文房具好き",
+    "#学校",
+    "#発見",
+    "#歴史の真実",
+    "#筆記用具"
+  ],
+  "yt_autocomplete_signals": [
+    "pencil eraser",
+    "pencil eraser story",
+    "pencil eraser sharpener",
+    "pencil eraser drawing",
+    "pencil eraser sharpener scale",
+    "pencil eraser price",
+    "pencil eraser kaise banaen",
+    "pencil eraser sharpener drawing",
+    "pencil studio"
+  ],
+  "title": "消しゴムの歴史：昔はパンで消していた？驚きの真実",
+  "description": "実は、消しゴムが発明される前、人々はパンを使って文字を消していました。なぜパンが消しゴムの代わりになったのでしょうか？その意外な歴史の裏側を解説します。あなたが一番よく使う文房具は何ですか？\n\n#shorts #雑学 #歴史 #豆知識 #文房具 #科学 #消しゴム #鉛筆 #トリビア #驚き #勉強 #面白い #知恵袋 #日本 #文房具好き #学校 #発見 #歴史の真実 #筆記用具",
+  "yt_description": "実は、消しゴムが発明される前、人々はパンを使って文字を消していました。なぜパンが消しゴムの代わりになったのでしょうか？その意外な歴史の裏側を解説します。あなたが一番よく使う文房具は何ですか？\n\n#shorts #雑学 #歴史 #豆知識 #文房具 #科学 #消しゴム #鉛筆 #トリビア #驚き #勉強 #面白い #知恵袋 #日本 #文房具好き #学校 #発見 #歴史の真実 #筆記用具",
+  "ig_caption": "消しゴムの代わりにパンを使っていた時代があったって知っていましたか？実は、私たちが普段使う「ラバー」という言葉には、驚きの由来が隠されています。この歴史の真実を今すぐチェックして、友達にシェアしよう！\n\nRelated searches: shorts, 雑学, 歴史, 豆知識, 文房具, 科学, 消しゴム, 鉛筆, トリビア, 驚き, 勉強, 面白い, 知恵袋, 日本, 文房具好き, 学校, 発見, 歴史の真実, 筆記用具\n\n#雑学 #歴史 #豆知識 #文房具 #科学",
+  "fb_caption": "昔の学生は、消しゴムの代わりにパンを使って文字を消していました。1770年、ある発見が私たちの文房具の歴史を永遠に変えたのです。なぜパンからゴムへと進化したのか、その理由を知っていますか？\n\n#雑学 #歴史 #豆知識 #文房具 #科学 #消しゴム #鉛筆 #トリビア #驚き #勉強 #面白い #知恵袋 #日本 #文房具好き #学校 #発見 #歴史の真実 #筆記用具",
+  "beats": [
+    {
+      "narration": "鉛筆で書いた文字を消す、当たり前の道具「消しゴム」。でも、これが発明される前、何で消していたか知っていますか？",
+      "use_wiki_photo": false,
+      "stock_query": "pencil writing paper"
+    },
+    {
+      "narration": "答えはなんと「パン」です。昔の学生は、硬くなったパンを使って鉛筆の跡をこすり落としていたんです。",
+      "use_wiki_photo": false,
+      "stock_query": "old bread loaf"
+    },
+    {
+      "narration": "1770年、イギリスのジョゼフ・プリーストリーが、ある物質に文字を消す力があることを発見しました。",
+      "use_wiki_photo": true,
+      "stock_query": "rubber tree forest"
+    },
+    {
+      "narration": "それが「ゴム」です。こすって消すことから、英語で「こするもの」を意味する「ラバー」と呼ばれるようになりました。",
+      "use_wiki_photo": false,
+      "stock_query": "rubber eraser close-up"
+    },
+    {
+      "narration": "消しゴムの原理は、ゴムが黒鉛を包み込み、削れながら紙から剥がし取るという非常にシンプルな仕組みです。",
+      "use_wiki_photo": false,
+      "stock_query": "pencil lead macro"
+    },
+    {
+      "narration": "その後、1959年には日本でプラスチック字消しが開発され、消字性能が劇的に向上しました。",
+      "use_wiki_photo": true,
+      "stock_query": "stationery store Japan"
+    },
+    {
+      "narration": "今では当たり前の消しゴムですが、その歴史を辿ると、パンから始まった驚きの進化の物語があったのです。",
+      "use_wiki_photo": false,
+      "stock_query": "vintage school desk"
+    },
+    {
+      "narration": "そんな消しゴムの歴史、もしパンが消しゴムのままだったら、今の学校生活はどうなっていたと思いますか？",
+      "use_wiki_photo": false,
+      "stock_query": "student writing pencil"
+    }
+  ],
+  "_fact_checked": true,
+  "_strategy_applied_at": "2026-12-12T04:01:50Z"
+}

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T10:40:56Z",
+  "updated_at": "2026-12-12T04:01:50Z",
   "matured_count": 0,
   "maturing_count": 8,
   "best_video": {
@@ -47,7 +47,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 6.08,
+      "age_days": 6.8,
       "topic": "Paperclip",
       "title": "The Secret US Operation Paperclip",
       "word_count": 63,
@@ -77,7 +77,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 5.43,
+      "age_days": 6.16,
       "topic": "Microwave Oven",
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "word_count": 52,
@@ -102,7 +102,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 4.79,
+      "age_days": 5.52,
       "topic": "Post‑it Notes",
       "title": "The Accidental Glue That Created Post-it Notes",
       "word_count": 153,
@@ -127,7 +127,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 4.15,
+      "age_days": 4.87,
       "topic": "Velcro",
       "title": "How a Pesky Burr Invented Velcro",
       "word_count": 109,
@@ -157,7 +157,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 3.27,
+      "age_days": 3.99,
       "topic": "QWERTY Keyboard",
       "title": "Why Is Your Keyboard QWERTY?",
       "word_count": 131,
@@ -187,7 +187,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 1.73,
+      "age_days": 2.46,
       "topic": "Traffic Light",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "word_count": 96,
@@ -212,16 +212,16 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 0.97,
+      "age_days": 1.69,
       "topic": "Selfie Stick",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "word_count": 107,
       "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
-      "total_views": 25,
+      "total_views": 32,
       "total_likes": 1,
-      "engagement_pct": 4.0,
+      "engagement_pct": 3.12,
       "youtube": {
-        "views": 25,
+        "views": 32,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-10T04:49:14Z"
@@ -237,17 +237,17 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 0.13,
+      "age_days": 0.85,
       "topic": "USB Flash Drive",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
       "word_count": 100,
       "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
-      "total_views": 64,
-      "total_likes": 2,
-      "engagement_pct": 3.12,
+      "total_views": 89,
+      "total_likes": 3,
+      "engagement_pct": 3.37,
       "youtube": {
-        "views": 64,
-        "likes": 2,
+        "views": 89,
+        "likes": 3,
         "comments": 0,
         "published_at": "2026-12-11T07:30:12Z"
       },
