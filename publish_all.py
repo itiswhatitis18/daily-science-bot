@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from pathlib import Path
 import requests
@@ -56,6 +57,40 @@ def _resolve_fb_page_token(user_or_page_token: str, page_id: str) -> str:
     except Exception as e:
         print(f"[Facebook Debug] Page token exchange warning: {e}")
     return user_or_page_token
+
+
+def _ensure_video_rendered(meta_path: Path, video_path: Path, day: int, lang: str):
+    """Render the MP4 from existing JSON via make_video.py if missing on a fresh runner."""
+    if video_path.exists() and video_path.stat().st_size > 50_000:
+        return
+
+    pre_data = json.load(open(meta_path, encoding="utf-8"))
+    preserved = {
+        k: pre_data[k]
+        for k in ("yt_video_id", "yt_url", "fb_reel_id", "ig_media_id", "_published_at")
+        if pre_data.get(k)
+    }
+
+    cmd = [sys.executable, str(ROOT / "make_video.py"), "--day", str(day)]
+    if lang:
+        cmd.extend(["--lang", lang])
+
+    print(f"[Render] {video_path.name} not found on runner — running: {' '.join(cmd)}")
+    subprocess.run(cmd, check=True)
+
+    if preserved and meta_path.exists():
+        post_data = json.load(open(meta_path, encoding="utf-8"))
+        changed = False
+        for k, v in preserved.items():
+            if not post_data.get(k):
+                post_data[k] = v
+                changed = True
+        if changed:
+            with open(meta_path, "w", encoding="utf-8") as f:
+                json.dump(post_data, f, indent=2, ensure_ascii=False)
+
+    if not video_path.exists():
+        raise FileNotFoundError(f"Video still missing after render: {video_path}")
 
 
 def _build_yt_description(data: dict) -> str:
@@ -325,7 +360,9 @@ def _notify_telegram(text: str):
         print(f"[TG] Notification warning: {e}")
 
 
-def _publish_single_target(meta_path: Path, video_path: Path, label: str, force: bool = False):
+def _publish_single_target(meta_path: Path, video_path: Path, label: str, day: int, lang: str, force: bool = False):
+    _ensure_video_rendered(meta_path, video_path, day, lang)
+
     data = json.load(open(meta_path, encoding="utf-8"))
     title = data.get("yt_title") or data.get("title") or label
 
@@ -416,25 +453,38 @@ def main():
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
-    targets: list[tuple[Path, Path, str]] = []
+    targets: list[tuple[Path, Path, str, str]] = []
     if args.lang:
         lang = args.lang.strip().lower()
-        targets.append((OUT_DIR / f"day{args.day}_{lang}.json", OUT_DIR / f"day{args.day}_{lang}.mp4", f"Day {args.day} [{lang.upper()}]"))
+        targets.append((
+            OUT_DIR / f"day{args.day}_{lang}.json",
+            OUT_DIR / f"day{args.day}_{lang}.mp4",
+            f"Day {args.day} [{lang.upper()}]",
+            lang,
+        ))
     else:
         variant_jsons = sorted(OUT_DIR.glob(f"day{args.day}_*.json"))
         if variant_jsons:
             for mp in variant_jsons:
                 lang = mp.stem.split("_", 1)[1]
-                targets.append((mp, OUT_DIR / f"{mp.stem}.mp4", f"Day {args.day} [{lang.upper()}]"))
+                targets.append((
+                    mp,
+                    OUT_DIR / f"{mp.stem}.mp4",
+                    f"Day {args.day} [{lang.upper()}]",
+                    lang,
+                ))
         else:
-            targets.append((OUT_DIR / f"day{args.day}.json", OUT_DIR / f"day{args.day}.mp4", f"Day {args.day}"))
+            targets.append((
+                OUT_DIR / f"day{args.day}.json",
+                OUT_DIR / f"day{args.day}.mp4",
+                f"Day {args.day}",
+                "",
+            ))
 
-    for meta_path, video_path, label in targets:
+    for meta_path, video_path, label, lang in targets:
         if not meta_path.exists():
             raise FileNotFoundError(f"Missing {meta_path}")
-        if not video_path.exists():
-            raise FileNotFoundError(f"Missing {video_path}")
-        _publish_single_target(meta_path, video_path, label, force=args.force)
+        _publish_single_target(meta_path, video_path, label, args.day, lang, force=args.force)
 
 
 if __name__ == "__main__":
