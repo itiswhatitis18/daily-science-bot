@@ -231,6 +231,44 @@ def _prep_ig_mp4(src: Path, dst: Path) -> Path:
     return dst
 
 
+def _stage_public_mp4(mp4_path: Path) -> str:
+    """Upload MP4 to a 1-hour temporary HTTPS host so Meta pulls it via video_url."""
+    try:
+        with mp4_path.open("rb") as f:
+            r = requests.post(
+                "https://litterbox.catbox.moe/resources/internals/api.php",
+                data={"reqtype": "fileupload", "time": "1h"},
+                files={"fileToUpload": (mp4_path.name, f, "video/mp4")},
+                timeout=90,
+            )
+        url = r.text.strip()
+        if r.ok and url.startswith("https://"):
+            print(f"[IG] Staged public URL (litterbox): {url}")
+            return url
+    except Exception as exc:
+        print(f"[IG] Litterbox staging note: {exc}")
+
+    try:
+        with mp4_path.open("rb") as f:
+            r = requests.post(
+                "https://tmpfiles.org/api/v1/upload",
+                files={"file": (mp4_path.name, f, "video/mp4")},
+                timeout=90,
+            )
+        if r.ok:
+            raw_url = (r.json().get("data") or {}).get("url", "")
+            if "tmpfiles.org/" in raw_url:
+                dl_url = raw_url.replace("http://", "https://").replace(
+                    "tmpfiles.org/", "tmpfiles.org/dl/", 1
+                )
+                print(f"[IG] Staged public URL (tmpfiles): {dl_url}")
+                return dl_url
+    except Exception as exc:
+        print(f"[IG] Tmpfiles staging note: {exc}")
+
+    return ""
+
+
 def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
     tok = _env("META_ACCESS_TOKEN")
     ig_id = _env("IG_USER_ID")
@@ -239,12 +277,30 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
     ).strip()[:2200]
 
     ig_mp4 = _prep_ig_mp4(mp4_path, Path(f"/tmp/ig_{mp4_path.stem}.mp4"))
-    vbytes = ig_mp4.read_bytes()
-    size = len(vbytes)
-
     cid = ""
-    last_err = ""
-    for attempt in range(1, 4):
+
+    # 1. Preferred: Pull via video_url (bypasses rupload.facebook.com)
+    public_url = _stage_public_mp4(ig_mp4)
+    if public_url:
+        init = requests.post(
+            f"{GRAPH_BASE}/{ig_id}/media",
+            params={
+                "media_type": "REELS",
+                "video_url": public_url,
+                "caption": cap,
+                "share_to_feed": "true",
+                "access_token": tok,
+            },
+            timeout=30,
+        )
+        if not init.ok:
+            raise RuntimeError(f"IG URL Init {init.status_code}: {init.text}")
+        cid = str(init.json().get("id") or "")
+        if not cid:
+            raise RuntimeError(f"IG URL init missing id: {init.text}")
+    else:
+        # 2. Fallback: Direct resumable upload
+        vbytes = ig_mp4.read_bytes()
         init = requests.post(
             f"{GRAPH_BASE}/{ig_id}/media",
             params={
@@ -263,30 +319,21 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
         up_url = idata.get("uri")
         if not cid or not up_url:
             raise RuntimeError(f"IG missing id/uri: {init.text}")
-
         up = requests.post(
             up_url,
             headers={
                 "Authorization": f"OAuth {tok}",
                 "offset": "0",
-                "file_size": str(size),
-                "Content-Type": "application/octet-stream",
+                "file_size": str(len(vbytes)),
             },
             data=vbytes,
             timeout=240,
         )
-        if up.ok:
-            last_err = ""
-            break
-        last_err = f"IG Binary Upload {up.status_code}: {up.text}"
-        if attempt < 3:
-            time.sleep(5 * attempt)
-
-    if last_err:
-        raise RuntimeError(last_err)
+        if not up.ok:
+            raise RuntimeError(f"IG Binary Upload {up.status_code}: {up.text}")
 
     status = ""
-    for _ in range(30):
+    for _ in range(36):
         st = requests.get(
             f"{GRAPH_BASE}/{cid}",
             params={"fields": "status_code,status", "access_token": tok},
