@@ -231,44 +231,6 @@ def _prep_ig_mp4(src: Path, dst: Path) -> Path:
     return dst
 
 
-def _stage_public_mp4(mp4_path: Path) -> str:
-    """Upload MP4 to a 1-hour temporary HTTPS host so Meta pulls it via video_url."""
-    try:
-        with mp4_path.open("rb") as f:
-            r = requests.post(
-                "https://litterbox.catbox.moe/resources/internals/api.php",
-                data={"reqtype": "fileupload", "time": "1h"},
-                files={"fileToUpload": (mp4_path.name, f, "video/mp4")},
-                timeout=90,
-            )
-        url = r.text.strip()
-        if r.ok and url.startswith("https://"):
-            print(f"[IG] Staged public URL (litterbox): {url}")
-            return url
-    except Exception as exc:
-        print(f"[IG] Litterbox staging note: {exc}")
-
-    try:
-        with mp4_path.open("rb") as f:
-            r = requests.post(
-                "https://tmpfiles.org/api/v1/upload",
-                files={"file": (mp4_path.name, f, "video/mp4")},
-                timeout=90,
-            )
-        if r.ok:
-            raw_url = (r.json().get("data") or {}).get("url", "")
-            if "tmpfiles.org/" in raw_url:
-                dl_url = raw_url.replace("http://", "https://").replace(
-                    "tmpfiles.org/", "tmpfiles.org/dl/", 1
-                )
-                print(f"[IG] Staged public URL (tmpfiles): {dl_url}")
-                return dl_url
-    except Exception as exc:
-        print(f"[IG] Tmpfiles staging note: {exc}")
-
-    return ""
-
-
 def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
     tok = _env("META_ACCESS_TOKEN")
     ig_id = _env("IG_USER_ID")
@@ -277,30 +239,12 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
     ).strip()[:2200]
 
     ig_mp4 = _prep_ig_mp4(mp4_path, Path(f"/tmp/ig_{mp4_path.stem}.mp4"))
-    cid = ""
+    vbytes = ig_mp4.read_bytes()
+    size = len(vbytes)
 
-    # 1. Preferred: Pull via video_url (bypasses rupload.facebook.com)
-    public_url = _stage_public_mp4(ig_mp4)
-    if public_url:
-        init = requests.post(
-            f"{GRAPH_BASE}/{ig_id}/media",
-            params={
-                "media_type": "REELS",
-                "video_url": public_url,
-                "caption": cap,
-                "share_to_feed": "true",
-                "access_token": tok,
-            },
-            timeout=30,
-        )
-        if not init.ok:
-            raise RuntimeError(f"IG URL Init {init.status_code}: {init.text}")
-        cid = str(init.json().get("id") or "")
-        if not cid:
-            raise RuntimeError(f"IG URL init missing id: {init.text}")
-    else:
-        # 2. Fallback: Direct resumable upload
-        vbytes = ig_mp4.read_bytes()
+    cid = ""
+    last_err = ""
+    for attempt in range(1, 4):
         init = requests.post(
             f"{GRAPH_BASE}/{ig_id}/media",
             params={
@@ -319,18 +263,28 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
         up_url = idata.get("uri")
         if not cid or not up_url:
             raise RuntimeError(f"IG missing id/uri: {init.text}")
+
         up = requests.post(
             up_url,
             headers={
                 "Authorization": f"OAuth {tok}",
                 "offset": "0",
-                "file_size": str(len(vbytes)),
+                "file_size": str(size),
+                "Content-Length": str(size),
+                "Content-Type": "application/octet-stream",
             },
             data=vbytes,
             timeout=240,
         )
-        if not up.ok:
-            raise RuntimeError(f"IG Binary Upload {up.status_code}: {up.text}")
+        if up.ok:
+            last_err = ""
+            break
+        last_err = f"IG Binary Upload {up.status_code}: {up.text}"
+        if attempt < 3:
+            time.sleep(5 * attempt)
+
+    if last_err:
+        raise RuntimeError(last_err)
 
     status = ""
     for _ in range(36):
@@ -376,6 +330,11 @@ def _tg(text: str):
 
 
 def _publish_one(meta_path: Path, mp4_path: Path, label: str, day: int, lang: str, force: bool):
+    data = json.loads(meta_path.read_text(encoding="utf-8"))
+    if data.get("_published") is True and not force:
+        print(f"[Skip] {label} already marked _published=True")
+        return
+
     _ensure_mp4(meta_path, mp4_path, day, lang)
     data = json.loads(meta_path.read_text(encoding="utf-8"))
     title = data.get("yt_title") or data.get("title") or label
@@ -418,7 +377,10 @@ def _publish_one(meta_path: Path, mp4_path: Path, label: str, day: int, lang: st
         except Exception as exc:
             errs.append(f"Instagram: {exc}")
 
-    if done or skipped:
+    all_live = bool(
+        data.get("yt_video_id") and data.get("fb_reel_id") and data.get("ig_media_id")
+    )
+    if all_live:
         data["_published"] = True
         if not data.get("_published_at"):
             data["_published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
