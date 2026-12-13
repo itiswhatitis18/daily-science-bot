@@ -212,66 +212,62 @@ def publish_facebook_reel(mp4_path: Path, data: dict) -> str:
     return str(vid)
 
 
-def _prep_ig_mp4(src: Path, dst: Path) -> Path:
-    vf = (
-        "scale=1080:1920:force_original_aspect_ratio=decrease,"
-        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p"
+def _probe_duration(path: Path) -> float:
+    res = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
     )
-    cmd = [
-        "ffmpeg", "-y", "-i", str(src), "-t", "89.0", "-vf", vf,
+    try:
+        return float(res.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
+def _prep_ig_mp4(src: Path, dst: Path) -> Path:
+    dur = _probe_duration(src)
+    speed = min(1.45, dur / 58.0) if dur > 58.5 else 1.0
+
+    vf_parts = []
+    if speed > 1.0:
+        vf_parts.append(f"setpts=PTS/{speed:.4f}")
+    vf_parts.extend([
+        "scale=1080:1920:force_original_aspect_ratio=decrease",
+        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
+        "setsar=1",
+        "fps=30",
+        "format=yuv420p",
+    ])
+
+    cmd = ["ffmpeg", "-y", "-i", str(src), "-t", "59.0", "-vf", ",".join(vf_parts)]
+    if speed > 1.0:
+        cmd.extend(["-af", f"atempo={speed:.4f}"])
+
+    cmd.extend([
         "-fps_mode", "cfr",
         "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
         "-g", "30", "-keyint_min", "30", "-sc_threshold", "0",
         "-b:v", "2000k", "-maxrate", "2400k", "-bufsize", "4800k",
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
-        "-shortest", "-movflags", "+faststart", str(dst),
-    ]
+        "-map_metadata", "-1", "-shortest", "-movflags", "+faststart",
+        str(dst),
+    ])
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0 or not dst.exists() or dst.stat().st_size < 50_000:
         return src
-    print(f"[IG] Normalized {dst.name}: {dst.stat().st_size} bytes")
+    new_dur = _probe_duration(dst)
+    print(f"[IG] Ready {dst.name}: dur={new_dur:.2f}s (speed={speed:.2f}x) size={dst.stat().st_size}")
     return dst
-
-
-def _upload_chunked(up_url: str, tok: str, vbytes: bytes, chunk_sz: int = 4194304):
-    total = len(vbytes)
-    offset = 0
-    resp = None
-    while offset < total:
-        part = vbytes[offset : offset + chunk_sz]
-        resp = requests.post(
-            up_url,
-            headers={
-                "Authorization": f"OAuth {tok}",
-                "offset": str(offset),
-                "file_size": str(total),
-                "Content-Type": "application/octet-stream",
-            },
-            data=part,
-            timeout=240,
-        )
-        if not resp.ok:
-            return resp
-        offset += len(part)
-    return resp
-
-
-def _stage_catbox(mp4_path: Path) -> str:
-    try:
-        with mp4_path.open("rb") as f:
-            r = requests.post(
-                "https://catbox.moe/user/api.php",
-                data={"reqtype": "fileupload"},
-                files={"fileToUpload": (mp4_path.name, f, "video/mp4")},
-                timeout=120,
-            )
-        url = r.text.strip()
-        if r.ok and url.startswith("https://files.catbox.moe/"):
-            print(f"[IG] Staged on Catbox: {url}")
-            return url
-    except Exception as exc:
-        print(f"[IG] Catbox staging note: {exc}")
-    return ""
 
 
 def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
@@ -287,9 +283,7 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
 
     cid = ""
     last_err = ""
-
-    # Attempt 1 & 2: Direct resumable upload (single-shot, then 4 MB chunks)
-    for attempt in (1, 2):
+    for attempt in range(1, 4):
         init = requests.post(
             f"{GRAPH_BASE}/{ig_id}/media",
             params={
@@ -309,51 +303,29 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
         if not cid or not up_url:
             raise RuntimeError(f"IG missing id/uri: {init.text}")
 
-        if attempt == 1 and size <= 18_000_000:
-            up = requests.post(
-                up_url,
-                headers={
-                    "Authorization": f"OAuth {tok}",
-                    "offset": "0",
-                    "file_size": str(size),
-                    "Content-Type": "application/octet-stream",
-                },
-                data=vbytes,
-                timeout=240,
-            )
-        else:
-            up = _upload_chunked(up_url, tok, vbytes)
-
-        if up is not None and up.ok:
+        up = requests.post(
+            up_url,
+            headers={
+                "Authorization": f"OAuth {tok}",
+                "offset": "0",
+                "file_size": str(size),
+                "Content-Type": "application/octet-stream",
+            },
+            data=vbytes,
+            timeout=240,
+        )
+        if up.ok:
             last_err = ""
             break
-        code = up.status_code if up is not None else 0
-        body = up.text if up is not None else "no-response"
-        last_err = f"IG Binary Upload {code} (size={size}): {body}"
-        time.sleep(4)
+        last_err = f"IG Binary Upload {up.status_code} (size={size}): {up.text}"
+        if attempt < 3:
+            time.sleep(5 * attempt)
 
-    # Attempt 3: Fallback via files.catbox.moe video_url
     if last_err:
-        pub_url = _stage_catbox(ig_mp4)
-        if not pub_url:
-            raise RuntimeError(last_err)
-        init = requests.post(
-            f"{GRAPH_BASE}/{ig_id}/media",
-            params={
-                "media_type": "REELS",
-                "video_url": pub_url,
-                "caption": cap,
-                "share_to_feed": "true",
-                "access_token": tok,
-            },
-            timeout=30,
-        )
-        if not init.ok:
-            raise RuntimeError(f"{last_err} | URL Init {init.status_code}: {init.text}")
-        cid = str(init.json().get("id") or "")
+        raise RuntimeError(last_err)
 
     status = ""
-    for _ in range(60):
+    for _ in range(36):
         st = requests.get(
             f"{GRAPH_BASE}/{cid}",
             params={"fields": "status_code,status", "access_token": tok},
