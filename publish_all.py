@@ -212,93 +212,66 @@ def publish_facebook_reel(mp4_path: Path, data: dict) -> str:
     return str(vid)
 
 
-def _probe_media(path: Path) -> tuple[str, float, bool]:
-    res = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration,size:stream=codec_type,codec_name,width,height",
-            "-of",
-            "default=noprint_wrappers=1",
-            str(path),
-        ],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
+def _prep_ig_mp4(src: Path, dst: Path) -> Path:
+    vf = (
+        "scale=1080:1920:force_original_aspect_ratio=decrease,"
+        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p"
     )
-    out = res.stdout.strip()
-    dur = 0.0
-    for line in out.splitlines():
-        if line.startswith("duration="):
-            try:
-                dur = float(line.split("=", 1)[1])
-            except ValueError:
-                pass
-    has_audio = "codec_type=audio" in out
-    summary = out.replace("\n", " | ") or "no-probe"
-    return summary, dur, has_audio
-
-
-def _prep_ig_mp4(src: Path, dst: Path) -> tuple[Path, str]:
-    summary, dur, has_audio = _probe_media(src)
-    print(f"[IG] Source {src.name}: {summary}")
-
-    vf_parts = [
-        "scale=1080:1920:force_original_aspect_ratio=decrease",
-        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
-        "setsar=1",
-        "fps=30",
-        "format=yuv420p",
+    cmd = [
+        "ffmpeg", "-y", "-i", str(src), "-t", "89.0", "-vf", vf,
+        "-fps_mode", "cfr",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
+        "-g", "30", "-keyint_min", "30", "-sc_threshold", "0",
+        "-b:v", "2000k", "-maxrate", "2400k", "-bufsize", "4800k",
+        "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
+        "-shortest", "-movflags", "+faststart", str(dst),
     ]
-    short_clip = 0.0 < dur < 3.5
-    if short_clip:
-        vf_parts.append("tpad=stop_mode=clone:stop_duration=4")
-
-    cmd = ["ffmpeg", "-y", "-i", str(src)]
-    if not has_audio:
-        cmd.extend([
-            "-f", "lavfi",
-            "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
-        ])
-
-    cmd.extend([
-        "-t", "89.0",
-        "-vf", ",".join(vf_parts),
-        "-c:v", "libx264",
-        "-profile:v", "high",
-        "-level", "4.0",
-        "-g", "30",
-        "-keyint_min", "30",
-        "-sc_threshold", "0",
-        "-b:v", "3500k",
-        "-maxrate", "4000k",
-        "-bufsize", "8000k",
-    ])
-    if has_audio and short_clip:
-        cmd.extend(["-af", "apad=whole_dur=4"])
-    cmd.extend([
-        "-c:a", "aac",
-        "-ar", "48000",
-        "-ac", "2",
-        "-b:a", "128k",
-        "-shortest",
-        "-movflags", "+faststart",
-        str(dst),
-    ])
-
-    res = subprocess.run(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
-    )
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0 or not dst.exists() or dst.stat().st_size < 50_000:
-        err_tail = res.stderr.strip()[-200:]
-        print(f"[IG] FFmpeg fallback: {err_tail}")
-        return src, f"{summary} | ffmpeg_err={err_tail}"
+        return src
+    print(f"[IG] Normalized {dst.name}: {dst.stat().st_size} bytes")
+    return dst
 
-    out_summary, _, _ = _probe_media(dst)
-    print(f"[IG] Normalized {dst.name}: {out_summary}")
-    return dst, out_summary
+
+def _upload_chunked(up_url: str, tok: str, vbytes: bytes, chunk_sz: int = 4194304):
+    total = len(vbytes)
+    offset = 0
+    resp = None
+    while offset < total:
+        part = vbytes[offset : offset + chunk_sz]
+        resp = requests.post(
+            up_url,
+            headers={
+                "Authorization": f"OAuth {tok}",
+                "offset": str(offset),
+                "file_size": str(total),
+                "Content-Type": "application/octet-stream",
+            },
+            data=part,
+            timeout=240,
+        )
+        if not resp.ok:
+            return resp
+        offset += len(part)
+    return resp
+
+
+def _stage_catbox(mp4_path: Path) -> str:
+    try:
+        with mp4_path.open("rb") as f:
+            r = requests.post(
+                "https://catbox.moe/user/api.php",
+                data={"reqtype": "fileupload"},
+                files={"fileToUpload": (mp4_path.name, f, "video/mp4")},
+                timeout=120,
+            )
+        url = r.text.strip()
+        if r.ok and url.startswith("https://files.catbox.moe/"):
+            print(f"[IG] Staged on Catbox: {url}")
+            return url
+    except Exception as exc:
+        print(f"[IG] Catbox staging note: {exc}")
+    return ""
 
 
 def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
@@ -308,15 +281,15 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
         data.get("ig_caption") or data.get("description") or data.get("title") or ""
     ).strip()[:2200]
 
-    ig_mp4, probe_info = _prep_ig_mp4(
-        mp4_path, Path(f"/tmp/ig_{mp4_path.stem}.mp4")
-    )
+    ig_mp4 = _prep_ig_mp4(mp4_path, Path(f"/tmp/ig_{mp4_path.stem}.mp4"))
     vbytes = ig_mp4.read_bytes()
     size = len(vbytes)
 
     cid = ""
     last_err = ""
-    for attempt in range(1, 4):
+
+    # Attempt 1 & 2: Direct resumable upload (single-shot, then 4 MB chunks)
+    for attempt in (1, 2):
         init = requests.post(
             f"{GRAPH_BASE}/{ig_id}/media",
             params={
@@ -336,32 +309,51 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
         if not cid or not up_url:
             raise RuntimeError(f"IG missing id/uri: {init.text}")
 
-        up = requests.post(
-            up_url,
-            headers={
-                "Authorization": f"OAuth {tok}",
-                "offset": "0",
-                "file_size": str(size),
-                "Content-Length": str(size),
-                "Content-Type": "application/octet-stream",
-            },
-            data=vbytes,
-            timeout=240,
-        )
-        if up.ok:
+        if attempt == 1 and size <= 18_000_000:
+            up = requests.post(
+                up_url,
+                headers={
+                    "Authorization": f"OAuth {tok}",
+                    "offset": "0",
+                    "file_size": str(size),
+                    "Content-Type": "application/octet-stream",
+                },
+                data=vbytes,
+                timeout=240,
+            )
+        else:
+            up = _upload_chunked(up_url, tok, vbytes)
+
+        if up is not None and up.ok:
             last_err = ""
             break
-        last_err = (
-            f"IG Binary Upload {up.status_code}: {up.text} [{probe_info}]"
-        )
-        if attempt < 3:
-            time.sleep(5 * attempt)
+        code = up.status_code if up is not None else 0
+        body = up.text if up is not None else "no-response"
+        last_err = f"IG Binary Upload {code} (size={size}): {body}"
+        time.sleep(4)
 
+    # Attempt 3: Fallback via files.catbox.moe video_url
     if last_err:
-        raise RuntimeError(last_err)
+        pub_url = _stage_catbox(ig_mp4)
+        if not pub_url:
+            raise RuntimeError(last_err)
+        init = requests.post(
+            f"{GRAPH_BASE}/{ig_id}/media",
+            params={
+                "media_type": "REELS",
+                "video_url": pub_url,
+                "caption": cap,
+                "share_to_feed": "true",
+                "access_token": tok,
+            },
+            timeout=30,
+        )
+        if not init.ok:
+            raise RuntimeError(f"{last_err} | URL Init {init.status_code}: {init.text}")
+        cid = str(init.json().get("id") or "")
 
     status = ""
-    for _ in range(36):
+    for _ in range(60):
         st = requests.get(
             f"{GRAPH_BASE}/{cid}",
             params={"fields": "status_code,status", "access_token": tok},
@@ -503,4 +495,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-        
+    
