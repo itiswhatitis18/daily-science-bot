@@ -212,23 +212,93 @@ def publish_facebook_reel(mp4_path: Path, data: dict) -> str:
     return str(vid)
 
 
-def _prep_ig_mp4(src: Path, dst: Path) -> Path:
-    vf = (
-        "scale=1080:1920:force_original_aspect_ratio=decrease,"
-        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p"
+def _probe_media(path: Path) -> tuple[str, float, bool]:
+    res = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration,size:stream=codec_type,codec_name,width,height",
+            "-of",
+            "default=noprint_wrappers=1",
+            str(path),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
     )
-    cmd = [
-        "ffmpeg", "-y", "-i", str(src), "-t", "89.5", "-vf", vf,
-        "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
-        "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
-        "-b:v", "3500k", "-maxrate", "4000k", "-bufsize", "8000k",
-        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k",
-        "-shortest", "-movflags", "+faststart", str(dst),
+    out = res.stdout.strip()
+    dur = 0.0
+    for line in out.splitlines():
+        if line.startswith("duration="):
+            try:
+                dur = float(line.split("=", 1)[1])
+            except ValueError:
+                pass
+    has_audio = "codec_type=audio" in out
+    summary = out.replace("\n", " | ") or "no-probe"
+    return summary, dur, has_audio
+
+
+def _prep_ig_mp4(src: Path, dst: Path) -> tuple[Path, str]:
+    summary, dur, has_audio = _probe_media(src)
+    print(f"[IG] Source {src.name}: {summary}")
+
+    vf_parts = [
+        "scale=1080:1920:force_original_aspect_ratio=decrease",
+        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
+        "setsar=1",
+        "fps=30",
+        "format=yuv420p",
     ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    short_clip = 0.0 < dur < 3.5
+    if short_clip:
+        vf_parts.append("tpad=stop_mode=clone:stop_duration=4")
+
+    cmd = ["ffmpeg", "-y", "-i", str(src)]
+    if not has_audio:
+        cmd.extend([
+            "-f", "lavfi",
+            "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
+        ])
+
+    cmd.extend([
+        "-t", "89.0",
+        "-vf", ",".join(vf_parts),
+        "-c:v", "libx264",
+        "-profile:v", "high",
+        "-level", "4.0",
+        "-g", "30",
+        "-keyint_min", "30",
+        "-sc_threshold", "0",
+        "-b:v", "3500k",
+        "-maxrate", "4000k",
+        "-bufsize", "8000k",
+    ])
+    if has_audio and short_clip:
+        cmd.extend(["-af", "apad=whole_dur=4"])
+    cmd.extend([
+        "-c:a", "aac",
+        "-ar", "48000",
+        "-ac", "2",
+        "-b:a", "128k",
+        "-shortest",
+        "-movflags", "+faststart",
+        str(dst),
+    ])
+
+    res = subprocess.run(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
     if res.returncode != 0 or not dst.exists() or dst.stat().st_size < 50_000:
-        return src
-    return dst
+        err_tail = res.stderr.strip()[-200:]
+        print(f"[IG] FFmpeg fallback: {err_tail}")
+        return src, f"{summary} | ffmpeg_err={err_tail}"
+
+    out_summary, _, _ = _probe_media(dst)
+    print(f"[IG] Normalized {dst.name}: {out_summary}")
+    return dst, out_summary
 
 
 def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
@@ -238,7 +308,9 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
         data.get("ig_caption") or data.get("description") or data.get("title") or ""
     ).strip()[:2200]
 
-    ig_mp4 = _prep_ig_mp4(mp4_path, Path(f"/tmp/ig_{mp4_path.stem}.mp4"))
+    ig_mp4, probe_info = _prep_ig_mp4(
+        mp4_path, Path(f"/tmp/ig_{mp4_path.stem}.mp4")
+    )
     vbytes = ig_mp4.read_bytes()
     size = len(vbytes)
 
@@ -279,7 +351,9 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
         if up.ok:
             last_err = ""
             break
-        last_err = f"IG Binary Upload {up.status_code}: {up.text}"
+        last_err = (
+            f"IG Binary Upload {up.status_code}: {up.text} [{probe_info}]"
+        )
         if attempt < 3:
             time.sleep(5 * attempt)
 
@@ -429,3 +503,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+        
