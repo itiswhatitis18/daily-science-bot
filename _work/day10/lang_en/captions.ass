@@ -1,0 +1,84 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans,66,&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.63,Default,,0,0,0,,YOU {\c&H0019E6FF&}PROBABLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:00.63,0:00:01.27,Default,,0,0,0,,USED {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.27,0:00:01.90,Default,,0,0,0,,WATER {\c&H0019E6FF&}BOTTLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.90,0:00:02.54,Default,,0,0,0,,TODAY, {\c&H0019E6FF&}BUT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.54,0:00:03.17,Default,,0,0,0,,DO {\c&H0019E6FF&}YOU{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.17,0:00:03.80,Default,,0,0,0,,KNOW {\c&H0019E6FF&}WHAT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.80,0:00:04.44,Default,,0,0,0,,THESE {\c&H0019E6FF&}EVERYDAY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.44,0:00:05.07,Default,,0,0,0,,CONTAINERS {\c&H0019E6FF&}WERE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.07,0:00:05.71,Default,,0,0,0,,ORIGINALLY {\c&H0019E6FF&}MADE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.71,0:00:06.34,Default,,0,0,0,,{\c&H0019E6FF&}OF?{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.34,0:00:07.04,Default,,0,0,0,,HISTORICALLY, {\c&H0019E6FF&}WATER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.04,0:00:07.75,Default,,0,0,0,,BOTTLES {\c&H0019E6FF&}WERE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.75,0:00:08.45,Default,,0,0,0,,NOT {\c&H0019E6FF&}MADE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.45,0:00:09.16,Default,,0,0,0,,OF {\c&H0019E6FF&}PLASTIC{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.16,0:00:09.86,Default,,0,0,0,,AT {\c&H0019E6FF&}ALL.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.86,0:00:10.57,Default,,0,0,0,,THEY {\c&H0019E6FF&}WERE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.57,0:00:11.27,Default,,0,0,0,,CRAFTED {\c&H0019E6FF&}ENTIRELY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.27,0:00:11.98,Default,,0,0,0,,FROM {\c&H0019E6FF&}GLASS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.98,0:00:12.68,Default,,0,0,0,,AND {\c&H0019E6FF&}CERAMIC.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.68,0:00:13.38,Default,,0,0,0,,TODAY, {\c&H0019E6FF&}CONTAINERS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.38,0:00:14.08,Default,,0,0,0,,ARE {\c&H0019E6FF&}USUALLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.08,0:00:14.78,Default,,0,0,0,,PLASTIC, {\c&H0019E6FF&}GLASS,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.78,0:00:15.48,Default,,0,0,0,,CARTONS, {\c&H0019E6FF&}OR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.48,0:00:16.18,Default,,0,0,0,,CANS {\c&H0019E6FF&}USED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.18,0:00:16.88,Default,,0,0,0,,TO {\c&H0019E6FF&}HOLD{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.88,0:00:17.58,Default,,0,0,0,,DRINKING {\c&H0019E6FF&}WATER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.58,0:00:18.28,Default,,0,0,0,,{\c&H0019E6FF&}SAFELY.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.28,0:00:19.00,Default,,0,0,0,,THEY {\c&H0019E6FF&}COME{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.00,0:00:19.72,Default,,0,0,0,,IN {\c&H0019E6FF&}TWO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.72,0:00:20.45,Default,,0,0,0,,MAIN {\c&H0019E6FF&}STYLES:{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.45,0:00:21.17,Default,,0,0,0,,DISPOSABLE {\c&H0019E6FF&}AND{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.17,0:00:21.89,Default,,0,0,0,,REUSABLE. {\c&H0019E6FF&}DISPOSABLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.89,0:00:22.62,Default,,0,0,0,,VERSIONS {\c&H0019E6FF&}ARE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.62,0:00:23.34,Default,,0,0,0,,SOLD {\c&H0019E6FF&}PRE-FILLED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.34,0:00:24.07,Default,,0,0,0,,WITH {\c&H0019E6FF&}POTABLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.07,0:00:24.79,Default,,0,0,0,,{\c&H0019E6FF&}WATER.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.79,0:00:25.46,Default,,0,0,0,,IN {\c&H0019E6FF&}THIS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:25.46,0:00:26.12,Default,,0,0,0,,CASE, {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:26.12,0:00:26.79,Default,,0,0,0,,WATER {\c&H0019E6FF&}INSIDE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:26.79,0:00:27.45,Default,,0,0,0,,IS {\c&H0019E6FF&}ACTUALLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:27.45,0:00:28.12,Default,,0,0,0,,THE {\c&H0019E6FF&}PRODUCT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.12,0:00:28.79,Default,,0,0,0,,BEING {\c&H0019E6FF&}SOLD,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.79,0:00:29.45,Default,,0,0,0,,RATHER {\c&H0019E6FF&}THAN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:29.45,0:00:30.12,Default,,0,0,0,,JUST {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:30.12,0:00:30.79,Default,,0,0,0,,CONTAINER {\c&H0019E6FF&}ITSELF.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:30.79,0:00:31.49,Default,,0,0,0,,SALES {\c&H0019E6FF&}OF{\c&H00FFFFFF&}
+Dialogue: 0,0:00:31.49,0:00:32.20,Default,,0,0,0,,SINGLE-USE {\c&H0019E6FF&}PRE-FILLED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.20,0:00:32.90,Default,,0,0,0,,PLASTIC {\c&H0019E6FF&}WATER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.90,0:00:33.60,Default,,0,0,0,,BOTTLES {\c&H0019E6FF&}HAVE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:33.60,0:00:34.31,Default,,0,0,0,,INCREASED {\c&H0019E6FF&}ALMOST{\c&H00FFFFFF&}
+Dialogue: 0,0:00:34.31,0:00:35.01,Default,,0,0,0,,EVERY {\c&H0019E6FF&}SINGLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.01,0:00:35.72,Default,,0,0,0,,YEAR {\c&H0019E6FF&}FOR{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.72,0:00:36.42,Default,,0,0,0,,OVER {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:36.42,0:00:37.13,Default,,0,0,0,,{\c&H0019E6FF&}DECADE.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.13,0:00:37.75,Default,,0,0,0,,ON {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.75,0:00:38.37,Default,,0,0,0,,OTHER {\c&H0019E6FF&}HAND,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:38.37,0:00:38.99,Default,,0,0,0,,REUSABLE {\c&H0019E6FF&}BOTTLES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:38.99,0:00:39.62,Default,,0,0,0,,ARE {\c&H0019E6FF&}DESIGNED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:39.62,0:00:40.24,Default,,0,0,0,,TO {\c&H0019E6FF&}BE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.24,0:00:40.86,Default,,0,0,0,,REFILLED {\c&H0019E6FF&}MULTIPLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.86,0:00:41.48,Default,,0,0,0,,TIMES {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:41.48,0:00:42.11,Default,,0,0,0,,CUT {\c&H0019E6FF&}DOWN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:42.11,0:00:42.73,Default,,0,0,0,,ON {\c&H0019E6FF&}CONSUMER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:42.73,0:00:43.35,Default,,0,0,0,,{\c&H0019E6FF&}WASTE.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:43.35,0:00:43.90,Default,,0,0,0,,SO {\c&H0019E6FF&}NEXT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:43.90,0:00:44.45,Default,,0,0,0,,TIME {\c&H0019E6FF&}YOU{\c&H00FFFFFF&}
+Dialogue: 0,0:00:44.45,0:00:45.00,Default,,0,0,0,,TAKE {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:45.00,0:00:45.55,Default,,0,0,0,,SIP, {\c&H0019E6FF&}REMEMBER{\c&H00FFFFFF&}
+Dialogue: 0,0:00:45.55,0:00:46.10,Default,,0,0,0,,YOU {\c&H0019E6FF&}PROBABLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:46.10,0:00:46.65,Default,,0,0,0,,USED {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:46.65,0:00:47.20,Default,,0,0,0,,WATER {\c&H0019E6FF&}BOTTLE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:47.20,0:00:47.75,Default,,0,0,0,,{\c&H0019E6FF&}TODAY.{\c&H00FFFFFF&}

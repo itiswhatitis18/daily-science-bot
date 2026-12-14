@@ -85,5 +85,23 @@
     "facebook": "1693556062557562"
   },
   "fb_reel_id": "1693556062557562",
-  "_published_at": "2026-12-06T15:39:45+0000"
+  "_published_at": "2026-12-06T15:39:45+0000",
+  "week1_stats": {
+    "locked_at": "2026-12-14T05:24:28Z",
+    "age_days": 7.57,
+    "youtube": {
+      "views": 40,
+      "likes": 1,
+      "comments": 0,
+      "published_at": "2026-12-06T15:40:11Z"
+    },
+    "instagram": null,
+    "facebook": {
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "published_at": "2026-12-06T15:39:45+0000"
+    }
+  },
+  "_week1_locked": true
 }

@@ -1,0 +1,120 @@
+{
+  "day": 10,
+  "lang": "ja",
+  "lang_name": "Japanese",
+  "tts_voice": "ja-JP-KeitaNeural",
+  "peak_region": "Japan",
+  "viewership_rationale": "Japanese empirical 30-day readership stands at 314 views, vastly outperforming all other provided language options in this specific dataset. Combined with Japan's high short-form video consumption engagement for historical technology and material science micro-documentaries, 'ja' represents the optimal target.",
+  "topic": "Plastic Water Bottle",
+  "angle": "From WWII fuel tanks to everyday hydration",
+  "wiki_title": "Water bottle",
+  "wiki_url": "https://en.wikipedia.org/wiki/Water_bottle",
+  "verified_facts": [
+    "Water bottles are containers used to hold water for drinking, historically made of glass, ceramic, and natural materials.",
+    "Single-use plastic water bottle sales have increased almost every year for more than a decade.",
+    "Reusable water bottles can be made from HDPE, LDPE, copolyester, or polypropylene, offering durability and being BPA-free."
+  ],
+  "yt_title": "毎日使うペットボトル、その意外な起源とは？",
+  "yt_tags": [
+    "plastic water bottle",
+    "plastic water bottle craft",
+    "plastic water bottle craft ideas",
+    "plastic water bottle making machine",
+    "plastic water bottle wholesale market",
+    "plastic water bottle manufacturing process",
+    "plastic water bottle drawing",
+    "水筒",
+    "ペットボトル",
+    "歴史",
+    "雑学",
+    "科学",
+    "豆知識",
+    "プラスチック",
+    "エコ",
+    "ライフハック",
+    "日常",
+    "裏話"
+  ],
+  "researched_hashtags": [
+    "#shorts",
+    "#science",
+    "#didyouknow",
+    "#facts",
+    "#history",
+    "#trivia",
+    "#plasticwaterbottle",
+    "#水筒",
+    "#ペットボトル",
+    "#雑学",
+    "#歴史",
+    "#豆知識",
+    "#ライフハック",
+    "#विज्ञान",
+    "#इतिहास",
+    "#அறிவியல்",
+    "#வரலாறு",
+    "#언어",
+    "#technology"
+  ],
+  "yt_autocomplete_signals": [
+    "plastic water bottle craft easy",
+    "plastic water bottle",
+    "plastic water bottle craft ideas",
+    "plastic water bottle craft",
+    "plastic water bottle making machine",
+    "plastic water bottle wholesale market",
+    "plastic water bottle manufacturing process",
+    "plastic water bottle drawing"
+  ],
+  "title": "毎日使うペットボトル、その意外な起源とは？",
+  "description": "毎日何気なく使っているペットボトルですが、その歴史や素材の進化を知っていますか？驚きの事実を分かりやすく解説します！あなたの身の回りにある意外な秘密を、ぜひコメントで教えてください。\n\n#shorts #science #didyouknow #facts #history #trivia #plasticwaterbottle #水筒 #ペットボトル #雑学 #歴史 #豆知識 #ライフハック #विज्ञान #इतिहास #அறிவியல் #வரலாறு #언어 #technology",
+  "yt_description": "毎日何気なく使っているペットボトルですが、その歴史や素材の進化を知っていますか？驚きの事実を分かりやすく解説します！あなたの身の回りにある意外な秘密を、ぜひコメントで教えてください。\n\n#shorts #science #didyouknow #facts #history #trivia #plasticwaterbottle #水筒 #ペットボトル #雑学 #歴史 #豆知識 #ライフハック #विज्ञान #इतिहास #அறிவியல் #வரலாறு #언어 #technology",
+  "ig_caption": "毎日使っているその容器、実は深い歴史があった…！知られざる水分補給の進化の秘密を大公開。保存して友達にもシェアしよう！\n\nRelated searches: shorts, science, didyouknow, facts, history, trivia, plasticwaterbottle, 水筒, ペットボトル, 雑学, 歴史, 豆知識, ライフハック, विज्ञान, इतिहास, அறிவியல், வரலாறு, 언어, technology\n\n#science #didyouknow #facts #history #trivia",
+  "fb_caption": "私たちが普段何気なく手にしている飲み物の容器には、驚きの歴史と素材の進化が隠されています。一体どんな経緯で今の形になったのでしょうか？みなさんは普段どんな水筒やボトルを使っていますか？\n\n#science #didyouknow #facts #history #trivia #plasticwaterbottle #水筒 #ペットボトル #雑学 #歴史 #豆知識 #ライフハック #विज्ञान #इतिहास #அறிவியல் #வரலாறு #언어 #technology",
+  "beats": [
+    {
+      "narration": "毎日何気なく使っているプラスチックの容器ですが、その驚きの歴史を知っていますか？",
+      "use_wiki_photo": false,
+      "stock_query": "plastic water bottle"
+    },
+    {
+      "narration": "歴史を振り返ると、人類は昔から様々な素材で水を入れて持ち運んでいました。",
+      "use_wiki_photo": true,
+      "stock_query": "historical water bottle"
+    },
+    {
+      "narration": "植物の素材から革、そして金属やガラスへと、容器の形は時代とともに進化してきました。",
+      "use_wiki_photo": false,
+      "stock_query": "glass water bottle"
+    },
+    {
+      "narration": "そして現代では、軽くて便利な使い捨てのプラスチック製が世界中で広く使われています。",
+      "use_wiki_photo": false,
+      "stock_query": "single use plastic"
+    },
+    {
+      "narration": "一方で、環境への配慮や健康の観点から、繰り返し使えるリユースボトルも大人気です。",
+      "use_wiki_photo": true,
+      "stock_query": "reusable water bottle"
+    },
+    {
+      "narration": "これらはポリエプロンやポリプロピレンなど、耐久性に優れた素材で作られています。",
+      "use_wiki_photo": false,
+      "stock_query": "plastic manufacturing"
+    },
+    {
+      "narration": "持ち運びの便利さを追求した結果生まれた、私たちの生活に欠かせない相棒なのです。",
+      "use_wiki_photo": false,
+      "stock_query": "drinking water bottle"
+    },
+    {
+      "narration": "だからこそ、毎日何気なく使っているプラスチックの容器ですが...",
+      "use_wiki_photo": false,
+      "stock_query": "plastic water bottle"
+    }
+  ],
+  "_fact_checked": true,
+  "_strategy_applied_at": "2026-12-14T05:29:06Z",
+  "yt_video_id": "VKw9EgdM960",
+  "yt_url": "https://youtube.com/shorts/VKw9EgdM960"
+}

@@ -1,0 +1,46 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans CJK JP,60,&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.65,Default,,0,0,0,,{\c&H0019E6FF&}毎日何気なく使ってい{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.65,0:00:03.30,Default,,0,0,0,,{\c&H0019E6FF&}るプラスチックの容器{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.30,0:00:04.95,Default,,0,0,0,,{\c&H0019E6FF&}ですが、その驚きの歴{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.95,0:00:06.60,Default,,0,0,0,,{\c&H0019E6FF&}史を知っていますか？{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.60,0:00:08.08,Default,,0,0,0,,{\c&H0019E6FF&}歴史を振り返ると、人{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.08,0:00:09.57,Default,,0,0,0,,{\c&H0019E6FF&}類は昔から様々な素材{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.57,0:00:11.05,Default,,0,0,0,,{\c&H0019E6FF&}で水を入れて持ち運ん{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.05,0:00:12.53,Default,,0,0,0,,{\c&H0019E6FF&}でいました。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.53,0:00:13.89,Default,,0,0,0,,{\c&H0019E6FF&}植物の素材から革、そ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.89,0:00:15.24,Default,,0,0,0,,{\c&H0019E6FF&}して金属やガラスへと{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.24,0:00:16.59,Default,,0,0,0,,{\c&H0019E6FF&}、容器の形は時代とと{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.59,0:00:17.94,Default,,0,0,0,,{\c&H0019E6FF&}もに進化してきました{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.94,0:00:19.30,Default,,0,0,0,,{\c&H0019E6FF&}。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.30,0:00:20.65,Default,,0,0,0,,{\c&H0019E6FF&}そして現代では、軽く{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.65,0:00:22.00,Default,,0,0,0,,{\c&H0019E6FF&}て便利な使い捨てのプ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.00,0:00:23.35,Default,,0,0,0,,{\c&H0019E6FF&}ラスチック製が世界中{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.35,0:00:24.71,Default,,0,0,0,,{\c&H0019E6FF&}で広く使われています{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.71,0:00:26.06,Default,,0,0,0,,{\c&H0019E6FF&}。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:26.06,0:00:27.71,Default,,0,0,0,,{\c&H0019E6FF&}一方で、環境への配慮{\c&H00FFFFFF&}
+Dialogue: 0,0:00:27.71,0:00:29.36,Default,,0,0,0,,{\c&H0019E6FF&}や健康の観点から、繰{\c&H00FFFFFF&}
+Dialogue: 0,0:00:29.36,0:00:31.01,Default,,0,0,0,,{\c&H0019E6FF&}り返し使えるリユース{\c&H00FFFFFF&}
+Dialogue: 0,0:00:31.01,0:00:32.66,Default,,0,0,0,,{\c&H0019E6FF&}ボトルも大人気です。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.66,0:00:34.26,Default,,0,0,0,,{\c&H0019E6FF&}これらはポリエプロン{\c&H00FFFFFF&}
+Dialogue: 0,0:00:34.26,0:00:35.87,Default,,0,0,0,,{\c&H0019E6FF&}やポリプロピレンなど{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.87,0:00:37.48,Default,,0,0,0,,{\c&H0019E6FF&}、耐久性に優れた素材{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.48,0:00:39.09,Default,,0,0,0,,{\c&H0019E6FF&}で作られています。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:39.09,0:00:40.70,Default,,0,0,0,,{\c&H0019E6FF&}持ち運びの便利さを追{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.70,0:00:42.30,Default,,0,0,0,,{\c&H0019E6FF&}求した結果生まれた、{\c&H00FFFFFF&}
+Dialogue: 0,0:00:42.30,0:00:43.91,Default,,0,0,0,,{\c&H0019E6FF&}私たちの生活に欠かせ{\c&H00FFFFFF&}
+Dialogue: 0,0:00:43.91,0:00:45.52,Default,,0,0,0,,{\c&H0019E6FF&}ない相棒なのです。{\c&H00FFFFFF&}
+Dialogue: 0,0:00:45.52,0:00:46.84,Default,,0,0,0,,{\c&H0019E6FF&}だからこそ、毎日何気{\c&H00FFFFFF&}
+Dialogue: 0,0:00:46.84,0:00:48.16,Default,,0,0,0,,{\c&H0019E6FF&}なく使っているプラス{\c&H00FFFFFF&}
+Dialogue: 0,0:00:48.16,0:00:49.48,Default,,0,0,0,,{\c&H0019E6FF&}チックの容器ですが.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:49.48,0:00:50.80,Default,,0,0,0,,{\c&H0019E6FF&}..{\c&H00FFFFFF&}

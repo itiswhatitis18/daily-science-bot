@@ -1,0 +1,133 @@
+{
+  "day": 10,
+  "lang": "en",
+  "lang_name": "English",
+  "regional_target": {
+    "lang_code": "ja",
+    "lang_name": "Japanese",
+    "peak_region": "Japan",
+    "viewership_rationale": "Japanese empirical 30-day readership stands at 314 views, vastly outperforming all other provided language options in this specific dataset. Combined with Japan's high short-form video consumption engagement for historical technology and material science micro-documentaries, 'ja' represents the optimal target.",
+    "voice": "ja-JP-KeitaNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 314,
+      "ko": 25,
+      "ar": 20,
+      "de": 9
+    }
+  },
+  "topic": "Plastic Water Bottle",
+  "angle": "From WWII fuel tanks to everyday hydration",
+  "wiki_title": "Water bottle",
+  "wiki_url": "https://en.wikipedia.org/wiki/Water_bottle",
+  "verified_facts": [
+    "Water bottles are usually plastic, glass, cartons, or cans, and historically made of glass and ceramic.",
+    "Disposable water bottles are often sold filled with potable water where the water is the product.",
+    "Reusable water bottles help cut down on consumer plastic waste and carbon emissions."
+  ],
+  "yt_title": "The Wild History of Your Water Bottle",
+  "yt_tags": [
+    "plastic water bottle",
+    "plastic water bottle crafts",
+    "plastic water bottle squishy",
+    "plastic water bottle guy",
+    "plastic water bottle asmr",
+    "plastic water bottle rocket",
+    "dangers of plastic water bottles",
+    "plastic bottle facts",
+    "plastic water bottle danger",
+    "history of water bottles",
+    "disposable water bottles",
+    "reusable water bottle",
+    "water bottle types",
+    "bottled water history",
+    "plastic waste facts",
+    "stainless steel bottles",
+    "aluminum water bottles",
+    "everyday objects history",
+    "science trivia facts"
+  ],
+  "researched_hashtags": [
+    "#shorts",
+    "#science",
+    "#didyouknow",
+    "#facts",
+    "#history",
+    "#curiosity",
+    "#plasticwaterbottle",
+    "#plasticbottle",
+    "#waterbottle",
+    "#bottledwater",
+    "#plasticwaste",
+    "#reusablebottle",
+    "#sciencefacts",
+    "#हिन्दी",
+    "#विज्ञान",
+    "#தமிழ்",
+    "#अறிவியல்",
+    "#español",
+    "#curiosidades"
+  ],
+  "yt_autocomplete_signals": [
+    "plastic water bottle",
+    "plastic water bottle crafts",
+    "plastic water bottle and a paper towel roll",
+    "plastic water bottle squishy",
+    "plastic water bottle guy",
+    "plastic water bottle craft ideas",
+    "plastic water bottle asmr",
+    "plastic water bottle rocket",
+    "plastic water bottle things",
+    "dangers of plastic water bottles"
+  ],
+  "title": "The Wild History of Your Water Bottle",
+  "description": "You use a water bottle every day, but do you know how these containers changed drinking forever? Discover the unexpected evolution from historical materials to modern single-use containers. Drop a comment with your favorite way to stay hydrated!\n\n#shorts #science #didyouknow #facts #history #curiosity #plasticwaterbottle #plasticbottle #waterbottle #bottledwater #plasticwaste #reusablebottle #sciencefacts #हिन्दी #विज्ञान #தமிழ் #अறிவியல் #español #curiosidades",
+  "yt_description": "You use a water bottle every day, but do you know how these containers changed drinking forever? Discover the unexpected evolution from historical materials to modern single-use containers. Drop a comment with your favorite way to stay hydrated!\n\n#shorts #science #didyouknow #facts #history #curiosity #plasticwaterbottle #plasticbottle #waterbottle #bottledwater #plasticwaste #reusablebottle #sciencefacts #हिन्दी #विज्ञान #தமிழ் #अறிவியல் #español #curiosidades",
+  "ig_caption": "The surprising truth about your everyday water bottle! From classic glass and ceramic to modern disposable giants, here is how we stay hydrated on the go. Save this video and share it with a friend who always carries a bottle!\n\nRelated searches: shorts, science, didyouknow, facts, history, curiosity, plasticwaterbottle, plasticbottle, waterbottle, bottledwater, plasticwaste, reusablebottle, sciencefacts, हिन्दी, विज्ञान, தமிழ், अறிவியல், español, curiosidades\n\n#science #didyouknow #facts #history #curiosity",
+  "fb_caption": "We carry water bottles everywhere, but have you ever wondered how they actually became so popular? Explore the shift from historical containers to modern single-use convenience. Let us know in the comments: do you prefer disposable or reusable bottles?\n\n#science #didyouknow #facts #history #curiosity #plasticwaterbottle #plasticbottle #waterbottle #bottledwater #plasticwaste #reusablebottle #sciencefacts #हिन्दी #विज्ञान #தமிழ் #अறிவியல் #español #curiosidades",
+  "beats": [
+    {
+      "narration": "You probably used a water bottle today, but do you know what these everyday containers were originally made of?",
+      "use_wiki_photo": true,
+      "stock_query": "vintage water bottle"
+    },
+    {
+      "narration": "Historically, water bottles were not made of plastic at all. They were crafted entirely from glass and ceramic.",
+      "use_wiki_photo": false,
+      "stock_query": "antique glass bottle"
+    },
+    {
+      "narration": "Today, containers are usually plastic, glass, cartons, or cans used to hold drinking water safely.",
+      "use_wiki_photo": false,
+      "stock_query": "modern water bottles"
+    },
+    {
+      "narration": "They come in two main styles: disposable and reusable. Disposable versions are sold pre-filled with potable water.",
+      "use_wiki_photo": false,
+      "stock_query": "plastic water bottles"
+    },
+    {
+      "narration": "In this case, the water inside is actually the product being sold, rather than just the container itself.",
+      "use_wiki_photo": false,
+      "stock_query": "fresh bottled water"
+    },
+    {
+      "narration": "Sales of single-use pre-filled plastic water bottles have increased almost every single year for over a decade.",
+      "use_wiki_photo": false,
+      "stock_query": "bottled water store"
+    },
+    {
+      "narration": "On the other hand, reusable bottles are designed to be refilled multiple times to cut down on consumer waste.",
+      "use_wiki_photo": false,
+      "stock_query": "reusable water bottle"
+    },
+    {
+      "narration": "So next time you take a sip, remember you probably used a water bottle today.",
+      "use_wiki_photo": true,
+      "stock_query": "person drinking water"
+    }
+  ],
+  "_fact_checked": true,
+  "_strategy_applied_at": "2026-12-14T05:29:06Z",
+  "yt_video_id": "zMhEz_zHk7g",
+  "yt_url": "https://youtube.com/shorts/zMhEz_zHk7g"
+}

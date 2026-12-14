@@ -1,37 +1,35 @@
 {
-  "updated_at": "2026-12-12T04:01:50Z",
-  "matured_count": 0,
-  "maturing_count": 8,
+  "updated_at": "2026-12-14T05:29:06Z",
+  "matured_count": 3,
+  "maturing_count": 7,
   "best_video": {
     "day": 2,
     "lang": "en",
     "topic": "Microwave Oven",
     "title": "How a Melted Chocolate Bar Invented the Microwave",
-    "week1_views": 1096,
+    "week1_views": 1097,
     "week1_likes": 5,
-    "why_it_won": "It leveraged a relatable everyday household item (chocolate) combined with an accidental discovery narrative, establishing a strong curiosity loop right from the first frame that maximized early algorithmic push."
+    "why_it_won": "It leveraged a universally relatable household object (chocolate) combined with an unexpected everyday discovery (accidental invention), creating high curiosity right from the hook."
   },
   "target_audience": {
-    "primary_demographic": "Curious minds and trivia enthusiasts aged 16 to 35 across global English and regional markets.",
+    "primary_demographic": "Curious minds and lifelong learners aged 18-35 interested in history, science, and everyday trivia.",
     "core_interests": [
-      "Everyday history",
-      "Accidental inventions",
-      "Science facts",
-      "Quick educational entertainment"
+      "Everyday science and inventions",
+      "Historical trivia",
+      "Quick educational content"
     ],
     "curiosity_triggers": [
-      "Origin stories of familiar objects",
-      "Counterintuitive facts",
-      "Secret or unknown historical context"
+      "Counterintuitive origin stories",
+      "Accidental breakthrough moments"
     ],
-    "platform_fit": "High velocity short-form feeds on YouTube Shorts, Instagram Reels, and Facebook Reels optimized for high retention."
+    "platform_fit": "YouTube Shorts and Instagram Reels algorithm favors fast-paced educational micro-stories with high visual retention."
   },
   "script_upgrades": {
     "target_word_count": 120,
     "beat_count": 8,
-    "hook_formula": "The Surprise Ordinary Item + Counterintuitive Origin Question",
-    "storytelling_structure": "Hook -> Incident/Accident -> Escalation -> Immediate Utility -> Twist/Impact -> Satisfying Climax -> Open-Ended Loop/CTA",
-    "prompt_guidance": "Focus on high visual imagery in the first 2 seconds, keep sentences short and punchy, and eliminate preamble to drive maximum audience retention."
+    "hook_formula": "The common object + unexpected accidental origin story + immediate stakes.",
+    "storytelling_structure": "Hook -> The Accidental Discovery -> The Confusion -> The Eureka Moment -> Universal Application / Outro",
+    "prompt_guidance": "Keep sentences punchy, remove filler words, maintain an active narrative arc with strong pacing every 2-3 seconds."
   },
   "video_quality_upgrades": {
     "tts_voice": "en-US-AndrewNeural",
@@ -42,51 +40,20 @@
     "zoom_speed": 0.0016,
     "prefer_stock_video_ratio": 0.75
   },
-  "matured_videos": [],
-  "maturing_videos": [
-    {
-      "day": 1,
-      "lang": "en",
-      "age_days": 6.8,
-      "topic": "Paperclip",
-      "title": "The Secret US Operation Paperclip",
-      "word_count": 63,
-      "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
-      "total_views": 121,
-      "total_likes": 4,
-      "engagement_pct": 3.31,
-      "youtube": {
-        "views": 117,
-        "likes": 2,
-        "comments": 0,
-        "published_at": "2026-12-05T08:48:13Z"
-      },
-      "instagram": {
-        "views": 0,
-        "likes": 1,
-        "comments": 0,
-        "published_at": "2026-12-05T08:51:31+0000"
-      },
-      "facebook": {
-        "views": 4,
-        "likes": 1,
-        "comments": 0,
-        "published_at": "2026-12-05T08:50:51+0000"
-      }
-    },
+  "matured_videos": [
     {
       "day": 2,
       "lang": "en",
-      "age_days": 6.16,
+      "age_days": 8.21,
       "topic": "Microwave Oven",
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "word_count": 52,
       "hook": "A melted chocolate bar changed kitchen history forever.",
-      "total_views": 1096,
+      "total_views": 1097,
       "total_likes": 5,
       "engagement_pct": 0.46,
       "youtube": {
-        "views": 1096,
+        "views": 1097,
         "likes": 5,
         "comments": 0,
         "published_at": "2026-12-06T04:36:16Z"
@@ -100,18 +67,48 @@
       }
     },
     {
+      "day": 1,
+      "lang": "en",
+      "age_days": 8.86,
+      "topic": "Paperclip",
+      "title": "The Secret US Operation Paperclip",
+      "word_count": 63,
+      "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
+      "total_views": 118,
+      "total_likes": 4,
+      "engagement_pct": 3.39,
+      "youtube": {
+        "views": 118,
+        "likes": 2,
+        "comments": 0,
+        "published_at": "2026-12-05T08:48:13Z"
+      },
+      "instagram": {
+        "views": 0,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-05T08:51:31+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-05T08:50:51+0000"
+      }
+    },
+    {
       "day": 3,
       "lang": "en",
-      "age_days": 5.52,
+      "age_days": 7.57,
       "topic": "Post‑it Notes",
       "title": "The Accidental Glue That Created Post-it Notes",
       "word_count": 153,
       "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
-      "total_views": 39,
+      "total_views": 40,
       "total_likes": 1,
-      "engagement_pct": 2.56,
+      "engagement_pct": 2.5,
       "youtube": {
-        "views": 39,
+        "views": 40,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-06T15:40:11Z"
@@ -123,20 +120,22 @@
         "comments": 0,
         "published_at": "2026-12-06T15:39:45+0000"
       }
-    },
+    }
+  ],
+  "maturing_videos": [
     {
       "day": 4,
       "lang": "en",
-      "age_days": 4.87,
+      "age_days": 6.93,
       "topic": "Velcro",
       "title": "How a Pesky Burr Invented Velcro",
       "word_count": 109,
       "hook": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
-      "total_views": 20,
+      "total_views": 21,
       "total_likes": 2,
-      "engagement_pct": 10.0,
+      "engagement_pct": 9.52,
       "youtube": {
-        "views": 20,
+        "views": 21,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-07T07:02:31Z"
@@ -157,7 +156,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 3.99,
+      "age_days": 6.05,
       "topic": "QWERTY Keyboard",
       "title": "Why Is Your Keyboard QWERTY?",
       "word_count": 131,
@@ -187,7 +186,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 2.46,
+      "age_days": 4.51,
       "topic": "Traffic Light",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "word_count": 96,
@@ -212,7 +211,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 1.69,
+      "age_days": 3.75,
       "topic": "Selfie Stick",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "word_count": 107,
@@ -237,16 +236,16 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 0.85,
+      "age_days": 2.91,
       "topic": "USB Flash Drive",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
       "word_count": 100,
       "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
-      "total_views": 89,
+      "total_views": 98,
       "total_likes": 3,
-      "engagement_pct": 3.37,
+      "engagement_pct": 3.06,
       "youtube": {
-        "views": 89,
+        "views": 98,
         "likes": 3,
         "comments": 0,
         "published_at": "2026-12-11T07:30:12Z"
@@ -262,6 +261,66 @@
         "likes": 0,
         "comments": 0,
         "published_at": "2026-12-11T07:29:31+0000"
+      }
+    },
+    {
+      "day": 9,
+      "lang": "en",
+      "age_days": 2.02,
+      "topic": "Pencil Eraser",
+      "title": "Why Did Students Eat Their Erasers?",
+      "word_count": 130,
+      "hook": "What did students do before rubber erasers? They used crustless bread to wipe away mistakes!",
+      "total_views": 63,
+      "total_likes": 1,
+      "engagement_pct": 1.59,
+      "youtube": {
+        "views": 63,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-12T04:58:51Z"
+      },
+      "instagram": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-12T06:24:33+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-12T06:21:29+0000"
+      }
+    },
+    {
+      "day": 9,
+      "lang": "ja",
+      "age_days": 2.01,
+      "topic": "Pencil Eraser",
+      "title": "消しゴムの歴史：昔はパンで消していた？驚きの真実",
+      "word_count": 8,
+      "hook": "鉛筆で書いた文字を消す、当たり前の道具「消しゴム」。でも、これが発明される前、何で消していたか知っていますか？",
+      "total_views": 962,
+      "total_likes": 6,
+      "engagement_pct": 0.62,
+      "youtube": {
+        "views": 962,
+        "likes": 6,
+        "comments": 1,
+        "published_at": "2026-12-12T05:03:55Z"
+      },
+      "instagram": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-12T07:30:39+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-12T06:28:42+0000"
       }
     }
   ]
