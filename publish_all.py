@@ -81,6 +81,67 @@ def _ensure_mp4(meta_path: Path, mp4_path: Path, day: int, lang: str):
         raise FileNotFoundError(f"Missing video after render: {mp4_path}")
 
 
+def _probe_duration(path: Path) -> float:
+    res = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        return float(res.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
+def _prep_meta_mp4(src: Path, dst: Path) -> Path:
+    """Normalize and compress MP4 (<18 MB, <=58s, 1080x1920 30fps) for FB & IG Reels."""
+    if dst.exists() and dst.stat().st_size > 50_000:
+        return dst
+
+    dur = _probe_duration(src)
+    speed = min(1.45, dur / 58.0) if dur > 58.5 else 1.0
+
+    vf_parts = []
+    if speed > 1.0:
+        vf_parts.append(f"setpts=PTS/{speed:.4f}")
+    vf_parts.extend([
+        "scale=1080:1920:force_original_aspect_ratio=decrease",
+        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
+        "setsar=1",
+        "fps=30",
+        "format=yuv420p",
+    ])
+
+    cmd = ["ffmpeg", "-y", "-i", str(src), "-t", "59.0", "-vf", ",".join(vf_parts)]
+    if speed > 1.0:
+        cmd.extend(["-af", f"atempo={speed:.4f}"])
+
+    cmd.extend([
+        "-fps_mode", "cfr",
+        "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
+        "-g", "30", "-keyint_min", "30", "-sc_threshold", "0",
+        "-b:v", "2000k", "-maxrate", "2400k", "-bufsize", "4800k",
+        "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
+        "-map_metadata", "-1", "-shortest", "-movflags", "+faststart",
+        str(dst),
+    ])
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if res.returncode != 0 or not dst.exists() or dst.stat().st_size < 50_000:
+        return src
+    print(f"[Meta] Normalized {dst.name}: size={dst.stat().st_size} speed={speed:.2f}x")
+    return dst
+
+
 def publish_youtube(mp4_path: Path, data: dict) -> tuple[str, str]:
     tok = _yt_token()
     privacy = (os.environ.get("YT_PRIVACY") or "public").strip().lower()
@@ -163,127 +224,80 @@ def publish_facebook_reel(mp4_path: Path, data: dict) -> str:
         data.get("fb_caption") or data.get("description") or data.get("title") or ""
     ).strip()[:2200]
 
-    size = mp4_path.stat().st_size
-    init = requests.post(
-        f"{GRAPH_BASE}/{page_id}/video_reels",
-        params={"access_token": ptok},
-        json={"upload_phase": "start"},
-        timeout=30,
-    )
-    if not init.ok:
-        raise RuntimeError(f"FB Start {init.status_code}: {init.text}")
+    meta_mp4 = _prep_meta_mp4(mp4_path, Path(f"/tmp/meta_{mp4_path.stem}.mp4"))
+    size = meta_mp4.stat().st_size
+    last_err = ""
 
-    idata = init.json()
-    vid = idata.get("video_id")
-    if not vid:
-        raise RuntimeError(f"FB missing video_id: {init.text}")
-    up_url = idata.get("upload_url") or (
-        f"https://rupload.facebook.com/video-upload/{GRAPH_VER}/{vid}"
-    )
-
-    with mp4_path.open("rb") as vf:
-        up = requests.post(
-            up_url,
-            headers={
-                "Authorization": f"OAuth {ptok}",
-                "offset": "0",
-                "file_size": str(size),
-                "Content-Type": "application/octet-stream",
-            },
-            data=vf,
-            timeout=240,
+    for attempt in (1, 2):
+        init = requests.post(
+            f"{GRAPH_BASE}/{page_id}/video_reels",
+            params={"access_token": ptok},
+            json={"upload_phase": "start"},
+            timeout=30,
         )
-    if not up.ok:
-        raise RuntimeError(f"FB Upload {up.status_code}: {up.text}")
+        if not init.ok:
+            last_err = f"FB Start {init.status_code}: {init.text}"
+            time.sleep(5 * attempt)
+            continue
 
-    fin = requests.post(
-        f"{GRAPH_BASE}/{page_id}/video_reels",
-        params={"access_token": ptok},
-        json={
-            "upload_phase": "finish",
-            "video_id": vid,
-            "video_state": "PUBLISHED",
-            "description": cap,
-        },
-        timeout=30,
-    )
-    if not fin.ok:
-        raise RuntimeError(f"FB Finish {fin.status_code}: {fin.text}")
-    return str(vid)
+        idata = init.json()
+        vid = idata.get("video_id")
+        if not vid:
+            raise RuntimeError(f"FB missing video_id: {init.text}")
+        up_url = idata.get("upload_url") or (
+            f"https://rupload.facebook.com/video-upload/{GRAPH_VER}/{vid}"
+        )
 
+        with meta_mp4.open("rb") as vf:
+            up = requests.post(
+                up_url,
+                headers={
+                    "Authorization": f"OAuth {ptok}",
+                    "offset": "0",
+                    "file_size": str(size),
+                    "Content-Type": "application/octet-stream",
+                },
+                data=vf,
+                timeout=240,
+            )
+        if not up.ok:
+            last_err = f"FB Upload {up.status_code} (size={size}): {up.text}"
+            time.sleep(5 * attempt)
+            continue
 
-def _probe_duration(path: Path) -> float:
-    res = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            str(path),
-        ],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    try:
-        return float(res.stdout.strip())
-    except ValueError:
-        return 0.0
+        fin = requests.post(
+            f"{GRAPH_BASE}/{page_id}/video_reels",
+            params={"access_token": ptok},
+            json={
+                "upload_phase": "finish",
+                "video_id": vid,
+                "video_state": "PUBLISHED",
+                "description": cap,
+            },
+            timeout=30,
+        )
+        if not fin.ok:
+            raise RuntimeError(f"FB Finish {fin.status_code}: {fin.text}")
+        return str(vid)
 
-
-def _prep_ig_mp4(src: Path, dst: Path) -> Path:
-    dur = _probe_duration(src)
-    speed = min(1.45, dur / 58.0) if dur > 58.5 else 1.0
-
-    vf_parts = []
-    if speed > 1.0:
-        vf_parts.append(f"setpts=PTS/{speed:.4f}")
-    vf_parts.extend([
-        "scale=1080:1920:force_original_aspect_ratio=decrease",
-        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
-        "setsar=1",
-        "fps=30",
-        "format=yuv420p",
-    ])
-
-    cmd = ["ffmpeg", "-y", "-i", str(src), "-t", "59.0", "-vf", ",".join(vf_parts)]
-    if speed > 1.0:
-        cmd.extend(["-af", f"atempo={speed:.4f}"])
-
-    cmd.extend([
-        "-fps_mode", "cfr",
-        "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
-        "-g", "30", "-keyint_min", "30", "-sc_threshold", "0",
-        "-b:v", "2000k", "-maxrate", "2400k", "-bufsize", "4800k",
-        "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
-        "-map_metadata", "-1", "-shortest", "-movflags", "+faststart",
-        str(dst),
-    ])
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if res.returncode != 0 or not dst.exists() or dst.stat().st_size < 50_000:
-        return src
-    new_dur = _probe_duration(dst)
-    print(f"[IG] Ready {dst.name}: dur={new_dur:.2f}s (speed={speed:.2f}x) size={dst.stat().st_size}")
-    return dst
+    raise RuntimeError(last_err)
 
 
 def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
     tok = _env("META_ACCESS_TOKEN")
     ig_id = _env("IG_USER_ID")
-    cap = (
+    raw_cap = (
         data.get("ig_caption") or data.get("description") or data.get("title") or ""
     ).strip()[:2200]
 
-    ig_mp4 = _prep_ig_mp4(mp4_path, Path(f"/tmp/ig_{mp4_path.stem}.mp4"))
-    vbytes = ig_mp4.read_bytes()
+    meta_mp4 = _prep_meta_mp4(mp4_path, Path(f"/tmp/meta_{mp4_path.stem}.mp4"))
+    vbytes = meta_mp4.read_bytes()
     size = len(vbytes)
 
     cid = ""
     last_err = ""
     for attempt in range(1, 4):
+        cap = raw_cap if attempt == 1 else re.sub(r"[^\w\s.,!?#:;()\-/\n]", "", raw_cap)[:1000]
         init = requests.post(
             f"{GRAPH_BASE}/{ig_id}/media",
             params={
@@ -296,7 +310,11 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
             timeout=30,
         )
         if not init.ok:
-            raise RuntimeError(f"IG Init {init.status_code}: {init.text}")
+            last_err = f"IG Init {init.status_code}: {init.text}"
+            if attempt < 3:
+                time.sleep(6 * attempt)
+            continue
+
         idata = init.json()
         cid = str(idata.get("id") or "")
         up_url = idata.get("uri")
@@ -319,7 +337,7 @@ def publish_instagram_reel(mp4_path: Path, data: dict) -> str:
             break
         last_err = f"IG Binary Upload {up.status_code} (size={size}): {up.text}"
         if attempt < 3:
-            time.sleep(5 * attempt)
+            time.sleep(6 * attempt)
 
     if last_err:
         raise RuntimeError(last_err)
@@ -404,6 +422,8 @@ def _publish_one(meta_path: Path, mp4_path: Path, label: str, day: int, lang: st
         except Exception as exc:
             errs.append(f"Facebook: {exc}")
 
+    time.sleep(3)
+
     if data.get("ig_media_id") and not force:
         skipped.append(f"• Instagram Reel (already live): {data['ig_media_id']}")
     else:
@@ -467,4 +487,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
+        
