@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-14T05:29:06Z",
-  "matured_count": 3,
+  "updated_at": "2026-12-15T07:19:27Z",
+  "matured_count": 5,
   "maturing_count": 7,
   "best_video": {
     "day": 2,
@@ -9,42 +9,44 @@
     "title": "How a Melted Chocolate Bar Invented the Microwave",
     "week1_views": 1097,
     "week1_likes": 5,
-    "why_it_won": "It leveraged a universally relatable household object (chocolate) combined with an unexpected everyday discovery (accidental invention), creating high curiosity right from the hook."
+    "why_it_won": "The video leverages a strong, highly relatable everyday object (chocolate) combined with an unexpected origin story (accidental invention), generating superior initial curiosity and algorithmic pickup on YouTube Shorts compared to more abstract topics."
   },
   "target_audience": {
-    "primary_demographic": "Curious minds and lifelong learners aged 18-35 interested in history, science, and everyday trivia.",
+    "primary_demographic": "Curious minds and lifelong learners aged 16-35 across English-speaking regions",
     "core_interests": [
-      "Everyday science and inventions",
-      "Historical trivia",
+      "Unexpected history",
+      "Science trivia",
+      "Everyday inventions",
       "Quick educational content"
     ],
     "curiosity_triggers": [
-      "Counterintuitive origin stories",
-      "Accidental breakthrough moments"
+      "How common items came to be",
+      "Accidental scientific breakthroughs",
+      "Counter-intuitive facts"
     ],
-    "platform_fit": "YouTube Shorts and Instagram Reels algorithm favors fast-paced educational micro-stories with high visual retention."
+    "platform_fit": "High retention potential on YouTube Shorts and Instagram Reels through fast-paced narrative reveals."
   },
   "script_upgrades": {
-    "target_word_count": 120,
+    "target_word_count": 125,
     "beat_count": 8,
-    "hook_formula": "The common object + unexpected accidental origin story + immediate stakes.",
-    "storytelling_structure": "Hook -> The Accidental Discovery -> The Confusion -> The Eureka Moment -> Universal Application / Outro",
-    "prompt_guidance": "Keep sentences punchy, remove filler words, maintain an active narrative arc with strong pacing every 2-3 seconds."
+    "hook_formula": "The [Unexpected Event] that completely changed how we use [Everyday Object] forever.",
+    "storytelling_structure": "Hook -> Incident -> Accidental Discovery -> Skepticism -> Testing -> Resolution / Modern Impact",
+    "prompt_guidance": "Focus on narrative tension in the first 2 seconds. Keep sentences short, punchy, and eliminate filler words to maintain high watch time."
   },
   "video_quality_upgrades": {
     "tts_voice": "en-US-AndrewNeural",
-    "tts_rate": "+3%",
-    "music_volume": 0.14,
+    "tts_rate": "+4%",
+    "music_volume": 0.15,
     "words_per_caption": 2,
-    "caption_font_size": 66,
-    "zoom_speed": 0.0016,
-    "prefer_stock_video_ratio": 0.75
+    "caption_font_size": 68,
+    "zoom_speed": 0.0018,
+    "prefer_stock_video_ratio": 0.8
   },
   "matured_videos": [
     {
       "day": 2,
       "lang": "en",
-      "age_days": 8.21,
+      "age_days": 9.29,
       "topic": "Microwave Oven",
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "word_count": 52,
@@ -67,9 +69,39 @@
       }
     },
     {
+      "day": 5,
+      "lang": "en",
+      "age_days": 7.13,
+      "topic": "QWERTY Keyboard",
+      "title": "Why Is Your Keyboard QWERTY?",
+      "word_count": 131,
+      "hook": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
+      "total_views": 305,
+      "total_likes": 8,
+      "engagement_pct": 2.62,
+      "youtube": {
+        "views": 305,
+        "likes": 7,
+        "comments": 0,
+        "published_at": "2026-12-08T04:17:00Z"
+      },
+      "instagram": {
+        "views": 0,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-08T04:17:26+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-08T04:16:39+0000"
+      }
+    },
+    {
       "day": 1,
       "lang": "en",
-      "age_days": 8.86,
+      "age_days": 9.94,
       "topic": "Paperclip",
       "title": "The Secret US Operation Paperclip",
       "word_count": 63,
@@ -99,7 +131,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 7.57,
+      "age_days": 8.65,
       "topic": "Post‑it Notes",
       "title": "The Accidental Glue That Created Post-it Notes",
       "word_count": 153,
@@ -120,13 +152,11 @@
         "comments": 0,
         "published_at": "2026-12-06T15:39:45+0000"
       }
-    }
-  ],
-  "maturing_videos": [
+    },
     {
       "day": 4,
       "lang": "en",
-      "age_days": 6.93,
+      "age_days": 8.01,
       "topic": "Velcro",
       "title": "How a Pesky Burr Invented Velcro",
       "word_count": 109,
@@ -152,50 +182,22 @@
         "comments": 0,
         "published_at": "2026-12-07T07:01:51+0000"
       }
-    },
-    {
-      "day": 5,
-      "lang": "en",
-      "age_days": 6.05,
-      "topic": "QWERTY Keyboard",
-      "title": "Why Is Your Keyboard QWERTY?",
-      "word_count": 131,
-      "hook": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
-      "total_views": 304,
-      "total_likes": 8,
-      "engagement_pct": 2.63,
-      "youtube": {
-        "views": 304,
-        "likes": 7,
-        "comments": 0,
-        "published_at": "2026-12-08T04:17:00Z"
-      },
-      "instagram": {
-        "views": 0,
-        "likes": 1,
-        "comments": 0,
-        "published_at": "2026-12-08T04:17:26+0000"
-      },
-      "facebook": {
-        "views": 0,
-        "likes": 0,
-        "comments": 0,
-        "published_at": "2026-12-08T04:16:39+0000"
-      }
-    },
+    }
+  ],
+  "maturing_videos": [
     {
       "day": 6,
       "lang": "en",
-      "age_days": 4.51,
+      "age_days": 5.59,
       "topic": "Traffic Light",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "word_count": 96,
       "hook": "Ever wonder why city streets rely on stoplights?",
-      "total_views": 18,
+      "total_views": 19,
       "total_likes": 1,
-      "engagement_pct": 5.56,
+      "engagement_pct": 5.26,
       "youtube": {
-        "views": 18,
+        "views": 19,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-09T17:06:36Z"
@@ -211,7 +213,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 3.75,
+      "age_days": 4.83,
       "topic": "Selfie Stick",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "word_count": 107,
@@ -236,22 +238,22 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 2.91,
+      "age_days": 3.99,
       "topic": "USB Flash Drive",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
       "word_count": 100,
       "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
-      "total_views": 98,
+      "total_views": 101,
       "total_likes": 3,
-      "engagement_pct": 3.06,
+      "engagement_pct": 2.97,
       "youtube": {
-        "views": 98,
+        "views": 99,
         "likes": 3,
         "comments": 0,
         "published_at": "2026-12-11T07:30:12Z"
       },
       "instagram": {
-        "views": 0,
+        "views": 2,
         "likes": 0,
         "comments": 0,
         "published_at": "2026-12-11T07:31:12+0000"
@@ -266,22 +268,22 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 2.02,
+      "age_days": 3.1,
       "topic": "Pencil Eraser",
       "title": "Why Did Students Eat Their Erasers?",
       "word_count": 130,
       "hook": "What did students do before rubber erasers? They used crustless bread to wipe away mistakes!",
-      "total_views": 63,
+      "total_views": 66,
       "total_likes": 1,
-      "engagement_pct": 1.59,
+      "engagement_pct": 1.52,
       "youtube": {
-        "views": 63,
+        "views": 65,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-12T04:58:51Z"
       },
       "instagram": {
-        "views": 0,
+        "views": 1,
         "likes": 0,
         "comments": 0,
         "published_at": "2026-12-12T06:24:33+0000"
@@ -296,22 +298,22 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 2.01,
+      "age_days": 3.09,
       "topic": "Pencil Eraser",
       "title": "消しゴムの歴史：昔はパンで消していた？驚きの真実",
       "word_count": 8,
       "hook": "鉛筆で書いた文字を消す、当たり前の道具「消しゴム」。でも、これが発明される前、何で消していたか知っていますか？",
-      "total_views": 962,
+      "total_views": 971,
       "total_likes": 6,
       "engagement_pct": 0.62,
       "youtube": {
-        "views": 962,
+        "views": 967,
         "likes": 6,
         "comments": 1,
         "published_at": "2026-12-12T05:03:55Z"
       },
       "instagram": {
-        "views": 0,
+        "views": 4,
         "likes": 0,
         "comments": 0,
         "published_at": "2026-12-12T07:30:39+0000"
@@ -321,6 +323,61 @@
         "likes": 0,
         "comments": 0,
         "published_at": "2026-12-12T06:28:42+0000"
+      }
+    },
+    {
+      "day": 10,
+      "lang": "en",
+      "age_days": 1.04,
+      "topic": "Plastic Water Bottle",
+      "title": "The Wild History of Your Water Bottle",
+      "word_count": 138,
+      "hook": "You probably used a water bottle today, but do you know what these everyday containers were originally made of?",
+      "total_views": 10,
+      "total_likes": 2,
+      "engagement_pct": 20.0,
+      "youtube": {
+        "views": 8,
+        "likes": 2,
+        "comments": 0,
+        "published_at": "2026-12-14T05:44:08Z"
+      },
+      "instagram": {
+        "views": 2,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-14T06:26:39+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-14T06:24:30+0000"
+      }
+    },
+    {
+      "day": 10,
+      "lang": "ja",
+      "age_days": 0.0,
+      "topic": "Plastic Water Bottle",
+      "title": "毎日使うペットボトル、その意外な起源とは？",
+      "word_count": 8,
+      "hook": "毎日何気なく使っているプラスチックの容器ですが、その驚きの歴史を知っていますか？",
+      "total_views": 681,
+      "total_likes": 4,
+      "engagement_pct": 0.59,
+      "youtube": {
+        "views": 681,
+        "likes": 4,
+        "comments": 0,
+        "published_at": "2026-12-14T05:41:12Z"
+      },
+      "instagram": {},
+      "facebook": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-14T06:22:12+0000"
       }
     }
   ]

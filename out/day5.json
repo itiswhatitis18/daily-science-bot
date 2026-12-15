@@ -87,5 +87,28 @@
   },
   "fb_reel_id": "1510542197625334",
   "_published_at": "2026-12-08T04:16:39+0000",
-  "ig_media_id": "18362439991172700"
+  "ig_media_id": "18362439991172700",
+  "week1_stats": {
+    "locked_at": "2026-12-15T07:18:48Z",
+    "age_days": 7.13,
+    "youtube": {
+      "views": 305,
+      "likes": 7,
+      "comments": 0,
+      "published_at": "2026-12-08T04:17:00Z"
+    },
+    "instagram": {
+      "views": 0,
+      "likes": 1,
+      "comments": 0,
+      "published_at": "2026-12-08T04:17:26+0000"
+    },
+    "facebook": {
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "published_at": "2026-12-08T04:16:39+0000"
+    }
+  },
+  "_week1_locked": true
 }

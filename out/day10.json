@@ -1,39 +1,52 @@
 {
   "day": 10,
-  "lang": "ja",
-  "lang_name": "Japanese",
-  "tts_voice": "ja-JP-KeitaNeural",
-  "peak_region": "Japan",
-  "viewership_rationale": "Japanese empirical 30-day readership stands at 314 views, vastly outperforming all other provided language options in this specific dataset. Combined with Japan's high short-form video consumption engagement for historical technology and material science micro-documentaries, 'ja' represents the optimal target.",
+  "lang": "en",
+  "lang_name": "English",
+  "regional_target": {
+    "lang_code": "ja",
+    "lang_name": "Japanese",
+    "peak_region": "Japan",
+    "viewership_rationale": "Japanese empirical 30-day readership stands at 314 views, vastly outperforming all other provided language options in this specific dataset. Combined with Japan's high short-form video consumption engagement for historical technology and material science micro-documentaries, 'ja' represents the optimal target.",
+    "voice": "ja-JP-KeitaNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 314,
+      "ko": 25,
+      "ar": 20,
+      "de": 9
+    }
+  },
   "topic": "Plastic Water Bottle",
   "angle": "From WWII fuel tanks to everyday hydration",
   "wiki_title": "Water bottle",
   "wiki_url": "https://en.wikipedia.org/wiki/Water_bottle",
   "verified_facts": [
-    "Water bottles are containers used to hold water for drinking, historically made of glass, ceramic, and natural materials.",
-    "Single-use plastic water bottle sales have increased almost every year for more than a decade.",
-    "Reusable water bottles can be made from HDPE, LDPE, copolyester, or polypropylene, offering durability and being BPA-free."
+    "Water bottles are containers used to hold water for drinking.",
+    "Historically, water bottles were made of glass and ceramic.",
+    "Disposable water bottles are often sold filled with potable water.",
+    "Reusable water bottles help cut down on consumer plastic waste and carbon emissions.",
+    "Multi-use water bottles can be made from high-density polyethylene, low-density polyethylene, copolyester, or polypropylene.",
+    "Metal water bottles are made primarily from stainless steel or aluminium."
   ],
-  "yt_title": "毎日使うペットボトル、その意外な起源とは？",
+  "yt_title": "How the Humble Water Bottle Actually Took Over the World",
   "yt_tags": [
     "plastic water bottle",
-    "plastic water bottle craft",
-    "plastic water bottle craft ideas",
-    "plastic water bottle making machine",
-    "plastic water bottle wholesale market",
-    "plastic water bottle manufacturing process",
-    "plastic water bottle drawing",
-    "水筒",
-    "ペットボトル",
-    "歴史",
-    "雑学",
-    "科学",
-    "豆知識",
-    "プラスチック",
-    "エコ",
-    "ライフハック",
-    "日常",
-    "裏話"
+    "plastic water bottle crafts",
+    "plastic water bottle rocket",
+    "plastic water bottle hacks",
+    "plastic water bottle asmr",
+    "dangers of plastic water bottles",
+    "plastic water bottle squishy",
+    "reusable water bottle",
+    "water bottle history",
+    "disposable water bottle",
+    "stainless steel water bottle",
+    "history of everyday items",
+    "accidental inventions",
+    "bpa free water bottle",
+    "plastic waste reduction",
+    "aluminum water bottle",
+    "hydration history",
+    "everyday objects facts"
   ],
   "researched_hashtags": [
     "#shorts",
@@ -41,81 +54,86 @@
     "#didyouknow",
     "#facts",
     "#history",
-    "#trivia",
+    "#curious",
     "#plasticwaterbottle",
-    "#水筒",
-    "#ペットボトル",
-    "#雑学",
-    "#歴史",
-    "#豆知識",
-    "#ライフハック",
+    "#waterbottle",
+    "#reusablebottle",
+    "#plasticwaste",
+    "#hydration",
+    "#everydayobjects",
+    "#sciencefacts",
+    "#learning",
+    "#हिन्दी",
     "#विज्ञान",
-    "#इतिहास",
+    "#தமிழ்",
     "#அறிவியல்",
-    "#வரலாறு",
-    "#언어",
     "#technology"
   ],
   "yt_autocomplete_signals": [
-    "plastic water bottle craft easy",
     "plastic water bottle",
+    "plastic water bottle crafts",
+    "plastic water bottle and a paper towel roll",
+    "plastic water bottle squishy",
+    "plastic water bottle guy",
     "plastic water bottle craft ideas",
-    "plastic water bottle craft",
-    "plastic water bottle making machine",
-    "plastic water bottle wholesale market",
-    "plastic water bottle manufacturing process",
-    "plastic water bottle drawing"
+    "plastic water bottle asmr",
+    "plastic water bottle rocket",
+    "plastic water bottle things",
+    "dangers of plastic water bottles"
   ],
-  "title": "毎日使うペットボトル、その意外な起源とは？",
-  "description": "毎日何気なく使っているペットボトルですが、その歴史や素材の進化を知っていますか？驚きの事実を分かりやすく解説します！あなたの身の回りにある意外な秘密を、ぜひコメントで教えてください。\n\n#shorts #science #didyouknow #facts #history #trivia #plasticwaterbottle #水筒 #ペットボトル #雑学 #歴史 #豆知識 #ライフハック #विज्ञान #इतिहास #அறிவியல் #வரலாறு #언어 #technology",
-  "yt_description": "毎日何気なく使っているペットボトルですが、その歴史や素材の進化を知っていますか？驚きの事実を分かりやすく解説します！あなたの身の回りにある意外な秘密を、ぜひコメントで教えてください。\n\n#shorts #science #didyouknow #facts #history #trivia #plasticwaterbottle #水筒 #ペットボトル #雑学 #歴史 #豆知識 #ライフハック #विज्ञान #इतिहास #அறிவியல் #வரலாறு #언어 #technology",
-  "ig_caption": "毎日使っているその容器、実は深い歴史があった…！知られざる水分補給の進化の秘密を大公開。保存して友達にもシェアしよう！\n\nRelated searches: shorts, science, didyouknow, facts, history, trivia, plasticwaterbottle, 水筒, ペットボトル, 雑学, 歴史, 豆知識, ライフハック, विज्ञान, इतिहास, அறிவியல், வரலாறு, 언어, technology\n\n#science #didyouknow #facts #history #trivia",
-  "fb_caption": "私たちが普段何気なく手にしている飲み物の容器には、驚きの歴史と素材の進化が隠されています。一体どんな経緯で今の形になったのでしょうか？みなさんは普段どんな水筒やボトルを使っていますか？\n\n#science #didyouknow #facts #history #trivia #plasticwaterbottle #水筒 #ペットボトル #雑学 #歴史 #豆知識 #ライフハック #विज्ञान #इतिहास #அறிவியல் #வரலாறு #언어 #technology",
+  "title": "How the Humble Water Bottle Actually Took Over the World",
+  "description": "Discover how the simple water bottle transformed everyday hydration forever. From ancient materials like glass and ceramic to modern plastics, this container changed how we drink water. What type of water bottle do you use every day? Drop your thoughts in the comments!\n\n#shorts #science #didyouknow #facts #history #curious #plasticwaterbottle #waterbottle #reusablebottle #plasticwaste #hydration #everydayobjects #sciencefacts #learning #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #technology",
+  "yt_description": "Discover how the simple water bottle transformed everyday hydration forever. From ancient materials like glass and ceramic to modern plastics, this container changed how we drink water. What type of water bottle do you use every day? Drop your thoughts in the comments!\n\n#shorts #science #didyouknow #facts #history #curious #plasticwaterbottle #waterbottle #reusablebottle #plasticwaste #hydration #everydayobjects #sciencefacts #learning #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #technology",
+  "ig_caption": "You carry one every day, but do you know how the water bottle evolved? From fragile glass and ceramic to lightweight modern plastics, it completely revolutionized human hydration. Save this video and share it with a friend who always carries a water bottle!\n\nRelated searches: shorts, science, didyouknow, facts, history, curious, plasticwaterbottle, waterbottle, reusablebottle, plasticwaste, hydration, everydayobjects, sciencefacts, learning, हिन्दी, विज्ञान, தமிழ், அறிவியல், technology\n\n#science #didyouknow #facts #history #curious",
+  "fb_caption": "The way we carry and drink water underwent a massive transformation over history. From early glass containers to modern disposable and reusable bottles, this everyday item is fascinating. Which do you prefer: disposable or reusable bottles?\n\n#science #didyouknow #facts #history #curious #plasticwaterbottle #waterbottle #reusablebottle #plasticwaste #hydration #everydayobjects #sciencefacts #learning #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #technology",
   "beats": [
     {
-      "narration": "毎日何気なく使っているプラスチックの容器ですが、その驚きの歴史を知っていますか？",
+      "narration": "The simple invention of the water bottle completely changed how humans carry and drink water forever.",
       "use_wiki_photo": false,
       "stock_query": "plastic water bottle"
     },
     {
-      "narration": "歴史を振り返ると、人類は昔から様々な素材で水を入れて持ち運んでいました。",
-      "use_wiki_photo": true,
-      "stock_query": "historical water bottle"
-    },
-    {
-      "narration": "植物の素材から革、そして金属やガラスへと、容器の形は時代とともに進化してきました。",
+      "narration": "While today we expect a container to be lightweight and portable, water bottles haven't always been made of plastic.",
       "use_wiki_photo": false,
-      "stock_query": "glass water bottle"
-    },
-    {
-      "narration": "そして現代では、軽くて便利な使い捨てのプラスチック製が世界中で広く使われています。",
-      "use_wiki_photo": false,
-      "stock_query": "single use plastic"
-    },
-    {
-      "narration": "一方で、環境への配慮や健康の観点から、繰り返し使えるリユースボトルも大人気です。",
-      "use_wiki_photo": true,
       "stock_query": "reusable water bottle"
     },
     {
-      "narration": "これらはポリエプロンやポリプロピレンなど、耐久性に優れた素材で作られています。",
-      "use_wiki_photo": false,
-      "stock_query": "plastic manufacturing"
+      "narration": "Historically, these essential containers were actually crafted from materials like glass and ceramic.",
+      "use_wiki_photo": true,
+      "stock_query": "historic glass bottle"
     },
     {
-      "narration": "持ち運びの便利さを追求した結果生まれた、私たちの生活に欠かせない相棒なのです。",
+      "narration": "Eventually, the industry shifted toward disposable and reusable options sold filled with potable water for pure convenience.",
       "use_wiki_photo": false,
-      "stock_query": "drinking water bottle"
+      "stock_query": "bottled water store"
     },
     {
-      "narration": "だからこそ、毎日何気なく使っているプラスチックの容器ですが...",
+      "narration": "Today, multi-use bottles utilize advanced materials like high-density polyethylene, copolyester, and polypropylene.",
+      "use_wiki_photo": false,
+      "stock_query": "plastic polymer pellets"
+    },
+    {
+      "narration": "These modern variations offer exceptional durability and flexibility while helping cut down on consumer plastic waste.",
+      "use_wiki_photo": false,
+      "stock_query": "eco friendly lifestyle"
+    },
+    {
+      "narration": "Meanwhile, metal alternatives made from stainless steel and aluminium have rapidly surged in popularity worldwide.",
+      "use_wiki_photo": false,
+      "stock_query": "stainless steel bottle"
+    },
+    {
+      "narration": "From glass and ceramic to modern high-tech plastics, the water bottle remains an essential part of daily life.",
       "use_wiki_photo": false,
       "stock_query": "plastic water bottle"
     }
   ],
   "_fact_checked": true,
-  "_strategy_applied_at": "2026-12-14T05:29:06Z",
-  "yt_video_id": "VKw9EgdM960",
-  "yt_url": "https://youtube.com/shorts/VKw9EgdM960",
-  "fb_reel_id": "1637950220981949"
+  "_strategy_applied_at": "2026-12-15T07:19:27Z",
+  "yt_video_id": "zMhEz_zHk7g",
+  "yt_url": "https://youtube.com/shorts/zMhEz_zHk7g",
+  "fb_reel_id": "1731326148553118",
+  "ig_media_id": "18150320065590621",
+  "_published": true,
+  "_published_at": "2026-12-14T06:26:54Z"
 }
