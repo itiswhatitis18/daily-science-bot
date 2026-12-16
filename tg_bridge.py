@@ -37,6 +37,7 @@ def resolve_workflow():
 
     days = {}
     generated_today = False
+    today_day = None
     for p in glob.glob(str(OUT_DIR / "day*.json")):
         m = re.search(r"day(\d+)(?:_[a-z]+)?\.json$", p)
         if m:
@@ -49,18 +50,39 @@ def resolve_workflow():
             days[d] = days.get(d, True) and pub if d in days else pub
             if data.get("_generated_date") == today_str or (data.get("_published_at") or "").startswith(today_str):
                 generated_today = True
+                today_day = d
 
-    unpublished = sorted(d for d, pub in days.items() if not pub)
-    day = int(manual_day) if manual_day else (
-        unpublished[0] if unpublished else ((max(days) + 1) if days else 1)
-    )
+    next_new_day = (max(days) + 1) if days else 1
+    state = _load_state()
+    pending_day = state.get("pending_day")
+
+    if manual_day:
+        day = int(manual_day)
+    elif event_name == "workflow_dispatch":
+        if manual_mode in {"publish", "revise"} and pending_day:
+            day = int(pending_day)
+        elif generated_today and today_day and not days.get(today_day, False):
+            day = today_day
+        else:
+            day = next_new_day
+    else:
+        # Scheduled cron: trigger peak preview at 17:25 IST (5:25 PM IST)
+        past_peak_trigger = (now_ist.hour > 17) or (now_ist.hour == 17 and now_ist.minute >= 25)
+        if past_peak_trigger and not generated_today:
+            day = next_new_day
+        elif pending_day:
+            day = int(pending_day)
+        elif generated_today and today_day:
+            day = today_day
+        else:
+            day = next_new_day
 
     if event_name == "workflow_dispatch":
         mode = manual_mode or "preview"
     else:
-        past_morning_trigger = (now_ist.hour > 8) or (now_ist.hour == 8 and now_ist.minute >= 30)
+        past_peak_trigger = (now_ist.hour > 17) or (now_ist.hour == 17 and now_ist.minute >= 25)
         has_pending_preview = bool(_day_variant_files(day)) and not days.get(day, False)
-        if past_morning_trigger and not generated_today and not has_pending_preview:
+        if past_peak_trigger and not generated_today and not has_pending_preview:
             mode = "preview"
         else:
             mode = "poll_tg"
@@ -95,11 +117,35 @@ def send_message(text: str):
         print(f"[TG] sendMessage warning: {e}")
 
 
+def _prepare_tg_preview_mp4(video_path: Path) -> Path:
+    """Ensure preview video is safely under Telegram's 50 MB limit."""
+    if video_path.stat().st_size <= 42_000_000:
+        return video_path
+    compact = Path(f"/tmp/tg_{video_path.name}")
+    res = subprocess.run(
+        [
+            "ffmpeg", "-y", "-i", str(video_path),
+            "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,fps=30,format=yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+            str(compact),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if res.returncode == 0 and compact.exists() and compact.stat().st_size > 50_000:
+        return compact
+    return video_path
+
+
 def send_video_for_approval(day: int):
     import requests
     variants = _day_variant_files(day)
     if not variants:
         raise FileNotFoundError(f"No metadata files found for Day {day}")
+
+    hours_limit = float(os.environ.get("AUTO_PUBLISH_HOURS", "1.5") or "1.5")
+    mins_limit = int(round(hours_limit * 60))
 
     for idx, meta_path in enumerate(variants):
         data = json.load(open(meta_path, encoding="utf-8"))
@@ -111,6 +157,7 @@ def send_video_for_approval(day: int):
         if not video_path.exists():
             raise FileNotFoundError(f"Missing video file {video_path}")
 
+        send_path = _prepare_tg_preview_mp4(video_path)
         title = data.get("yt_title") or data.get("title") or f"Day {day}"
         topic = data.get("topic", "")
         rationale = data.get("viewership_rationale", "")
@@ -118,7 +165,7 @@ def send_video_for_approval(day: int):
         narration = " ".join(b.get("narration", "").strip() for b in data.get("beats", []) if b.get("narration"))
 
         footer = (
-            f"\n\nReply *ok* to publish BOTH now (auto-publishes in 6h), *stats* for leaderboard, or send *edit instructions*."
+            f"\n\nReply *ok* to publish ALL {len(variants)} videos now (auto-publishes at peak hour in {mins_limit}m), *stats* for leaderboard, or send *edit instructions*."
             if idx == len(variants) - 1
             else ""
         )
@@ -128,10 +175,10 @@ def send_video_for_approval(day: int):
             f"Topic: {topic}"
             + (f"\nAudience Match: {rationale}" if rationale else "")
             + f"\nTags ({len(data.get('researched_hashtags') or [])}): {tags_preview}\n\n"
-            f"{narration[:500]}{footer}"
+            f"{narration[:460]}{footer}"
         )[:1020]
 
-        with open(video_path, "rb") as vf:
+        with open(send_path, "rb") as vf:
             res = requests.post(
                 f"{_tg_base()}/sendVideo",
                 data={"chat_id": _chat_id(), "caption": caption, "parse_mode": "Markdown"},
@@ -196,7 +243,7 @@ def _publish_all_variants(day: int):
 
 
 def _should_auto_publish(state: dict) -> bool:
-    hours_limit = float(os.environ.get("AUTO_PUBLISH_HOURS", "6") or "6")
+    hours_limit = float(os.environ.get("AUTO_PUBLISH_HOURS", "1.5") or "1.5")
     sent_ts = state.get("preview_sent_at")
     if not sent_ts:
         return False
@@ -245,8 +292,8 @@ def poll_updates():
     if not latest_cmd:
         day = _find_pending_day(state)
         if day is not None and _should_auto_publish(state):
-            print(f"[TG] Auto-publishing Day {day} after 6h timeout.")
-            send_message(f"⏰ 6 hours elapsed with no edits — automatically publishing Day {day} English + Regional videos now!")
+            print(f"[TG] Auto-publishing Day {day} at peak hour.")
+            send_message(f"🚀 Peak Hour Auto-Publish: Publishing Day {day} multilingual videos now!")
             _publish_all_variants(day)
             state["pending_day"] = None
             state["preview_sent_at"] = None
@@ -272,8 +319,8 @@ def poll_updates():
         return
 
     if clean_word in APPROVE_WORDS:
-        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Publishing English + Regional videos...")
-        send_message(f"🚀 Approved Day {day}! Publishing BOTH English & Regional videos to YouTube, Instagram, and Facebook...")
+        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Publishing all language variants...")
+        send_message(f"🚀 Approved Day {day}! Publishing all language variants to YouTube, Instagram, and Facebook...")
         _publish_all_variants(day)
         state["pending_day"] = None
         state["preview_sent_at"] = None
@@ -286,7 +333,7 @@ def poll_updates():
             data["_revised"] = True
             meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating BOTH English & Regional scripts and videos now...")
+        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating scripts and videos now...")
         subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
         subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all"], check=True)
         send_video_for_approval(day)
@@ -326,3 +373,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
