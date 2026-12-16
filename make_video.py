@@ -19,7 +19,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 WORK_DIR.mkdir(parents=True, exist_ok=True)
 MUSIC_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/6.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+HEADERS = {"User-Agent": "DailyScienceBot/7.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
 
 BAD_IMAGE_TERMS = (
     ".svg", ".gif", "icon", "logo", "flag", "map", "chart", "diagram",
@@ -39,7 +39,7 @@ LANG_VOICE_MAP = {
     "gu": ["gu-IN-NiranjanNeural", "gu-IN-DhwaniNeural"],
     "ja": ["ja-JP-KeitaNeural", "ja-JP-NanamiNeural"],
     "ko": ["ko-KR-InJoonNeural", "ko-KR-SunHiNeural"],
-    "es": ["es-ES-AlvaroNeural", "es-MX-JorgeNeural"],
+    "es": ["es-MX-JorgeNeural", "es-ES-AlvaroNeural"],
     "pt": ["pt-BR-AntonioNeural", "pt-BR-FranciscaNeural"],
     "fr": ["fr-FR-HenriNeural", "fr-FR-DeniseNeural"],
     "de": ["de-DE-ConradNeural", "de-DE-KatjaNeural"],
@@ -50,12 +50,12 @@ LANG_VOICE_MAP = {
 def load_video_quality_config() -> dict:
     defaults = {
         "tts_voice": "en-US-AndrewNeural",
-        "tts_rate": "+3%",
-        "music_volume": 0.14,
+        "tts_rate": "+5%",
+        "music_volume": 0.11,
         "words_per_caption": 2,
-        "caption_font_size": 66,
-        "zoom_speed": 0.0016,
-        "prefer_stock_video_ratio": 0.75,
+        "caption_font_size": 68,
+        "zoom_speed": 0.0020,
+        "prefer_stock_video_ratio": 0.85,
     }
     if STRATEGY_PATH.exists():
         try:
@@ -82,77 +82,116 @@ def get_duration(media_path: Path) -> float:
     return float(res.stdout.strip())
 
 
+def _clean_tts_text(raw: str) -> str:
+    """Normalize punctuation so Edge-TTS never stutters, clicks, or drops syllables."""
+    t = re.sub(r"[—–…;/|()\[\]\"“”‘’*#]", ", ", raw or "")
+    t = re.sub(r"\bPOV\s*:", "P O V,", t, flags=re.IGNORECASE)
+    t = re.sub(r"\s*,\s*,+", ", ", t)
+    t = re.sub(r"\s+", " ", t).strip(" ,")
+    if t and t[-1] not in ".!?।。！？":
+        t += "."
+    return t
+
+
 async def _synth_edge_tts_single(text: str, out_mp3: Path, voice: str, rate: str):
     import edge_tts
     comm = edge_tts.Communicate(text, voice=voice, rate=rate, pitch="+0Hz")
     await comm.save(str(out_mp3))
 
 
-def _try_edge_full(full_text: str, out_mp3: Path, lang_code: str, preferred_voice: str, rate: str) -> bool:
+def _synth_beat_audio(tts_text: str, beat_wav: Path, lang_code: str, preferred_voice: str, rate: str):
+    """Synthesize a single beat cleanly, strip leading/trailing silence, and apply click-free fades."""
     base_list = LANG_VOICE_MAP.get(lang_code, ["en-US-AndrewNeural"])
     voices = []
     for v in [preferred_voice] + base_list:
         if v and v not in voices:
             voices.append(v)
 
+    raw_mp3 = beat_wav.with_suffix(".mp3")
+    synthesized = False
     for voice in voices:
-        try:
-            asyncio.run(_synth_edge_tts_single(full_text, out_mp3, voice=voice, rate=rate))
-            if out_mp3.exists() and out_mp3.stat().st_size > 3000:
-                print(f"[TTS] Synthesized ({lang_code}) narration with {voice} (rate={rate})")
-                return True
-        except Exception as e:
-            print(f"[TTS] {voice} unavailable ({e}), trying next...")
-    return False
+        for attempt in range(2):
+            try:
+                if raw_mp3.exists():
+                    raw_mp3.unlink()
+                asyncio.run(_synth_edge_tts_single(tts_text, raw_mp3, voice=voice, rate=rate))
+                if raw_mp3.exists() and raw_mp3.stat().st_size > 1200:
+                    synthesized = True
+                    break
+            except Exception as e:
+                print(f"[TTS] {voice} retry {attempt + 1} ({e})")
+        if synthesized:
+            break
+
+    if not synthesized:
+        from gtts import gTTS
+        gtts_lang = lang_code if lang_code in LANG_VOICE_MAP else "en"
+        gTTS(text=tts_text, lang=gtts_lang, slow=False).save(str(raw_mp3))
+
+    # Trim dead air at ends + add 15ms micro-fades so joining beats never clicks or breaks
+    af = (
+        "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB:"
+        "stop_periods=-1:stop_duration=0.08:stop_threshold=-45dB,"
+        "afade=t=in:st=0:d=0.015,apad=pad_dur=0.06"
+    )
+    run_cmd([
+        "ffmpeg", "-y", "-i", str(raw_mp3),
+        "-af", af, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
+        str(beat_wav)
+    ])
 
 
 def synthesize_voice(beats: list[dict], work_dir: Path, lang_code: str, preferred_voice: str, rate: str) -> tuple[Path, list[dict]]:
-    cleaned_beats = []
-    for b in beats:
-        t = re.sub(r"\s+", " ", b.get("narration", "")).strip()
-        if t:
-            if t[-1] not in ".!?।。！？":
-                t += "."
-            cleaned_beats.append({**b, "narration": t})
-    if not cleaned_beats:
-        raise RuntimeError("No narration text found in beats.")
-
-    full_text = "  ".join(b["narration"] for b in cleaned_beats)
-    full_mp3 = work_dir / f"full_voice_{lang_code}.mp3"
-
-    if not _try_edge_full(full_text, full_mp3, lang_code, preferred_voice, rate):
-        from gtts import gTTS
-        gtts_lang = lang_code if lang_code in LANG_VOICE_MAP else "en"
-        gTTS(text=full_text, lang=gtts_lang, slow=False).save(str(full_mp3))
-        print(f"[TTS] Synthesized ({lang_code}) narration with gTTS")
-
-    full_voice = work_dir / f"full_voice_{lang_code}.wav"
-    run_cmd([
-        "ffmpeg", "-y", "-i", str(full_mp3),
-        "-af", "acompressor=threshold=-20dB:ratio=3:attack=10:release=120,apad=pad_dur=0.35",
-        "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le",
-        str(full_voice)
-    ])
-    total_dur = get_duration(full_voice)
-    if total_dur < 2.0:
-        raise RuntimeError(f"Synthesized voice too short ({total_dur:.2f}s).")
-
-    weights = [max(4, len(b["narration"])) for b in cleaned_beats]
-    total_w = sum(weights)
-    cursor = 0.0
+    """Synthesize beat-by-beat for zero voice breaks and exact millisecond video/subtitle sync."""
+    beat_wavs = []
     timed_beats = []
-    for i, (b, w) in enumerate(zip(cleaned_beats, weights)):
-        dur = (total_dur * w) / total_w
-        if i == len(cleaned_beats) - 1:
-            dur = max(0.5, total_dur - cursor)
+    cursor = 0.0
+
+    for idx, b in enumerate(beats):
+        display_txt = re.sub(r"\s+", " ", b.get("narration", "")).strip()
+        if not display_txt:
+            continue
+        tts_txt = _clean_tts_text(display_txt)
+        bw = work_dir / f"beat_{idx:02d}_{lang_code}.wav"
+        _synth_beat_audio(tts_txt, bw, lang_code, preferred_voice, rate)
+        dur = max(0.6, get_duration(bw))
+        beat_wavs.append(bw)
         timed_beats.append({
             **b,
+            "narration": display_txt,
             "start": cursor,
             "end": cursor + dur,
             "duration": dur,
         })
         cursor += dur
 
+    if not beat_wavs:
+        raise RuntimeError("No narration text found in beats.")
+
+    wav_list = work_dir / f"audio_list_{lang_code}.txt"
+    with open(wav_list, "w", encoding="utf-8") as f:
+        for w in beat_wavs:
+            f.write(f"file '{w.as_posix()}'\n")
+
+    raw_joined = work_dir / f"joined_voice_{lang_code}.wav"
+    run_cmd([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+        "-i", str(wav_list), "-c", "copy", str(raw_joined)
+    ])
+
+    full_voice = work_dir / f"full_voice_{lang_code}.wav"
+    run_cmd([
+        "ffmpeg", "-y", "-i", str(raw_joined),
+        "-af", "acompressor=threshold=-18dB:ratio=2.5:attack=8:release=100,loudnorm=I=-14:TP=-1.5:LRA=7,apad=pad_dur=0.25",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
+        str(full_voice)
+    ])
+    total_dur = get_duration(full_voice)
+    if timed_beats:
+        timed_beats[-1]["end"] = total_dur
+        timed_beats[-1]["duration"] = max(0.5, total_dur - timed_beats[-1]["start"])
+
+    print(f"[TTS] Synthesized {len(timed_beats)} click-free beats ({lang_code}, {total_dur:.2f}s)")
     return full_voice, timed_beats
 
 
@@ -181,7 +220,7 @@ def get_background_music(shared_dir: Path) -> Path:
                 raw_ogg.write_bytes(r.content)
                 run_cmd([
                     "ffmpeg", "-y", "-ss", "3", "-i", str(raw_ogg),
-                    "-t", "120", "-ar", "44100", "-ac", "2", str(cached)
+                    "-t", "120", "-ar", "48000", "-ac", "2", str(cached)
                 ])
                 if cached.exists() and cached.stat().st_size > 30_000:
                     return cached
@@ -191,7 +230,7 @@ def get_background_music(shared_dir: Path) -> Path:
     run_cmd([
         "ffmpeg", "-y", "-f", "lavfi",
         "-i", "anoisesrc=color=pink:amplitude=0.012:d=90",
-        "-af", "lowpass=f=300", "-ar", "44100", "-ac", "2", str(cached)
+        "-af", "lowpass=f=300", "-ar", "48000", "-ac", "2", str(cached)
     ])
     return cached
 
@@ -267,7 +306,7 @@ def fetch_wiki_page_images(wiki_title: str, shared_dir: Path) -> list[Path]:
     return saved
 
 
-def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) -> bool:
+def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str], high_energy: bool = False) -> bool:
     if out_mp4.exists() and out_mp4.stat().st_size > 80_000:
         return True
 
@@ -281,13 +320,24 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
                     "key": pixabay_key,
                     "q": query,
                     "orientation": "vertical",
-                    "per_page": 12,
+                    "order": "popular",
+                    "editors_choice": "true" if high_energy else "false",
+                    "per_page": 15,
                     "safesearch": "true",
                 },
                 timeout=15,
             )
             r.raise_for_status()
-            for hit in r.json().get("hits", []):
+            hits = r.json().get("hits", [])
+            if not hits and high_energy:
+                r = requests.get(
+                    "https://pixabay.com/api/videos/",
+                    headers=HEADERS,
+                    params={"key": pixabay_key, "q": query, "orientation": "vertical", "order": "popular", "per_page": 15},
+                    timeout=15,
+                )
+                hits = r.json().get("hits", [])
+            for hit in hits:
                 vid_key = f"px_{hit.get('id')}"
                 if vid_key in used_ids:
                     continue
@@ -311,7 +361,7 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
             r = requests.get(
                 "https://api.coverr.co/videos",
                 headers={"Authorization": f"Bearer {coverr_key}", **HEADERS},
-                params={"query": query, "page_size": 10},
+                params={"query": query, "page_size": 12},
                 timeout=15,
             )
             r.raise_for_status()
@@ -335,9 +385,9 @@ def fetch_stock_portrait_video(query: str, out_mp4: Path, used_ids: set[str]) ->
     return False
 
 
-def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float, zoom_in: bool = True, zoom_speed: float = 0.0016):
+def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float, zoom_in: bool = True, zoom_speed: float = 0.0020):
     frames = max(30, int(math.ceil(duration * 30)))
-    max_z = round(1.0 + min(0.22, zoom_speed * frames), 3)
+    max_z = round(1.0 + min(0.24, zoom_speed * frames), 3)
     zoom_expr = (
         f"min(zoom+{zoom_speed},{max_z})" if zoom_in else f"if(eq(on,1),{max_z},max(zoom-{zoom_speed},1.0))"
     )
@@ -345,7 +395,7 @@ def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float
         f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=26:8,eq=brightness=-0.06[bg];"
         f"[0:v]scale=1030:-2:force_original_aspect_ratio=decrease,"
         f"zoompan=z='{zoom_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1030x1380:fps=30[fg];"
-        f"[bg][fg]overlay=(W-w)/2:(H-h)/2,eq=contrast=1.04:saturation=1.08,format=yuv420p"
+        f"[bg][fg]overlay=(W-w)/2:(H-h)/2,eq=contrast=1.06:saturation=1.12,format=yuv420p"
     )
     run_cmd([
         "ffmpeg", "-y", "-loop", "1", "-i", str(img_path),
@@ -355,11 +405,19 @@ def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float
     ])
 
 
-def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float):
-    vf = (
-        "scale=1080:1920:force_original_aspect_ratio=increase,"
-        "crop=1080:1920,fps=30,eq=contrast=1.04:saturation=1.08,format=yuv420p"
-    )
+def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float, punch_zoom: bool = False):
+    if punch_zoom:
+        # Dynamic 1.0x -> 1.12x punch-in zoom for the 0-3s hook clips
+        vf = (
+            "scale=1220:2168:force_original_aspect_ratio=increase,"
+            "crop='1080+140*(1-t/4)':'1920+248*(1-t/4)',"
+            "scale=1080:1920,fps=30,eq=contrast=1.08:saturation=1.18,format=yuv420p"
+        )
+    else:
+        vf = (
+            "scale=1080:1920:force_original_aspect_ratio=increase,"
+            "crop=1080:1920,fps=30,eq=contrast=1.06:saturation=1.12,format=yuv420p"
+        )
     run_cmd([
         "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw_mp4),
         "-t", f"{duration:.3f}", "-vf", vf,
@@ -368,9 +426,9 @@ def normalize_video_to_portrait(raw_mp4: Path, out_mp4: Path, duration: float):
     ])
 
 
-def build_ass_subtitles(timed_beats: list[dict], ass_path: Path, lang_code: str, words_per_chunk: int = 2, font_size: int = 66):
+def build_ass_subtitles(timed_beats: list[dict], ass_path: Path, lang_code: str, pov_badge: str = "", words_per_chunk: int = 2, font_size: int = 68):
     font_name = "Noto Sans CJK JP" if lang_code in {"ja", "ko", "zh"} else "Noto Sans"
-    effective_size = max(54, font_size - 6) if lang_code != "en" else font_size
+    effective_size = max(56, font_size - 6) if lang_code != "en" else font_size
 
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -380,7 +438,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,{font_name},{effective_size},&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
+Style: Default,{font_name},{effective_size},&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.8,2,2,70,70,460,1
+Style: HookBanner,{font_name},52,&H0019E6FF&,&H00FFFFFF,&H00000000,&HC0000000,-1,0,0,0,100,100,0,0,3,14,0,8,60,60,250,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -393,6 +452,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         return f"{h}:{m:02d}:{s:05.2f}"
 
     lines = [header]
+    if pov_badge and timed_beats:
+        hook_end = min(3.6, timed_beats[0]["end"])
+        clean_badge = pov_badge.replace("{", "").replace("}", "").upper() if lang_code == "en" else pov_badge.replace("{", "").replace("}", "")
+        lines.append(f"Dialogue: 1,0:00:00.00,{fmt_ts(hook_end)},HookBanner,,0,0,0,,{clean_badge}\n")
+
     step_words = max(2, min(3, int(words_per_chunk)))
     for beat in timed_beats:
         raw_line = re.sub(r"\s+", " ", beat["narration"]).strip()
@@ -437,151 +501,4 @@ def qa_verify_final_video(video_path: Path, expected_dur: float):
     m = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", vol.stderr)
     if m and float(m.group(1)) < -42.0:
         raise RuntimeError(f"QA Failed: Audio track too quiet ({m.group(1)} dB).")
-    print(f"[QA] Passed {video_path.name}! Duration={actual_dur:.2f}s, MeanVolume={m.group(1) if m else 'OK'} dB")
-
-
-def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict):
-    data = json.load(open(meta_path, encoding="utf-8"))
-    day = int(data["day"])
-    lang_code = str(data.get("lang") or "en").strip().lower()
-    beats = data.get("beats", [])
-    if not beats:
-        raise RuntimeError(f"No script beats found in {meta_path}.")
-
-    lang_work = shared_dir / f"lang_{lang_code}"
-    if lang_work.exists():
-        shutil.rmtree(lang_work)
-    lang_work.mkdir(parents=True, exist_ok=True)
-
-    preferred_voice = str(data.get("tts_voice") or (vq.get("tts_voice") if lang_code == "en" else ""))
-    tts_rate = str(vq.get("tts_rate") or "+3%")
-
-    print(f"[Video] Day {day} [{lang_code.upper()}]: Synthesizing voiceover...")
-    full_voice, timed_beats = synthesize_voice(beats, lang_work, lang_code, preferred_voice, tts_rate)
-    total_dur = get_duration(full_voice)
-
-    wiki_photos = fetch_wiki_page_images(data.get("wiki_title", data.get("topic", "")), shared_dir)
-    wiki_idx = 0
-    used_stock_ids: set[str] = set()
-    visual_segments = []
-    zoom_speed = float(vq.get("zoom_speed", 0.0016))
-
-    for i, beat in enumerate(timed_beats):
-        seg_mp4 = lang_work / f"seg_{i}.mp4"
-        dur = beat["duration"]
-        prefer_wiki = bool(beat.get("use_wiki_photo", False))
-        s_query = (
-            beat.get("stock_query")
-            or beat.get("pexels_query")
-            or data.get("topic")
-            or "science laboratory"
-        ).strip()
-
-        rendered = False
-        if prefer_wiki and wiki_idx < len(wiki_photos):
-            render_image_to_portrait_clip(
-                wiki_photos[wiki_idx], seg_mp4, dur, zoom_in=(i % 2 == 0), zoom_speed=zoom_speed
-            )
-            wiki_idx += 1
-            rendered = True
-        else:
-            raw_vid = shared_dir / f"stock_{i}.mp4"
-            if fetch_stock_portrait_video(s_query, raw_vid, used_stock_ids):
-                normalize_video_to_portrait(raw_vid, seg_mp4, dur)
-                rendered = True
-            elif wiki_idx < len(wiki_photos):
-                render_image_to_portrait_clip(
-                    wiki_photos[wiki_idx], seg_mp4, dur, zoom_in=(i % 2 == 0), zoom_speed=zoom_speed
-                )
-                wiki_idx += 1
-                rendered = True
-            elif wiki_photos:
-                render_image_to_portrait_clip(
-                    wiki_photos[i % len(wiki_photos)], seg_mp4, dur, zoom_in=(i % 2 == 0), zoom_speed=zoom_speed
-                )
-                rendered = True
-
-        if not rendered:
-            raise RuntimeError(f"No verified visual available for beat {i} ('{s_query}').")
-        visual_segments.append(seg_mp4)
-
-    seg_list = lang_work / "video_list.txt"
-    with open(seg_list, "w", encoding="utf-8") as f:
-        for p in visual_segments:
-            f.write(f"file '{p.as_posix()}'\n")
-
-    raw_concat = lang_work / "raw_video.mp4"
-    run_cmd([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-        "-i", str(seg_list), "-c", "copy", str(raw_concat)
-    ])
-
-    ass_path = lang_work / "captions.ass"
-    build_ass_subtitles(
-        timed_beats,
-        ass_path,
-        lang_code=lang_code,
-        words_per_chunk=int(vq.get("words_per_caption", 2)),
-        font_size=int(vq.get("caption_font_size", 66)),
-    )
-
-    music_path = get_background_music(shared_dir)
-    final_mp4 = OUT_DIR / f"day{day}_{lang_code}.mp4"
-    music_vol = float(vq.get("music_volume", 0.14))
-
-    ass_escaped = ass_path.as_posix().replace(":", "\\:")
-    filter_complex = (
-        f"[0:v]ass='{ass_escaped}'[vout];"
-        f"[2:a]volume={music_vol}[bgm];"
-        f"[1:a][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,"
-        f"loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
-    )
-
-    run_cmd([
-        "ffmpeg", "-y",
-        "-i", str(raw_concat),
-        "-i", str(full_voice),
-        "-stream_loop", "-1", "-i", str(music_path),
-        "-filter_complex", filter_complex,
-        "-map", "[vout]", "-map", "[aout]",
-        "-t", f"{total_dur:.3f}",
-        "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
-        "-preset", "medium", "-crf", "19", "-r", "30",
-        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
-        "-movflags", "+faststart",
-        str(final_mp4)
-    ])
-
-    qa_verify_final_video(final_mp4, total_dur)
-    if lang_code == "en":
-        shutil.copy2(final_mp4, OUT_DIR / f"day{day}.mp4")
-    print(f"[Video] Rendered production Short -> {final_mp4}")
-
-
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--day", type=int, required=True)
-    parser.add_argument("--lang", default="all", help="Language code ('en', 'ta', etc.) or 'all'")
-    args = parser.parse_args()
-
-    vq = load_video_quality_config()
-    shared_dir = WORK_DIR / f"day{args.day}"
-    shared_dir.mkdir(parents=True, exist_ok=True)
-
-    if args.lang == "all":
-        variants = sorted(OUT_DIR.glob(f"day{args.day}_*.json"))
-        if not variants and (OUT_DIR / f"day{args.day}.json").exists():
-            variants = [OUT_DIR / f"day{args.day}.json"]
-    else:
-        cand = OUT_DIR / f"day{args.day}_{args.lang}.json"
-        variants = [cand] if cand.exists() else [OUT_DIR / f"day{args.day}.json"]
-
-    if not variants:
-        raise FileNotFoundError(f"No metadata files found for Day {args.day}.")
-
-    for meta_path in variants:
-        render_single_variant(meta_path, shared_dir, vq)
-
-
-if __name__ == "__main__":
-    main()
+    print(f"[QA] Passed {video_path.name}! Duration=
