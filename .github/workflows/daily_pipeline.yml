@@ -2,8 +2,8 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '30 3 * * *'               # 09:00 IST daily: 7-day cohort check + research & generate EN + Regional videos
-    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'stats', 'upgrade', edits) + 6h auto-publish fallback
+    - cron: '0 12 * * *'               # 05:30 PM IST (12:00 UTC) daily: analytics check + peak-hour preview generation
+    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'stats', 'upgrade', edits) + 90m peak auto-publish (07:00 PM IST)
   workflow_dispatch:
     inputs:
       mode:
@@ -56,11 +56,11 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: python tg_bridge.py resolve_workflow >> "$GITHUB_OUTPUT"
 
-      - name: Run Intelligent Dual-Language Pipeline
+      - name: Run Peak-Hour Multilingual Viral Pipeline
         env:
           DAY: ${{ steps.meta.outputs.day }}
           MODE: ${{ steps.meta.outputs.mode }}
-          AUTO_PUBLISH_HOURS: "6"
+          AUTO_PUBLISH_HOURS: "1.5"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -81,6 +81,11 @@ jobs:
 
           publish_dual_day() {
             local d="$1"
+            if ! ls out/day${d}_*.json >/dev/null 2>&1; then
+              echo "No metadata found for Day ${d}; generating scripts and videos first..."
+              python make_script.py --day "$d"
+              python make_video.py --day "$d" --lang all
+            fi
             for variant_json in out/day${d}_*.json; do
               [ -f "$variant_json" ] || continue
               local base="${variant_json%.json}"
@@ -126,3 +131,4 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: day ${{ steps.meta.outputs.day }} (${{ steps.meta.outputs.mode }})"
           git pull --rebase origin main
           git push
+          
