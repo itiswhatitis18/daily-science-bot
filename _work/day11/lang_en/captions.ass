@@ -1,0 +1,75 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans,68,&H00FFFFFF,&H0000FFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.5,2,2,70,70,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.73,Default,,0,0,0,,THE {\c&H0019E6FF&}UNEXPECTED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:00.73,0:00:01.46,Default,,0,0,0,,FOOD {\c&H0019E6FF&}SHORTAGE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:01.46,0:00:02.19,Default,,0,0,0,,THAT {\c&H0019E6FF&}COMPLETELY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.19,0:00:02.92,Default,,0,0,0,,CHANGED {\c&H0019E6FF&}HOW{\c&H00FFFFFF&}
+Dialogue: 0,0:00:02.92,0:00:03.65,Default,,0,0,0,,WE {\c&H0019E6FF&}EAT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:03.65,0:00:04.38,Default,,0,0,0,,INSTANT {\c&H0019E6FF&}NOODLES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:04.38,0:00:05.11,Default,,0,0,0,,{\c&H0019E6FF&}FOREVER.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.11,0:00:05.75,Default,,0,0,0,,BEFORE {\c&H0019E6FF&}1958,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:05.75,0:00:06.40,Default,,0,0,0,,FRESH {\c&H0019E6FF&}NOODLES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:06.40,0:00:07.04,Default,,0,0,0,,TOOK {\c&H0019E6FF&}TIME{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.04,0:00:07.69,Default,,0,0,0,,TO {\c&H0019E6FF&}MAKE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:07.69,0:00:08.33,Default,,0,0,0,,AND {\c&H0019E6FF&}WERE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.33,0:00:08.98,Default,,0,0,0,,EXPENSIVE {\c&H0019E6FF&}TO{\c&H00FFFFFF&}
+Dialogue: 0,0:00:08.98,0:00:09.62,Default,,0,0,0,,BUY {\c&H0019E6FF&}IN{\c&H00FFFFFF&}
+Dialogue: 0,0:00:09.62,0:00:10.27,Default,,0,0,0,,POST-WAR {\c&H0019E6FF&}JAPAN.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:10.27,0:00:11.01,Default,,0,0,0,,THEN {\c&H0019E6FF&}MOMOFUKU{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.01,0:00:11.75,Default,,0,0,0,,ANDO {\c&H0019E6FF&}OF{\c&H00FFFFFF&}
+Dialogue: 0,0:00:11.75,0:00:12.50,Default,,0,0,0,,NISSIN {\c&H0019E6FF&}FOODS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:12.50,0:00:13.24,Default,,0,0,0,,HAD {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.24,0:00:13.98,Default,,0,0,0,,BRILLIANT {\c&H0019E6FF&}BREAKTHROUGH.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:13.98,0:00:14.69,Default,,0,0,0,,HE {\c&H0019E6FF&}DEVELOPED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:14.69,0:00:15.40,Default,,0,0,0,,A {\c&H0019E6FF&}COMPLETE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:15.40,0:00:16.11,Default,,0,0,0,,METHOD {\c&H0019E6FF&}OF{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.11,0:00:16.83,Default,,0,0,0,,STEAMING, {\c&H0019E6FF&}SEASONING,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:16.83,0:00:17.54,Default,,0,0,0,,AND {\c&H0019E6FF&}FLASH-FRYING{\c&H00FFFFFF&}
+Dialogue: 0,0:00:17.54,0:00:18.25,Default,,0,0,0,,COOKED {\c&H0019E6FF&}NOODLES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.25,0:00:18.96,Default,,0,0,0,,IN {\c&H0019E6FF&}HOT{\c&H00FFFFFF&}
+Dialogue: 0,0:00:18.96,0:00:19.67,Default,,0,0,0,,{\c&H0019E6FF&}OIL.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:19.67,0:00:20.31,Default,,0,0,0,,THIS {\c&H0019E6FF&}REMOVED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.31,0:00:20.96,Default,,0,0,0,,ALL {\c&H0019E6FF&}MOISTURE,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:20.96,0:00:21.60,Default,,0,0,0,,GIVING {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:21.60,0:00:22.25,Default,,0,0,0,,DRIED {\c&H0019E6FF&}BLOCK{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.25,0:00:22.89,Default,,0,0,0,,A {\c&H0019E6FF&}LONG{\c&H00FFFFFF&}
+Dialogue: 0,0:00:22.89,0:00:23.54,Default,,0,0,0,,SHELF {\c&H0019E6FF&}LIFE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:23.54,0:00:24.18,Default,,0,0,0,,AND {\c&H0019E6FF&}COOKING{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.18,0:00:24.83,Default,,0,0,0,,IN {\c&H0019E6FF&}JUST{\c&H00FFFFFF&}
+Dialogue: 0,0:00:24.83,0:00:25.47,Default,,0,0,0,,TWO {\c&H0019E6FF&}MINUTES.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:25.47,0:00:26.17,Default,,0,0,0,,YOSHIO {\c&H0019E6FF&}MURATA{\c&H00FFFFFF&}
+Dialogue: 0,0:00:26.17,0:00:26.88,Default,,0,0,0,,HAD {\c&H0019E6FF&}ALREADY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:26.88,0:00:27.58,Default,,0,0,0,,INVENTED {\c&H0019E6FF&}THE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:27.58,0:00:28.28,Default,,0,0,0,,WAVY {\c&H0019E6FF&}SHAPE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.28,0:00:28.98,Default,,0,0,0,,IN {\c&H0019E6FF&}1953,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:28.98,0:00:29.69,Default,,0,0,0,,HELPING {\c&H0019E6FF&}NOODLES{\c&H00FFFFFF&}
+Dialogue: 0,0:00:29.69,0:00:30.39,Default,,0,0,0,,FIT {\c&H0019E6FF&}PERFECTLY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:30.39,0:00:31.09,Default,,0,0,0,,INTO {\c&H0019E6FF&}SMALL{\c&H00FFFFFF&}
+Dialogue: 0,0:00:31.09,0:00:31.79,Default,,0,0,0,,{\c&H0019E6FF&}PACKAGES.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:31.79,0:00:32.45,Default,,0,0,0,,LAUNCHED {\c&H0019E6FF&}AS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:32.45,0:00:33.11,Default,,0,0,0,,CHIKIN {\c&H0019E6FF&}RAMEN,{\c&H00FFFFFF&}
+Dialogue: 0,0:00:33.11,0:00:33.77,Default,,0,0,0,,THEY {\c&H0019E6FF&}WERE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:33.77,0:00:34.42,Default,,0,0,0,,INITIALLY {\c&H0019E6FF&}A{\c&H00FFFFFF&}
+Dialogue: 0,0:00:34.42,0:00:35.08,Default,,0,0,0,,LUXURY {\c&H0019E6FF&}ITEM{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.08,0:00:35.74,Default,,0,0,0,,COSTING {\c&H0019E6FF&}SIX{\c&H00FFFFFF&}
+Dialogue: 0,0:00:35.74,0:00:36.40,Default,,0,0,0,,TIMES {\c&H0019E6FF&}MORE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:36.40,0:00:37.05,Default,,0,0,0,,THAN {\c&H0019E6FF&}FRESH{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.05,0:00:37.71,Default,,0,0,0,,{\c&H0019E6FF&}NOODLES.{\c&H00FFFFFF&}
+Dialogue: 0,0:00:37.71,0:00:38.48,Default,,0,0,0,,TODAY, {\c&H0019E6FF&}THIS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:38.48,0:00:39.25,Default,,0,0,0,,GENIUS {\c&H0019E6FF&}2-MINUTE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:39.25,0:00:40.02,Default,,0,0,0,,SNACK {\c&H0019E6FF&}REMAINS{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.02,0:00:40.79,Default,,0,0,0,,THE {\c&H0019E6FF&}UNEXPECTED{\c&H00FFFFFF&}
+Dialogue: 0,0:00:40.79,0:00:41.56,Default,,0,0,0,,FOOD {\c&H0019E6FF&}SHORTAGE{\c&H00FFFFFF&}
+Dialogue: 0,0:00:41.56,0:00:42.32,Default,,0,0,0,,THAT {\c&H0019E6FF&}COMPLETELY{\c&H00FFFFFF&}
+Dialogue: 0,0:00:42.32,0:00:43.09,Default,,0,0,0,,CHANGED {\c&H0019E6FF&}HOW{\c&H00FFFFFF&}
+Dialogue: 0,0:00:43.09,0:00:43.86,Default,,0,0,0,,WE {\c&H0019E6FF&}EAT.{\c&H00FFFFFF&}

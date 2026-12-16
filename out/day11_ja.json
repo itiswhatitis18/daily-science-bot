@@ -1,0 +1,120 @@
+{
+  "day": 11,
+  "lang": "ja",
+  "lang_name": "Japanese",
+  "tts_voice": "ja-JP-KeitaNeural",
+  "peak_region": "Japan",
+  "viewership_rationale": "With the highest empirical 30-day readership (3,521 views), Japanese language audiences demonstrate maximum organic interest in the origin story of instant noodles, which were invented in Osaka, Japan, by Momofuku Ando in response to post-WWII food shortages.",
+  "topic": "Instant Noodles",
+  "angle": "Why a wartime food shortage gave us a 2‑minute snack",
+  "wiki_title": "Instant noodles",
+  "wiki_url": "https://en.wikipedia.org/wiki/Instant_noodles",
+  "verified_facts": [
+    "Instant noodles were invented by Momofuku Ando of Nissin Foods in Japan and launched in 1958 as Chikin Ramen.",
+    "The instant drying method was inspired by watching a wife fry tempura, using instant oil-heat drying to remove moisture.",
+    "Cup Noodles were introduced in 1971 as the first cup noodle product by Nissin."
+  ],
+  "yt_title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
+  "yt_tags": [
+    "instant noodles",
+    "instant noodles story",
+    "instant noodles history",
+    "instant ramen",
+    "japanese instant noodles",
+    "cup noodles",
+    "momofuku ando",
+    "chikin ramen",
+    "インスタントラーメン",
+    "カップ麺",
+    "チキンラーメン",
+    "安藤百福",
+    "日清食品",
+    "ラーメンの歴史",
+    "雑学",
+    "裏話",
+    "shorts",
+    "歴史"
+  ],
+  "researched_hashtags": [
+    "#shorts",
+    "#science",
+    "#didyouknow",
+    "#facts",
+    "#history",
+    "#curiosity",
+    "#instantnoodles",
+    "#instantramen",
+    "#cupnoodles",
+    "#chikinramen",
+    "#ramen",
+    "#momofukuando",
+    "#nissinfoods",
+    "#インスタントラーメン",
+    "#カップ麺",
+    "#チキンラーメン",
+    "#安藤百福",
+    "#雑学",
+    "#technology"
+  ],
+  "yt_autocomplete_signals": [
+    "instant noodles",
+    "instant noodles story",
+    "instant noodles history",
+    "instant noodles recipe",
+    "instant noodles street food",
+    "instant noodles india",
+    "instant noodles mukbang",
+    "instant noodles hacks",
+    "instant ramen",
+    "instant noodles japanese"
+  ],
+  "title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
+  "description": "天ぷらの調理風景から生まれた、世界中で愛される即席麺の秘密をご存知ですか？1958年に誕生した驚きの発明ストーリーを解説します。一番最初に食べた時の感動は何でしたか？コメント欄で教えてください！\n\n#shorts #science #didyouknow #facts #history #curiosity #instantnoodles #instantramen #cupnoodles #chikinramen #ramen #momofukuando #nissinfoods #インスタントラーメン #カップ麺 #チキンラーメン #安藤百福 #雑学 #technology",
+  "yt_description": "天ぷらの調理風景から生まれた、世界中で愛される即席麺の秘密をご存知ですか？1958年に誕生した驚きの発明ストーリーを解説します。一番最初に食べた時の感動は何でしたか？コメント欄で教えてください！\n\n#shorts #science #didyouknow #facts #history #curiosity #instantnoodles #instantramen #cupnoodles #chikinramen #ramen #momofukuando #nissinfoods #インスタントラーメン #カップ麺 #チキンラーメン #安藤百福 #雑学 #technology",
+  "ig_caption": "まさか天ぷらがヒントだったなんて…！世界を変えた2分間のお手軽ヌードル誕生の裏側には、驚きの発想がありました。保存版にして友達にシェアしよう！\n\nRelated searches: shorts, science, didyouknow, facts, history, curiosity, instantnoodles, instantramen, cupnoodles, chikinramen, ramen, momofukuando, nissinfoods, インスタントラーメン, カップ麺, チキンラーメン, 安藤百福, 雑学, technology\n\n#science #didyouknow #facts #history #curiosity",
+  "fb_caption": "戦後の日本で生まれたインスタントラーメンは、いかにして世界的な大ヒット商品となったのでしょうか。その意外な発明の瞬間と歴史を紐解きます。皆さんはどの味が一番好きですか？\n\n#science #didyouknow #facts #history #curiosity #instantnoodles #instantramen #cupnoodles #chikinramen #ramen #momofukuando #nissinfoods #インスタントラーメン #カップ麺 #チキンラーメン #安藤百福 #雑学 #technology",
+  "beats": [
+    {
+      "narration": "お湯を注いでたった二分で完成する、世界中で愛されるインスタントラーメン。",
+      "use_wiki_photo": true,
+      "stock_query": "instant noodles boiling water"
+    },
+    {
+      "narration": "だが、この驚きの食べ物は、一体どのようにして誕生したのだろうか？",
+      "use_wiki_photo": false,
+      "stock_query": "vintage kitchen Japan"
+    },
+    {
+      "narration": "開発したのは、日清食品の創業者である安藤百福だった。",
+      "use_wiki_photo": true,
+      "stock_query": "Momofuku Ando Nissin"
+    },
+    {
+      "narration": "ある日、妻が天ぷらを揚げているのを見たとき、百福はある異変に気づいた。",
+      "use_wiki_photo": false,
+      "stock_query": "frying tempura oil"
+    },
+    {
+      "narration": "小麦粉の衣が油の中で泡立ち、水分が一気に弾き出されていたのだ。",
+      "use_wiki_photo": false,
+      "stock_query": "hot oil bubbles"
+    },
+    {
+      "narration": "この瞬間油熱乾燥法の原理を応用すれば、水分を完全に飛ばして長期保存できるとひらめいた。",
+      "use_wiki_photo": false,
+      "stock_query": "dried noodle block"
+    },
+    {
+      "narration": "そして一九五八年、世界初のチキンラーメンが世に放たれたのである。",
+      "use_wiki_photo": true,
+      "stock_query": "Chikin Ramen package"
+    },
+    {
+      "narration": "家庭のキッチンでの観察が、現代の食文化を完全に塗り替えたのだ。",
+      "use_wiki_photo": false,
+      "stock_query": "eating ramen happily"
+    }
+  ],
+  "_fact_checked": true,
+  "_strategy_applied_at": "2026-12-16T05:00:21Z"
+}

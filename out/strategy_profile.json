@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T07:19:27Z",
+  "updated_at": "2026-12-16T05:00:21Z",
   "matured_count": 5,
   "maturing_count": 7,
   "best_video": {
@@ -46,7 +46,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 9.29,
+      "age_days": 10.2,
       "topic": "Microwave Oven",
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "word_count": 52,
@@ -71,7 +71,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 7.13,
+      "age_days": 8.03,
       "topic": "QWERTY Keyboard",
       "title": "Why Is Your Keyboard QWERTY?",
       "word_count": 131,
@@ -101,7 +101,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 9.94,
+      "age_days": 10.84,
       "topic": "Paperclip",
       "title": "The Secret US Operation Paperclip",
       "word_count": 63,
@@ -131,7 +131,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 8.65,
+      "age_days": 9.56,
       "topic": "Post‑it Notes",
       "title": "The Accidental Glue That Created Post-it Notes",
       "word_count": 153,
@@ -156,7 +156,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 8.01,
+      "age_days": 8.91,
       "topic": "Velcro",
       "title": "How a Pesky Burr Invented Velcro",
       "word_count": 109,
@@ -188,7 +188,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 5.59,
+      "age_days": 6.5,
       "topic": "Traffic Light",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "word_count": 96,
@@ -213,7 +213,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 4.83,
+      "age_days": 5.73,
       "topic": "Selfie Stick",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "word_count": 107,
@@ -238,23 +238,23 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 3.99,
+      "age_days": 4.9,
       "topic": "USB Flash Drive",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
       "word_count": 100,
       "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
-      "total_views": 101,
-      "total_likes": 3,
-      "engagement_pct": 2.97,
+      "total_views": 102,
+      "total_likes": 4,
+      "engagement_pct": 3.92,
       "youtube": {
-        "views": 99,
+        "views": 100,
         "likes": 3,
         "comments": 0,
         "published_at": "2026-12-11T07:30:12Z"
       },
       "instagram": {
         "views": 2,
-        "likes": 0,
+        "likes": 1,
         "comments": 0,
         "published_at": "2026-12-11T07:31:12+0000"
       },
@@ -268,14 +268,14 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 3.1,
+      "age_days": 4.0,
       "topic": "Pencil Eraser",
       "title": "Why Did Students Eat Their Erasers?",
       "word_count": 130,
       "hook": "What did students do before rubber erasers? They used crustless bread to wipe away mistakes!",
       "total_views": 66,
-      "total_likes": 1,
-      "engagement_pct": 1.52,
+      "total_likes": 2,
+      "engagement_pct": 3.03,
       "youtube": {
         "views": 65,
         "likes": 1,
@@ -284,7 +284,7 @@
       },
       "instagram": {
         "views": 1,
-        "likes": 0,
+        "likes": 1,
         "comments": 0,
         "published_at": "2026-12-12T06:24:33+0000"
       },
@@ -298,23 +298,23 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 3.09,
+      "age_days": 4.0,
       "topic": "Pencil Eraser",
       "title": "消しゴムの歴史：昔はパンで消していた？驚きの真実",
       "word_count": 8,
       "hook": "鉛筆で書いた文字を消す、当たり前の道具「消しゴム」。でも、これが発明される前、何で消していたか知っていますか？",
-      "total_views": 971,
-      "total_likes": 6,
-      "engagement_pct": 0.62,
+      "total_views": 970,
+      "total_likes": 7,
+      "engagement_pct": 0.72,
       "youtube": {
-        "views": 967,
+        "views": 966,
         "likes": 6,
         "comments": 1,
         "published_at": "2026-12-12T05:03:55Z"
       },
       "instagram": {
         "views": 4,
-        "likes": 0,
+        "likes": 1,
         "comments": 0,
         "published_at": "2026-12-12T07:30:39+0000"
       },
@@ -328,23 +328,23 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 1.04,
+      "age_days": 2.98,
       "topic": "Plastic Water Bottle",
-      "title": "The Wild History of Your Water Bottle",
-      "word_count": 138,
-      "hook": "You probably used a water bottle today, but do you know what these everyday containers were originally made of?",
-      "total_views": 10,
-      "total_likes": 2,
-      "engagement_pct": 20.0,
+      "title": "How the Humble Water Bottle Actually Took Over the World",
+      "word_count": 126,
+      "hook": "The simple invention of the water bottle completely changed how humans carry and drink water forever.",
+      "total_views": 11,
+      "total_likes": 3,
+      "engagement_pct": 27.27,
       "youtube": {
-        "views": 8,
+        "views": 9,
         "likes": 2,
         "comments": 0,
         "published_at": "2026-12-14T05:44:08Z"
       },
       "instagram": {
         "views": 2,
-        "likes": 0,
+        "likes": 1,
         "comments": 0,
         "published_at": "2026-12-14T06:26:39+0000"
       },
@@ -358,16 +358,16 @@
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 0.0,
+      "age_days": 1.97,
       "topic": "Plastic Water Bottle",
-      "title": "毎日使うペットボトル、その意外な起源とは？",
+      "title": "誰もが使っている「水筒」の驚きの歴史とは？",
       "word_count": 8,
-      "hook": "毎日何気なく使っているプラスチックの容器ですが、その驚きの歴史を知っていますか？",
-      "total_views": 681,
+      "hook": "私たちが毎日何気なく使っている水筒。",
+      "total_views": 742,
       "total_likes": 4,
-      "engagement_pct": 0.59,
+      "engagement_pct": 0.54,
       "youtube": {
-        "views": 681,
+        "views": 742,
         "likes": 4,
         "comments": 0,
         "published_at": "2026-12-14T05:41:12Z"

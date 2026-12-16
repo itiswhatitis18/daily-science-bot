@@ -1,0 +1,136 @@
+{
+  "day": 11,
+  "lang": "en",
+  "lang_name": "English",
+  "regional_target": {
+    "lang_code": "ja",
+    "lang_name": "Japanese",
+    "peak_region": "Japan",
+    "viewership_rationale": "With the highest empirical 30-day readership (3,521 views), Japanese language audiences demonstrate maximum organic interest in the origin story of instant noodles, which were invented in Osaka, Japan, by Momofuku Ando in response to post-WWII food shortages.",
+    "voice": "ja-JP-KeitaNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 3521,
+      "de": 817,
+      "pt": 657,
+      "ko": 643,
+      "es": 364,
+      "fr": 247,
+      "ar": 52,
+      "bn": 16,
+      "hi": 9,
+      "mr": 2
+    }
+  },
+  "topic": "Instant Noodles",
+  "angle": "Why a wartime food shortage gave us a 2‑minute snack",
+  "wiki_title": "Instant noodles",
+  "wiki_url": "https://en.wikipedia.org/wiki/Instant_noodles",
+  "verified_facts": [
+    "Instant noodles were invented by Momofuku Ando of Nissin Foods in Japan and launched in 1958 under the brand name Chikin Ramen.",
+    "Yoshio Murata invented the process of mechanically curving noodles into a wavy shape in 1953, allowing mass production.",
+    "Ando developed the production method of dehydrating noodles through flash-frying in hot oil, making them ready in two minutes with boiling water."
+  ],
+  "yt_title": "Why a Wartime Food Shortage Gave Us a 2-Minute Snack",
+  "yt_tags": [
+    "instant noodles",
+    "instant noodles history",
+    "instant noodle origin",
+    "instant ramen reviews",
+    "instant noodle recipe",
+    "instant noodles around the world",
+    "instant noodles hack",
+    "instant noodles upgrade",
+    "momofuku ando",
+    "chikin ramen",
+    "nissin foods",
+    "cup noodles",
+    "food history",
+    "history of noodles",
+    "how instant noodles are made",
+    "accidental inventions",
+    "food facts",
+    "quick meals"
+  ],
+  "researched_hashtags": [
+    "#shorts",
+    "#history",
+    "#didyouknow",
+    "#facts",
+    "#foodhistory",
+    "#curious",
+    "#instantnoodles",
+    "#ramen",
+    "#nissin",
+    "#chikinramen",
+    "#foodfacts",
+    "#noodles",
+    "#recipe",
+    "#हिन्दी",
+    "#विज्ञान",
+    "#தமிழ்",
+    "#அறிவியல்",
+    "#historyfacts",
+    "#learning"
+  ],
+  "yt_autocomplete_signals": [
+    "instant noodles",
+    "instant noodles recipe",
+    "instant noodles upgrade",
+    "instant noodles review",
+    "instant noodles hack",
+    "instant noodles history",
+    "instant noodles undertale",
+    "instant noodles around the world",
+    "instant noodles recipe malayalam",
+    "instant noodles recipe bangladeshi"
+  ],
+  "title": "Why a Wartime Food Shortage Gave Us a 2-Minute Snack",
+  "description": "Discover the surprising history behind your favorite 2-minute snack. Invented in post-war Japan by Momofuku Ando, instant noodles changed global food culture forever. How often do you eat instant noodles? Let us know in the comments!\n\n#shorts #history #didyouknow #facts #foodhistory #curious #instantnoodles #ramen #nissin #chikinramen #foodfacts #noodles #recipe #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #historyfacts #learning",
+  "yt_description": "Discover the surprising history behind your favorite 2-minute snack. Invented in post-war Japan by Momofuku Ando, instant noodles changed global food culture forever. How often do you eat instant noodles? Let us know in the comments!\n\n#shorts #history #didyouknow #facts #foodhistory #curious #instantnoodles #ramen #nissin #chikinramen #foodfacts #noodles #recipe #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #historyfacts #learning",
+  "ig_caption": "The crazy wartime story behind your favorite 2-minute snack! Discover how one brilliant creator revolutionized instant noodles forever. Save this video and share it with a ramen lover!\n\nRelated searches: shorts, history, didyouknow, facts, foodhistory, curious, instantnoodles, ramen, nissin, chikinramen, foodfacts, noodles, recipe, हिन्दी, विज्ञान, தமிழ், அறிவியல், historyfacts, learning\n\n#history #didyouknow #facts #foodhistory #curious",
+  "fb_caption": "Ever wonder how a simple dried block of noodles became a global phenomenon? The real history of instant noodles will completely surprise you. What is your favorite way to upgrade your noodles?\n\n#history #didyouknow #facts #foodhistory #curious #instantnoodles #ramen #nissin #chikinramen #foodfacts #noodles #recipe #हिन्दी #विज्ञान #தமிழ் #அறிவியல் #historyfacts #learning",
+  "beats": [
+    {
+      "narration": "The unexpected food shortage that completely changed how we eat instant noodles forever.",
+      "use_wiki_photo": false,
+      "stock_query": "bowl of ramen"
+    },
+    {
+      "narration": "Before 1958, fresh noodles took time to make and were expensive to buy in post-war Japan.",
+      "use_wiki_photo": true,
+      "stock_query": "historic tokyo street"
+    },
+    {
+      "narration": "Then Momofuku Ando of Nissin Foods had a brilliant breakthrough.",
+      "use_wiki_photo": false,
+      "stock_query": "inventor thinking"
+    },
+    {
+      "narration": "He developed a complete method of steaming, seasoning, and flash-frying cooked noodles in hot oil.",
+      "use_wiki_photo": false,
+      "stock_query": "frying noodles"
+    },
+    {
+      "narration": "This removed all moisture, giving the dried block a long shelf life and cooking in just two minutes.",
+      "use_wiki_photo": false,
+      "stock_query": "boiling water kettle"
+    },
+    {
+      "narration": "Yoshio Murata had already invented the wavy shape in 1953, helping noodles fit perfectly into small packages.",
+      "use_wiki_photo": false,
+      "stock_query": "wavy noodles"
+    },
+    {
+      "narration": "Launched as Chikin Ramen, they were initially a luxury item costing six times more than fresh noodles.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage grocery store"
+    },
+    {
+      "narration": "Today, this genius 2-minute snack remains the unexpected food shortage that completely changed how we eat.",
+      "use_wiki_photo": false,
+      "stock_query": "instant noodle cup"
+    }
+  ],
+  "_fact_checked": true,
+  "_strategy_applied_at": "2026-12-16T05:00:21Z"
+}
