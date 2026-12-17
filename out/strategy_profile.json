@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T07:04:42Z",
+  "updated_at": "2026-12-17T07:44:52Z",
   "matured_count": 6,
   "maturing_count": 8,
   "best_video": {
@@ -69,16 +69,8 @@
     }
   },
   "rapid_48h_signals": {
-    "checked_at": "2026-12-17T07:03:35Z",
-    "newly_checked_48h": [
-      "D7[EN]",
-      "D8[EN]",
-      "D9[EN]",
-      "D9[JA]",
-      "D10[EN]",
-      "D10[JA]",
-      "D11[EN]"
-    ],
+    "checked_at": "2026-12-17T07:44:52Z",
+    "newly_checked_48h": [],
     "early_winners": [
       "D9[JA](legacy)",
       "D10[JA](legacy)"
@@ -92,7 +84,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 11.28,
+      "age_days": 11.31,
       "topic": "Microwave Oven",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -121,7 +113,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 9.12,
+      "age_days": 9.14,
       "topic": "QWERTY Keyboard",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -155,7 +147,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 11.93,
+      "age_days": 11.95,
       "topic": "Paperclip",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -189,7 +181,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 10.64,
+      "age_days": 10.67,
       "topic": "Post‑it Notes",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -218,7 +210,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 10.0,
+      "age_days": 10.03,
       "topic": "Velcro",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -252,7 +244,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 7.58,
+      "age_days": 7.61,
       "topic": "Traffic Light",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -288,7 +280,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 6.82,
+      "age_days": 6.85,
       "topic": "Selfie Stick",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -322,7 +314,7 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 5.98,
+      "age_days": 6.01,
       "topic": "USB Flash Drive",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -368,7 +360,7 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 5.09,
+      "age_days": 5.11,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -414,7 +406,7 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 5.08,
+      "age_days": 5.11,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -460,7 +452,7 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 4.07,
+      "age_days": 4.1,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -506,7 +498,7 @@
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 3.06,
+      "age_days": 3.09,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -540,7 +532,7 @@
     {
       "day": 11,
       "lang": "en",
-      "age_days": 2.02,
+      "age_days": 2.05,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -586,7 +578,7 @@
     {
       "day": 11,
       "lang": "ja",
-      "age_days": 0.98,
+      "age_days": 1.01,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",

@@ -28,61 +28,59 @@
   "hook_archetype_label": "Counterintuitive Myth-Buster",
   "runtime_profile": "punchy_shocker",
   "target_duration_sec": 22,
-  "est_runtime_sec": 29.8,
-  "word_count": 79,
+  "est_runtime_sec": 26.0,
+  "word_count": 69,
   "cta_type": "specific_recipient_identity",
-  "pov_badge": "NOT AN ACCIDENT",
+  "pov_badge": "NOT JUST PLASTIC",
   "verified_facts": [
     "Marvin C. Stone patented the paper drinking straw in 1888.",
     "Early straws were made of rye, which turned to mush in liquid.",
     "Plastic straws became widespread after World War II.",
-    "The oldest surviving straw dates to 3700-2900 BCE."
+    "The oldest surviving straws date back to the Maykop culture, 3700-2900 BCE."
   ],
-  "yt_title": "The Secret History of Your Plastic Straw",
+  "yt_title": "The Secret History of the Plastic Straw",
   "yt_tags": [
     "plastic straws",
-    "history of straws",
-    "everyday inventions",
-    "marvin c stone",
-    "how straws are made",
-    "environmental history",
-    "science of suction",
+    "history of inventions",
     "everyday objects",
-    "invention stories",
-    "plastic pollution facts",
-    "soda fountain history",
-    "drinking straw origin"
+    "marvin c stone",
+    "drinking straw history",
+    "how straws are made",
+    "science of inventions",
+    "environmental history",
+    "everyday invention",
+    "pop culture history"
   ],
   "researched_hashtags": [
     "#everydayinventions",
     "#historyfacts",
     "#plasticstraws",
-    "#innovationhistory",
+    "#designhistory",
+    "#innovation",
     "#sciencehistory",
     "#everydayobjects",
-    "#didyouknow",
-    "#engineering"
+    "#didyouknow"
   ],
   "ig_hashtags": [
     "#everydayinventions",
     "#historyfacts",
     "#plasticstraws",
-    "#innovationhistory",
-    "#mrbot"
+    "#designhistory",
+    "#innovation"
   ],
   "fb_hashtags": [
     "#everydayinventions",
     "#historyfacts",
     "#plasticstraws",
-    "#innovationhistory",
-    "#mrbot"
+    "#designhistory",
+    "#innovation"
   ],
   "yt_hashtags": [
     "#Shorts",
     "#everydayinventions",
     "#historyfacts",
     "#plasticstraws",
-    "#innovationhistory"
+    "#designhistory"
   ],
   "yt_autocomplete_signals": [
     "plastic straws",
@@ -94,86 +92,86 @@
     "plastic straw in turtle nose",
     "plastic strawberry asmr"
   ],
-  "title": "The Secret History of Your Plastic Straw",
-  "description": "You think the plastic straw is just a modern convenience. It actually started as a solution to a grassy-tasting cocktail.\n\n#Shorts #everydayinventions #historyfacts #plasticstraws #innovationhistory",
-  "yt_description": "You think the plastic straw is just a modern convenience. It actually started as a solution to a grassy-tasting cocktail.\n\n#Shorts #everydayinventions #historyfacts #plasticstraws #innovationhistory",
-  "ig_caption": "Your straw has a 19th-century origin story. It’s wild how one man’s mint julep changed everything. Send this to the friend who always asks for an extra straw.\n\n#everydayinventions #historyfacts #plasticstraws #innovationhistory #mrbot",
-  "fb_caption": "Before plastic, people used rye grass to drink, but it turned to mush in their beverages. Do you think we should go back to paper or stick with plastic?\n\n#everydayinventions #historyfacts #plasticstraws #innovationhistory #mrbot",
+  "title": "The Secret History of the Plastic Straw",
+  "description": "You think the plastic straw is a modern invention. It actually started as a paper tube to fix a grassy-tasting drink. Why did we trade paper for plastic?\n\n#Shorts #everydayinventions #historyfacts #plasticstraws #designhistory",
+  "yt_description": "You think the plastic straw is a modern invention. It actually started as a paper tube to fix a grassy-tasting drink. Why did we trade paper for plastic?\n\n#Shorts #everydayinventions #historyfacts #plasticstraws #designhistory",
+  "ig_caption": "The plastic straw wasn't invented for convenience, it was a fix for a soggy rye stalk. Send this to the friend who always asks for a straw.\n\n#everydayinventions #historyfacts #plasticstraws #designhistory #innovation",
+  "fb_caption": "Before plastic, people used rye stalks to drink, but they turned to mush in their beverages. Do you think we should go back to paper or stick with modern alternatives?\n\n#everydayinventions #historyfacts #plasticstraws #designhistory #innovation",
   "alt_hook": {
-    "hook_archetype": "mystery_reveal",
-    "narration": "Your straw wasn't invented for convenience, it was invented for bourbon.",
-    "pov_badge": "BOURBON ORIGIN",
-    "stock_query": "mint julep cocktail"
+    "hook_archetype": "myth_buster",
+    "narration": "Your plastic straw actually has ancient Sumerian roots.",
+    "pov_badge": "ANCIENT ORIGINS",
+    "stock_query": "sumerian artifacts"
   },
-  "alt_hook_narration": "Your straw wasn't invented for convenience, it was invented for bourbon.",
-  "alt_pov_badge": "BOURBON ORIGIN",
-  "alt_stock_query": "mint julep cocktail",
+  "alt_hook_narration": "Your plastic straw actually has ancient Sumerian roots.",
+  "alt_pov_badge": "ANCIENT ORIGINS",
+  "alt_stock_query": "sumerian artifacts",
   "beats": [
     {
-      "narration": "You think the plastic straw is a modern invention? It is not.",
+      "narration": "You think the plastic straw is a modern invention? It’s not.",
       "use_wiki_photo": false,
-      "stock_query": "plastic straw macro",
-      "alt_stock_query": "drinking glass straw",
-      "overlay_pill": "NOT AN ACCIDENT",
+      "stock_query": "plastic straw drink",
+      "alt_stock_query": "soda fountain glass",
+      "overlay_pill": "",
       "beat_role": "hook"
     },
     {
-      "narration": "In the 1800s, people used rye grass, but it turned to mush.",
+      "narration": "In the 1800s, people used rye stalks, but they turned to mush.",
       "use_wiki_photo": false,
-      "stock_query": "rye grass field",
-      "alt_stock_query": "wheat stalks close",
+      "stock_query": "rye field stalks",
+      "alt_stock_query": "wheat grain harvest",
       "overlay_pill": "1800s",
       "beat_role": "setup"
     },
     {
       "narration": "Marvin Stone hated the grassy taste, so he wrapped paper around a pencil.",
       "use_wiki_photo": true,
-      "stock_query": "vintage paper straw",
-      "alt_stock_query": "pencil and paper",
+      "stock_query": "vintage paper pencil",
+      "alt_stock_query": "old patent drawing",
       "overlay_pill": "1888",
       "beat_role": "mechanism"
     },
     {
-      "narration": "He coated it in wax to keep his bourbon from dissolving the glue.",
+      "narration": "He added wax to keep it from dissolving in his bourbon.",
       "use_wiki_photo": true,
-      "stock_query": "pouring bourbon glass",
+      "stock_query": "bourbon glass ice",
       "alt_stock_query": "wax paper texture",
       "overlay_pill": "WAX COATING",
       "beat_role": "reveal"
     },
     {
-      "narration": "We went from ancient gold tubes to mass-produced plastic, proving that even small design flaws drive massive global change.",
+      "narration": "We traded that ingenuity for mass-produced plastic after World War Two.",
       "use_wiki_photo": true,
-      "stock_query": "plastic waste ocean",
-      "alt_stock_query": "modern recycling plant",
-      "overlay_pill": "",
+      "stock_query": "plastic factory production",
+      "alt_stock_query": "industrial assembly line",
+      "overlay_pill": "POST-WWII",
       "beat_role": "takeaway"
     },
     {
-      "narration": "It is a fascinating evolution, especially when you realize that",
+      "narration": "It’s a cycle of innovation, proving that what you think is...",
       "use_wiki_photo": true,
-      "stock_query": "person drinking straw",
-      "alt_stock_query": "soda fountain drink",
+      "stock_query": "modern plastic straw",
+      "alt_stock_query": "soda bubbles close-up",
       "overlay_pill": "",
       "beat_role": "loop"
     }
   ],
   "_fact_checked": true,
   "_generated_date": "2026-12-17",
-  "_strategy_applied_at": "2026-12-17T07:04:42Z",
+  "_strategy_applied_at": "2026-12-17T07:44:52Z",
   "qa_report": {
     "passed": true,
-    "duration_sec": 23.28,
-    "size_mb": 19.8,
-    "mean_volume_db": -16.7,
+    "duration_sec": 20.22,
+    "size_mb": 19.31,
+    "mean_volume_db": -16.6,
     "black_segments": 0,
     "freeze_segments": 0,
     "font_verified": true,
     "sfx_active": true,
-    "sfx_cues": 6,
-    "broll_match_score": 7.0,
+    "sfx_cues": 7,
+    "broll_match_score": 7.5,
     "word_sync_mode": "proportional",
     "cover_path": "day12_en_cover.jpg"
   },
-  "actual_duration_sec": 23.28
+  "actual_duration_sec": 20.22
 }
