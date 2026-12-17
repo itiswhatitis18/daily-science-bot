@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-16T05:00:21Z",
-  "matured_count": 5,
-  "maturing_count": 7,
+  "updated_at": "2026-12-17T07:04:42Z",
+  "matured_count": 6,
+  "maturing_count": 8,
   "best_video": {
     "day": 2,
     "lang": "en",
@@ -9,51 +9,101 @@
     "title": "How a Melted Chocolate Bar Invented the Microwave",
     "week1_views": 1097,
     "week1_likes": 5,
-    "why_it_won": "The video leverages a strong, highly relatable everyday object (chocolate) combined with an unexpected origin story (accidental invention), generating superior initial curiosity and algorithmic pickup on YouTube Shorts compared to more abstract topics."
+    "algo_score": 907.6,
+    "why_it_won": "Highest weighted retention + share + engagement signal across platforms."
   },
   "target_audience": {
-    "primary_demographic": "Curious minds and lifelong learners aged 16-35 across English-speaking regions",
+    "primary_demographic": "Curious tech, science, pop-culture, and everyday-history enthusiasts aged 18–34",
     "core_interests": [
-      "Unexpected history",
-      "Science trivia",
-      "Everyday inventions",
-      "Quick educational content"
+      "hidden history of everyday inventions",
+      "applied physics & engineering",
+      "everyday science surprises"
     ],
     "curiosity_triggers": [
-      "How common items came to be",
-      "Accidental scientific breakthroughs",
-      "Counter-intuitive facts"
+      "counterintuitive origin facts",
+      "accidental discoveries",
+      "shocking numbers"
     ],
-    "platform_fit": "High retention potential on YouTube Shorts and Instagram Reels through fast-paced narrative reveals."
+    "platform_fit": "High completion & rewatch loops on tight 18–38s vertical stories"
   },
   "script_upgrades": {
-    "target_word_count": 125,
-    "beat_count": 8,
-    "hook_formula": "The [Unexpected Event] that completely changed how we use [Everyday Object] forever.",
-    "storytelling_structure": "Hook -> Incident -> Accidental Discovery -> Skepticism -> Testing -> Resolution / Modern Impact",
-    "prompt_guidance": "Focus on narrative tension in the first 2 seconds. Keep sentences short, punchy, and eliminate filler words to maintain high watch time."
+    "target_word_count": 72,
+    "beat_count": 7,
+    "hook_formula": "Rotate across 5 hook archetypes (never repeat POV: consecutively).",
+    "storytelling_structure": "Hook -> Tension -> Real Mechanism -> Creator Takeaway -> Seamless Verbal Loop",
+    "prompt_guidance": "Size dynamically: 18-26s shockers (48-68w) or 28-38s mysteries (70-95w) with specific-recipient share triggers."
   },
   "video_quality_upgrades": {
     "tts_voice": "en-US-AndrewNeural",
     "tts_rate": "+4%",
-    "music_volume": 0.15,
+    "music_volume": 0.13,
+    "sfx_gain": 0.18,
     "words_per_caption": 2,
     "caption_font_size": 68,
-    "zoom_speed": 0.0018,
-    "prefer_stock_video_ratio": 0.8
+    "zoom_speed": 0.002,
+    "prefer_stock_video_ratio": 0.85
+  },
+  "sfx_gain": 0.18,
+  "voice_rate_profile": {
+    "base": "+4%",
+    "hook": "+8%",
+    "reveal": "+1%"
+  },
+  "winning_hook_archetypes": [],
+  "optimal_duration_range": {
+    "winning_bucket": "18-26s",
+    "punchy_min_sec": 18,
+    "punchy_max_sec": 26,
+    "narrative_min_sec": 28,
+    "narrative_max_sec": 38
+  },
+  "winning_topic_clusters": [
+    "everyday_invention"
+  ],
+  "language_performance": {
+    "en": {
+      "count": 6,
+      "avg_views": 266.7,
+      "avg_algo_score": 234.3,
+      "best_sends_per_reach_pct": 0.0
+    }
+  },
+  "rapid_48h_signals": {
+    "checked_at": "2026-12-17T07:03:35Z",
+    "newly_checked_48h": [
+      "D7[EN]",
+      "D8[EN]",
+      "D9[EN]",
+      "D9[JA]",
+      "D10[EN]",
+      "D10[JA]",
+      "D11[EN]"
+    ],
+    "early_winners": [
+      "D9[JA](legacy)",
+      "D10[JA](legacy)"
+    ],
+    "early_flops": [
+      "D7[EN](legacy)",
+      "D11[EN](legacy)"
+    ]
   },
   "matured_videos": [
     {
       "day": 2,
       "lang": "en",
-      "age_days": 10.2,
+      "age_days": 11.28,
       "topic": "Microwave Oven",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "18-26s",
       "title": "How a Melted Chocolate Bar Invented the Microwave",
       "word_count": 52,
       "hook": "A melted chocolate bar changed kitchen history forever.",
       "total_views": 1097,
       "total_likes": 5,
       "engagement_pct": 0.46,
+      "algo_score": 907.6,
       "youtube": {
         "views": 1097,
         "likes": 5,
@@ -71,14 +121,18 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 8.03,
+      "age_days": 9.12,
       "topic": "QWERTY Keyboard",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
       "title": "Why Is Your Keyboard QWERTY?",
       "word_count": 131,
       "hook": "Why does your keyboard start with QWERTY instead of simple alphabetical order?",
       "total_views": 305,
       "total_likes": 8,
       "engagement_pct": 2.62,
+      "algo_score": 292.0,
       "youtube": {
         "views": 305,
         "likes": 7,
@@ -101,14 +155,18 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 10.84,
+      "age_days": 11.93,
       "topic": "Paperclip",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "18-26s",
       "title": "The Secret US Operation Paperclip",
       "word_count": 63,
       "hook": "Between 1945 and 1959, the US launched a secret program called Operation Paperclip.",
       "total_views": 118,
       "total_likes": 4,
       "engagement_pct": 3.39,
+      "algo_score": 118.4,
       "youtube": {
         "views": 118,
         "likes": 2,
@@ -131,14 +189,18 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 9.56,
+      "age_days": 10.64,
       "topic": "Post‑it Notes",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
       "title": "The Accidental Glue That Created Post-it Notes",
       "word_count": 153,
       "hook": "In nineteen sixty eight, a scientist at three M named Spencer Silver tried to build a super-strong adhesive.",
       "total_views": 40,
       "total_likes": 1,
       "engagement_pct": 2.5,
+      "algo_score": 38.0,
       "youtube": {
         "views": 40,
         "likes": 1,
@@ -156,14 +218,18 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 8.91,
+      "age_days": 10.0,
       "topic": "Velcro",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
       "title": "How a Pesky Burr Invented Velcro",
       "word_count": 109,
       "hook": "Ever wonder how a sticky plant burr sparked a multi-billion dollar invention?",
       "total_views": 21,
       "total_likes": 2,
       "engagement_pct": 9.52,
+      "algo_score": 28.8,
       "youtube": {
         "views": 21,
         "likes": 1,
@@ -182,20 +248,22 @@
         "comments": 0,
         "published_at": "2026-12-07T07:01:51+0000"
       }
-    }
-  ],
-  "maturing_videos": [
+    },
     {
       "day": 6,
       "lang": "en",
-      "age_days": 6.5,
+      "age_days": 7.58,
       "topic": "Traffic Light",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "28-38s",
       "title": "How a Railway Signal Became Our City Stop-Go Guide",
       "word_count": 96,
       "hook": "Ever wonder why city streets rely on stoplights?",
       "total_views": 19,
       "total_likes": 1,
       "engagement_pct": 5.26,
+      "algo_score": 21.2,
       "youtube": {
         "views": 19,
         "likes": 1,
@@ -205,22 +273,33 @@
       "instagram": {},
       "facebook": {
         "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
         "likes": 0,
         "comments": 0,
+        "avg_watch_sec": 0.0,
         "published_at": "2026-12-09T17:06:16+0000"
       }
-    },
+    }
+  ],
+  "maturing_videos": [
     {
       "day": 7,
       "lang": "en",
-      "age_days": 5.73,
+      "age_days": 6.82,
       "topic": "Selfie Stick",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
       "title": "How the Selfie Stick Went From Useless to Global Craze",
       "word_count": 107,
       "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
       "total_views": 32,
       "total_likes": 1,
       "engagement_pct": 3.12,
+      "algo_score": 31.6,
       "youtube": {
         "views": 32,
         "likes": 1,
@@ -230,22 +309,31 @@
       "instagram": {},
       "facebook": {
         "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
         "likes": 0,
         "comments": 0,
+        "avg_watch_sec": 0.0,
         "published_at": "2026-12-10T11:21:47+0000"
       }
     },
     {
       "day": 8,
       "lang": "en",
-      "age_days": 4.9,
+      "age_days": 5.98,
       "topic": "USB Flash Drive",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "28-38s",
       "title": "How a Tiny Stick Killed the Floppy Disk Forever",
       "word_count": 100,
       "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
       "total_views": 102,
       "total_likes": 4,
       "engagement_pct": 3.92,
+      "algo_score": 105.6,
       "youtube": {
         "views": 100,
         "likes": 3,
@@ -254,28 +342,44 @@
       },
       "instagram": {
         "views": 2,
+        "reach": 2,
+        "shares": 0,
+        "saved": 0,
         "likes": 1,
         "comments": 0,
+        "avg_watch_sec": 3.38,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
         "published_at": "2026-12-11T07:31:12+0000"
       },
       "facebook": {
         "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
         "likes": 0,
         "comments": 0,
+        "avg_watch_sec": 0.0,
         "published_at": "2026-12-11T07:29:31+0000"
       }
     },
     {
       "day": 9,
       "lang": "en",
-      "age_days": 4.0,
+      "age_days": 5.09,
       "topic": "Pencil Eraser",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
       "title": "Why Did Students Eat Their Erasers?",
       "word_count": 130,
       "hook": "What did students do before rubber erasers? They used crustless bread to wipe away mistakes!",
       "total_views": 66,
       "total_likes": 2,
       "engagement_pct": 3.03,
+      "algo_score": 64.8,
       "youtube": {
         "views": 65,
         "likes": 1,
@@ -284,90 +388,138 @@
       },
       "instagram": {
         "views": 1,
+        "reach": 1,
+        "shares": 0,
+        "saved": 0,
         "likes": 1,
         "comments": 0,
+        "avg_watch_sec": 8.63,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
         "published_at": "2026-12-12T06:24:33+0000"
       },
       "facebook": {
         "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
         "likes": 0,
         "comments": 0,
+        "avg_watch_sec": 0.0,
         "published_at": "2026-12-12T06:21:29+0000"
       }
     },
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 4.0,
+      "age_days": 5.08,
       "topic": "Pencil Eraser",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
       "title": "消しゴムの歴史：昔はパンで消していた？驚きの真実",
-      "word_count": 8,
+      "word_count": 150,
       "hook": "鉛筆で書いた文字を消す、当たり前の道具「消しゴム」。でも、これが発明される前、何で消していたか知っていますか？",
-      "total_views": 970,
+      "total_views": 971,
       "total_likes": 7,
       "engagement_pct": 0.72,
+      "algo_score": 833.8,
       "youtube": {
-        "views": 966,
+        "views": 967,
         "likes": 6,
         "comments": 1,
         "published_at": "2026-12-12T05:03:55Z"
       },
       "instagram": {
         "views": 4,
+        "reach": 4,
+        "shares": 0,
+        "saved": 0,
         "likes": 1,
         "comments": 0,
+        "avg_watch_sec": 5.55,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
         "published_at": "2026-12-12T07:30:39+0000"
       },
       "facebook": {
         "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
         "likes": 0,
         "comments": 0,
+        "avg_watch_sec": 0.0,
         "published_at": "2026-12-12T06:28:42+0000"
       }
     },
     {
       "day": 10,
       "lang": "en",
-      "age_days": 2.98,
+      "age_days": 4.07,
       "topic": "Plastic Water Bottle",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
       "title": "How the Humble Water Bottle Actually Took Over the World",
       "word_count": 126,
       "hook": "The simple invention of the water bottle completely changed how humans carry and drink water forever.",
-      "total_views": 11,
+      "total_views": 12,
       "total_likes": 3,
-      "engagement_pct": 27.27,
+      "engagement_pct": 25.0,
+      "algo_score": 27.6,
       "youtube": {
-        "views": 9,
+        "views": 10,
         "likes": 2,
         "comments": 0,
         "published_at": "2026-12-14T05:44:08Z"
       },
       "instagram": {
         "views": 2,
+        "reach": 2,
+        "shares": 0,
+        "saved": 0,
         "likes": 1,
         "comments": 0,
+        "avg_watch_sec": 2.93,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
         "published_at": "2026-12-14T06:26:39+0000"
       },
       "facebook": {
         "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
         "likes": 0,
         "comments": 0,
+        "avg_watch_sec": 0.0,
         "published_at": "2026-12-14T06:24:30+0000"
       }
     },
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 1.97,
+      "age_days": 3.06,
       "topic": "Plastic Water Bottle",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "28-38s",
       "title": "誰もが使っている「水筒」の驚きの歴史とは？",
-      "word_count": 8,
+      "word_count": 89,
       "hook": "私たちが毎日何気なく使っている水筒。",
-      "total_views": 742,
+      "total_views": 743,
       "total_likes": 4,
       "engagement_pct": 0.54,
+      "algo_score": 618.4,
       "youtube": {
-        "views": 742,
+        "views": 743,
         "likes": 4,
         "comments": 0,
         "published_at": "2026-12-14T05:41:12Z"
@@ -375,9 +527,106 @@
       "instagram": {},
       "facebook": {
         "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
         "likes": 0,
         "comments": 0,
+        "avg_watch_sec": 0.0,
         "published_at": "2026-12-14T06:22:12+0000"
+      }
+    },
+    {
+      "day": 11,
+      "lang": "en",
+      "age_days": 2.02,
+      "topic": "Instant Noodles",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
+      "title": "Why a Wartime Food Shortage Gave Us a 2-Minute Snack",
+      "word_count": 122,
+      "hook": "The unexpected food shortage that completely changed how we eat instant noodles forever.",
+      "total_views": 9,
+      "total_likes": 1,
+      "engagement_pct": 11.11,
+      "algo_score": 13.2,
+      "youtube": {
+        "views": 2,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-16T07:39:31Z"
+      },
+      "instagram": {
+        "views": 7,
+        "reach": 7,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 2.84,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-16T07:39:53+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-16T07:39:15+0000"
+      }
+    },
+    {
+      "day": 11,
+      "lang": "ja",
+      "age_days": 0.98,
+      "topic": "Instant Noodles",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "28-38s",
+      "title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
+      "word_count": 102,
+      "hook": "お湯を注いでたった二分で完成する、世界中で愛されるインスタントラーメン。",
+      "total_views": 916,
+      "total_likes": 4,
+      "engagement_pct": 0.44,
+      "algo_score": 756.8,
+      "youtube": {
+        "views": 895,
+        "likes": 4,
+        "comments": 0,
+        "published_at": "2026-12-16T07:33:18Z"
+      },
+      "instagram": {
+        "views": 21,
+        "reach": 15,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 43.05,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-16T07:28:28+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-16T07:34:19+0000"
       }
     }
   ]

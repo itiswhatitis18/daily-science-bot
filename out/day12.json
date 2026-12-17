@@ -1,0 +1,164 @@
+{
+  "day": 12,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "rotated_cluster",
+  "regional_target": {
+    "lang_code": "hi",
+    "lang_name": "Hindi",
+    "peak_region": "India / Hindi Belt",
+    "viewership_rationale": "Hindi has the highest weighted reach score (1300.0) and a massive demographic interested in environmental sustainability and historical trivia, ensuring maximum viral potential.",
+    "voice": "hi-IN-MadhurNeural",
+    "empirical_30d_wiki_views": {
+      "es": 433,
+      "ja": 412,
+      "de": 285,
+      "fr": 249,
+      "pt": 94,
+      "ar": 89,
+      "ko": 44
+    }
+  },
+  "topic": "Plastic Straw",
+  "topic_cluster": "everyday_invention",
+  "angle": "How a 19th‑century soda fountain invention became a modern environmental debate",
+  "wiki_title": "Drinking straw",
+  "wiki_url": "https://en.wikipedia.org/wiki/Drinking_straw",
+  "hook_archetype": "myth_buster",
+  "hook_archetype_label": "Counterintuitive Myth-Buster",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 29.8,
+  "word_count": 79,
+  "cta_type": "specific_recipient_identity",
+  "pov_badge": "NOT AN ACCIDENT",
+  "verified_facts": [
+    "Marvin C. Stone patented the paper drinking straw in 1888.",
+    "Early straws were made of rye, which turned to mush in liquid.",
+    "Plastic straws became widespread after World War II.",
+    "The oldest surviving straw dates to 3700-2900 BCE."
+  ],
+  "yt_title": "The Secret History of Your Plastic Straw",
+  "yt_tags": [
+    "plastic straws",
+    "history of straws",
+    "everyday inventions",
+    "marvin c stone",
+    "how straws are made",
+    "environmental history",
+    "science of suction",
+    "everyday objects",
+    "invention stories",
+    "plastic pollution facts",
+    "soda fountain history",
+    "drinking straw origin"
+  ],
+  "researched_hashtags": [
+    "#everydayinventions",
+    "#historyfacts",
+    "#plasticstraws",
+    "#innovationhistory",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow",
+    "#engineering"
+  ],
+  "ig_hashtags": [
+    "#everydayinventions",
+    "#historyfacts",
+    "#plasticstraws",
+    "#innovationhistory",
+    "#mrbot"
+  ],
+  "fb_hashtags": [
+    "#everydayinventions",
+    "#historyfacts",
+    "#plasticstraws",
+    "#innovationhistory",
+    "#mrbot"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#everydayinventions",
+    "#historyfacts",
+    "#plasticstraws",
+    "#innovationhistory"
+  ],
+  "yt_autocomplete_signals": [
+    "plastic straws",
+    "plastic straw crafts",
+    "plastic straw turtle",
+    "plastic straw outdoor rug",
+    "plastic straw whistle",
+    "plastic straw rug",
+    "plastic straw in turtle nose",
+    "plastic strawberry asmr"
+  ],
+  "title": "The Secret History of Your Plastic Straw",
+  "description": "You think the plastic straw is just a modern convenience. It actually started as a solution to a grassy-tasting cocktail.\n\n#Shorts #everydayinventions #historyfacts #plasticstraws #innovationhistory",
+  "yt_description": "You think the plastic straw is just a modern convenience. It actually started as a solution to a grassy-tasting cocktail.\n\n#Shorts #everydayinventions #historyfacts #plasticstraws #innovationhistory",
+  "ig_caption": "Your straw has a 19th-century origin story. It’s wild how one man’s mint julep changed everything. Send this to the friend who always asks for an extra straw.\n\n#everydayinventions #historyfacts #plasticstraws #innovationhistory #mrbot",
+  "fb_caption": "Before plastic, people used rye grass to drink, but it turned to mush in their beverages. Do you think we should go back to paper or stick with plastic?\n\n#everydayinventions #historyfacts #plasticstraws #innovationhistory #mrbot",
+  "alt_hook": {
+    "hook_archetype": "mystery_reveal",
+    "narration": "Your straw wasn't invented for convenience, it was invented for bourbon.",
+    "pov_badge": "BOURBON ORIGIN",
+    "stock_query": "mint julep cocktail"
+  },
+  "alt_hook_narration": "Your straw wasn't invented for convenience, it was invented for bourbon.",
+  "alt_pov_badge": "BOURBON ORIGIN",
+  "alt_stock_query": "mint julep cocktail",
+  "beats": [
+    {
+      "narration": "You think the plastic straw is a modern invention? It is not.",
+      "use_wiki_photo": false,
+      "stock_query": "plastic straw macro",
+      "alt_stock_query": "drinking glass straw",
+      "overlay_pill": "NOT AN ACCIDENT",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "In the 1800s, people used rye grass, but it turned to mush.",
+      "use_wiki_photo": false,
+      "stock_query": "rye grass field",
+      "alt_stock_query": "wheat stalks close",
+      "overlay_pill": "1800s",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "Marvin Stone hated the grassy taste, so he wrapped paper around a pencil.",
+      "use_wiki_photo": true,
+      "stock_query": "vintage paper straw",
+      "alt_stock_query": "pencil and paper",
+      "overlay_pill": "1888",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "He coated it in wax to keep his bourbon from dissolving the glue.",
+      "use_wiki_photo": true,
+      "stock_query": "pouring bourbon glass",
+      "alt_stock_query": "wax paper texture",
+      "overlay_pill": "WAX COATING",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "We went from ancient gold tubes to mass-produced plastic, proving that even small design flaws drive massive global change.",
+      "use_wiki_photo": true,
+      "stock_query": "plastic waste ocean",
+      "alt_stock_query": "modern recycling plant",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "It is a fascinating evolution, especially when you realize that",
+      "use_wiki_photo": true,
+      "stock_query": "person drinking straw",
+      "alt_stock_query": "soda fountain drink",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-17",
+  "_strategy_applied_at": "2026-12-17T07:04:42Z"
+}

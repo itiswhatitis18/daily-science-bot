@@ -1,0 +1,105 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans,62,&H00FFFFFF,&H0019E6FF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,4.8,2,2,70,70,460,1
+Style: HookBanner,Noto Sans,50,&H0019E6FF,&H00FFFFFF,&H00000000,&HC0000000,-1,0,0,0,100,100,0,0,3,14,0,8,60,60,240,1
+Style: PillCard,Noto Sans,48,&H005AEBFF,&H00FFFFFF,&H00000000,&HD814141E,-1,0,0,0,100,100,0,0,3,16,0,8,60,60,340,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:03.20,HookBanner,,0,0,0,,प्लास्टिक का सच
+Dialogue: 0,0:00:00.00,0:00:00.67,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}प्लास्टिक{\c&H00FFFFFF&\fscx100\fscy100} स्ट्रॉ
+Dialogue: 0,0:00:00.67,0:00:01.12,Default,,0,0,0,,प्लास्टिक {\c&H0019E6FF&\fscx108\fscy108}स्ट्रॉ{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:01.12,0:00:01.27,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}का{\c&H00FFFFFF&\fscx100\fscy100} आविष्कार
+Dialogue: 0,0:00:01.27,0:00:01.87,Default,,0,0,0,,का {\c&H0019E6FF&\fscx108\fscy108}आविष्कार{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:01.87,0:00:02.47,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}पर्यावरण{\c&H00FFFFFF&\fscx100\fscy100} बचाने
+Dialogue: 0,0:00:02.47,0:00:02.85,Default,,0,0,0,,पर्यावरण {\c&H0019E6FF&\fscx108\fscy108}बचाने{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:02.85,0:00:03.00,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}के{\c&H00FFFFFF&\fscx100\fscy100} लिए
+Dialogue: 0,0:00:03.00,0:00:03.22,Default,,0,0,0,,के {\c&H0019E6FF&\fscx108\fscy108}लिए{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:03.22,0:00:03.52,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}नहीं{\c&H00FFFFFF&\fscx100\fscy100} हुआ
+Dialogue: 0,0:00:03.52,0:00:03.75,Default,,0,0,0,,नहीं {\c&H0019E6FF&\fscx108\fscy108}हुआ{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:03.75,0:00:03.97,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}था।{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:04.03,0:00:04.44,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}1888{\c&H00FFFFFF&\fscx100\fscy100} में
+Dialogue: 0,0:00:04.44,0:00:04.75,Default,,0,0,0,,1888 {\c&H0019E6FF&\fscx108\fscy108}में{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:04.75,0:00:05.47,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}मार्विन{\c&H00FFFFFF&\fscx100\fscy100} स्टोन
+Dialogue: 0,0:00:05.47,0:00:05.98,Default,,0,0,0,,मार्विन {\c&H0019E6FF&\fscx108\fscy108}स्टोन{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:05.98,0:00:06.18,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}ने{\c&H00FFFFFF&\fscx100\fscy100} इसे
+Dialogue: 0,0:00:06.18,0:00:06.49,Default,,0,0,0,,ने {\c&H0019E6FF&\fscx108\fscy108}इसे{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:06.49,0:00:07.00,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}बनाया{\c&H00FFFFFF&\fscx100\fscy100} था,
+Dialogue: 0,0:00:07.00,0:00:07.31,Default,,0,0,0,,बनाया {\c&H0019E6FF&\fscx108\fscy108}था,{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:07.31,0:00:08.03,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}क्योंकि{\c&H00FFFFFF&\fscx100\fscy100} राई
+Dialogue: 0,0:00:08.03,0:00:08.33,Default,,0,0,0,,क्योंकि {\c&H0019E6FF&\fscx108\fscy108}राई{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:08.33,0:00:08.64,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}घास{\c&H00FFFFFF&\fscx100\fscy100} की
+Dialogue: 0,0:00:08.64,0:00:08.85,Default,,0,0,0,,घास {\c&H0019E6FF&\fscx108\fscy108}की{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:08.85,0:00:09.46,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}स्ट्रॉ{\c&H00FFFFFF&\fscx100\fscy100} ड्रिंक
+Dialogue: 0,0:00:09.46,0:00:10.07,Default,,0,0,0,,स्ट्रॉ {\c&H0019E6FF&\fscx108\fscy108}ड्रिंक{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:10.07,0:00:10.28,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}का{\c&H00FFFFFF&\fscx100\fscy100} स्वाद
+Dialogue: 0,0:00:10.28,0:00:10.79,Default,,0,0,0,,का {\c&H0019E6FF&\fscx108\fscy108}स्वाद{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:10.79,0:00:11.20,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}खराब{\c&H00FFFFFF&\fscx100\fscy100} कर
+Dialogue: 0,0:00:11.20,0:00:11.41,Default,,0,0,0,,खराब {\c&H0019E6FF&\fscx108\fscy108}कर{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:11.41,0:00:11.82,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}देती{\c&H00FFFFFF&\fscx100\fscy100} थी।
+Dialogue: 0,0:00:11.82,0:00:12.12,Default,,0,0,0,,देती {\c&H0019E6FF&\fscx108\fscy108}थी।{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:12.18,0:00:12.88,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}उन्होंने{\c&H00FFFFFF&\fscx100\fscy100} पेंसिल
+Dialogue: 0,0:00:12.88,0:00:13.40,Default,,0,0,0,,उन्होंने {\c&H0019E6FF&\fscx108\fscy108}पेंसिल{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:13.40,0:00:13.57,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}पर{\c&H00FFFFFF&\fscx100\fscy100} कागज
+Dialogue: 0,0:00:13.57,0:00:13.92,Default,,0,0,0,,पर {\c&H0019E6FF&\fscx108\fscy108}कागज{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:13.92,0:00:14.45,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}लपेटकर{\c&H00FFFFFF&\fscx100\fscy100} और
+Dialogue: 0,0:00:14.45,0:00:14.62,Default,,0,0,0,,लपेटकर {\c&H0019E6FF&\fscx108\fscy108}और{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:14.62,0:00:14.88,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}मोम{\c&H00FFFFFF&\fscx100\fscy100} लगाकर
+Dialogue: 0,0:00:14.88,0:00:15.31,Default,,0,0,0,,मोम {\c&H0019E6FF&\fscx108\fscy108}लगाकर{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:15.31,0:00:15.66,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}पहली{\c&H00FFFFFF&\fscx100\fscy100} पेपर
+Dialogue: 0,0:00:15.66,0:00:16.01,Default,,0,0,0,,पहली {\c&H0019E6FF&\fscx108\fscy108}पेपर{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:16.01,0:00:16.53,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}स्ट्रॉ{\c&H00FFFFFF&\fscx100\fscy100} तैयार
+Dialogue: 0,0:00:16.53,0:00:16.97,Default,,0,0,0,,स्ट्रॉ {\c&H0019E6FF&\fscx108\fscy108}तैयार{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:16.97,0:00:17.14,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}की{\c&H00FFFFFF&\fscx100\fscy100} थी।
+Dialogue: 0,0:00:17.14,0:00:17.40,Default,,0,0,0,,की {\c&H0019E6FF&\fscx108\fscy108}थी।{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:17.46,0:00:17.89,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}दूसरे{\c&H00FFFFFF&\fscx100\fscy100} विश्व
+Dialogue: 0,0:00:17.89,0:00:18.31,Default,,0,0,0,,दूसरे {\c&H0019E6FF&\fscx108\fscy108}विश्व{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:18.31,0:00:18.73,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}युद्ध{\c&H00FFFFFF&\fscx100\fscy100} के
+Dialogue: 0,0:00:18.73,0:00:18.90,Default,,0,0,0,,युद्ध {\c&H0019E6FF&\fscx108\fscy108}के{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:18.90,0:00:19.16,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}बाद{\c&H00FFFFFF&\fscx100\fscy100} प्लास्टिक
+Dialogue: 0,0:00:19.16,0:00:19.92,Default,,0,0,0,,बाद {\c&H0019E6FF&\fscx108\fscy108}प्लास्टिक{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:19.92,0:00:20.43,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}स्ट्रॉ{\c&H00FFFFFF&\fscx100\fscy100} का
+Dialogue: 0,0:00:20.43,0:00:20.60,Default,,0,0,0,,स्ट्रॉ {\c&H0019E6FF&\fscx108\fscy108}का{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:20.60,0:00:20.85,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}दौर{\c&H00FFFFFF&\fscx100\fscy100} आया,
+Dialogue: 0,0:00:20.85,0:00:21.19,Default,,0,0,0,,दौर {\c&H0019E6FF&\fscx108\fscy108}आया,{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:21.19,0:00:21.61,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}जिसने{\c&H00FFFFFF&\fscx100\fscy100} इसे
+Dialogue: 0,0:00:21.61,0:00:21.87,Default,,0,0,0,,जिसने {\c&H0019E6FF&\fscx108\fscy108}इसे{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:21.87,0:00:22.03,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}हर{\c&H00FFFFFF&\fscx100\fscy100} जगह
+Dialogue: 0,0:00:22.03,0:00:22.29,Default,,0,0,0,,हर {\c&H0019E6FF&\fscx108\fscy108}जगह{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:22.29,0:00:22.80,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}पहुंचा{\c&H00FFFFFF&\fscx100\fscy100} दिया।
+Dialogue: 0,0:00:22.80,0:00:23.22,Default,,0,0,0,,पहुंचा {\c&H0019E6FF&\fscx108\fscy108}दिया।{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:23.28,0:00:23.45,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}आज{\c&H00FFFFFF&\fscx100\fscy100} हम
+Dialogue: 0,0:00:23.45,0:00:23.62,Default,,0,0,0,,आज {\c&H0019E6FF&\fscx108\fscy108}हम{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:23.62,0:00:23.88,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}जिस{\c&H00FFFFFF&\fscx100\fscy100} सुविधा
+Dialogue: 0,0:00:23.88,0:00:24.39,Default,,0,0,0,,जिस {\c&H0019E6FF&\fscx108\fscy108}सुविधा{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:24.39,0:00:24.56,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}को{\c&H00FFFFFF&\fscx100\fscy100} पर्यावरण
+Dialogue: 0,0:00:24.56,0:00:25.25,Default,,0,0,0,,को {\c&H0019E6FF&\fscx108\fscy108}पर्यावरण{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:25.25,0:00:25.42,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}की{\c&H00FFFFFF&\fscx100\fscy100} समस्या
+Dialogue: 0,0:00:25.42,0:00:25.93,Default,,0,0,0,,की {\c&H0019E6FF&\fscx108\fscy108}समस्या{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:25.93,0:00:26.36,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}मानते{\c&H00FFFFFF&\fscx100\fscy100} हैं,
+Dialogue: 0,0:00:26.36,0:00:26.70,Default,,0,0,0,,मानते {\c&H0019E6FF&\fscx108\fscy108}हैं,{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:26.70,0:00:26.87,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}वह{\c&H00FFFFFF&\fscx100\fscy100} कभी
+Dialogue: 0,0:00:26.87,0:00:27.13,Default,,0,0,0,,वह {\c&H0019E6FF&\fscx108\fscy108}कभी{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:27.13,0:00:27.56,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}सिर्फ{\c&H00FFFFFF&\fscx100\fscy100} एक
+Dialogue: 0,0:00:27.56,0:00:27.73,Default,,0,0,0,,सिर्फ {\c&H0019E6FF&\fscx108\fscy108}एक{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:27.73,0:00:28.16,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}स्वाद{\c&H00FFFFFF&\fscx100\fscy100} सुधारने
+Dialogue: 0,0:00:28.16,0:00:28.75,Default,,0,0,0,,स्वाद {\c&H0019E6FF&\fscx108\fscy108}सुधारने{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:28.75,0:00:28.93,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}का{\c&H00FFFFFF&\fscx100\fscy100} जुगाड़
+Dialogue: 0,0:00:28.93,0:00:29.44,Default,,0,0,0,,का {\c&H0019E6FF&\fscx108\fscy108}जुगाड़{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:29.44,0:00:29.70,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}था।{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:29.76,0:00:30.08,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}यही{\c&H00FFFFFF&\fscx100\fscy100} कारण
+Dialogue: 0,0:00:30.08,0:00:30.51,Default,,0,0,0,,यही {\c&H0019E6FF&\fscx108\fscy108}कारण{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:30.51,0:00:30.73,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}है{\c&H00FFFFFF&\fscx100\fscy100} कि
+Dialogue: 0,0:00:30.73,0:00:30.94,Default,,0,0,0,,है {\c&H0019E6FF&\fscx108\fscy108}कि{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:30.94,0:00:31.16,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}आज{\c&H00FFFFFF&\fscx100\fscy100} भी
+Dialogue: 0,0:00:31.16,0:00:31.37,Default,,0,0,0,,आज {\c&H0019E6FF&\fscx108\fscy108}भी{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:31.37,0:00:31.59,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}हम{\c&H00FFFFFF&\fscx100\fscy100} सोचते
+Dialogue: 0,0:00:31.59,0:00:32.13,Default,,0,0,0,,हम {\c&H0019E6FF&\fscx108\fscy108}सोचते{\c&H00FFFFFF&\fscx100\fscy100}
+Dialogue: 0,0:00:32.13,0:00:32.45,Default,,0,0,0,,{\c&H0019E6FF&\fscx108\fscy108}हैं{\c&H00FFFFFF&\fscx100\fscy100} कि
+Dialogue: 0,0:00:32.45,0:00:32.94,Default,,0,0,0,,हैं {\c&H0019E6FF&\fscx108\fscy108}कि{\c&H00FFFFFF&\fscx100\fscy100}

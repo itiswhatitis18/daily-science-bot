@@ -1,0 +1,165 @@
+{
+  "day": 12,
+  "lang": "hi",
+  "lang_name": "Hindi",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "hi-IN-MadhurNeural",
+  "peak_region": "India / Hindi Belt",
+  "viewership_rationale": "Hindi has the highest weighted reach score (1300.0) and a massive demographic interested in environmental sustainability and historical trivia, ensuring maximum viral potential.",
+  "topic": "Plastic Straw",
+  "topic_cluster": "everyday_invention",
+  "angle": "How a 19th‑century soda fountain invention became a modern environmental debate",
+  "wiki_title": "Drinking straw",
+  "wiki_url": "https://en.wikipedia.org/wiki/Drinking_straw",
+  "hook_archetype": "myth_buster",
+  "hook_archetype_label": "Counterintuitive Myth-Buster",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 34.0,
+  "word_count": 90,
+  "cta_type": "specific_recipient_identity",
+  "pov_badge": "प्लास्टिक का सच",
+  "verified_facts": [
+    "Marvin C. Stone patented the paper straw in 1888.",
+    "Early straws were made of rye, which turned to mush.",
+    "Plastic straws became widespread after World War II.",
+    "The oldest surviving straws date back to 3700-2900 BCE."
+  ],
+  "yt_title": "प्लास्टिक स्ट्रॉ का असली इतिहास: क्या हम गलत थे?",
+  "yt_tags": [
+    "plastic straw history",
+    "drinking straw invention",
+    "Marvin C Stone",
+    "history of straws",
+    "plastic pollution facts",
+    "everyday inventions",
+    "science history",
+    "how straws are made",
+    "paper vs plastic straw",
+    "interesting facts in hindi",
+    "history of everyday objects"
+  ],
+  "researched_hashtags": [
+    "#इतिहास",
+    "#विज्ञान",
+    "#प्लास्टिक",
+    "#रोचक_तथ्य",
+    "#अनोखी_जानकारी",
+    "#हिन्दी",
+    "#रोचकतथ्य",
+    "#sciencehistory"
+  ],
+  "ig_hashtags": [
+    "#इतिहास",
+    "#विज्ञान",
+    "#प्लास्टिक",
+    "#रोचक_तथ्य",
+    "#अनोखी_जानकारी"
+  ],
+  "fb_hashtags": [
+    "#इतिहास",
+    "#विज्ञान",
+    "#प्लास्टिक",
+    "#रोचक_तथ्य",
+    "#अनोखी_जानकारी"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#इतिहास",
+    "#विज्ञान",
+    "#प्लास्टिक",
+    "#रोचक_तथ्य"
+  ],
+  "yt_autocomplete_signals": [
+    "plastic straws",
+    "plastic straw crafts",
+    "plastic straw turtle",
+    "plastic straw outdoor rug",
+    "plastic straw whistle",
+    "plastic straw rug",
+    "plastic straw in turtle nose",
+    "plastic strawberry asmr"
+  ],
+  "title": "प्लास्टिक स्ट्रॉ का असली इतिहास: क्या हम गलत थे?",
+  "description": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण बचाने के लिए नहीं हुआ था। जानिए कैसे एक साधारण ड्रिंक ने इसे जन्म दिया।\n\n#Shorts #इतिहास #विज्ञान #प्लास्टिक #रोचक_तथ्य",
+  "yt_description": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण बचाने के लिए नहीं हुआ था। जानिए कैसे एक साधारण ड्रिंक ने इसे जन्म दिया।\n\n#Shorts #इतिहास #विज्ञान #प्लास्टिक #रोचक_तथ्य",
+  "ig_caption": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण बचाने के लिए नहीं हुआ था। यह 1888 का एक छोटा सा जुगाड़ था। इसे उस दोस्त को भेजें जो हर ड्रिंक स्ट्रॉ से पीता है!\n\n#इतिहास #विज्ञान #प्लास्टिक #रोचक_तथ्य #अनोखी_जानकारी",
+  "fb_caption": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण बचाने के लिए नहीं, बल्कि एक खराब ड्रिंक के स्वाद को सुधारने के लिए हुआ था। क्या आपको लगता है कि पेपर स्ट्रॉ वाकई प्लास्टिक का बेहतर विकल्प हैं?\n\n#इतिहास #विज्ञान #प्लास्टिक #रोचक_तथ्य #अनोखी_जानकारी",
+  "alt_hook": {
+    "hook_archetype": "myth_buster",
+    "narration": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण बचाने के लिए नहीं हुआ था।",
+    "pov_badge": "गलत धारणा",
+    "stock_query": "plastic straw pollution"
+  },
+  "alt_hook_narration": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण बचाने के लिए नहीं हुआ था।",
+  "alt_pov_badge": "गलत धारणा",
+  "alt_stock_query": "plastic straw pollution",
+  "beats": [
+    {
+      "narration": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण बचाने के लिए नहीं हुआ था।",
+      "use_wiki_photo": false,
+      "stock_query": "plastic straw pollution",
+      "alt_stock_query": "ocean plastic waste",
+      "overlay_pill": "",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "1888 में मार्विन स्टोन ने इसे बनाया था, क्योंकि राई घास की स्ट्रॉ ड्रिंक का स्वाद खराब कर देती थी।",
+      "use_wiki_photo": false,
+      "stock_query": "vintage soda fountain",
+      "alt_stock_query": "old paper straw",
+      "overlay_pill": "1888",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "उन्होंने पेंसिल पर कागज लपेटकर और मोम लगाकर पहली पेपर स्ट्रॉ तैयार की थी।",
+      "use_wiki_photo": false,
+      "stock_query": "paper straw manufacturing",
+      "alt_stock_query": "pencil and paper",
+      "overlay_pill": "",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "दूसरे विश्व युद्ध के बाद प्लास्टिक स्ट्रॉ का दौर आया, जिसने इसे हर जगह पहुंचा दिया।",
+      "use_wiki_photo": true,
+      "stock_query": "plastic straw production",
+      "alt_stock_query": "factory assembly line",
+      "overlay_pill": "1945",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "आज हम जिस सुविधा को पर्यावरण की समस्या मानते हैं, वह कभी सिर्फ एक स्वाद सुधारने का जुगाड़ था।",
+      "use_wiki_photo": true,
+      "stock_query": "modern plastic straw",
+      "alt_stock_query": "reusable metal straw",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "यही कारण है कि आज भी हम सोचते हैं कि",
+      "use_wiki_photo": true,
+      "stock_query": "drinking soda glass",
+      "alt_stock_query": "person drinking straw",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-17",
+  "_strategy_applied_at": "2026-12-17T07:04:42Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 32.9,
+    "size_mb": 37.19,
+    "mean_volume_db": -16.4,
+    "black_segments": 0,
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 5,
+    "broll_match_score": 7.3,
+    "word_sync_mode": "proportional",
+    "cover_path": "day12_hi_cover.jpg"
+  },
+  "actual_duration_sec": 32.9
+}
