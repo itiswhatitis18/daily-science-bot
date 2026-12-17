@@ -43,7 +43,7 @@ def _load_strategy() -> dict:
 
 
 def _recent_regional_languages(current_day: int, lookback_days: int = 4) -> list[str]:
-    """Return non-English languages used in the previous lookback_days so we never get stuck on one language."""
+    """Return non-English languages used in the previous lookback_days so we never repeat one."""
     recent = []
     for d in range(max(1, current_day - lookback_days), current_day):
         for p in sorted(OUT_DIR.glob(f"day{d}_*.json")):
@@ -97,7 +97,7 @@ def call_llm_json(prompt: str, temperature: float = 0.25) -> dict:
         from google.genai import types
 
         client = genai.Client(api_key=gemini_key)
-        candidates = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3-flash-preview"]
+        candidates = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
         tried = set()
         idx = 0
         while idx < len(candidates):
@@ -470,4 +470,4 @@ Return ONLY JSON:
                 "lang_code": code,
                 "lang_name": info["name"],
                 "peak_region": info["region"],
-             
+                "viewer
