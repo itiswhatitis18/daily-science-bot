@@ -4,12 +4,10 @@ import glob
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-import requests
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
@@ -19,18 +17,74 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 APPROVE_WORDS = {"ok", "okay", "k", "approve", "approved", "yes", "y", "publish", "post", "go"}
 STATS_WORDS = {"stats", "stat", "views", "analytics", "report", "metrics"}
 UPGRADE_WORDS = {"upgrade", "optimize", "strategy", "audience", "best"}
-ALT_WORDS = {"alt", "hookb", "swap"}
-AB_WORDS = {"ab", "trial"}
-COMMENTS_WORDS = {"comments", "comment", "replies"}
-GRAPH_VER = os.environ.get("META_GRAPH_VER", "v22.0").strip() or "v22.0"
-GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VER}"
+ALT_WORDS = {"alt", "hookb", "hook b", "b", "swap", "althook"}
+AB_WORDS = {"ab", "trial", "a/b", "test"}
+COMMENTS_WORDS = {"comments", "comment", "replies", "reply"}
+
+GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v22.0").strip() or "v22.0"
+DAY_JSON_RE = re.compile(r"^day(\d+)(?:_([a-z]{2,3}(?:-[a-z]{2,4})?))?\.json$", re.IGNORECASE)
+MAX_TG_CAPTION = 1020
+MAX_TG_MSG = 4000
+MAX_TG_VIDEO_BYTES = 42_000_000
+
+
+def _read_json(path: Path) -> dict:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _write_json(path: Path, payload: dict):
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def _day_variant_files(day: int) -> list[Path]:
-    variants = sorted(OUT_DIR.glob(f"day{day}_*.json"))
+    pat = re.compile(rf"^day{day}_[a-z]{{2,3}}(?:-[a-z]{{2,4}})?\.json$", re.IGNORECASE)
+    variants = sorted(p for p in OUT_DIR.glob(f"day{day}_*.json") if pat.match(p.name))
     if not variants and (OUT_DIR / f"day{day}.json").exists():
         variants = [OUT_DIR / f"day{day}.json"]
     return variants
+
+
+def _is_day_published(day: int) -> bool:
+    variants = _day_variant_files(day)
+    if not variants:
+        return False
+    return all(bool(_read_json(p).get("_published")) for p in variants)
+
+
+def _load_state() -> dict:
+    data = _read_json(STATE_PATH) if STATE_PATH.exists() else {}
+    return {
+        "last_update_id": int(data.get("last_update_id") or 0),
+        "pending_day": data.get("pending_day"),
+        "preview_sent_at": data.get("preview_sent_at"),
+        "seen_comment_ids": list(data.get("seen_comment_ids") or [])[-250:],
+        "use_alt_hook": bool(data.get("use_alt_hook", False)),
+    }
+
+
+def _save_state(state: dict):
+    state["seen_comment_ids"] = list(state.get("seen_comment_ids") or [])[-250:]
+    _write_json(STATE_PATH, state)
+
+
+def _auto_publish_hours() -> float:
+    try:
+        return float(os.environ.get("AUTO_PUBLISH_HOURS", "1.5") or "1.5")
+    except ValueError:
+        return 1.5
+
+
+def _env_for_lang(name: str, lang_code: str) -> str:
+    mode = (os.environ.get("CHANNEL_MODE") or "rotated_cluster").strip().lower()
+    if mode == "multi_account_map" and lang_code:
+        override = os.environ.get(f"{lang_code.upper()}_{name}", "").strip()
+        if override:
+            return override
+    return os.environ.get(name, "").strip()
 
 
 def resolve_workflow():
@@ -41,43 +95,45 @@ def resolve_workflow():
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     now_ist = datetime.datetime.now(ist)
     today_str = now_ist.strftime("%Y-%m-%d")
+    past_peak_trigger = (now_ist.hour > 17) or (now_ist.hour == 17 and now_ist.minute >= 25)
 
-    days = {}
+    days: dict[int, bool] = {}
     generated_today = False
     today_day = None
-    for p in glob.glob(str(OUT_DIR / "day*.json")):
-        m = re.search(r"day(\d+)(?:_[a-z]+)?\.json$", p)
-        if m:
-            d = int(m.group(1))
-            try:
-                data = json.load(open(p, encoding="utf-8"))
-            except Exception:
-                data = {}
-            pub = bool(data.get("_published"))
-            days[d] = days.get(d, True) and pub if d in days else pub
-            if data.get("_generated_date") == today_str or (data.get("_published_at") or "").startswith(today_str):
-                generated_today = True
-                today_day = d
+    for p_str in glob.glob(str(OUT_DIR / "day*.json")):
+        p = Path(p_str)
+        m = DAY_JSON_RE.match(p.name)
+        if not m:
+            continue
+        d = int(m.group(1))
+        data = _read_json(p)
+        pub = bool(data.get("_published"))
+        days[d] = (days[d] and pub) if d in days else pub
+        if data.get("_generated_date") == today_str or (data.get("_published_at") or "").startswith(today_str):
+            generated_today = True
+            today_day = d
 
     next_new_day = (max(days) + 1) if days else 1
     state = _load_state()
-    pending_day = state.get("pending_day")
+    pending_raw = state.get("pending_day")
+    pending_day = int(pending_raw) if pending_raw else None
+    if pending_day is not None and _is_day_published(pending_day):
+        pending_day = None
 
     if manual_day:
         day = int(manual_day)
     elif event_name == "workflow_dispatch":
-        if manual_mode in {"publish", "revise"} and pending_day:
-            day = int(pending_day)
+        if manual_mode in {"publish", "revise"} and pending_day is not None:
+            day = pending_day
         elif generated_today and today_day and not days.get(today_day, False):
             day = today_day
         else:
             day = next_new_day
     else:
-        past_peak_trigger = (now_ist.hour > 17) or (now_ist.hour == 17 and now_ist.minute >= 25)
         if past_peak_trigger and not generated_today:
             day = next_new_day
-        elif pending_day:
-            day = int(pending_day)
+        elif pending_day is not None:
+            day = pending_day
         elif generated_today and today_day:
             day = today_day
         else:
@@ -86,12 +142,8 @@ def resolve_workflow():
     if event_name == "workflow_dispatch":
         mode = manual_mode or "preview"
     else:
-        past_peak_trigger = (now_ist.hour > 17) or (now_ist.hour == 17 and now_ist.minute >= 25)
         has_pending_preview = bool(_day_variant_files(day)) and not days.get(day, False)
-        if past_peak_trigger and not generated_today and not has_pending_preview:
-            mode = "preview"
-        else:
-            mode = "poll_tg"
+        mode = "preview" if (past_peak_trigger and not generated_today and not has_pending_preview) else "poll_tg"
 
     print(f"day={day}")
     print(f"mode={mode}")
@@ -112,26 +164,35 @@ def _chat_id() -> str:
 
 
 def send_message(text: str):
-    try:
-        requests.post(
-            f"{_tg_base()}/sendMessage",
-            data={"chat_id": _chat_id(), "text": text[:4000], "disable_web_page_preview": "true"},
-            timeout=20,
-        )
-    except Exception as e:
-        print(f"[TG] sendMessage warning: {e}")
+    import requests
+    clean = (text or "").replace("*", "")
+    chunks = [clean[i:i + MAX_TG_MSG] for i in range(0, len(clean), MAX_TG_MSG)] or [""]
+    for chunk in chunks:
+        try:
+            r = requests.post(
+                f"{_tg_base()}/sendMessage",
+                data={"chat_id": _chat_id(), "text": chunk, "disable_web_page_preview": "true"},
+                timeout=20,
+            )
+            if not r.ok:
+                print(f"[TG] sendMessage failed ({r.status_code}): {r.text[:250]}")
+        except Exception as e:
+            print(f"[TG] sendMessage warning: {e}")
 
 
-def _prepare_tg_preview_mp4(video_path: Path) -> Path:
-    """Ensure preview video is safely under Telegram's 50 MB limit."""
-    if video_path.stat().st_size <= 42_000_000:
-        return video_path
-    compact = Path(tempfile.gettempdir()) / f"tg_{video_path.name}"
+def _prepare_tg_preview_mp4(video_path: Path, force_smaller: bool = False) -> tuple[Path, bool]:
+    """Compress preview MP4 safely under Telegram's 50 MB Bot API limit using OS temp dir."""
+    if not force_smaller and video_path.stat().st_size <= MAX_TG_VIDEO_BYTES:
+        return video_path, False
+
+    crf = "30" if force_smaller else "26"
+    suffix = "small" if force_smaller else "std"
+    compact = Path(tempfile.gettempdir()) / f"tg_{suffix}_{video_path.name}"
     res = subprocess.run(
         [
             "ffmpeg", "-y", "-i", str(video_path),
             "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,fps=30,format=yuv420p",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", crf,
             "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
             str(compact),
         ],
@@ -139,242 +200,221 @@ def _prepare_tg_preview_mp4(video_path: Path) -> Path:
         stderr=subprocess.PIPE,
     )
     if res.returncode == 0 and compact.exists() and compact.stat().st_size > 50_000:
-        return compact
-    return video_path
+        return compact, True
+    return video_path, False
 
 
-def format_scorecard(data: dict) -> str:
-    qa = data.get("qa_report") or {}
-    hook_arch = data.get("hook_archetype") or "classic"
-    runtime_s = data.get("actual_duration_sec") or data.get("est_runtime_sec") or "?"
-    word_cnt = data.get("word_count") or sum(len(b.get("narration", "").split()) for b in (data.get("beats") or []))
-    qa_status = "PASS" if qa.get("passed", True) else "FAIL"
-    sfx_txt = f"Active ({qa.get('sfx_cues', 0)} cues)" if qa.get("sfx_active") else "Off"
-    broll_score = qa.get("broll_match_score", "?")
-    cta_type = data.get("cta_type") or "standard"
-    sync_mode = qa.get("word_sync_mode") or "standard"
-    return (
-        f"Hook: {hook_arch} | Runtime: {runtime_s}s ({word_cnt}w)\n"
-        f"QA: {qa_status} ({qa.get('mean_volume_db', '?')}dB) | SFX: {sfx_txt} | B-Roll: {broll_score}/10\n"
-        f"Sync: {sync_mode} | CTA: {cta_type}"
+def _pick(data: dict, *keys, default=None):
+    for src in (data, data.get("scorecard") or {}, data.get("qa") or {}, data.get("video_qa") or {}):
+        if not isinstance(src, dict):
+            continue
+        for k in keys:
+            val = src.get(k)
+            if val is not None and val != "":
+                return val
+    return default
+
+
+def _estimate_word_count(data: dict, narration: str, lang_code: str) -> int:
+    wc = _pick(data, "word_count")
+    if wc is not None:
+        try:
+            return int(wc)
+        except (TypeError, ValueError):
+            pass
+    if lang_code in {"ja", "zh"} and " " not in narration:
+        return max(1, len(narration) // 2)
+    return len(narration.split())
+
+
+def _has_alt_hook(data: dict) -> bool:
+    if data.get("alt_hook_narration"):
+        return True
+    alt = data.get("alt_hook")
+    return isinstance(alt, dict) and bool(alt.get("narration"))
+
+
+def _build_scorecard_caption(
+    data: dict,
+    day: int,
+    lang_code: str,
+    lang_name: str,
+    idx: int,
+    total_variants: int,
+    mins_limit: int,
+    use_alt: bool = False,
+) -> str:
+    title = data.get("yt_title") or data.get("title") or f"Day {day}"
+    narration = " ".join(b.get("narration", "").strip() for b in data.get("beats", []) if b.get("narration"))
+    wc = _estimate_word_count(data, narration, lang_code)
+
+    hook = str(_pick(data, "hook_archetype", "hook", default="legacy"))
+    if use_alt and _has_alt_hook(data):
+        hook = f"{hook} [Hook B]"
+
+    dur = _pick(data, "runtime_sec", "duration_sec", "actual_duration", "est_duration")
+    dur_str = f"{float(dur):.2f}s" if dur is not None else "?"
+
+    qa_status = _pick(data, "qa_status")
+    qa_passed = _pick(data, "qa_passed")
+    if not qa_status:
+        qa_status = "PASS" if qa_passed is True else ("FAIL" if qa_passed is False else "OK")
+    mean_db = _pick(data, "qa_mean_db", "mean_volume_db", "mean_db")
+    qa_str = f"{qa_status} ({float(mean_db):.1f}dB)" if mean_db is not None else str(qa_status)
+
+    sfx_cues = _pick(data, "sfx_cues", "sfx_count")
+    sfx_active = _pick(data, "sfx_active", default=bool(sfx_cues))
+    sfx_str = f"Active ({sfx_cues} cues)" if sfx_cues is not None else ("Active" if sfx_active else "Off")
+
+    broll_score = _pick(data, "broll_score", "avg_broll_score", "broll_match_score")
+    broll_str = f"{float(broll_score):.1f}/10" if broll_score is not None else "n/a"
+
+    sync_mode = str(_pick(data, "sync_mode", "caption_sync", default="proportional"))
+    cta_type = str(_pick(data, "cta_type", default="standard"))
+
+    ig_tags = data.get("ig_hashtags")
+    if not isinstance(ig_tags, list) or not ig_tags:
+        ig_tags = [t for t in (data.get("researched_hashtags") or []) if str(t).lower() != "#shorts"][:5]
+    ig_tags_line = " ".join(str(t) for t in ig_tags[:5])
+
+    footer = (
+        f"\n\nReply ok to publish ALL {total_variants} videos (auto in {mins_limit}m), "
+        f"alt (Hook B), ab (IG Trial), stats, comments, or edit text."
+        if idx == total_variants - 1
+        else ""
     )
 
+    body = (
+        f"🎬 Day {day} [{lang_name}] — {title}\n"
+        f"Hook: {hook} | Runtime: {dur_str} ({wc}w)\n"
+        f"QA: {qa_str} | SFX: {sfx_str} | B-Roll: {broll_str}\n"
+        f"Sync: {sync_mode} | CTA: {cta_type}\n"
+        f"IG Tags ({len(ig_tags[:5])}): {ig_tags_line}\n\n"
+    )
+    budget = max(80, MAX_TG_CAPTION - len(body) - len(footer))
+    return (body + narration[:budget] + footer).replace("*", "")[:MAX_TG_CAPTION]
 
-def send_video_for_approval(day: int):
+
+def send_video_for_approval(day: int, use_alt: bool = False):
+    import requests
     variants = _day_variant_files(day)
     if not variants:
         raise FileNotFoundError(f"No metadata files found for Day {day}")
 
-    hours_limit = float(os.environ.get("AUTO_PUBLISH_HOURS", "1.5") or "1.5")
-    mins_limit = int(round(hours_limit * 60))
+    mins_limit = int(round(_auto_publish_hours() * 60))
 
     for idx, meta_path in enumerate(variants):
-        data = json.load(open(meta_path, encoding="utf-8"))
+        data = _read_json(meta_path)
         lang_code = str(data.get("lang") or "en").lower()
         lang_name = data.get("lang_name") or ("English" if lang_code == "en" else lang_code.upper())
-        video_path = OUT_DIR / f"day{day}_{lang_code}.mp4"
-        if not video_path.exists():
-            video_path = OUT_DIR / f"day{day}.mp4"
-        if not video_path.exists():
-            raise FileNotFoundError(f"Missing video file {video_path}")
 
-        send_path = _prepare_tg_preview_mp4(video_path)
-        title = data.get("yt_title") or data.get("title") or f"Day {day}"
-        ig_tags = data.get("ig_hashtags") or data.get("researched_hashtags") or []
-        tags_preview = " ".join(ig_tags[:5])
-        narration = " ".join(b.get("narration", "").strip() for b in data.get("beats", []) if b.get("narration"))
-        scorecard = format_scorecard(data)
-        has_alt = bool(data.get("alt_hook_narration") or (data.get("alt_hook") or {}).get("narration"))
+        candidates = []
+        if use_alt:
+            candidates.append(OUT_DIR / f"day{day}_{lang_code}_alt.mp4")
+        candidates.extend([OUT_DIR / f"day{day}_{lang_code}.mp4", OUT_DIR / f"day{day}.mp4"])
+        video_path = next((p for p in candidates if p.exists()), None)
+        if not video_path:
+            raise FileNotFoundError(f"Missing video file for Day {day} [{lang_code}]")
 
-        alt_hint = ", *alt* (Hook B), *ab* (IG Trial)" if has_alt else ""
-        footer = (
-            f"\n\nReply *ok* to publish ALL {len(variants)} videos (auto in {mins_limit}m){alt_hint}, *stats*, or edit text."
-            if idx == len(variants) - 1
-            else ""
+        caption = _build_scorecard_caption(
+            data, day, lang_code, lang_name, idx, len(variants), mins_limit, use_alt=use_alt
         )
 
-        caption = (
-            f"🎬 *Day {day} [{lang_name}]* — {title}\n"
-            f"{scorecard}\n"
-            f"IG Tags ({len(ig_tags)}): {tags_preview}\n\n"
-            f"{narration[:360]}{footer}"
-        )[:1020]
+        last_err = ""
+        uploaded = False
+        for force_small in (False, True):
+            send_path, is_tmp = _prepare_tg_preview_mp4(video_path, force_smaller=force_small)
+            try:
+                with open(send_path, "rb") as vf:
+                    res = requests.post(
+                        f"{_tg_base()}/sendVideo",
+                        data={
+                            "chat_id": _chat_id(),
+                            "caption": caption,
+                            "supports_streaming": "true",
+                        },
+                        files={"video": (video_path.name, vf, "video/mp4")},
+                        timeout=180,
+                    )
+                if res.ok:
+                    print(f"[TG] Sent video preview: {video_path.name} ({send_path.stat().st_size // 1024} KB)")
+                    uploaded = True
+                    break
+                last_err = f"HTTP {res.status_code}: {res.text[:250]}"
+                print(f"[TG] sendVideo failed ({last_err})")
+                if res.status_code != 413:
+                    break
+            except Exception as e:
+                last_err = str(e)[:250]
+                print(f"[TG] sendVideo exception: {last_err}")
+                break
+            finally:
+                if is_tmp and send_path.exists():
+                    try:
+                        send_path.unlink()
+                    except OSError:
+                        pass
 
-        with open(send_path, "rb") as vf:
-            res = requests.post(
-                f"{_tg_base()}/sendVideo",
-                data={"chat_id": _chat_id(), "caption": caption, "parse_mode": "Markdown"},
-                files={"video": (video_path.name, vf, "video/mp4")},
-                timeout=180,
-            )
-        if not res.ok:
-            print(f"[TG] sendVideo failed ({res.status_code}): {res.text[:300]} — falling back to text.")
-            send_message(caption.replace("*", ""))
-
-
-def _load_state() -> dict:
-    if STATE_PATH.exists():
-        try:
-            st = json.load(open(STATE_PATH, encoding="utf-8"))
-            st.setdefault("notified_comment_ids", [])
-            return st
-        except Exception:
-            pass
-    return {"last_update_id": 0, "pending_day": None, "preview_sent_at": None, "notified_comment_ids": []}
-
-
-def _save_state(state: dict):
-    if len(state.get("notified_comment_ids") or []) > 150:
-        state["notified_comment_ids"] = state["notified_comment_ids"][-100:]
-    STATE_PATH.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        if not uploaded:
+            send_message(f"⚠️ Video attachment error ({video_path.name}): {last_err}\n\n{caption}")
 
 
 def _find_pending_day(state: dict) -> int | None:
     if state.get("pending_day"):
         d_num = int(state["pending_day"])
-        for p in _day_variant_files(d_num):
-            d = json.load(open(p, encoding="utf-8"))
-            if not d.get("_published"):
-                return d_num
+        if _day_variant_files(d_num) and not _is_day_published(d_num):
+            return d_num
 
     candidates = []
     for p in sorted(OUT_DIR.glob("day*.json")):
-        try:
-            d = json.load(open(p, encoding="utf-8"))
-            if "day" in d and not d.get("_published"):
-                candidates.append(int(d["day"]))
-        except Exception:
+        m = DAY_JSON_RE.match(p.name)
+        if not m:
             continue
+        d = _read_json(p)
+        if "day" in d and not d.get("_published"):
+            candidates.append(int(d["day"]))
     return max(candidates) if candidates else None
 
 
-def _publish_all_variants(day: int):
+def _publish_all_variants(day: int, ig_trial: bool = False, use_alt: bool = False) -> tuple[int, list[str]]:
     variants = _day_variant_files(day)
+    ok_count = 0
+    errors: list[str] = []
+
     for meta_path in variants:
-        data = json.load(open(meta_path, encoding="utf-8"))
-        if data.get("_published"):
-            continue
+        data = _read_json(meta_path)
         lang_code = str(data.get("lang") or "en").lower()
+        if not ig_trial and data.get("_published"):
+            continue
+
         video_path = OUT_DIR / f"day{day}_{lang_code}.mp4"
-        if not video_path.exists():
-            subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", lang_code], check=True)
-
-        if "_" in meta_path.stem:
-            subprocess.run([sys.executable, "publish_all.py", "--day", str(day), "--lang", lang_code], check=True)
-        else:
-            subprocess.run([sys.executable, "publish_all.py", "--day", str(day)], check=True)
-
-
-def _swap_to_alt_hook(day: int) -> bool:
-    swapped_any = False
-    for meta_path in _day_variant_files(day):
-        data = json.load(open(meta_path, encoding="utf-8"))
-        alt = data.get("alt_hook") or {}
-        alt_narr = (alt.get("narration") or data.get("alt_hook_narration") or "").strip()
-        beats = data.get("beats") or []
-        if not alt_narr or not beats:
-            continue
-        if not data.get("_primary_hook_backup"):
-            data["_primary_hook_backup"] = {
-                "narration": beats[0].get("narration", ""),
-                "pov_badge": data.get("pov_badge", ""),
-                "stock_query": beats[0].get("stock_query", ""),
-                "hook_archetype": data.get("hook_archetype", ""),
-            }
-        beats[0]["narration"] = alt_narr
-        if alt.get("stock_query") or data.get("alt_stock_query"):
-            beats[0]["stock_query"] = alt.get("stock_query") or data.get("alt_stock_query")
-        if alt.get("pov_badge") or data.get("alt_pov_badge"):
-            data["pov_badge"] = alt.get("pov_badge") or data.get("alt_pov_badge")
-        if alt.get("hook_archetype"):
-            data["hook_archetype"] = alt["hook_archetype"]
-        data["_using_alt_hook"] = True
-        meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-        swapped_any = True
-    return swapped_any
-
-
-def _poll_early_comments(state: dict, manual_trigger: bool = False):
-    """Forward up to 3 fresh comments on posts published within the last 2.5 hours."""
-    if os.environ.get("EARLY_COMMENT_ALERTS", "1").strip() == "0" and not manual_trigger:
-        return
-    now_utc = datetime.datetime.now(datetime.timezone.utc)
-    seen_ids = set(state.get("notified_comment_ids") or [])
-    alerts = []
-
-    yt_key = (os.environ.get("YOUTUBE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
-    meta_tok = os.environ.get("META_ACCESS_TOKEN", "").strip()
-
-    for p in sorted(OUT_DIR.glob("day*.json"), reverse=True):
         try:
-            d = json.load(open(p, encoding="utf-8"))
-            pub_ts = d.get("_published_at")
-            if not pub_ts:
-                continue
-            dt = datetime.datetime.fromisoformat(str(pub_ts).replace("Z", "+00:00"))
-            age_h = (now_utc - dt).total_seconds() / 3600.0
-            if not manual_trigger and (age_h < 0 or age_h > 2.5):
-                continue
-            label = f"Day {d.get('day')} [{str(d.get('lang', 'en')).upper()}]"
-
-            yt_id = d.get("yt_video_id")
-            if yt_id and yt_key:
-                r = requests.get(
-                    "https://www.googleapis.com/youtube/v3/commentThreads",
-                    params={"part": "snippet", "videoId": yt_id, "maxResults": 3, "order": "time", "key": yt_key},
-                    timeout=10,
+            if use_alt and _has_alt_hook(data):
+                subprocess.run(
+                    [sys.executable, "make_video.py", "--day", str(day), "--lang", lang_code, "--use-alt-hook"],
+                    check=True,
                 )
-                if r.ok:
-                    for it in r.json().get("items") or []:
-                        cid = f"yt_{it.get('id')}"
-                        if cid in seen_ids:
-                            continue
-                        sn = ((it.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}
-                        alerts.append((cid, f"💬 YT {label} — {sn.get('authorDisplayName', 'Viewer')}: {sn.get('textOriginal', '')[:160]}"))
-
-            ig_id = d.get("ig_media_id")
-            if ig_id and meta_tok:
-                r = requests.get(
-                    f"{GRAPH_BASE}/{ig_id}/comments",
-                    params={"fields": "id,text,username", "limit": 3, "access_token": meta_tok},
-                    timeout=10,
+            elif not video_path.exists():
+                subprocess.run(
+                    [sys.executable, "make_video.py", "--day", str(day), "--lang", lang_code],
+                    check=True,
                 )
-                if r.ok:
-                    for it in r.json().get("data") or []:
-                        cid = f"ig_{it.get('id')}"
-                        if cid in seen_ids:
-                            continue
-                        alerts.append((cid, f"💬 IG {label} — @{it.get('username', 'user')}: {it.get('text', '')[:160]}"))
 
-            fb_id = d.get("fb_reel_id")
-            if fb_id and meta_tok:
-                r = requests.get(
-                    f"{GRAPH_BASE}/{fb_id}/comments",
-                    params={"fields": "id,message,from", "limit": 3, "access_token": meta_tok},
-                    timeout=10,
-                )
-                if r.ok:
-                    for it in r.json().get("data") or []:
-                        cid = f"fb_{it.get('id')}"
-                        if cid in seen_ids:
-                            continue
-                        who = ((it.get("from") or {}).get("name")) or "Viewer"
-                        alerts.append((cid, f"💬 FB {label} — {who}: {it.get('message', '')[:160]}"))
-        except Exception:
-            continue
+            cmd = [sys.executable, "publish_all.py", "--day", str(day), "--lang", lang_code]
+            if ig_trial:
+                cmd.append("--ig-trial")
+            subprocess.run(cmd, check=True)
+            ok_count += 1
+        except subprocess.CalledProcessError as e:
+            err = f"Day {day} [{lang_code}] failed (exit {e.returncode})"
+            print(f"[TG] {err}")
+            errors.append(err)
 
-    if alerts:
-        top3 = alerts[:3]
-        for cid, _ in top3:
-            state.setdefault("notified_comment_ids", []).append(cid)
-        _save_state(state)
-        send_message("⚡ Early Comment Alert (reply fast to boost 2h window):\n\n" + "\n".join(txt for _, txt in top3))
-    elif manual_trigger:
-        send_message("💬 No new comments found on recent posts.")
+    return ok_count, errors
 
 
 def _should_auto_publish(state: dict) -> bool:
-    hours_limit = float(os.environ.get("AUTO_PUBLISH_HOURS", "1.5") or "1.5")
+    hours_limit = _auto_publish_hours()
     sent_ts = state.get("preview_sent_at")
     if not sent_ts:
         return False
@@ -386,7 +426,139 @@ def _should_auto_publish(state: dict) -> bool:
         return False
 
 
+def _fetch_recent_comments(
+    state: dict,
+    hours_lookback: float = 2.5,
+    max_per_video: int = 3,
+    only_unseen: bool = True,
+) -> list[str]:
+    import requests
+
+    seen = set(state.get("seen_comment_ids") or [])
+    new_ids: list[str] = []
+    alerts: list[str] = []
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+
+    metas = []
+    for p in sorted(OUT_DIR.glob("day*.json"), reverse=True):
+        m = DAY_JSON_RE.match(p.name)
+        if not m or m.group(2) is None:
+            continue
+        data = _read_json(p)
+        pub_at = data.get("_published_at")
+        if not pub_at:
+            continue
+        try:
+            dt = datetime.datetime.fromisoformat(str(pub_at).replace("Z", "+00:00"))
+        except Exception:
+            continue
+        age_h = (now_utc - dt).total_seconds() / 3600.0
+        if 0.0 <= age_h <= hours_lookback:
+            metas.append((age_h, data))
+        if len(metas) >= 6:
+            break
+
+    for age_h, data in metas:
+        day = data.get("day", "?")
+        lang = str(data.get("lang") or "en").lower()
+        tag = f"D{day}[{lang.upper()}] ({age_h:.1f}h)"
+
+        yt_id = str(data.get("yt_video_id") or "").strip()
+        yt_key = _env_for_lang("YOUTUBE_API_KEY", lang)
+        if yt_id and yt_key:
+            try:
+                r = requests.get(
+                    "https://www.googleapis.com/youtube/v3/commentThreads",
+                    params={
+                        "part": "snippet",
+                        "videoId": yt_id,
+                        "order": "time",
+                        "maxResults": max_per_video,
+                        "key": yt_key,
+                    },
+                    timeout=12,
+                )
+                if r.ok:
+                    for item in r.json().get("items") or []:
+                        cid = f"yt:{item.get('id', '')}"
+                        if only_unseen and cid in seen:
+                            continue
+                        sn = (item.get("snippet") or {}).get("topLevelComment", {}).get("snippet", {})
+                        author = sn.get("authorDisplayName", "viewer")
+                        txt = (sn.get("textOriginal") or sn.get("textDisplay") or "").replace("\n", " ").strip()[:160]
+                        if txt:
+                            alerts.append(f"• {tag} YT — {author}: {txt}")
+                            new_ids.append(cid)
+            except Exception as e:
+                print(f"[Comments] YT error {yt_id}: {e}")
+
+        token = _env_for_lang("META_ACCESS_TOKEN", lang)
+        ig_id = str(data.get("ig_media_id") or "").strip()
+        if ig_id and token:
+            try:
+                r = requests.get(
+                    f"https://graph.facebook.com/{GRAPH_VERSION}/{ig_id}/comments",
+                    params={"fields": "id,text,username,timestamp", "limit": max_per_video, "access_token": token},
+                    timeout=12,
+                )
+                if r.ok:
+                    for item in r.json().get("data") or []:
+                        cid = f"ig:{item.get('id', '')}"
+                        if only_unseen and cid in seen:
+                            continue
+                        author = item.get("username") or "viewer"
+                        txt = (item.get("text") or "").replace("\n", " ").strip()[:160]
+                        if txt:
+                            alerts.append(f"• {tag} IG — @{author}: {txt}")
+                            new_ids.append(cid)
+            except Exception as e:
+                print(f"[Comments] IG error {ig_id}: {e}")
+
+        fb_id = str(data.get("fb_reel_id") or "").strip()
+        if fb_id and token:
+            try:
+                r = requests.get(
+                    f"https://graph.facebook.com/{GRAPH_VERSION}/{fb_id}/comments",
+                    params={"fields": "id,message,from,created_time", "limit": max_per_video, "access_token": token},
+                    timeout=12,
+                )
+                if r.ok:
+                    for item in r.json().get("data") or []:
+                        cid = f"fb:{item.get('id', '')}"
+                        if only_unseen and cid in seen:
+                            continue
+                        author = (item.get("from") or {}).get("name") or "viewer"
+                        txt = (item.get("message") or "").replace("\n", " ").strip()[:160]
+                        if txt:
+                            alerts.append(f"• {tag} FB — {author}: {txt}")
+                            new_ids.append(cid)
+            except Exception as e:
+                print(f"[Comments] FB error {fb_id}: {e}")
+
+    if new_ids:
+        combined = list(state.get("seen_comment_ids") or [])
+        for cid in new_ids:
+            if cid not in seen:
+                combined.append(cid)
+                seen.add(cid)
+        state["seen_comment_ids"] = combined[-250:]
+        _save_state(state)
+
+    return alerts[:9]
+
+
+def set_pending_day(day: int, use_alt: bool | None = None):
+    state = _load_state()
+    state["pending_day"] = day
+    state["preview_sent_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if use_alt is not None:
+        state["use_alt_hook"] = bool(use_alt)
+    _save_state(state)
+
+
 def poll_updates():
+    import requests
+
     state = _load_state()
     offset = int(state.get("last_update_id", 0)) + 1
     expected_chat = str(_chat_id())
@@ -405,10 +577,9 @@ def poll_updates():
 
     latest_cmd = None
     for upd in updates:
-        uid = upd.get("update_id", 0)
+        uid = int(upd.get("update_id", 0))
         if uid >= offset:
             state["last_update_id"] = uid
-
         msg = upd.get("message") or {}
         chat = msg.get("chat") or {}
         if str(chat.get("id", "")) != expected_chat:
@@ -420,20 +591,34 @@ def poll_updates():
     _save_state(state)
 
     if not latest_cmd:
-        _poll_early_comments(state, manual_trigger=False)
+        if os.environ.get("EARLY_COMMENT_ALERTS", "1").strip() != "0":
+            alerts = _fetch_recent_comments(state, hours_lookback=2.5, max_per_video=3, only_unseen=True)
+            if alerts:
+                send_message("💬 Fresh Early Comments (reply fast!):\n" + "\n".join(alerts))
+
         day = _find_pending_day(state)
         if day is not None and _should_auto_publish(state):
-            print(f"[TG] Auto-publishing Day {day} at peak hour.")
-            send_message(f"🚀 Peak Hour Auto-Publish: Publishing Day {day} videos now!")
-            _publish_all_variants(day)
-            state["pending_day"] = None
+            mins_limit = int(round(_auto_publish_hours() * 60))
+            use_alt = bool(state.get("use_alt_hook", False))
+            # Clear timer before publishing so a permanent API error doesn't retry every 15m
             state["preview_sent_at"] = None
             _save_state(state)
+
+            print(f"[TG] Auto-publishing Day {day} after {mins_limit}m timeout.")
+            send_message(f"🚀 Peak Hour Auto-Publish ({mins_limit}m elapsed): Publishing Day {day} now!")
+            ok_count, errors = _publish_all_variants(day, ig_trial=False, use_alt=use_alt)
+            if errors:
+                send_message(f"⚠️ Day {day} auto-publish finished with errors ({ok_count} ok):\n" + "\n".join(errors))
+            else:
+                state["pending_day"] = None
+                state["use_alt_hook"] = False
+                _save_state(state)
         else:
             print("[TG] No new Telegram replies.")
         return
 
     clean_word = latest_cmd.lower().strip(".,!?/ ")
+
     if clean_word in STATS_WORDS:
         print("[TG] Analytics status requested via Telegram.")
         subprocess.run([sys.executable, "analytics_feedback.py", "--mode", "status"], check=True)
@@ -445,57 +630,68 @@ def poll_updates():
         return
 
     if clean_word in COMMENTS_WORDS:
-        _poll_early_comments(state, manual_trigger=True)
+        alerts = _fetch_recent_comments(state, hours_lookback=168.0, max_per_video=3, only_unseen=False)
+        if alerts:
+            send_message("💬 Recent Comments (last 7 days):\n" + "\n".join(alerts))
+        else:
+            send_message("💬 No recent comments found across your latest published videos yet.")
         return
 
     day = _find_pending_day(state)
     if day is None:
-        print(f"[TG] Received '{latest_cmd}', but no unpublished day is waiting for approval.")
+        send_message(f"ℹ️ Received '{latest_cmd}', but no unpublished day is waiting for approval.")
         return
 
     if clean_word in ALT_WORDS:
-        if _swap_to_alt_hook(day):
-            send_message(f"🔀 Swapped Day {day} to Hook B! Re-rendering preview...")
-            subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all"], check=True)
-            send_video_for_approval(day)
-            set_pending_day(day)
-        else:
-            send_message(f"⚠️ No alternate Hook B found for Day {day}.")
+        variants = _day_variant_files(day)
+        if not any(_has_alt_hook(_read_json(p)) for p in variants):
+            send_message(f"ℹ️ Day {day} does not have an alternate Hook B saved. Send custom edit text instead.")
+            return
+        send_message(f"🔄 Swapping Day {day} to Hook B and re-rendering previews...")
+        subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all", "--use-alt-hook"], check=True)
+        send_video_for_approval(day, use_alt=True)
+        set_pending_day(day, use_alt=True)
         return
 
     if clean_word in AB_WORDS:
-        send_message(f"🧪 Rendering Day {day} Hook B & publishing as Instagram Trial Reel...")
-        subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "en", "--use-alt-hook"], check=True)
-        subprocess.run([sys.executable, "publish_all.py", "--day", str(day), "--lang", "en", "--ig-trial"], check=True)
+        send_message(f"🧪 Publishing Day {day} Hook B as an Instagram Trial Reel A/B test...")
+        ok_count, errors = _publish_all_variants(day, ig_trial=True, use_alt=True)
+        if errors:
+            send_message(f"⚠️ Hook B Trial publish finished with errors ({ok_count} ok):\n" + "\n".join(errors))
+        else:
+            send_message(f"✅ Published {ok_count} Day {day} Hook B Trial variant(s).")
+            state["pending_day"] = None
+            state["preview_sent_at"] = None
+            state["use_alt_hook"] = False
+            _save_state(state)
         return
 
     if clean_word in APPROVE_WORDS:
-        print(f"[TG] Approved Day {day} via '{latest_cmd}'. Publishing...")
-        send_message(f"🚀 Approved Day {day}! Publishing to YouTube, Instagram, and Facebook...")
-        _publish_all_variants(day)
-        state["pending_day"] = None
-        state["preview_sent_at"] = None
-        _save_state(state)
-    else:
-        print(f"[TG] Revision requested for Day {day}: {latest_cmd}")
-        for meta_path in _day_variant_files(day):
-            data = json.load(open(meta_path, encoding="utf-8"))
-            data["_feedback"] = latest_cmd
-            data["_revised"] = True
-            meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        use_alt = bool(state.get("use_alt_hook", False))
+        send_message(f"🚀 Approved Day {day}! Publishing all language variants now...")
+        ok_count, errors = _publish_all_variants(day, ig_trial=False, use_alt=use_alt)
+        if errors:
+            send_message(f"⚠️ Day {day} publish finished with errors ({ok_count} ok):\n" + "\n".join(errors))
+        else:
+            state["pending_day"] = None
+            state["preview_sent_at"] = None
+            state["use_alt_hook"] = False
+            _save_state(state)
+        return
 
-        send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating scripts and videos now...")
-        subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
-        subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all"], check=True)
-        send_video_for_approval(day)
-        set_pending_day(day)
+    # Free-text creative revision
+    print(f"[TG] Revision requested for Day {day}: {latest_cmd}")
+    for meta_path in _day_variant_files(day):
+        data = _read_json(meta_path)
+        data["_feedback"] = latest_cmd
+        data["_revised"] = True
+        _write_json(meta_path, data)
 
-
-def set_pending_day(day: int):
-    state = _load_state()
-    state["pending_day"] = day
-    state["preview_sent_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    _save_state(state)
+    send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating scripts and videos now...")
+    subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
+    subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all"], check=True)
+    send_video_for_approval(day, use_alt=False)
+    set_pending_day(day, use_alt=False)
 
 
 def main():
@@ -505,6 +701,7 @@ def main():
         choices=["resolve_workflow", "send_video_for_approval", "poll_updates", "set_pending"],
     )
     parser.add_argument("day", type=int, nargs="?")
+    parser.add_argument("--use-alt-hook", action="store_true")
     args = parser.parse_args()
 
     if args.action == "resolve_workflow":
@@ -512,12 +709,12 @@ def main():
     elif args.action == "send_video_for_approval":
         if args.day is None:
             raise ValueError("Day argument required for send_video_for_approval")
-        set_pending_day(args.day)
-        send_video_for_approval(args.day)
+        send_video_for_approval(args.day, use_alt=args.use_alt_hook)
+        set_pending_day(args.day, use_alt=args.use_alt_hook)
     elif args.action == "set_pending":
         if args.day is None:
             raise ValueError("Day argument required for set_pending")
-        set_pending_day(args.day)
+        set_pending_day(args.day, use_alt=args.use_alt_hook if args.use_alt_hook else None)
     elif args.action == "poll_updates":
         poll_updates()
 
