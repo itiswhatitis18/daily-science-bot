@@ -1,3 +1,7 @@
 google-genai
 edge-tts
+gTTS
 requests
+python-dotenv
+pytrends
+Pillow

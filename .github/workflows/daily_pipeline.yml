@@ -3,7 +3,7 @@ name: Daily Cloud Video Pipeline
 on:
   schedule:
     - cron: '0 12 * * *'               # 05:30 PM IST (12:00 UTC) daily: analytics check + peak-hour preview generation
-    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'stats', 'upgrade', edits) + 90m peak auto-publish (07:00 PM IST)
+    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'alt', 'ab', 'stats', 'comments', edits) + 90m peak auto-publish
   workflow_dispatch:
     inputs:
       mode:
@@ -18,6 +18,7 @@ on:
           - publish
           - autopilot
           - week1_upgrade
+          - dry_run_test
       day:
         description: 'Day number (leave blank to auto-pick)'
         required: false
@@ -38,7 +39,7 @@ jobs:
       - name: Install FFmpeg & Multilingual Unicode Fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk
+          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -46,7 +47,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends
+        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow
 
       - name: Resolve target day & mode
         id: meta
@@ -61,6 +62,13 @@ jobs:
           DAY: ${{ steps.meta.outputs.day }}
           MODE: ${{ steps.meta.outputs.mode }}
           AUTO_PUBLISH_HOURS: "1.5"
+          CHANNEL_MODE: ${{ vars.CHANNEL_MODE || 'rotated_cluster' }}
+          PRIMARY_LANG: ${{ vars.PRIMARY_LANG || 'en' }}
+          REGIONAL_LANG_COUNT: ${{ vars.REGIONAL_LANG_COUNT || '1' }}
+          IG_USE_TRIAL_REELS: ${{ vars.IG_USE_TRIAL_REELS || 'false' }}
+          IG_TRIAL_STRATEGY: ${{ vars.IG_TRIAL_STRATEGY || 'AUTO' }}
+          TTS_ENGINE: ${{ vars.TTS_ENGINE || 'edge' }}
+          EARLY_COMMENT_ALERTS: ${{ vars.EARLY_COMMENT_ALERTS || '1' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -89,15 +97,12 @@ jobs:
             for variant_json in out/day${d}_*.json; do
               [ -f "$variant_json" ] || continue
               local base="${variant_json%.json}"
-              local variant_mp4="${base}.mp4"
+              local lang="${base#out/day${d}_}"
               if grep -q '"_published": true' "$variant_json"; then
                 echo "Skipping already published $variant_json"
                 continue
               fi
-              cp "$variant_json" "out/day${d}.json"
-              [ -f "$variant_mp4" ] && cp "$variant_mp4" "out/day${d}.mp4"
-              python publish_all.py --day "$d"
-              cp "out/day${d}.json" "$variant_json"
+              python publish_all.py --day "$d" --lang "$lang"
             done
           }
 
@@ -105,6 +110,11 @@ jobs:
             python tg_bridge.py poll_updates
           elif [ "$MODE" = "week1_upgrade" ]; then
             python analytics_feedback.py --mode force
+          elif [ "$MODE" = "dry_run_test" ]; then
+            python analytics_feedback.py --mode auto --dry-run
+            python make_script.py --day "$DAY"
+            python make_video.py --day "$DAY" --lang all
+            python publish_all.py --day "$DAY" --dry-run
           elif [ "$MODE" = "preview" ]; then
             python analytics_feedback.py --mode auto || true
             python make_script.py --day "$DAY"
@@ -124,6 +134,7 @@ jobs:
           fi
 
       - name: Commit JSON state & strategy ledger (excludes .mp4)
+        if: github.event.inputs.mode != 'dry_run_test'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -131,4 +142,3 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: day ${{ steps.meta.outputs.day }} (${{ steps.meta.outputs.mode }})"
           git pull --rebase origin main
           git push
-          

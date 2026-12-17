@@ -6,6 +6,7 @@ import json
 import os
 import re
 import time
+from collections import defaultdict
 from pathlib import Path
 import requests
 
@@ -13,8 +14,9 @@ ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 ANALYTICS_PATH = OUT_DIR / "analytics.json"
 STRATEGY_PATH = OUT_DIR / "strategy_profile.json"
-GRAPH_VERSION = "v21.0"
+GRAPH_VERSION = os.environ.get("META_GRAPH_VER", "v22.0").strip() or "v22.0"
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VERSION}"
+MATURATION_48H_DAYS = 2.0
 MATURATION_DAYS = 7.0
 
 STOPWORDS = {
@@ -22,6 +24,29 @@ STOPWORDS = {
     "when", "where", "which", "who", "why", "how", "into", "about", "shorts",
     "science", "facts", "history", "didyouknow", "viral", "trending"
 }
+
+
+def _count_units(text: str, lang_code: str) -> int:
+    clean = re.sub(r"\s+", " ", (text or "")).strip()
+    if not clean:
+        return 0
+    if lang_code in {"ja", "zh"}:
+        cjk_chars = len(re.findall(r"[\u3040-\u30FF\u4E00-\u9FFF]", clean))
+        latin_words = len(re.findall(r"[A-Za-z0-9]+", clean))
+        return max(1, round(cjk_chars / 2.4) + latin_words)
+    return len(clean.split(" "))
+
+
+def _runtime_bucket(d: dict, lang_code: str) -> str:
+    actual = float(d.get("actual_duration_sec") or d.get("est_runtime_sec") or 0)
+    if actual <= 0:
+        units = sum(_count_units(b.get("narration", ""), lang_code) for b in (d.get("beats") or []))
+        actual = units / 2.65
+    if actual <= 27.0:
+        return "18-26s"
+    if actual <= 39.0:
+        return "28-38s"
+    return "39s+"
 
 
 def _parse_iso_utc(ts: str) -> datetime.datetime | None:
@@ -63,7 +88,6 @@ def _google_err_reason(resp: requests.Response) -> str:
 
 def _deep_extract_ids(day_data: dict) -> dict[str, str]:
     found = {"yt": "", "ig": "", "fb": ""}
-
     yt_keys = ("yt_video_id", "youtube_video_id", "youtube_id", "yt_id")
     ig_keys = ("ig_media_id", "instagram_media_id", "instagram_id", "ig_id")
     fb_keys = ("fb_reel_id", "fb_video_id", "facebook_reel_id", "facebook_video_id", "facebook_id", "fb_id", "fb_post_id")
@@ -325,6 +349,66 @@ def _match_posts_to_days(
     return matched_by_idx
 
 
+def fetch_youtube_analytics(video_ids: list[str], yt_token: str, diag: dict) -> dict[str, dict]:
+    """Query YouTube Analytics API v2 for true Shorts signals: engagedViews, averageViewDuration, averageViewPercentage, shares."""
+    out: dict[str, dict] = {}
+    if not video_ids or not yt_token:
+        return out
+
+    end_date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    start_date = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=180)).strftime("%Y-%m-%d")
+    unique_ids = list(dict.fromkeys(video_ids))
+
+    for i in range(0, len(unique_ids), 50):
+        chunk = unique_ids[i:i + 50]
+        try:
+            r = requests.get(
+                "https://youtubeanalytics.googleapis.com/v2/reports",
+                params={
+                    "ids": "channel==MINE",
+                    "startDate": start_date,
+                    "endDate": end_date,
+                    "metrics": "views,engagedViews,averageViewDuration,averageViewPercentage,likes,comments,shares",
+                    "dimensions": "video",
+                    "filters": f"video=={','.join(chunk)}",
+                },
+                headers={"Authorization": f"Bearer {yt_token}"},
+                timeout=20,
+            )
+            if not r.ok:
+                reason = _google_err_reason(r)
+                if r.status_code in (401, 403):
+                    diag["yt_analytics"] = f"Missing yt-analytics.readonly scope ({reason}); using Data API fallback"
+                    print(f"[Analytics:YT] WARNING: {diag['yt_analytics']}")
+                else:
+                    diag["yt_analytics"] = f"HTTP {r.status_code}: {reason}"
+                break
+
+            body = r.json()
+            headers = [h.get("name") for h in body.get("columnHeaders") or []]
+            for row in body.get("rows") or []:
+                rec = dict(zip(headers, row))
+                vid = str(rec.get("video") or "")
+                if not vid:
+                    continue
+                raw_v = int(rec.get("views", 0) or 0)
+                eng_v = int(rec.get("engagedViews", 0) or 0)
+                out[vid] = {
+                    "analytics_views": raw_v,
+                    "engaged_views": eng_v,
+                    "avg_view_duration": round(float(rec.get("averageViewDuration", 0.0) or 0.0), 2),
+                    "avg_view_percentage": round(float(rec.get("averageViewPercentage", 0.0) or 0.0), 2),
+                    "shares": int(rec.get("shares", 0) or 0),
+                    "engaged_ratio": round((eng_v / raw_v) * 100, 1) if raw_v > 0 else 0.0,
+                }
+            diag["yt_analytics"] = f"{len(out)}/{len(unique_ids)} vids (engagedViews+AVP)"
+        except Exception as e:
+            diag["yt_analytics"] = f"Err: {str(e)[:45]}"
+            break
+
+    return out
+
+
 def fetch_youtube_stats(video_ids: list[str], yt_token: str, diag: dict) -> dict[str, dict]:
     results = {}
     if not video_ids:
@@ -344,7 +428,6 @@ def fetch_youtube_stats(video_ids: list[str], yt_token: str, diag: dict) -> dict
         ids_csv = ",".join(chunk)
         fetched = False
 
-        # 1) Try OAuth token first
         if yt_token:
             try:
                 r = requests.get(
@@ -370,7 +453,6 @@ def fetch_youtube_stats(video_ids: list[str], yt_token: str, diag: dict) -> dict
             except Exception as e:
                 diag["yt"] = f"videos.list err: {str(e)[:45]}"
 
-        # 2) Fallback to public API key (works even when OAuth token only has youtube.upload scope)
         if not fetched:
             for key in api_keys:
                 try:
@@ -396,6 +478,20 @@ def fetch_youtube_stats(video_ids: list[str], yt_token: str, diag: dict) -> dict
                 except Exception:
                     continue
 
+    # Merge true YouTube Analytics v2 signals when OAuth scope allows
+    yt_ana = fetch_youtube_analytics(unique_ids, yt_token, diag)
+    for vid, extra in yt_ana.items():
+        if vid in results:
+            results[vid].update(extra)
+        else:
+            results[vid] = {
+                "views": extra.get("analytics_views", 0),
+                "likes": 0,
+                "comments": 0,
+                "published_at": "",
+                **extra,
+            }
+
     return results
 
 
@@ -403,6 +499,10 @@ def fetch_ig_stats(media_id: str, meta_token: str, diag: dict, cached_post: dict
     if not media_id or not meta_token:
         return None
     views = 0
+    reach = 0
+    shares = 0
+    saved = 0
+    avg_watch_ms = 0.0
     likes = int((cached_post or {}).get("like_count", 0) or 0)
     comments = int((cached_post or {}).get("comments_count", 0) or 0)
     published_at = str((cached_post or {}).get("timestamp") or "")
@@ -421,40 +521,89 @@ def fetch_ig_stats(media_id: str, meta_token: str, diag: dict, cached_post: dict
     except Exception:
         pass
 
-    if diag.get("_ig_insights_blocked"):
-        return {"views": views, "likes": likes, "comments": comments, "published_at": published_at}
-
-    for metric_name in ("views", "plays", "ig_reels_aggregated_all_plays_count", "reach"):
-        try:
-            ins = requests.get(
-                f"{GRAPH_BASE}/{media_id}/insights",
-                params={"metric": metric_name, "access_token": meta_token},
-                timeout=20,
-            )
-            if ins.ok:
-                for m_item in ins.json().get("data", []):
-                    vals = m_item.get("values") or []
-                    val = int(vals[0].get("value", 0) or 0) if vals else 0
-                    if val > views:
-                        views = val
-                if views > 0:
+    if not diag.get("_ig_insights_blocked"):
+        # Batch request first for rich 2026 Reel insights, then individual fallback if needed
+        metric_batches = [
+            "views,reach,shares,saved,ig_reels_avg_watch_time",
+            "views,reach,shares,saved",
+            "plays,reach,shares,saved",
+        ]
+        batch_ok = False
+        for mb in metric_batches:
+            try:
+                ins = requests.get(
+                    f"{GRAPH_BASE}/{media_id}/insights",
+                    params={"metric": mb, "access_token": meta_token},
+                    timeout=20,
+                )
+                if ins.ok:
+                    for m_item in ins.json().get("data", []):
+                        m_name = m_item.get("name", "")
+                        vals = m_item.get("values") or []
+                        val = float(vals[0].get("value", 0) or 0) if vals else 0.0
+                        if m_name in {"views", "plays"}:
+                            views = max(views, int(val))
+                        elif m_name == "reach":
+                            reach = max(reach, int(val))
+                        elif m_name == "shares":
+                            shares = max(shares, int(val))
+                        elif m_name == "saved":
+                            saved = max(saved, int(val))
+                        elif m_name == "ig_reels_avg_watch_time":
+                            avg_watch_ms = max(avg_watch_ms, val)
+                    batch_ok = True
                     break
-            else:
-                err_obj = (ins.json().get("error") or {})
-                if err_obj.get("code") == 10:
-                    diag["_ig_insights_blocked"] = "1"
-                    diag["ig_err"] = "Missing instagram_manage_insights permission"
-                    break
+                else:
+                    err_obj = (ins.json().get("error") or {})
+                    if err_obj.get("code") == 10:
+                        diag["_ig_insights_blocked"] = "1"
+                        diag["ig_err"] = "Missing instagram_manage_insights permission"
+                        break
+                    if not diag.get("ig_err"):
+                        diag["ig_err"] = f"{mb[:18]}: {(err_obj.get('message') or ins.text)[:55]}"
+            except Exception as e:
                 if not diag.get("ig_err"):
-                    diag["ig_err"] = f"{metric_name}: {(err_obj.get('message') or ins.text)[:55]}"
-        except Exception as e:
-            if not diag.get("ig_err"):
-                diag["ig_err"] = str(e)[:55]
+                    diag["ig_err"] = str(e)[:55]
+
+        if not batch_ok and not diag.get("_ig_insights_blocked"):
+            for single in ("views", "reach", "shares", "saved"):
+                try:
+                    ins = requests.get(
+                        f"{GRAPH_BASE}/{media_id}/insights",
+                        params={"metric": single, "access_token": meta_token},
+                        timeout=15,
+                    )
+                    if ins.ok:
+                        for m_item in ins.json().get("data", []):
+                            vals = m_item.get("values") or []
+                            val = int(vals[0].get("value", 0) or 0) if vals else 0
+                            if single == "views":
+                                views = max(views, val)
+                            elif single == "reach":
+                                reach = max(reach, val)
+                            elif single == "shares":
+                                shares = max(shares, val)
+                            elif single == "saved":
+                                saved = max(saved, val)
+                except Exception:
+                    continue
+
+    denom = max(reach, views)
+    sends_per_reach = round((shares / denom) * 100.0, 2) if denom > 0 else 0.0
+    saves_per_reach = round((saved / denom) * 100.0, 2) if denom > 0 else 0.0
+    tier = "breakout" if sends_per_reach >= 2.5 else ("solid" if sends_per_reach >= 1.0 else "baseline")
 
     return {
         "views": views,
+        "reach": reach,
+        "shares": shares,
+        "saved": saved,
         "likes": likes,
         "comments": comments,
+        "avg_watch_sec": round(avg_watch_ms / 1000.0, 2) if avg_watch_ms > 0 else 0.0,
+        "sends_per_reach_pct": sends_per_reach,
+        "saves_per_reach_pct": saves_per_reach,
+        "share_tier": tier,
         "published_at": published_at,
     }
 
@@ -466,33 +615,43 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, c
     views = int((cached_post or {}).get("views", 0) or 0)
     likes = int((((cached_post or {}).get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
     comments = int((((cached_post or {}).get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0)
+    shares = 0
+    blue_plays = 0
+    total_plays = 0
+    replays = 0
+    avg_watch_sec = 0.0
     published_at = str((cached_post or {}).get("created_time") or "")
 
     tokens_to_try = list(dict.fromkeys([t for t in (page_token, meta_token) if t]))
 
     for tok in tokens_to_try:
-        try:
-            r = requests.get(
-                f"{GRAPH_BASE}/{reel_id}",
-                params={
-                    "fields": "views,created_time,likes.summary(true),comments.summary(true)",
-                    "access_token": tok,
-                },
-                timeout=20,
-            )
-            if r.ok:
-                body = r.json()
-                views = max(views, int(body.get("views", 0) or 0))
-                likes = max(likes, int(((body.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0))
-                comments = max(comments, int(((body.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0))
-                published_at = str(body.get("created_time") or published_at)
-                break
-        except Exception:
-            continue
+        for fields in (
+            "views,created_time,shares,likes.summary(true),comments.summary(true)",
+            "views,created_time,likes.summary(true),comments.summary(true)",
+        ):
+            try:
+                r = requests.get(f"{GRAPH_BASE}/{reel_id}", params={"fields": fields, "access_token": tok}, timeout=20)
+                if r.ok:
+                    body = r.json()
+                    views = max(views, int(body.get("views", 0) or 0))
+                    likes = max(likes, int(((body.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0))
+                    comments = max(comments, int(((body.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0))
+                    shares = max(shares, int(((body.get("shares") or {}).get("count")) or 0))
+                    published_at = str(body.get("created_time") or published_at)
+                    break
+            except Exception:
+                continue
+        if views or likes or comments:
+            break
 
-    if views == 0 and not diag.get("_fb_insights_blocked"):
+    if not diag.get("_fb_insights_blocked"):
         for tok in tokens_to_try:
-            for metric_name in ("fb_reels_total_plays", "total_video_views", "blue_reels_play_count", "total_video_impressions"):
+            for metric_name in (
+                "blue_reels_play_count",
+                "fb_reels_total_plays",
+                "fb_reels_replay_count",
+                "post_video_avg_time_watched",
+            ):
                 try:
                     ins = requests.get(
                         f"{GRAPH_BASE}/{reel_id}/video_insights",
@@ -502,10 +661,17 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, c
                     if ins.ok:
                         for m_item in ins.json().get("data", []):
                             vals = m_item.get("values") or []
-                            if vals:
-                                views = max(views, int(vals[0].get("value", 0) or 0))
-                        if views > 0:
-                            break
+                            if not vals:
+                                continue
+                            val = float(vals[0].get("value", 0) or 0)
+                            if metric_name == "blue_reels_play_count":
+                                blue_plays = max(blue_plays, int(val))
+                            elif metric_name == "fb_reels_total_plays":
+                                total_plays = max(total_plays, int(val))
+                            elif metric_name == "fb_reels_replay_count":
+                                replays = max(replays, int(val))
+                            elif metric_name == "post_video_avg_time_watched":
+                                avg_watch_sec = max(avg_watch_sec, round(val / 1000.0, 2) if val > 100 else round(val, 2))
                     else:
                         err_obj = (ins.json().get("error") or {})
                         if err_obj.get("code") in (10, 200):
@@ -516,14 +682,109 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, c
                             diag["fb_err"] = f"{metric_name}: {(err_obj.get('message') or ins.text)[:55]}"
                 except Exception:
                     continue
-            if views > 0 or diag.get("_fb_insights_blocked"):
+            if blue_plays > 0 or total_plays > 0 or diag.get("_fb_insights_blocked"):
                 break
 
+    views = max(views, blue_plays, total_plays)
     return {
         "views": views,
+        "blue_plays": blue_plays,
+        "total_plays": total_plays,
+        "replays": replays,
+        "shares": shares,
         "likes": likes,
         "comments": comments,
+        "avg_watch_sec": avg_watch_sec,
         "published_at": published_at,
+    }
+
+
+def compute_algo_score(yt_s: dict, ig_s: dict, fb_s: dict) -> float:
+    """Weighted true-signal ranking score prioritizing engagedViews, completion, sends/reach, and shares."""
+    yt_eng = int(yt_s.get("engaged_views") or 0)
+    yt_avp = float(yt_s.get("avg_view_percentage") or 0.0)
+    yt_shares = int(yt_s.get("shares") or 0)
+    yt_views = int(yt_s.get("views") or 0)
+
+    ig_spr = float(ig_s.get("sends_per_reach_pct") or 0.0)
+    ig_saves_r = float(ig_s.get("saves_per_reach_pct") or 0.0)
+    ig_shares = int(ig_s.get("shares") or 0)
+    ig_views = int(ig_s.get("views") or 0)
+
+    fb_blue = int(fb_s.get("blue_plays") or fb_s.get("views") or 0)
+    fb_replays = int(fb_s.get("replays") or 0)
+    fb_shares = int(fb_s.get("shares") or 0)
+
+    likes = int(yt_s.get("likes") or 0) + int(ig_s.get("likes") or 0) + int(fb_s.get("likes") or 0)
+    comments = int(yt_s.get("comments") or 0) + int(ig_s.get("comments") or 0) + int(fb_s.get("comments") or 0)
+
+    score = (
+        (yt_eng * 2.5 if yt_eng > 0 else yt_views * 0.8)
+        + (yt_avp * 6.0 if yt_avp >= 70.0 else yt_avp * 2.0)
+        + (yt_shares * 25.0)
+        + (ig_spr * 180.0)
+        + (ig_saves_r * 90.0)
+        + (ig_shares * 25.0)
+        + (ig_views * 0.8)
+        + (fb_blue * 0.8)
+        + (fb_replays * 12.0)
+        + (fb_shares * 25.0)
+        + (likes * 6.0)
+        + (comments * 15.0)
+    )
+    return round(score, 2)
+
+
+def _derive_cohort_weights(pool: list[dict]) -> dict:
+    """Compute data-backed winner weights from matured + rapid cohorts."""
+    by_arch = defaultdict(list)
+    by_bucket = defaultdict(list)
+    by_cluster = defaultdict(list)
+    by_lang = defaultdict(list)
+
+    for rec in pool:
+        sc = float(rec.get("algo_score", 0.0))
+        by_arch[rec.get("hook_archetype") or "legacy"].append(rec)
+        by_bucket[rec.get("runtime_bucket") or "28-38s"].append(rec)
+        by_cluster[rec.get("topic_cluster") or "everyday_invention"].append(rec)
+        by_lang[rec.get("lang") or "en"].append(rec)
+
+    def _rank_group(groups: dict) -> list[dict]:
+        ranked = []
+        for k, items in groups.items():
+            avg_sc = round(sum(float(x.get("algo_score", 0)) for x in items) / len(items), 1)
+            avg_views = round(sum(int(x.get("total_views", 0)) for x in items) / len(items), 1)
+            ranked.append({"key": k, "count": len(items), "avg_algo_score": avg_sc, "avg_views": avg_views})
+        return sorted(ranked, key=lambda r: (r["avg_algo_score"], r["avg_views"]), reverse=True)
+
+    arch_ranked = [{"archetype": r["key"], **{k: v for k, v in r.items() if k != "key"}} for r in _rank_group(by_arch) if r["key"] != "legacy"]
+    bucket_ranked = _rank_group(by_bucket)
+    cluster_ranked = [r["key"] for r in _rank_group(by_cluster)]
+
+    winning_bucket = bucket_ranked[0]["key"] if bucket_ranked else "18-26s"
+    opt_duration = {
+        "winning_bucket": winning_bucket,
+        "punchy_min_sec": 18,
+        "punchy_max_sec": 26,
+        "narrative_min_sec": 28,
+        "narrative_max_sec": 38,
+    }
+
+    lang_perf = {}
+    for lc, items in by_lang.items():
+        sprs = [float((x.get("instagram") or {}).get("sends_per_reach_pct") or 0.0) for x in items]
+        lang_perf[lc] = {
+            "count": len(items),
+            "avg_views": round(sum(int(x.get("total_views", 0)) for x in items) / len(items), 1),
+            "avg_algo_score": round(sum(float(x.get("algo_score", 0)) for x in items) / len(items), 1),
+            "best_sends_per_reach_pct": max(sprs) if sprs else 0.0,
+        }
+
+    return {
+        "winning_hook_archetypes": arch_ranked,
+        "optimal_duration_range": opt_duration,
+        "winning_topic_clusters": cluster_ranked,
+        "language_performance": lang_perf,
     }
 
 
@@ -537,7 +798,7 @@ def _call_strategy_llm(prompt: str) -> dict | None:
             from google.genai import types
 
             client = genai.Client(api_key=gemini_key)
-            for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"):
+            for model_name in ("gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3-flash-preview"):
                 try:
                     resp = client.models.generate_content(
                         model=model_name,
@@ -575,9 +836,12 @@ def _call_strategy_llm(prompt: str) -> dict | None:
     return None
 
 
-def _default_strategy(matured: list[dict], maturing: list[dict]) -> dict:
-    ranked = sorted(matured, key=lambda x: (x["total_views"], x["total_likes"]), reverse=True)
-    best = ranked[0] if ranked else None
+def _default_strategy(matured: list[dict], maturing: list[dict], rapid_signals: dict) -> dict:
+    ranked = sorted(matured, key=lambda x: (x.get("algo_score", 0), x["total_views"], x["total_likes"]), reverse=True)
+    pool = ranked if ranked else sorted(maturing, key=lambda x: (x.get("algo_score", 0), x["total_views"]), reverse=True)
+    best = pool[0] if pool else None
+    weights = _derive_cohort_weights(pool)
+
     return {
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "matured_count": len(matured),
@@ -586,42 +850,57 @@ def _default_strategy(matured: list[dict], maturing: list[dict]) -> dict:
             "day": best["day"] if best else None,
             "lang": best["lang"] if best else "en",
             "topic": best["topic"] if best else "N/A",
-            "title": best["title"] if best else "Waiting for first 7-day video",
+            "title": best["title"] if best else "Waiting for first cohort",
             "week1_views": best["total_views"] if best else 0,
             "week1_likes": best["total_likes"] if best else 0,
-            "why_it_won": "Highest 7-day combined views and engagement across platforms." if best else "Collecting 7-day baseline data.",
+            "algo_score": best.get("algo_score", 0) if best else 0,
+            "why_it_won": "Highest weighted retention + share + engagement signal across platforms." if best else "Collecting baseline data.",
         },
         "target_audience": {
             "primary_demographic": "Curious tech, science, pop-culture, and everyday-history enthusiasts aged 18–34",
-            "core_interests": ["hidden history of everyday inventions", "regional cinema & cultural science", "applied physics & engineering"],
-            "curiosity_triggers": ["counterintuitive origin facts", "accidental discoveries", "native-language cultural pride"],
-            "platform_fit": "High completion on punchy 45–55s vertical stories in both English and peak regional languages",
+            "core_interests": ["hidden history of everyday inventions", "applied physics & engineering", "everyday science surprises"],
+            "curiosity_triggers": ["counterintuitive origin facts", "accidental discoveries", "shocking numbers"],
+            "platform_fit": "High completion & rewatch loops on tight 18–38s vertical stories",
         },
         "script_upgrades": {
-            "target_word_count": 120,
-            "beat_count": 8,
-            "hook_formula": "Open with a bold contradiction or surprising year/fact in under 12 words before naming the subject.",
-            "storytelling_structure": "Hook -> Turning Point -> Real Science/Behind-the-Scenes Mechanism -> Modern Impact -> Loop Ending",
-            "prompt_guidance": "Write 115–130 words across 8 crisp beats. Open with a pattern-interrupt hook and end with a seamless loop.",
+            "target_word_count": 72,
+            "beat_count": 7,
+            "hook_formula": "Rotate across 5 hook archetypes (never repeat POV: consecutively).",
+            "storytelling_structure": "Hook -> Tension -> Real Mechanism -> Creator Takeaway -> Seamless Verbal Loop",
+            "prompt_guidance": "Size dynamically: 18-26s shockers (48-68w) or 28-38s mysteries (70-95w) with specific-recipient share triggers.",
         },
         "video_quality_upgrades": {
             "tts_voice": "en-US-AndrewNeural",
-            "tts_rate": "+3%",
-            "music_volume": 0.14,
+            "tts_rate": "+4%",
+            "music_volume": 0.13,
+            "sfx_gain": 0.18,
             "words_per_caption": 2,
-            "caption_font_size": 66,
-            "zoom_speed": 0.0016,
-            "prefer_stock_video_ratio": 0.75,
+            "caption_font_size": 68,
+            "zoom_speed": 0.0020,
+            "prefer_stock_video_ratio": 0.85,
         },
+        "sfx_gain": 0.18,
+        "voice_rate_profile": {"base": "+4%", "hook": "+8%", "reveal": "+1%"},
+        "winning_hook_archetypes": weights["winning_hook_archetypes"],
+        "optimal_duration_range": weights["optimal_duration_range"],
+        "winning_topic_clusters": weights["winning_topic_clusters"],
+        "language_performance": weights["language_performance"],
+        "rapid_48h_signals": rapid_signals,
         "matured_videos": ranked,
         "maturing_videos": maturing,
     }
 
 
-def generate_upgraded_strategy(matured: list[dict], maturing: list[dict], provisional: bool = False) -> dict:
+def generate_upgraded_strategy(
+    matured: list[dict],
+    maturing: list[dict],
+    rapid_signals: dict,
+    provisional: bool = False,
+    dry_run: bool = False,
+) -> dict:
     pool = matured if matured else maturing
-    base = _default_strategy(matured, maturing)
-    if not pool:
+    base = _default_strategy(matured, maturing, rapid_signals)
+    if not pool or dry_run:
         return base
 
     compact_cohort = [
@@ -629,71 +908,47 @@ def generate_upgraded_strategy(matured: list[dict], maturing: list[dict], provis
             "day": m["day"],
             "lang": m["lang"],
             "topic": m["topic"],
-            "title": m["title"],
+            "hook_archetype": m.get("hook_archetype", "legacy"),
+            "runtime_bucket": m.get("runtime_bucket", "28-38s"),
             "age_days": m.get("age_days", 0),
-            "word_count": m.get("word_count", 115),
-            "hook": m.get("hook", ""),
+            "word_count": m.get("word_count", 75),
+            "algo_score": m.get("algo_score", 0),
             "views": m.get("total_views", 0),
             "likes": m.get("total_likes", 0),
             "youtube": m.get("youtube"),
             "instagram": m.get("instagram"),
             "facebook": m.get("facebook"),
         }
-        for m in sorted(pool, key=lambda x: (x.get("total_views", 0), x.get("total_likes", 0)), reverse=True)
-    ]
+        for m in sorted(pool, key=lambda x: (x.get("algo_score", 0), x.get("total_views", 0)), reverse=True)
+    ][:20]
 
-    window_label = "provisional pre-7-day" if provisional else "7-day-matured"
-    prompt = f"""You are a Multilingual Short-Form Video Growth Strategist analyzing {window_label} videos across English and Regional languages on YouTube Shorts, Instagram Reels, and Facebook Reels.
+    window_label = "48h rapid-signal" if provisional else "7-day-matured"
+    prompt = f"""You are a Principal Short-Form Algorithm Researcher analyzing {window_label} videos across YouTube Shorts, Instagram Reels, and Facebook Reels.
 
-COHORT DATA:
+COHORT DATA (ranked by true algorithm score: engagedViews, AVP, IG sends_per_reach, FB plays/shares):
 {json.dumps(compact_cohort, indent=2, ensure_ascii=False)}
 
 TASK:
-1. Identify the #1 Best Video from this cohort (including its language code) and explain why it outperformed.
-2. Define the Target Audience across English and regional segments.
-3. Upgrade the content formula (word count, beat count, hook formula, storytelling structure).
-4. Tune rendering parameters within safe bounds:
+1. Identify the #1 Best Video from this cohort and explain why it outperformed on retention/shares.
+2. Define the Target Audience.
+3. Tune script & rendering parameters within safe bounds:
+   - "target_word_count": integer between 50 and 95 (18-38s sweet spot)
+   - "beat_count": integer between 6 and 8
    - "tts_voice": "en-US-AndrewNeural" or "en-US-BrianNeural"
    - "tts_rate": between "+0%" and "+6%"
-   - "music_volume": float between 0.11 and 0.18
+   - "music_volume": float between 0.11 and 0.17
+   - "sfx_gain": float between 0.14 and 0.24
    - "words_per_caption": integer 2 or 3
-   - "caption_font_size": integer between 62 and 72
-   - "zoom_speed": float between 0.0012 and 0.0020
-   - "prefer_stock_video_ratio": float between 0.50 and 0.85
+   - "caption_font_size": integer between 64 and 72
+   - "zoom_speed": float between 0.0014 and 0.0022
+   - "prefer_stock_video_ratio": float between 0.70 and 0.90
 
 Return ONLY valid JSON:
 {{
-  "best_video": {{
-    "day": 1,
-    "lang": "en",
-    "topic": "...",
-    "title": "...",
-    "week1_views": 0,
-    "week1_likes": 0,
-    "why_it_won": "..."
-  }},
-  "target_audience": {{
-    "primary_demographic": "...",
-    "core_interests": ["...", "..."],
-    "curiosity_triggers": ["...", "..."],
-    "platform_fit": "..."
-  }},
-  "script_upgrades": {{
-    "target_word_count": 120,
-    "beat_count": 8,
-    "hook_formula": "...",
-    "storytelling_structure": "...",
-    "prompt_guidance": "..."
-  }},
-  "video_quality_upgrades": {{
-    "tts_voice": "en-US-AndrewNeural",
-    "tts_rate": "+3%",
-    "music_volume": 0.14,
-    "words_per_caption": 2,
-    "caption_font_size": 66,
-    "zoom_speed": 0.0016,
-    "prefer_stock_video_ratio": 0.75
-  }}
+  "best_video": {{"day": 1, "lang": "en", "topic": "...", "title": "...", "week1_views": 0, "week1_likes": 0, "why_it_won": "..."}},
+  "target_audience": {{"primary_demographic": "...", "core_interests": ["..."], "curiosity_triggers": ["..."], "platform_fit": "..."}},
+  "script_upgrades": {{"target_word_count": 72, "beat_count": 7, "hook_formula": "...", "storytelling_structure": "...", "prompt_guidance": "..."}},
+  "video_quality_upgrades": {{"tts_voice": "en-US-AndrewNeural", "tts_rate": "+4%", "music_volume": 0.13, "sfx_gain": 0.18, "words_per_caption": 2, "caption_font_size": 68, "zoom_speed": 0.0020, "prefer_stock_video_ratio": 0.85}}
 }}"""
 
     llm_out = _call_strategy_llm(prompt)
@@ -706,98 +961,95 @@ Return ONLY valid JSON:
         base["target_audience"].update(llm_out["target_audience"])
     if isinstance(llm_out.get("script_upgrades"), dict):
         base["script_upgrades"].update(llm_out["script_upgrades"])
-        wc = int(base["script_upgrades"].get("target_word_count", 120) or 120)
-        base["script_upgrades"]["target_word_count"] = max(95, min(145, wc))
-        bc = int(base["script_upgrades"].get("beat_count", 8) or 8)
-        base["script_upgrades"]["beat_count"] = max(6, min(9, bc))
+        wc = int(base["script_upgrades"].get("target_word_count", 72) or 72)
+        base["script_upgrades"]["target_word_count"] = max(48, min(95, wc))
+        bc = int(base["script_upgrades"].get("beat_count", 7) or 7)
+        base["script_upgrades"]["beat_count"] = max(6, min(8, bc))
     if isinstance(llm_out.get("video_quality_upgrades"), dict):
         vq = llm_out["video_quality_upgrades"]
         if vq.get("tts_voice") in {"en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural"}:
             base["video_quality_upgrades"]["tts_voice"] = vq["tts_voice"]
         if isinstance(vq.get("tts_rate"), str) and re.match(r"^[+-]\d+%$", vq["tts_rate"]):
             base["video_quality_upgrades"]["tts_rate"] = vq["tts_rate"]
+            base["voice_rate_profile"]["base"] = vq["tts_rate"]
         if isinstance(vq.get("music_volume"), (int, float)):
-            base["video_quality_upgrades"]["music_volume"] = max(0.10, min(0.20, float(vq["music_volume"])))
+            base["video_quality_upgrades"]["music_volume"] = max(0.10, min(0.18, float(vq["music_volume"])))
+        if isinstance(vq.get("sfx_gain"), (int, float)):
+            sg = max(0.12, min(0.25, float(vq["sfx_gain"])))
+            base["video_quality_upgrades"]["sfx_gain"] = sg
+            base["sfx_gain"] = sg
         if isinstance(vq.get("words_per_caption"), int):
             base["video_quality_upgrades"]["words_per_caption"] = max(2, min(3, int(vq["words_per_caption"])))
         if isinstance(vq.get("caption_font_size"), int):
             base["video_quality_upgrades"]["caption_font_size"] = max(60, min(74, int(vq["caption_font_size"])))
         if isinstance(vq.get("zoom_speed"), (int, float)):
-            base["video_quality_upgrades"]["zoom_speed"] = max(0.0010, min(0.0022, float(vq["zoom_speed"])))
+            base["video_quality_upgrades"]["zoom_speed"] = max(0.0012, min(0.0024, float(vq["zoom_speed"])))
         if isinstance(vq.get("prefer_stock_video_ratio"), (int, float)):
-            base["video_quality_upgrades"]["prefer_stock_video_ratio"] = max(0.4, min(0.9, float(vq["prefer_stock_video_ratio"])))
+            base["video_quality_upgrades"]["prefer_stock_video_ratio"] = max(0.6, min(0.92, float(vq["prefer_stock_video_ratio"])))
 
     return base
 
 
-def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[str], diag: dict) -> str:
+def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[str], rapid_labels: list[str], diag: dict) -> str:
     matured = strategy.get("matured_videos") or []
     maturing = strategy.get("maturing_videos") or []
     best = strategy.get("best_video") or {}
-    aud = strategy.get("target_audience") or {}
     su = strategy.get("script_upgrades") or {}
+    rapid = strategy.get("rapid_48h_signals") or {}
 
-    header_note = (
-        f"🆕 Newly reached 1-week mark: {', '.join(newly_matured_labels)}"
-        if newly_matured_labels
-        else "📋 1-Week Multilingual Cohort Status"
-    )
+    if newly_matured_labels:
+        header_note = f"🆕 Newly reached 7d mark: {', '.join(newly_matured_labels)}"
+    elif rapid_labels:
+        header_note = f"⚡ 48h rapid-signal check: {', '.join(rapid_labels)}"
+    else:
+        header_note = "📋 Dual-Horizon Algorithm Scorecard (48h + 7d)"
 
     lines = [
-        "📈 1-Week Performance & Content Upgrade Report",
+        "📈 Performance & Algorithm Signal Report",
         header_note,
-        f"Matured (≥7d): {len(matured)} videos | Maturing (<7d): {len(maturing)} videos",
+        f"Matured (≥7d): {len(matured)} | Maturing (<7d): {len(maturing)}",
         "",
     ]
 
     if best.get("day"):
-        tag_label = "Best 1-Week Video" if matured else "Current Leader (Pre-7d)"
+        tag_label = "Best 7d Video" if matured else "Current Leader (Pre-7d)"
         lines.extend([
             f"🏆 {tag_label}: Day {best['day']} [{str(best.get('lang', 'en')).upper()}] — {best.get('title', best.get('topic', ''))}",
-            f"   Stats: {best.get('week1_views', 0):,} views | {best.get('week1_likes', 0):,} likes",
-            f"   Why it won: {best.get('why_it_won', '')[:170]}",
+            f"   Score: {best.get('algo_score', 0)} | Views: {best.get('week1_views', 0):,} | Likes: {best.get('week1_likes', 0):,}",
+            f"   Why: {best.get('why_it_won', '')[:160]}",
             "",
         ])
 
     if matured:
-        lines.append("📊 1-Week Leaderboard (YT / IG / FB):")
-        for m in matured[:8]:
+        lines.append("📊 Top Cohort (Algo Score / True Signals):")
+        for m in matured[:6]:
             yt = m.get("youtube") or {}
             ig = m.get("instagram") or {}
             fb = m.get("facebook") or {}
-            lines.append(
-                f"• Day {m['day']} [{m['lang'].upper()}] ({m['topic'][:18]}): "
-                f"YT {yt.get('views', 0)}v/{yt.get('likes', 0)}♥ | "
-                f"IG {ig.get('views', 0)}v/{ig.get('likes', 0)}♥ | "
-                f"FB {fb.get('views', 0)}v/{fb.get('likes', 0)}♥"
-            )
+            yt_str = f"YT {yt.get('engaged_views', yt.get('views', 0))}ev/{yt.get('avg_view_percentage', '?')}%"
+            ig_spr = ig.get("sends_per_reach_pct", 0)
+            ig_badge = "🔥" if ig_spr >= 2.5 else ("✅" if ig_spr >= 1.0 else "")
+            ig_str = f"IG {ig.get('views', 0)}v/{ig_spr}%send{ig_badge}"
+            fb_str = f"FB {fb.get('blue_plays', fb.get('views', 0))}p/{fb.get('shares', 0)}sh"
+            lines.append(f"• D{m['day']}[{m['lang'].upper()}] ({m.get('hook_archetype', 'std')[:10]}): {yt_str} | {ig_str} | {fb_str}")
         lines.append("")
 
-    if maturing:
-        lines.append("⏳ Maturing (<7 days old):")
-        for x in maturing[:10]:
-            yt = x.get("youtube") or {}
-            ig = x.get("instagram") or {}
-            fb = x.get("facebook") or {}
-            rem = max(0.1, round(MATURATION_DAYS - x["age_days"], 1))
-            lines.append(
-                f"• Day {x['day']} [{x['lang'].upper()}] ({rem}d left): "
-                f"YT {yt.get('views', 0)}v | IG {ig.get('views', 0)}v | FB {fb.get('views', 0)}v"
-            )
-        lines.append("")
+    if rapid.get("early_winners") or rapid.get("early_flops"):
+        lines.append(
+            f"⚡ 48h Signals — Winners: {', '.join(rapid.get('early_winners', [])[:3]) or 'none'} | "
+            f"Weak: {', '.join(rapid.get('early_flops', [])[:3]) or 'none'}"
+        )
 
     diag_parts = [f"YT: {diag.get('yt', '?')}", f"IG: {diag.get('ig', '?')}", f"FB: {diag.get('fb', '?')}"]
+    if diag.get("yt_analytics"):
+        diag_parts.append(f"YTA: {diag['yt_analytics']}")
     if diag.get("ig_err"):
         diag_parts.append(f"IG_note: {diag['ig_err']}")
-    if diag.get("fb_err"):
-        diag_parts.append(f"FB_note: {diag['fb_err']}")
 
     lines.extend([
-        f"🎯 Target Audience: {aud.get('primary_demographic', '')[:160]}",
-        f"⚙️ Upgraded Formula: ~{su.get('target_word_count', 120)} words, {su.get('beat_count', 8)} beats | {su.get('hook_formula', '')[:110]}",
-        f"🔌 API Diagnostics: {' | '.join(diag_parts)}",
+        f"⚙️ Target Formula: ~{su.get('target_word_count', 72)}w, {su.get('beat_count', 7)} beats | Bucket: {(strategy.get('optimal_duration_range') or {}).get('winning_bucket', '18-26s')}",
+        f"🔌 Diagnostics: {' | '.join(diag_parts)}",
     ])
-
     return "\n".join(lines)[:3950]
 
 
@@ -816,17 +1068,22 @@ def _send_telegram(text: str):
         print(f"[Analytics] Telegram send warning: {e}")
 
 
-def run_week1_cycle(mode: str = "auto") -> dict:
+def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     diag: dict[str, str] = {}
 
-    meta_token = os.environ.get("META_ACCESS_TOKEN", "").strip()
-    fb_page_id = os.environ.get("META_PAGE_ID", "").strip()
-    page_token = _resolve_fb_page_token(meta_token, fb_page_id)
-    yt_token = _refresh_yt_token(diag)
+    if dry_run:
+        yt_token = meta_token = page_token = ""
+        yt_posts, ig_posts, fb_posts = [], [], []
+        diag = {"yt": "dry-run", "ig": "dry-run", "fb": "dry-run"}
+    else:
+        meta_token = os.environ.get("META_ACCESS_TOKEN", "").strip()
+        fb_page_id = os.environ.get("META_PAGE_ID", "").strip()
+        page_token = _resolve_fb_page_token(meta_token, fb_page_id)
+        yt_token = _refresh_yt_token(diag)
+        yt_posts, ig_posts, fb_posts = _discover_recent_platform_posts(yt_token, meta_token, page_token, diag)
 
-    yt_posts, ig_posts, fb_posts = _discover_recent_platform_posts(yt_token, meta_token, page_token, diag)
     ig_by_id = {str(x.get("id")): x for x in ig_posts if x.get("id")}
     fb_by_id = {str(x.get("id")): x for x in fb_posts if x.get("id")}
 
@@ -861,9 +1118,9 @@ def run_week1_cycle(mode: str = "auto") -> dict:
 
     loaded_items.sort(key=lambda item: (item[1], 0 if item[2] == "en" else 1))
 
-    yt_matches = _match_posts_to_days(loaded_items, yt_posts, "yt", ("title", "description"), "published_at")
-    ig_matches = _match_posts_to_days(loaded_items, ig_posts, "ig", ("caption",), "timestamp")
-    fb_matches = _match_posts_to_days(loaded_items, fb_posts, "fb", ("title", "description"), "created_time")
+    yt_matches = _match_posts_to_days(loaded_items, yt_posts, "yt", ("title", "description"), "published_at") if not dry_run else {}
+    ig_matches = _match_posts_to_days(loaded_items, ig_posts, "ig", ("caption",), "timestamp") if not dry_run else {}
+    fb_matches = _match_posts_to_days(loaded_items, fb_posts, "fb", ("title", "description"), "created_time") if not dry_run else {}
 
     yt_ids = []
     for idx, (p, day_num, lang_code, ids, d) in enumerate(loaded_items):
@@ -887,40 +1144,43 @@ def run_week1_cycle(mode: str = "auto") -> dict:
                 d["_published_at"] = fb_matches[idx]["created_time"]
             dirty = True
 
-        if dirty:
+        if dirty and not dry_run:
             p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         if ids["yt"]:
             yt_ids.append(ids["yt"])
 
-    yt_map = fetch_youtube_stats(yt_ids, yt_token, diag)
+    yt_map = fetch_youtube_stats(yt_ids, yt_token, diag) if not dry_run else {}
 
-    # Pre-calculate ages and repair any out-of-order day timestamps (e.g., Day 2 < Day 3)
     raw_ages = [_video_age_days(d, now_utc) for _, _, _, _, d in loaded_items]
     for idx in range(1, len(loaded_items) - 1):
-        prev_age = raw_ages[idx - 1]
-        next_age = raw_ages[idx + 1]
+        prev_age, next_age = raw_ages[idx - 1], raw_ages[idx + 1]
         if prev_age > next_age and not (prev_age >= raw_ages[idx] >= next_age):
             raw_ages[idx] = round((prev_age + next_age) / 2.0, 2)
 
     matured_records = []
     maturing_records = []
     newly_matured_labels = []
+    rapid_48h_labels = []
+    early_winners = []
+    early_flops = []
 
     for idx, (p, day_num, lang_code, ids, d) in enumerate(loaded_items):
         yt_id, ig_id, fb_id = ids["yt"], ids["ig"], ids["fb"]
         if not (yt_id or ig_id or fb_id or d.get("_published")):
             continue
 
-        live_yt = yt_map.get(yt_id) if yt_id else None
-        live_ig = fetch_ig_stats(ig_id, meta_token, diag, ig_by_id.get(ig_id) or ig_matches.get(idx)) if ig_id else None
-        live_fb = fetch_fb_stats(fb_id, page_token, meta_token, diag, fb_by_id.get(fb_id) or fb_matches.get(idx)) if fb_id else None
+        if dry_run:
+            w1 = d.get("week1_stats") or {}
+            live_yt = w1.get("youtube") or {}
+            live_ig = w1.get("instagram") or {}
+            live_fb = w1.get("facebook") or {}
+        else:
+            live_yt = yt_map.get(yt_id) if yt_id else None
+            live_ig = fetch_ig_stats(ig_id, meta_token, diag, ig_by_id.get(ig_id) or ig_matches.get(idx)) if ig_id else None
+            live_fb = fetch_fb_stats(fb_id, page_token, meta_token, diag, fb_by_id.get(fb_id) or fb_matches.get(idx)) if fb_id else None
 
-        if not d.get("_published_at"):
-            api_ts = (
-                (live_yt or {}).get("published_at")
-                or (live_ig or {}).get("published_at")
-                or (live_fb or {}).get("published_at")
-            )
+        if not dry_run and not d.get("_published_at"):
+            api_ts = (live_yt or {}).get("published_at") or (live_ig or {}).get("published_at") or (live_fb or {}).get("published_at")
             if api_ts:
                 d["_published_at"] = api_ts
                 p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -929,13 +1189,13 @@ def run_week1_cycle(mode: str = "auto") -> dict:
         yt_s = live_yt or {}
         ig_s = live_ig or {}
         fb_s = live_fb or {}
-        total_views = int(yt_s.get("views", 0)) + int(ig_s.get("views", 0)) + int(fb_s.get("views", 0))
-        total_likes = int(yt_s.get("likes", 0)) + int(ig_s.get("likes", 0)) + int(fb_s.get("likes", 0))
-        eng_pct = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
-        words = sum(len(b.get("narration", "").split()) for b in d.get("beats", []))
+        words = sum(_count_units(b.get("narration", ""), lang_code) for b in d.get("beats", []))
+        rt_bucket = _runtime_bucket(d, lang_code)
+        hook_arch = d.get("hook_archetype") or "legacy"
+        topic_cluster = d.get("topic_cluster") or "everyday_invention"
 
         if age_days >= MATURATION_DAYS:
-            if not d.get("_week1_locked"):
+            if not dry_run and not d.get("_week1_locked"):
                 d["week1_stats"] = {
                     "locked_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "age_days": age_days,
@@ -954,38 +1214,71 @@ def run_week1_cycle(mode: str = "auto") -> dict:
             total_views = int(yt_s.get("views", 0)) + int(ig_s.get("views", 0)) + int(fb_s.get("views", 0))
             total_likes = int(yt_s.get("likes", 0)) + int(ig_s.get("likes", 0)) + int(fb_s.get("likes", 0))
             eng_pct = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
+            algo_score = compute_algo_score(yt_s, ig_s, fb_s)
 
             matured_records.append({
                 "day": day_num,
                 "lang": lang_code,
                 "age_days": age_days,
                 "topic": d.get("topic", ""),
+                "topic_cluster": topic_cluster,
+                "hook_archetype": hook_arch,
+                "runtime_bucket": rt_bucket,
                 "title": d.get("yt_title") or d.get("title", ""),
                 "word_count": words,
                 "hook": (d.get("beats") or [{}])[0].get("narration", "")[:140],
                 "total_views": total_views,
                 "total_likes": total_likes,
                 "engagement_pct": eng_pct,
+                "algo_score": algo_score,
                 "youtube": yt_s,
                 "instagram": ig_s,
                 "facebook": fb_s,
             })
         else:
+            total_views = int(yt_s.get("views", 0)) + int(ig_s.get("views", 0)) + int(fb_s.get("views", 0))
+            total_likes = int(yt_s.get("likes", 0)) + int(ig_s.get("likes", 0)) + int(fb_s.get("likes", 0))
+            eng_pct = round((total_likes / total_views) * 100, 2) if total_views > 0 else 0.0
+            algo_score = compute_algo_score(yt_s, ig_s, fb_s)
+
+            if age_days >= MATURATION_48H_DAYS:
+                label = f"D{day_num}[{lang_code.upper()}]"
+                if not dry_run and not d.get("_48h_checked"):
+                    d["_48h_checked"] = True
+                    d["_48h_algo_score"] = algo_score
+                    p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+                    rapid_48h_labels.append(label)
+                if total_views >= 500 or float(ig_s.get("sends_per_reach_pct", 0)) >= 1.0 or float(yt_s.get("avg_view_percentage", 0)) >= 90.0:
+                    early_winners.append(f"{label}({hook_arch})")
+                elif total_views < 60 and total_likes <= 1:
+                    early_flops.append(f"{label}({hook_arch})")
+
             maturing_records.append({
                 "day": day_num,
                 "lang": lang_code,
                 "age_days": age_days,
                 "topic": d.get("topic", ""),
+                "topic_cluster": topic_cluster,
+                "hook_archetype": hook_arch,
+                "runtime_bucket": rt_bucket,
                 "title": d.get("yt_title") or d.get("title", ""),
                 "word_count": words,
                 "hook": (d.get("beats") or [{}])[0].get("narration", "")[:140],
                 "total_views": total_views,
                 "total_likes": total_likes,
                 "engagement_pct": eng_pct,
+                "algo_score": algo_score,
                 "youtube": yt_s,
                 "instagram": ig_s,
                 "facebook": fb_s,
             })
+
+    rapid_signals = {
+        "checked_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "newly_checked_48h": rapid_48h_labels,
+        "early_winners": early_winners,
+        "early_flops": early_flops,
+    }
 
     existing_strategy = None
     if STRATEGY_PATH.exists():
@@ -994,10 +1287,11 @@ def run_week1_cycle(mode: str = "auto") -> dict:
         except Exception:
             existing_strategy = None
 
-    should_recompute = mode == "force" or bool(newly_matured_labels) or existing_strategy is None
+    should_recompute = mode == "force" or bool(newly_matured_labels) or bool(rapid_48h_labels) or existing_strategy is None or dry_run
     if should_recompute:
         strategy = generate_upgraded_strategy(
-            matured_records, maturing_records, provisional=(len(matured_records) == 0)
+            matured_records, maturing_records, rapid_signals,
+            provisional=(len(matured_records) == 0), dry_run=dry_run,
         )
     else:
         strategy = existing_strategy
@@ -1005,14 +1299,22 @@ def run_week1_cycle(mode: str = "auto") -> dict:
         strategy["matured_count"] = len(matured_records)
         strategy["maturing_count"] = len(maturing_records)
         strategy["matured_videos"] = sorted(
-            matured_records, key=lambda x: (x["total_views"], x["total_likes"]), reverse=True
+            matured_records, key=lambda x: (x.get("algo_score", 0), x["total_views"], x["total_likes"]), reverse=True
         )
         strategy["maturing_videos"] = maturing_records
+        strategy["rapid_48h_signals"] = rapid_signals
+        weights = _derive_cohort_weights(matured_records if matured_records else maturing_records)
+        strategy.update(weights)
+
+    if dry_run:
+        print("[DryRun:Analytics] Computed strategy summary (not written to disk):")
+        print(format_telegram_upgrade_report(strategy, newly_matured_labels, rapid_48h_labels, diag))
+        return strategy
 
     STRATEGY_PATH.write_text(json.dumps(strategy, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    if mode in {"force", "status"} or newly_matured_labels:
-        _send_telegram(format_telegram_upgrade_report(strategy, newly_matured_labels, diag))
+    if mode in {"force", "status"} or newly_matured_labels or rapid_48h_labels:
+        _send_telegram(format_telegram_upgrade_report(strategy, newly_matured_labels, rapid_48h_labels, diag))
 
     return strategy
 
@@ -1020,8 +1322,9 @@ def run_week1_cycle(mode: str = "auto") -> dict:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["auto", "status", "force"], default="auto")
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    run_week1_cycle(mode=args.mode)
+    run_week1_cycle(mode=args.mode, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":
