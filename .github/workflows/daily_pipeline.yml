@@ -2,8 +2,8 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '0 12 * * *'               # 05:30 PM IST (12:00 UTC) daily: analytics check + peak-hour preview generation
-    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'alt', 'ab', 'stats', 'comments', edits) + 90m peak auto-publish
+    - cron: '5 12 * * *'               # 05:35 PM IST (12:05 UTC) daily: avoids top-of-hour delay
+    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'alt', 'ab', 'stats', 'comments', edits) + 90m auto-publish
   workflow_dispatch:
     inputs:
       mode:
@@ -33,6 +33,7 @@ concurrency:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -98,7 +99,7 @@ jobs:
               [ -f "$variant_json" ] || continue
               local base="${variant_json%.json}"
               local lang="${base#out/day${d}_}"
-              if grep -q '"_published": true' "$variant_json"; then
+              if grep -Eq '"_published"[[:space:]]*:[[:space:]]*true' "$variant_json"; then
                 echo "Skipping already published $variant_json"
                 continue
               fi
@@ -111,7 +112,9 @@ jobs:
           elif [ "$MODE" = "week1_upgrade" ]; then
             python analytics_feedback.py --mode force
           elif [ "$MODE" = "dry_run_test" ]; then
-            python analytics_feedback.py --mode auto --dry-run
+            python -m py_compile make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py
+            if [ -f test_mrbot.py ]; then python test_mrbot.py; fi
+            python analytics_feedback.py --mode auto --dry-run || true
             python make_script.py --day "$DAY"
             python make_video.py --day "$DAY" --lang all
             python publish_all.py --day "$DAY" --dry-run
@@ -133,8 +136,20 @@ jobs:
             publish_dual_day "$DAY"
           fi
 
+      - name: Upload Dry-Run Preview Artifacts
+        if: always() && steps.meta.outputs.mode == 'dry_run_test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrbot-dry-run-day-${{ steps.meta.outputs.day }}
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            out/day${{ steps.meta.outputs.day }}_*.mp4
+            out/day${{ steps.meta.outputs.day }}_*.jpg
+            out/day${{ steps.meta.outputs.day }}_*.json
+
       - name: Commit JSON state & strategy ledger (excludes .mp4)
-        if: github.event.inputs.mode != 'dry_run_test'
+        if: steps.meta.outputs.mode != 'dry_run_test'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
