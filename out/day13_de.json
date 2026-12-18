@@ -161,9 +161,15 @@
     "font_verified": true,
     "sfx_active": true,
     "sfx_cues": 6,
-    "broll_match_score": 7.0,
+    "broll_match_score": 7.5,
     "word_sync_mode": "proportional",
     "cover_path": "day13_de_cover.jpg"
   },
-  "actual_duration_sec": 30.79
+  "actual_duration_sec": 30.79,
+  "yt_video_id": "abkB2-IfLUc",
+  "yt_url": "https://youtube.com/shorts/abkB2-IfLUc",
+  "fb_reel_id": "1742008637583469",
+  "ig_media_id": "18091507373330659",
+  "_published": true,
+  "_published_at": "2026-12-18T09:25:44Z"
 }
