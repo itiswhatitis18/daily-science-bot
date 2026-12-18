@@ -84,5 +84,28 @@
   "fb_reel_id": "2272946503565448",
   "_published_at": "2026-12-10T11:22:31Z",
   "_48h_checked": true,
-  "_48h_algo_score": 31.6
+  "_48h_algo_score": 31.6,
+  "week1_stats": {
+    "locked_at": "2026-12-18T07:38:13Z",
+    "age_days": 7.84,
+    "youtube": {
+      "views": 32,
+      "likes": 1,
+      "comments": 0,
+      "published_at": "2026-12-10T04:49:14Z"
+    },
+    "instagram": null,
+    "facebook": {
+      "views": 0,
+      "blue_plays": 0,
+      "total_plays": 0,
+      "replays": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 0.0,
+      "published_at": "2026-12-10T11:21:47+0000"
+    }
+  },
+  "_week1_locked": true
 }

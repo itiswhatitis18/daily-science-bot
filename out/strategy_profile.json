@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-17T07:44:52Z",
-  "matured_count": 6,
+  "updated_at": "2026-12-18T07:39:02Z",
+  "matured_count": 8,
   "maturing_count": 8,
   "best_video": {
     "day": 2,
@@ -62,21 +62,23 @@
   ],
   "language_performance": {
     "en": {
-      "count": 6,
-      "avg_views": 266.7,
-      "avg_algo_score": 234.3,
+      "count": 8,
+      "avg_views": 216.9,
+      "avg_algo_score": 193.0,
       "best_sends_per_reach_pct": 0.0
     }
   },
   "rapid_48h_signals": {
-    "checked_at": "2026-12-17T07:44:52Z",
-    "newly_checked_48h": [],
+    "checked_at": "2026-12-18T07:38:13Z",
+    "newly_checked_48h": [
+      "D11[JA]"
+    ],
     "early_winners": [
       "D9[JA](legacy)",
-      "D10[JA](legacy)"
+      "D10[JA](legacy)",
+      "D11[JA](legacy)"
     ],
     "early_flops": [
-      "D7[EN](legacy)",
       "D11[EN](legacy)"
     ]
   },
@@ -84,7 +86,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 11.31,
+      "age_days": 12.31,
       "topic": "Microwave Oven",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -113,7 +115,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 9.14,
+      "age_days": 10.14,
       "topic": "QWERTY Keyboard",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -147,7 +149,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 11.95,
+      "age_days": 12.95,
       "topic": "Paperclip",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -179,9 +181,55 @@
       }
     },
     {
+      "day": 8,
+      "lang": "en",
+      "age_days": 7.0,
+      "topic": "USB Flash Drive",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "28-38s",
+      "title": "How a Tiny Stick Killed the Floppy Disk Forever",
+      "word_count": 100,
+      "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
+      "total_views": 103,
+      "total_likes": 4,
+      "engagement_pct": 3.88,
+      "algo_score": 106.4,
+      "youtube": {
+        "views": 101,
+        "likes": 3,
+        "comments": 0,
+        "published_at": "2026-12-11T07:30:12Z"
+      },
+      "instagram": {
+        "views": 2,
+        "reach": 2,
+        "shares": 0,
+        "saved": 0,
+        "likes": 1,
+        "comments": 0,
+        "avg_watch_sec": 3.38,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-11T07:31:12+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-11T07:29:31+0000"
+      }
+    },
+    {
       "day": 3,
       "lang": "en",
-      "age_days": 10.67,
+      "age_days": 11.67,
       "topic": "Post‑it Notes",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -208,9 +256,43 @@
       }
     },
     {
+      "day": 7,
+      "lang": "en",
+      "age_days": 7.84,
+      "topic": "Selfie Stick",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "39s+",
+      "title": "How the Selfie Stick Went From Useless to Global Craze",
+      "word_count": 107,
+      "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
+      "total_views": 32,
+      "total_likes": 1,
+      "engagement_pct": 3.12,
+      "algo_score": 31.6,
+      "youtube": {
+        "views": 32,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-10T04:49:14Z"
+      },
+      "instagram": {},
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-10T11:21:47+0000"
+      }
+    },
+    {
       "day": 4,
       "lang": "en",
-      "age_days": 10.03,
+      "age_days": 11.02,
       "topic": "Velcro",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -244,7 +326,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 7.61,
+      "age_days": 8.61,
       "topic": "Traffic Light",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -278,89 +360,9 @@
   ],
   "maturing_videos": [
     {
-      "day": 7,
-      "lang": "en",
-      "age_days": 6.85,
-      "topic": "Selfie Stick",
-      "topic_cluster": "everyday_invention",
-      "hook_archetype": "legacy",
-      "runtime_bucket": "39s+",
-      "title": "How the Selfie Stick Went From Useless to Global Craze",
-      "word_count": 107,
-      "hook": "Long before modern smartphones, people were already trying to extend their reach for the perfect photo.",
-      "total_views": 32,
-      "total_likes": 1,
-      "engagement_pct": 3.12,
-      "algo_score": 31.6,
-      "youtube": {
-        "views": 32,
-        "likes": 1,
-        "comments": 0,
-        "published_at": "2026-12-10T04:49:14Z"
-      },
-      "instagram": {},
-      "facebook": {
-        "views": 0,
-        "blue_plays": 0,
-        "total_plays": 0,
-        "replays": 0,
-        "shares": 0,
-        "likes": 0,
-        "comments": 0,
-        "avg_watch_sec": 0.0,
-        "published_at": "2026-12-10T11:21:47+0000"
-      }
-    },
-    {
-      "day": 8,
-      "lang": "en",
-      "age_days": 6.01,
-      "topic": "USB Flash Drive",
-      "topic_cluster": "everyday_invention",
-      "hook_archetype": "legacy",
-      "runtime_bucket": "28-38s",
-      "title": "How a Tiny Stick Killed the Floppy Disk Forever",
-      "word_count": 100,
-      "hook": "Remember when saving your computer files meant trusting a fragile 1.44 megabyte floppy disk?",
-      "total_views": 102,
-      "total_likes": 4,
-      "engagement_pct": 3.92,
-      "algo_score": 105.6,
-      "youtube": {
-        "views": 100,
-        "likes": 3,
-        "comments": 0,
-        "published_at": "2026-12-11T07:30:12Z"
-      },
-      "instagram": {
-        "views": 2,
-        "reach": 2,
-        "shares": 0,
-        "saved": 0,
-        "likes": 1,
-        "comments": 0,
-        "avg_watch_sec": 3.38,
-        "sends_per_reach_pct": 0.0,
-        "saves_per_reach_pct": 0.0,
-        "share_tier": "baseline",
-        "published_at": "2026-12-11T07:31:12+0000"
-      },
-      "facebook": {
-        "views": 0,
-        "blue_plays": 0,
-        "total_plays": 0,
-        "replays": 0,
-        "shares": 0,
-        "likes": 0,
-        "comments": 0,
-        "avg_watch_sec": 0.0,
-        "published_at": "2026-12-11T07:29:31+0000"
-      }
-    },
-    {
       "day": 9,
       "lang": "en",
-      "age_days": 5.11,
+      "age_days": 6.11,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -406,7 +408,7 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 5.11,
+      "age_days": 6.11,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -414,12 +416,12 @@
       "title": "消しゴムの歴史：昔はパンで消していた？驚きの真実",
       "word_count": 150,
       "hook": "鉛筆で書いた文字を消す、当たり前の道具「消しゴム」。でも、これが発明される前、何で消していたか知っていますか？",
-      "total_views": 971,
+      "total_views": 973,
       "total_likes": 7,
       "engagement_pct": 0.72,
-      "algo_score": 833.8,
+      "algo_score": 835.4,
       "youtube": {
-        "views": 967,
+        "views": 969,
         "likes": 6,
         "comments": 1,
         "published_at": "2026-12-12T05:03:55Z"
@@ -452,7 +454,7 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 4.1,
+      "age_days": 5.09,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -498,7 +500,7 @@
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 3.09,
+      "age_days": 4.08,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -532,7 +534,7 @@
     {
       "day": 11,
       "lang": "en",
-      "age_days": 2.05,
+      "age_days": 3.04,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -540,10 +542,10 @@
       "title": "Why a Wartime Food Shortage Gave Us a 2-Minute Snack",
       "word_count": 122,
       "hook": "The unexpected food shortage that completely changed how we eat instant noodles forever.",
-      "total_views": 9,
+      "total_views": 10,
       "total_likes": 1,
-      "engagement_pct": 11.11,
-      "algo_score": 13.2,
+      "engagement_pct": 10.0,
+      "algo_score": 14.0,
       "youtube": {
         "views": 2,
         "likes": 1,
@@ -551,13 +553,13 @@
         "published_at": "2026-12-16T07:39:31Z"
       },
       "instagram": {
-        "views": 7,
-        "reach": 7,
+        "views": 8,
+        "reach": 8,
         "shares": 0,
         "saved": 0,
         "likes": 0,
         "comments": 0,
-        "avg_watch_sec": 2.84,
+        "avg_watch_sec": 3.12,
         "sends_per_reach_pct": 0.0,
         "saves_per_reach_pct": 0.0,
         "share_tier": "baseline",
@@ -578,7 +580,7 @@
     {
       "day": 11,
       "lang": "ja",
-      "age_days": 1.01,
+      "age_days": 2.01,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -586,12 +588,12 @@
       "title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
       "word_count": 102,
       "hook": "お湯を注いでたった二分で完成する、世界中で愛されるインスタントラーメン。",
-      "total_views": 916,
+      "total_views": 920,
       "total_likes": 4,
-      "engagement_pct": 0.44,
-      "algo_score": 756.8,
+      "engagement_pct": 0.43,
+      "algo_score": 760.0,
       "youtube": {
-        "views": 895,
+        "views": 899,
         "likes": 4,
         "comments": 0,
         "published_at": "2026-12-16T07:33:18Z"
@@ -619,6 +621,98 @@
         "comments": 0,
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-16T07:34:19+0000"
+      }
+    },
+    {
+      "day": 12,
+      "lang": "en",
+      "age_days": 0.92,
+      "topic": "Plastic Straw",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "myth_buster",
+      "runtime_bucket": "18-26s",
+      "title": "The Secret History of the Plastic Straw",
+      "word_count": 69,
+      "hook": "You think the plastic straw is a modern invention? It’s not.",
+      "total_views": 1016,
+      "total_likes": 8,
+      "engagement_pct": 0.79,
+      "algo_score": 860.8,
+      "youtube": {
+        "views": 870,
+        "likes": 8,
+        "comments": 0,
+        "published_at": "2026-12-17T09:34:43Z"
+      },
+      "instagram": {
+        "views": 146,
+        "reach": 134,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 6.94,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-17T09:35:17+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-17T09:34:39+0000"
+      }
+    },
+    {
+      "day": 12,
+      "lang": "hi",
+      "age_days": 0.92,
+      "topic": "Plastic Straw",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "myth_buster",
+      "runtime_bucket": "28-38s",
+      "title": "प्लास्टिक स्ट्रॉ का असली इतिहास: एक भूल जो बदल गई",
+      "word_count": 94,
+      "hook": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण को नुकसान पहुँचाने के लिए नहीं हुआ था।",
+      "total_views": 124,
+      "total_likes": 1,
+      "engagement_pct": 0.81,
+      "algo_score": 105.2,
+      "youtube": {
+        "views": 3,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-17T09:38:22Z"
+      },
+      "instagram": {
+        "views": 121,
+        "reach": 110,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 8.32,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-17T09:38:54+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-17T09:38:17+0000"
       }
     }
   ]

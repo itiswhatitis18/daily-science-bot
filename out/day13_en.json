@@ -1,0 +1,180 @@
+{
+  "day": 13,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "rotated_cluster",
+  "regional_target": {
+    "lang_code": "de",
+    "lang_name": "German",
+    "peak_region": "Germany / DACH Region",
+    "viewership_rationale": "The German market shows the highest reach-weighted score (2380.5) for this content category, indicating a strong cultural appetite for historical trivia and European innovation narratives.",
+    "voice": "de-DE-ConradNeural",
+    "empirical_30d_wiki_views": {
+      "de": 1587,
+      "fr": 1052,
+      "ja": 482,
+      "es": 226,
+      "ar": 49,
+      "ko": 20
+    }
+  },
+  "topic": "Sugar Cube",
+  "topic_cluster": "everyday_invention",
+  "angle": "What a 19th‑century pharmacist’s mistake made sweetening effortless",
+  "wiki_title": "Sugar cube",
+  "wiki_url": "https://en.wikipedia.org/wiki/Sugar_cube",
+  "hook_archetype": "visceral_pov",
+  "hook_archetype_label": "Visceral POV / Sensory Moment",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 32.8,
+  "word_count": 87,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "1840s KITCHEN ACCIDENT",
+  "verified_facts": [
+    "Sugar cubes were invented in the 1840s by Jakub Kryštof Rad.",
+    "The invention was prompted by his wife injuring herself while chopping hard sugarloaves.",
+    "Sugar cubes are made by pressing slightly moistened granulated sugar into molds.",
+    "The process involves drying the cubes to control density and dissolution speed."
+  ],
+  "yt_title": "The 19th-Century Mistake That Changed Your Coffee Forever",
+  "yt_tags": [
+    "sugar cube history",
+    "everyday inventions",
+    "Jakub Kryštof Rad",
+    "sugarloaf history",
+    "how sugar cubes are made",
+    "food science",
+    "kitchen history",
+    "19th century inventions",
+    "sugar cube manufacturing",
+    "history of sweeteners",
+    "culinary history"
+  ],
+  "researched_hashtags": [
+    "#foodhistory",
+    "#everydayinventions",
+    "#culinaryscience",
+    "#sugar",
+    "#historyfacts",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#foodhistory",
+    "#everydayinventions",
+    "#culinaryscience",
+    "#sugar",
+    "#mrbot"
+  ],
+  "fb_hashtags": [
+    "#foodhistory",
+    "#everydayinventions",
+    "#culinaryscience",
+    "#sugar",
+    "#mrbot"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#foodhistory",
+    "#everydayinventions",
+    "#culinaryscience",
+    "#sugar"
+  ],
+  "yt_autocomplete_signals": [
+    "sugar cubes",
+    "sugar cube porcelain and the tramps",
+    "sugar cube squishy",
+    "sugar cubes bjork",
+    "sugarcubes birthday",
+    "sugar cubes asmr",
+    "sugar cube slime kit",
+    "sugar cube slime",
+    "sugar cube invention",
+    "sugar cubes history"
+  ],
+  "title": "The 19th-Century Mistake That Changed Your Coffee Forever",
+  "description": "Ever wonder why sugar comes in perfect cubes? It started with a 19th-century kitchen injury. How did a simple accident change the way we sweeten our drinks?\n\n#Shorts #foodhistory #everydayinventions #culinaryscience #sugar",
+  "yt_description": "Ever wonder why sugar comes in perfect cubes? It started with a 19th-century kitchen injury. How did a simple accident change the way we sweeten our drinks?\n\n#Shorts #foodhistory #everydayinventions #culinaryscience #sugar",
+  "ig_caption": "POV: You’re a 19th-century pharmacist watching your wife bleed while chopping sugar. This mistake gave us the sugar cube. Send this to the friend who still uses these in their tea.\n\n#foodhistory #everydayinventions #culinaryscience #sugar #mrbot",
+  "fb_caption": "Sugar used to be sold in massive, rock-hard loaves that required sharp tools to break. Would you rather chop your own sugar or stick to the modern cube?\n\n#foodhistory #everydayinventions #culinaryscience #sugar #mrbot",
+  "alt_hook": {
+    "hook_archetype": "narration",
+    "narration": "Before the 1840s, sweetening your tea was a dangerous, manual chore.",
+    "pov_badge": "DANGEROUS SUGAR CHOPPING",
+    "stock_query": "vintage kitchen tools"
+  },
+  "alt_hook_narration": "Before the 1840s, sweetening your tea was a dangerous, manual chore.",
+  "alt_pov_badge": "DANGEROUS SUGAR CHOPPING",
+  "alt_stock_query": "vintage kitchen tools",
+  "beats": [
+    {
+      "narration": "POV: You’re a 19th-century pharmacist watching your wife bleed while chopping a rock-hard sugarloaf. You need a better way.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage kitchen knife",
+      "alt_stock_query": "sugarloaf block",
+      "overlay_pill": "1840s",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "Jakub Kryštof Rad didn't just want to stop the cuts; he wanted uniformity.",
+      "use_wiki_photo": false,
+      "stock_query": "old pharmacy interior",
+      "alt_stock_query": "vintage sugar tools",
+      "overlay_pill": "",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "He pressed slightly moistened sugar into a tray, mimicking an ice cube mold.",
+      "use_wiki_photo": false,
+      "stock_query": "sugar cubes tray",
+      "alt_stock_query": "granulated sugar pouring",
+      "overlay_pill": "MOISTENED SUGAR",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "Once dried, these cubes provided the perfect, consistent teaspoon of sweetness every time.",
+      "use_wiki_photo": false,
+      "stock_query": "sugar cube falling",
+      "alt_stock_query": "tea cup sugar",
+      "overlay_pill": "1 TEASPOON",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "It’s a reminder that our most effortless daily habits are often born from someone else’s frustration.",
+      "use_wiki_photo": false,
+      "stock_query": "person drinking coffee",
+      "alt_stock_query": "happy morning routine",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "And that’s exactly why you’re still using them, because it all started with...",
+      "use_wiki_photo": false,
+      "stock_query": "sugar cube close-up",
+      "alt_stock_query": "white sugar texture",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-18",
+  "_strategy_applied_at": "2026-12-18T07:39:02Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 27.92,
+    "size_mb": 22.49,
+    "mean_volume_db": -16.9,
+    "black_segments": 1,
+    "black_span": "24.1s-24.9s (0.8s)",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": 7.5,
+    "word_sync_mode": "proportional",
+    "cover_path": "day13_en_cover.jpg"
+  },
+  "actual_duration_sec": 27.92
+}

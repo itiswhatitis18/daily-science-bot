@@ -1,0 +1,169 @@
+{
+  "day": 13,
+  "lang": "de",
+  "lang_name": "German",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "de-DE-ConradNeural",
+  "peak_region": "Germany / DACH Region",
+  "viewership_rationale": "The German market shows the highest reach-weighted score (2380.5) for this content category, indicating a strong cultural appetite for historical trivia and European innovation narratives.",
+  "topic": "Sugar Cube",
+  "topic_cluster": "everyday_invention",
+  "angle": "What a 19th‑century pharmacist’s mistake made sweetening effortless",
+  "wiki_title": "Sugar cube",
+  "wiki_url": "https://en.wikipedia.org/wiki/Sugar_cube",
+  "hook_archetype": "visceral_pov",
+  "hook_archetype_label": "Visceral POV / Sensory Moment",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 35.1,
+  "word_count": 93,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "KÜCHEN-UNFALL 1840",
+  "verified_facts": [
+    "Jakub Kryštof Rad invented the sugar cube in the 1840s in Dačice.",
+    "The invention was inspired by his wife Juliane, who injured herself while chopping a hard sugarloaf.",
+    "Early sugarloaves were massive, hard cones requiring tools like sugar hammers or nips to break.",
+    "Rad used a metal mold similar to an ice cube tray to press moist sugar into uniform cubes.",
+    "The process involves moistening granulated sugar, molding it, and drying it."
+  ],
+  "yt_title": "Warum wir Würfelzucker Jacob Rad zu verdanken haben",
+  "yt_tags": [
+    "Würfelzucker Geschichte",
+    "Jacob Christoph Rad",
+    "Zuckerhut",
+    "Erfindungen die unser Leben veränderten",
+    "Wissenschaftsgeschichte",
+    "Dačice",
+    "Zuckerwürfel Herstellung",
+    "Alltagsgeschichte",
+    "Kaffeekultur",
+    "Wie entstand Würfelzucker",
+    "Kurioses Wissen"
+  ],
+  "researched_hashtags": [
+    "#alltagsgeschichte",
+    "#wissenschaft",
+    "#zucker",
+    "#erfindungen",
+    "#geschichte",
+    "#wissen",
+    "#fakten",
+    "#sciencehistory"
+  ],
+  "ig_hashtags": [
+    "#alltagsgeschichte",
+    "#wissenshäppchen",
+    "#zucker",
+    "#erfindungen",
+    "#geschichte"
+  ],
+  "fb_hashtags": [
+    "#alltagsgeschichte",
+    "#wissenshäppchen",
+    "#zucker",
+    "#erfindungen",
+    "#geschichte"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#alltagsgeschichte",
+    "#wissenschaft",
+    "#zucker",
+    "#erfindungen"
+  ],
+  "yt_autocomplete_signals": [
+    "sugar cube",
+    "sugar cubes live",
+    "sugar cube squishy",
+    "sugarcubes birthday",
+    "sugar cubes full album",
+    "sugar cube scene",
+    "sugar cube push up",
+    "sugar cube song",
+    "sugar lolito",
+    "sugar deutsch"
+  ],
+  "title": "Warum wir Würfelzucker Jacob Rad zu verdanken haben",
+  "description": "Hast du dich jemals gefragt, warum Zucker eigentlich in Würfelform kommt? Die Antwort liegt in einem schmerzhaften Küchenunfall des 19. Jahrhunderts.\n\n#Shorts #alltagsgeschichte #wissenschaft #zucker #erfindungen",
+  "yt_description": "Hast du dich jemals gefragt, warum Zucker eigentlich in Würfelform kommt? Die Antwort liegt in einem schmerzhaften Küchenunfall des 19. Jahrhunderts.\n\n#Shorts #alltagsgeschichte #wissenschaft #zucker #erfindungen",
+  "ig_caption": "POV: Du versuchst, einen riesigen Zuckerhut mit einem Hammer zu zertrümmern. Ein kleiner Fehler im 19. Jahrhundert hat unser Leben für immer versüßt. Schick das an jemanden, der seinen Kaffee ohne Zucker nicht überlebt.\n\n#alltagsgeschichte #wissenshäppchen #zucker #erfindungen #geschichte",
+  "fb_caption": "Früher war Zucker so hart, dass man einen Hammer brauchte, um ihn zu portionieren. Würdest du lieber heute noch mit Zuckerhüten hantieren oder ist der Würfelzucker die beste Erfindung der Kaffeekultur?\n\n#alltagsgeschichte #wissenshäppchen #zucker #erfindungen #geschichte",
+  "alt_hook": {
+    "hook_archetype": "narration",
+    "narration": "Stell dir vor, du brauchst einen Hammer, nur um deinen Kaffee zu süßen.",
+    "pov_badge": "ZUCKER-CHAOS",
+    "stock_query": "antique sugar hammer"
+  },
+  "alt_hook_narration": "Stell dir vor, du brauchst einen Hammer, nur um deinen Kaffee zu süßen.",
+  "alt_pov_badge": "ZUCKER-CHAOS",
+  "alt_stock_query": "antique sugar hammer",
+  "beats": [
+    {
+      "narration": "POV: Du willst nur einen Kaffee, aber musst erst einen steinharten Zuckerhut mit einem Hammer zertrümmern.",
+      "use_wiki_photo": false,
+      "stock_query": "antique sugar hammer",
+      "alt_stock_query": "sugar loaf kitchen",
+      "overlay_pill": "1840er",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "Bis ins 19. Jahrhundert war Zucker ein riesiger, harter Kegel. Das Portionieren war mühsam und gefährlich.",
+      "use_wiki_photo": false,
+      "stock_query": "sugar loaf cone",
+      "alt_stock_query": "vintage kitchen tools",
+      "overlay_pill": "",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "Alles änderte sich, als sich Juliane Rad beim Zerkleinern verletzte. Ihr Mann, Jacob, wollte das nie wieder sehen.",
+      "use_wiki_photo": false,
+      "stock_query": "man working in factory",
+      "alt_stock_query": "old industrial machine",
+      "overlay_pill": "1843",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "Er entwickelte eine Form, die an eine Eiswürfelschale erinnerte. Er presste feuchten Zucker hinein und ließ ihn trocknen.",
+      "use_wiki_photo": false,
+      "stock_query": "sugar cubes production",
+      "alt_stock_query": "ice cube tray",
+      "overlay_pill": "Erste Würfel",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "Manchmal braucht es nur einen kleinen Unfall, um den Alltag für Millionen Menschen bequemer zu machen.",
+      "use_wiki_photo": false,
+      "stock_query": "coffee cup sugar",
+      "alt_stock_query": "sugar cube falling",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "Und genau deshalb greifen wir heute so einfach zum...",
+      "use_wiki_photo": false,
+      "stock_query": "sugar cube falling",
+      "alt_stock_query": "sugar bowl",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-18",
+  "_strategy_applied_at": "2026-12-18T07:39:02Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 30.79,
+    "size_mb": 25.72,
+    "mean_volume_db": -16.7,
+    "black_segments": 1,
+    "black_span": "27.866667s-28.666667s (0.8s)",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": 7.0,
+    "word_sync_mode": "proportional",
+    "cover_path": "day13_de_cover.jpg"
+  },
+  "actual_duration_sec": 30.79
+}
