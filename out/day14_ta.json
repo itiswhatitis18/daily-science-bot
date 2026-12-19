@@ -1,0 +1,168 @@
+{
+  "day": 14,
+  "lang": "ta",
+  "lang_name": "Tamil",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "ta-IN-ValluvarNeural",
+  "peak_region": "Tamil Nadu & Global Tamil Diaspora",
+  "viewership_rationale": "Tamil has the highest reach-weighted score (1000.0) among eligible languages, indicating a massive, highly engaged audience for food-history and trivia-based short-form content.",
+  "topic": "Ice Cream Cone",
+  "topic_cluster": "everyday_invention",
+  "angle": "The accidental pastry that turned a beachside snack into a global treat",
+  "wiki_title": "Ice cream cone",
+  "wiki_url": "https://en.wikipedia.org/wiki/Ice_cream_cone",
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 24.5,
+  "word_count": 65,
+  "cta_type": "specific_recipient_identity",
+  "pov_badge": "உங்க கையில் இருப்பது",
+  "verified_facts": [
+    "Ice cream cones date back to 19th-century France and England.",
+    "Agnes B. Marshall published a recipe for 'Cornet with Cream' in 1888.",
+    "Ernest A. Hamwi is credited with popularizing the cone at the 1904 St. Louis World's Fair after running out of paper cups.",
+    "Abe Doumar sold nearly 23,000 cones at the 1907 Jamestown Exposition."
+  ],
+  "yt_title": "ஐஸ்கிரீம் கோன் எப்படி உருவானது? ஒரு விபத்து!",
+  "yt_tags": [
+    "ice cream cone history",
+    "how ice cream cones were invented",
+    "food history facts",
+    "st louis worlds fair 1904",
+    "agnes b marshall",
+    "ernest hamwi",
+    "ice cream cone origin",
+    "tamil food history",
+    "interesting facts tamil",
+    "everyday inventions",
+    "ice cream cone making"
+  ],
+  "researched_hashtags": [
+    "#உணவுவரலாறு",
+    "#ஐஸ்கிரீம்",
+    "#ஆச்சரியமானதகவல்கள்",
+    "#வரலாறு",
+    "#அறிவியல்",
+    "#தமிழ்",
+    "#sciencehistory",
+    "#everydayobjects"
+  ],
+  "ig_hashtags": [
+    "#உணவுவரலாறு",
+    "#ஐஸ்கிரீம்",
+    "#ஆச்சரியமானதகவல்கள்",
+    "#வரலாறு",
+    "#தமிழ்"
+  ],
+  "fb_hashtags": [
+    "#உணவுவரலாறு",
+    "#ஐஸ்கிரீம்",
+    "#ஆச்சரியமானதகவல்கள்",
+    "#வரலாறு",
+    "#தமிழ்"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#உணவுவரலாறு",
+    "#ஐஸ்கிரீம்",
+    "#ஆச்சரியமானதகவல்கள்",
+    "#வரலாறு"
+  ],
+  "yt_autocomplete_signals": [
+    "ice cream cone",
+    "ice cream cone cupcakes",
+    "ice cream cone beniton",
+    "ice cream cone recipe",
+    "ice cream cone needoh",
+    "ice cream cone firework",
+    "ice cream cone 1v1 with every gun",
+    "ice cream cone song",
+    "cone ice cream",
+    "ice cream factory"
+  ],
+  "title": "ஐஸ்கிரீம் கோன் எப்படி உருவானது? ஒரு விபத்து!",
+  "description": "ஐஸ்கிரீம் கோன் எப்படி உருவானது என்று தெரியுமா? இது ஒரு விபத்தினால் உருவானது. இந்த சுவாரஸ்யமான வரலாற்றை தெரிந்துகொள்ளுங்கள்.\n\n#Shorts #உணவுவரலாறு #ஐஸ்கிரீம் #ஆச்சரியமானதகவல்கள் #வரலாறு",
+  "yt_description": "ஐஸ்கிரீம் கோன் எப்படி உருவானது என்று தெரியுமா? இது ஒரு விபத்தினால் உருவானது. இந்த சுவாரஸ்யமான வரலாற்றை தெரிந்துகொள்ளுங்கள்.\n\n#Shorts #உணவுவரலாறு #ஐஸ்கிரீம் #ஆச்சரியமானதகவல்கள் #வரலாறு",
+  "ig_caption": "ஐஸ்கிரீம் கோன் ஒரு விபத்தினால் உருவானது என்று சொன்னால் நம்புவீர்களா? இந்த சுவையான வரலாற்றை உங்கள் ஐஸ்கிரீம் பிரியர் நண்பருக்கு அனுப்புங்கள்.\n\n#உணவுவரலாறு #ஐஸ்கிரீம் #ஆச்சரியமானதகவல்கள் #வரலாறு #தமிழ்",
+  "fb_caption": "ஐஸ்கிரீம் கோன் ஒரு விபத்தினால் உருவானது என்பது உங்களுக்குத் தெரியுமா? இது ஒரு தற்செயலான கண்டுபிடிப்பு என்று நினைக்கிறீர்களா அல்லது திட்டமிடப்பட்டதா?\n\n#உணவுவரலாறு #ஐஸ்கிரீம் #ஆச்சரியமானதகவல்கள் #வரலாறு #தமிழ்",
+  "alt_hook": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "இந்த ஐஸ்கிரீம் கோன் வெறும் தின்பண்டம் அல்ல, இது ஒரு பெரிய தவறு!",
+    "pov_badge": "இது ஒரு தவறு",
+    "stock_query": "ice cream cone close up"
+  },
+  "alt_hook_narration": "இந்த ஐஸ்கிரீம் கோன் வெறும் தின்பண்டம் அல்ல, இது ஒரு பெரிய தவறு!",
+  "alt_pov_badge": "இது ஒரு தவறு",
+  "alt_stock_query": "ice cream cone close up",
+  "beats": [
+    {
+      "narration": "உங்க கையில் இருக்கும் இந்த ஐஸ்கிரீம் கோன், ஒரு காலத்தில் வெறும் விபத்தாக உருவானது என்று சொன்னால் நம்புவீர்களா?",
+      "use_wiki_photo": false,
+      "stock_query": "hand holding ice cream",
+      "alt_stock_query": "ice cream cone close up",
+      "overlay_pill": "",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "1904-ஆம் ஆண்டு செயின்ட் லூயிஸ் கண்காட்சியில், ஐஸ்கிரீம் விற்க காகிதக் கோப்பைகள் தீர்ந்துவிட்டன.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage world fair",
+      "alt_stock_query": "old ice cream shop",
+      "overlay_pill": "1904",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "அப்போது எர்னஸ்ட் ஹாம்வி என்ற வியாபாரி, அருகில் இருந்த வாஃபிள் பிஸ்கட்டை சுருட்டி, அதில் ஐஸ்கிரீமை வைத்து கொடுத்தார்.",
+      "use_wiki_photo": false,
+      "stock_query": "waffle cookie rolling",
+      "alt_stock_query": "baking waffle iron",
+      "overlay_pill": "",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "அன்று தொடங்கிய இந்த ஐடியா, இன்று உலகம் முழுவதும் கோடிக்கணக்கான மக்களால் ரசிக்கப்படும் ஒரு உணவாக மாறிவிட்டது.",
+      "use_wiki_photo": false,
+      "stock_query": "ice cream factory production",
+      "alt_stock_query": "modern ice cream shop",
+      "overlay_pill": "உலகளாவிய வெற்றி",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "சில நேரங்களில் நம்முடைய மிகப்பெரிய தோல்விகள் கூட, உலகமே கொண்டாடும் ஒரு புதிய கண்டுபிடிப்பாக மாறக்கூடும்.",
+      "use_wiki_photo": false,
+      "stock_query": "creative thinking lightbulb",
+      "alt_stock_query": "success concept",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "இதனால்தான் சொல்கிறேன்,",
+      "use_wiki_photo": false,
+      "stock_query": "ice cream cone spinning",
+      "alt_stock_query": "delicious ice cream",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-19",
+  "_strategy_applied_at": "2026-12-19T04:27:51Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 36.08,
+    "size_mb": 27.14,
+    "mean_volume_db": -16.2,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 5,
+    "broll_match_score": 7.5,
+    "word_sync_mode": "proportional",
+    "cover_path": "day14_ta_cover.jpg"
+  },
+  "actual_duration_sec": 36.08
+}

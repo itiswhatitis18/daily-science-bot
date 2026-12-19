@@ -1,0 +1,165 @@
+{
+  "day": 14,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "rotated_cluster",
+  "regional_target": {
+    "lang_code": "ta",
+    "lang_name": "Tamil",
+    "peak_region": "Tamil Nadu & Global Tamil Diaspora",
+    "viewership_rationale": "Tamil has the highest reach-weighted score (1000.0) among eligible languages, indicating a massive, highly engaged audience for food-history and trivia-based short-form content.",
+    "voice": "ta-IN-ValluvarNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 488,
+      "es": 159,
+      "fr": 146,
+      "de": 122,
+      "pt": 78,
+      "ko": 59,
+      "ar": 23
+    }
+  },
+  "topic": "Ice Cream Cone",
+  "topic_cluster": "everyday_invention",
+  "angle": "The accidental pastry that turned a beachside snack into a global treat",
+  "wiki_title": "Ice cream cone",
+  "wiki_url": "https://en.wikipedia.org/wiki/Ice_cream_cone",
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 38.5,
+  "word_count": 102,
+  "cta_type": "specific_recipient_identity",
+  "pov_badge": "SNACK SECRETS",
+  "verified_facts": [
+    "Ice cream cones date back to 19th-century French cooking books.",
+    "Agnes B. Marshall published a recipe for 'Cornet with Cream' in 1888.",
+    "The 1904 St. Louis World's Fair popularized the cone after a vendor ran out of paper cups.",
+    "Abe Doumar sold nearly 23,000 cones at the 1907 Jamestown Exposition."
+  ],
+  "yt_title": "The Accidental History of the Ice Cream Cone",
+  "yt_tags": [
+    "ice cream cone history",
+    "who invented the ice cream cone",
+    "st louis worlds fair 1904",
+    "agnes b marshall",
+    "abe doumar",
+    "food history",
+    "everyday inventions",
+    "how ice cream cones are made",
+    "waffle cone origin",
+    "culinary history",
+    "accidental inventions"
+  ],
+  "researched_hashtags": [
+    "#foodhistory",
+    "#icecreamcone",
+    "#culinarysecrets",
+    "#everydayinventions",
+    "#snackscience",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#foodhistory",
+    "#icecreamcone",
+    "#culinarysecrets",
+    "#everydayinventions",
+    "#mrbot"
+  ],
+  "fb_hashtags": [
+    "#foodhistory",
+    "#icecreamcone",
+    "#culinarysecrets",
+    "#everydayinventions",
+    "#mrbot"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#foodhistory",
+    "#icecreamcone",
+    "#culinarysecrets",
+    "#everydayinventions"
+  ],
+  "yt_autocomplete_signals": [
+    "ice cream cone",
+    "ice cream cone cupcakes",
+    "ice cream cone beniton",
+    "ice cream cone recipe",
+    "ice cream cone needoh",
+    "ice cream cone firework",
+    "ice cream cone 1v1 with every gun",
+    "ice cream cone song",
+    "ice cream cone history",
+    "ice cream cone story"
+  ],
+  "title": "The Accidental History of the Ice Cream Cone",
+  "description": "You've held this snack a thousand times, but do you know its accidental origin? Discover how a simple kitchen mistake changed dessert forever.\n\n#Shorts #foodhistory #icecreamcone #culinarysecrets #everydayinventions",
+  "yt_description": "You've held this snack a thousand times, but do you know its accidental origin? Discover how a simple kitchen mistake changed dessert forever.\n\n#Shorts #foodhistory #icecreamcone #culinarysecrets #everydayinventions",
+  "ig_caption": "Your favorite summer treat was actually a desperate kitchen accident. Send this to the friend who always orders a double scoop.\n\n#foodhistory #icecreamcone #culinarysecrets #everydayinventions #mrbot",
+  "fb_caption": "The ice cream cone wasn't a planned invention; it was a solution to a supply shortage at a World's Fair. Do you think the cone or the cup is the superior way to eat ice cream?\n\n#foodhistory #icecreamcone #culinarysecrets #everydayinventions #mrbot",
+  "alt_hook": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "Look at your ice cream cone; that crispy shell is actually a 19th-century kitchen hack.",
+    "pov_badge": "EDIBLE HISTORY",
+    "stock_query": "ice cream cone"
+  },
+  "alt_hook_narration": "Look at your ice cream cone; that crispy shell is actually a 19th-century kitchen hack.",
+  "alt_pov_badge": "EDIBLE HISTORY",
+  "alt_stock_query": "ice cream cone",
+  "beats": [
+    {
+      "narration": "Look at your ice cream cone; that crispy shell is actually a 19th-century kitchen hack.",
+      "use_wiki_photo": false,
+      "stock_query": "ice cream cone",
+      "alt_stock_query": "waffle cone close-up",
+      "overlay_pill": "",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "Before the 1900s, ice cream was served in bowls, but vendors at the St. Louis World's Fair ran out of paper cups.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage world fair",
+      "alt_stock_query": "old ice cream stand",
+      "overlay_pill": "1904",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "A vendor named Ernest Hamwi quickly curled a waffle cookie into a cone, saving the day.",
+      "use_wiki_photo": false,
+      "stock_query": "waffle iron cooking",
+      "alt_stock_query": "rolling waffle dough",
+      "overlay_pill": "",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "While Agnes Marshall wrote the first recipe in 1888, Abe Doumar turned it into a massive industry, selling thousands at expos.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage baking machine",
+      "alt_stock_query": "old kitchen tools",
+      "overlay_pill": "1907",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "It’s a reminder that our favorite global treats often start as simple, desperate solutions to everyday problems.",
+      "use_wiki_photo": false,
+      "stock_query": "happy people eating",
+      "alt_stock_query": "ice cream scoop",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "And that is exactly why you should always take a closer",
+      "use_wiki_photo": false,
+      "stock_query": "ice cream cone",
+      "alt_stock_query": "waffle texture",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-19",
+  "_strategy_applied_at": "2026-12-19T04:27:51Z"
+}

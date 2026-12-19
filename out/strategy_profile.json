@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-18T07:39:02Z",
+  "updated_at": "2026-12-19T04:27:51Z",
   "matured_count": 8,
-  "maturing_count": 8,
+  "maturing_count": 10,
   "best_video": {
     "day": 2,
     "lang": "en",
@@ -69,10 +69,8 @@
     }
   },
   "rapid_48h_signals": {
-    "checked_at": "2026-12-18T07:38:13Z",
-    "newly_checked_48h": [
-      "D11[JA]"
-    ],
+    "checked_at": "2026-12-19T04:27:51Z",
+    "newly_checked_48h": [],
     "early_winners": [
       "D9[JA](legacy)",
       "D10[JA](legacy)",
@@ -86,7 +84,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 12.31,
+      "age_days": 13.18,
       "topic": "Microwave Oven",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -115,7 +113,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 10.14,
+      "age_days": 11.01,
       "topic": "QWERTY Keyboard",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -149,7 +147,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 12.95,
+      "age_days": 13.82,
       "topic": "Paperclip",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -183,7 +181,7 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 7.0,
+      "age_days": 7.87,
       "topic": "USB Flash Drive",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -229,7 +227,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 11.67,
+      "age_days": 12.53,
       "topic": "Post‑it Notes",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -258,7 +256,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 7.84,
+      "age_days": 8.71,
       "topic": "Selfie Stick",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -292,7 +290,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 11.02,
+      "age_days": 11.89,
       "topic": "Velcro",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -326,7 +324,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 8.61,
+      "age_days": 9.47,
       "topic": "Traffic Light",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -362,7 +360,7 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 6.11,
+      "age_days": 6.98,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -408,7 +406,7 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 6.11,
+      "age_days": 6.97,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -454,7 +452,7 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 5.09,
+      "age_days": 5.96,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -500,7 +498,7 @@
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 4.08,
+      "age_days": 4.95,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -534,7 +532,7 @@
     {
       "day": 11,
       "lang": "en",
-      "age_days": 3.04,
+      "age_days": 3.91,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -542,12 +540,12 @@
       "title": "Why a Wartime Food Shortage Gave Us a 2-Minute Snack",
       "word_count": 122,
       "hook": "The unexpected food shortage that completely changed how we eat instant noodles forever.",
-      "total_views": 10,
+      "total_views": 12,
       "total_likes": 1,
-      "engagement_pct": 10.0,
-      "algo_score": 14.0,
+      "engagement_pct": 8.33,
+      "algo_score": 15.6,
       "youtube": {
-        "views": 2,
+        "views": 4,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-16T07:39:31Z"
@@ -580,7 +578,7 @@
     {
       "day": 11,
       "lang": "ja",
-      "age_days": 2.01,
+      "age_days": 2.87,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -588,12 +586,12 @@
       "title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
       "word_count": 102,
       "hook": "お湯を注いでたった二分で完成する、世界中で愛されるインスタントラーメン。",
-      "total_views": 920,
+      "total_views": 1116,
       "total_likes": 4,
-      "engagement_pct": 0.43,
-      "algo_score": 760.0,
+      "engagement_pct": 0.36,
+      "algo_score": 916.8,
       "youtube": {
-        "views": 899,
+        "views": 1095,
         "likes": 4,
         "comments": 0,
         "published_at": "2026-12-16T07:33:18Z"
@@ -626,7 +624,7 @@
     {
       "day": 12,
       "lang": "en",
-      "age_days": 0.92,
+      "age_days": 1.79,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -634,12 +632,12 @@
       "title": "The Secret History of the Plastic Straw",
       "word_count": 69,
       "hook": "You think the plastic straw is a modern invention? It’s not.",
-      "total_views": 1016,
+      "total_views": 1027,
       "total_likes": 8,
-      "engagement_pct": 0.79,
-      "algo_score": 860.8,
+      "engagement_pct": 0.78,
+      "algo_score": 869.6,
       "youtube": {
-        "views": 870,
+        "views": 881,
         "likes": 8,
         "comments": 0,
         "published_at": "2026-12-17T09:34:43Z"
@@ -672,7 +670,7 @@
     {
       "day": 12,
       "lang": "hi",
-      "age_days": 0.92,
+      "age_days": 1.78,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -680,12 +678,12 @@
       "title": "प्लास्टिक स्ट्रॉ का असली इतिहास: एक भूल जो बदल गई",
       "word_count": 94,
       "hook": "प्लास्टिक स्ट्रॉ का आविष्कार पर्यावरण को नुकसान पहुँचाने के लिए नहीं हुआ था।",
-      "total_views": 124,
+      "total_views": 125,
       "total_likes": 1,
-      "engagement_pct": 0.81,
-      "algo_score": 105.2,
+      "engagement_pct": 0.8,
+      "algo_score": 106.0,
       "youtube": {
-        "views": 3,
+        "views": 4,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-17T09:38:22Z"
@@ -713,6 +711,98 @@
         "comments": 0,
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-17T09:38:17+0000"
+      }
+    },
+    {
+      "day": 13,
+      "lang": "en",
+      "age_days": 1.29,
+      "topic": "Sugar Cube",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "visceral_pov",
+      "runtime_bucket": "28-38s",
+      "title": "The 19th-Century Mistake That Changed Your Coffee Forever",
+      "word_count": 87,
+      "hook": "POV: You’re a 19th-century pharmacist watching your wife bleed while chopping a rock-hard sugarloaf. You need a better way.",
+      "total_views": 155,
+      "total_likes": 1,
+      "engagement_pct": 0.65,
+      "algo_score": 130.0,
+      "youtube": {
+        "views": 3,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-18T09:28:58Z"
+      },
+      "instagram": {
+        "views": 152,
+        "reach": 117,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 12.49,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-18T09:30:02+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-18T09:29:25+0000"
+      }
+    },
+    {
+      "day": 13,
+      "lang": "de",
+      "age_days": 0.79,
+      "topic": "Sugar Cube",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "visceral_pov",
+      "runtime_bucket": "28-38s",
+      "title": "Warum wir Würfelzucker Jacob Rad zu verdanken haben",
+      "word_count": 93,
+      "hook": "POV: Du willst nur einen Kaffee, aber musst erst einen steinharten Zuckerhut mit einem Hammer zertrümmern.",
+      "total_views": 1132,
+      "total_likes": 3,
+      "engagement_pct": 0.27,
+      "algo_score": 923.6,
+      "youtube": {
+        "views": 1010,
+        "likes": 3,
+        "comments": 0,
+        "published_at": "2026-12-18T09:24:26Z"
+      },
+      "instagram": {
+        "views": 122,
+        "reach": 113,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 7.52,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-18T09:25:38+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-18T09:25:02+0000"
       }
     }
   ]

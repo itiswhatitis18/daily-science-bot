@@ -1,0 +1,2 @@
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_en/seg_1_a.mp4'
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_en/seg_1_b.mp4'

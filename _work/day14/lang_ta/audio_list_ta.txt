@@ -1,0 +1,6 @@
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/beat_00_ta.wav'
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/beat_01_ta.wav'
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/beat_02_ta.wav'
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/beat_03_ta.wav'
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/beat_04_ta.wav'
+file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/beat_05_ta.wav'
