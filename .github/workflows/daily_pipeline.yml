@@ -2,8 +2,9 @@ name: Daily Cloud Video Pipeline
 
 on:
   schedule:
-    - cron: '5 12 * * *'               # 05:35 PM IST (12:05 UTC) daily: avoids top-of-hour delay
-    - cron: '*/15 * * * *'             # Every 15m: poll Telegram ('ok', 'alt', 'ab', 'stats', 'comments', edits) + 90m auto-publish
+    - cron: '5 12 * * *'               # 05:35 PM IST (12:05 UTC): daily preview (off top-of-hour delay)
+    - cron: '35 12 * * *'              # 06:05 PM IST (12:35 UTC): auto-retry preview ONLY if 05:35 failed
+    - cron: '*/15 * * * *'             # Every 15m: Telegram commands + 90m auto-publish + early comment alerts
   workflow_dispatch:
     inputs:
       mode:
@@ -33,9 +34,11 @@ concurrency:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Install FFmpeg & Multilingual Unicode Fonts
         run: |
@@ -56,6 +59,7 @@ jobs:
           MANUAL_DAY: ${{ github.event.inputs.day }}
           MANUAL_MODE: ${{ github.event.inputs.mode }}
           EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
         run: python tg_bridge.py resolve_workflow >> "$GITHUB_OUTPUT"
 
       - name: Run Peak-Hour Multilingual Viral Pipeline
@@ -88,23 +92,106 @@ jobs:
         run: |
           mkdir -p out
 
+          is_flag_true() {
+            python -c 'import json,pathlib,sys; d=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")); sys.exit(0 if d.get(sys.argv[2]) is True else 1)' "$1" "$2"
+          }
+
+          set_json_flag() {
+            python -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); k,v=sys.argv[2],sys.argv[3]; d=json.loads(p.read_text(encoding="utf-8")); d.pop(k,None) if v=="__DEL__" else d.__setitem__(k,True if v=="true" else (False if v=="false" else v)); p.write_text(json.dumps(d,indent=2,ensure_ascii=False),encoding="utf-8")' "$1" "$2" "$3"
+          }
+
+          render_day_variants() {
+            local d="$1"
+            local ok_count=0
+            local failed_langs=""
+            local variant_json
+            for variant_json in out/day${d}_*.json; do
+              [ -f "$variant_json" ] || continue
+              local fname
+              fname="$(basename "$variant_json")"
+              if [[ ! "$fname" =~ ^day${d}_([a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?)\.json$ ]]; then
+                continue
+              fi
+              local lang="${BASH_REMATCH[1],,}"
+              if is_flag_true "$variant_json" "_published"; then
+                echo "[Render] Skipping already published $variant_json"
+                ok_count=$((ok_count + 1))
+                continue
+              fi
+              set_json_flag "$variant_json" "_render_failed" "__DEL__"
+              echo "[Render] Rendering Day ${d} [${lang}]..."
+              if python make_video.py --day "$d" --lang "$lang"; then
+                if [ -s "out/day${d}_${lang}.mp4" ]; then
+                  ok_count=$((ok_count + 1))
+                else
+                  echo "[Render] ERROR: Missing output MP4 for Day ${d} [${lang}]"
+                  rm -f "out/day${d}_${lang}.mp4" "out/day${d}_${lang}_cover.jpg"
+                  set_json_flag "$variant_json" "_render_failed" "true"
+                  failed_langs="${failed_langs} ${lang}"
+                fi
+              else
+                echo "[Render] ERROR: Day ${d} [${lang}] failed render/QA — removing bad MP4 & continuing."
+                rm -f "out/day${d}_${lang}.mp4" "out/day${d}_${lang}_cover.jpg"
+                set_json_flag "$variant_json" "_render_failed" "true"
+                failed_langs="${failed_langs} ${lang}"
+              fi
+            done
+            if [ -n "$failed_langs" ]; then
+              echo "[Render] WARNING: Skipped failed variant(s):${failed_langs}"
+            fi
+            if [ "$ok_count" -eq 0 ]; then
+              echo "[Render] ERROR: All language variants failed for Day ${d}."
+              return 1
+            fi
+            return 0
+          }
+
           publish_dual_day() {
             local d="$1"
             if ! ls out/day${d}_*.json >/dev/null 2>&1; then
               echo "No metadata found for Day ${d}; generating scripts and videos first..."
               python make_script.py --day "$d"
-              python make_video.py --day "$d" --lang all
+              render_day_variants "$d"
             fi
+            local pub_ok=0
+            local pub_err=0
+            local variant_json
             for variant_json in out/day${d}_*.json; do
               [ -f "$variant_json" ] || continue
-              local base="${variant_json%.json}"
-              local lang="${base#out/day${d}_}"
-              if grep -Eq '"_published"[[:space:]]*:[[:space:]]*true' "$variant_json"; then
-                echo "Skipping already published $variant_json"
+              local fname
+              fname="$(basename "$variant_json")"
+              if [[ ! "$fname" =~ ^day${d}_([a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?)\.json$ ]]; then
                 continue
               fi
-              python publish_all.py --day "$d" --lang "$lang"
+              local lang="${BASH_REMATCH[1],,}"
+              if is_flag_true "$variant_json" "_published"; then
+                echo "[Publish] Skipping already published $variant_json"
+                continue
+              fi
+              if is_flag_true "$variant_json" "_render_failed"; then
+                echo "[Publish] Skipping QA/render-failed $variant_json"
+                continue
+              fi
+              if [ ! -s "out/day${d}_${lang}.mp4" ]; then
+                if ! python make_video.py --day "$d" --lang "$lang" || [ ! -s "out/day${d}_${lang}.mp4" ]; then
+                  echo "[Publish] ERROR: Day ${d} [${lang}] failed render/QA — skipping."
+                  rm -f "out/day${d}_${lang}.mp4" "out/day${d}_${lang}_cover.jpg"
+                  set_json_flag "$variant_json" "_render_failed" "true"
+                  pub_err=$((pub_err + 1))
+                  continue
+                fi
+              fi
+              if python publish_all.py --day "$d" --lang "$lang"; then
+                pub_ok=$((pub_ok + 1))
+              else
+                echo "[Publish] ERROR: publish_all.py failed for Day ${d} [${lang}]"
+                pub_err=$((pub_err + 1))
+              fi
             done
+            if [ "$pub_ok" -eq 0 ] && [ "$pub_err" -gt 0 ]; then
+              return 1
+            fi
+            return 0
           }
 
           if [ "$MODE" = "poll_tg" ]; then
@@ -116,21 +203,31 @@ jobs:
             if [ -f test_mrbot.py ]; then python test_mrbot.py; fi
             python analytics_feedback.py --mode auto --dry-run || true
             python make_script.py --day "$DAY"
-            python make_video.py --day "$DAY" --lang all
-            python publish_all.py --day "$DAY" --dry-run
+            render_day_variants "$DAY"
+            for dry_json in out/day${DAY}_*.json; do
+              [ -f "$dry_json" ] || continue
+              dry_fname="$(basename "$dry_json")"
+              [[ "$dry_fname" =~ ^day${DAY}_([a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?)\.json$ ]] || continue
+              dry_lang="${BASH_REMATCH[1],,}"
+              if is_flag_true "$dry_json" "_render_failed"; then
+                echo "[DryRun] Skipping failed variant $dry_json"
+                continue
+              fi
+              python publish_all.py --day "$DAY" --lang "$dry_lang" --dry-run
+            done
           elif [ "$MODE" = "preview" ]; then
             python analytics_feedback.py --mode auto || true
             python make_script.py --day "$DAY"
-            python make_video.py --day "$DAY" --lang all
+            render_day_variants "$DAY"
             python tg_bridge.py send_video_for_approval "$DAY"
           elif [ "$MODE" = "autopilot" ]; then
             python analytics_feedback.py --mode auto || true
             python make_script.py --day "$DAY"
-            python make_video.py --day "$DAY" --lang all
+            render_day_variants "$DAY"
             publish_dual_day "$DAY"
           elif [ "$MODE" = "revise" ]; then
             python make_script.py --day "$DAY" --revise
-            python make_video.py --day "$DAY" --lang all
+            render_day_variants "$DAY"
             python tg_bridge.py send_video_for_approval "$DAY"
           elif [ "$MODE" = "publish" ]; then
             publish_dual_day "$DAY"
@@ -148,12 +245,27 @@ jobs:
             out/day${{ steps.meta.outputs.day }}_*.jpg
             out/day${{ steps.meta.outputs.day }}_*.json
 
-      - name: Commit JSON state & strategy ledger (excludes .mp4)
+      - name: Commit JSON state & strategy ledger (excludes media & _work)
         if: steps.meta.outputs.mode != 'dry_run_test'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -- 'out/*.json'
           git diff --cached --quiet || git commit -m "chore: day ${{ steps.meta.outputs.day }} (${{ steps.meta.outputs.mode }})"
           git pull --rebase origin main
           git push
+
+      - name: Notify Telegram on pipeline failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FAILED_DAY: ${{ steps.meta.outputs.day }}
+          FAILED_MODE: ${{ steps.meta.outputs.mode }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=🚨 Mr.bot FAILED (day=${FAILED_DAY:-?}, mode=${FAILED_MODE:-?}). Open logs: ${RUN_URL}" >/dev/null || true
+          fi
