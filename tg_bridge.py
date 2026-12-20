@@ -26,6 +26,8 @@ DAY_JSON_RE = re.compile(r"^day(\d+)(?:_([a-z]{2,3}(?:-[a-z]{2,4})?))?\.json$", 
 MAX_TG_CAPTION = 1020
 MAX_TG_MSG = 4000
 MAX_TG_VIDEO_BYTES = 42_000_000
+MIN_VALID_MP4_BYTES = 10_000
+DAILY_PREVIEW_CRONS = {"0 12 * * *", "5 12 * * *", "35 12 * * *"}
 
 
 def _read_json(path: Path) -> dict:
@@ -40,6 +42,10 @@ def _write_json(path: Path, payload: dict):
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def _is_variant_settled(data: dict) -> bool:
+    return bool(data.get("_published") or data.get("_render_failed"))
+
+
 def _day_variant_files(day: int) -> list[Path]:
     pat = re.compile(rf"^day{day}_[a-z]{{2,3}}(?:-[a-z]{{2,4}})?\.json$", re.IGNORECASE)
     variants = sorted(p for p in OUT_DIR.glob(f"day{day}_*.json") if pat.match(p.name))
@@ -52,7 +58,7 @@ def _is_day_published(day: int) -> bool:
     variants = _day_variant_files(day)
     if not variants:
         return False
-    return all(bool(_read_json(p).get("_published")) for p in variants)
+    return all(_is_variant_settled(_read_json(p)) for p in variants)
 
 
 def _load_state() -> dict:
@@ -91,24 +97,36 @@ def resolve_workflow():
     event_name = (os.getenv("EVENT_NAME") or "").strip()
     manual_mode = (os.getenv("MANUAL_MODE") or "").strip()
     manual_day = (os.getenv("MANUAL_DAY") or "").strip()
+    schedule_cron = (os.getenv("SCHEDULE_CRON") or "").strip()
+    is_daily_preview_cron = schedule_cron in DAILY_PREVIEW_CRONS
 
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     now_ist = datetime.datetime.now(ist)
     today_str = now_ist.strftime("%Y-%m-%d")
     past_peak_trigger = (now_ist.hour > 17) or (now_ist.hour == 17 and now_ist.minute >= 25)
 
-    days: dict[int, bool] = {}
-    generated_today = False
-    today_day = None
+    variant_days: set[int] = set()
+    parsed_files: list[tuple[int, str | None, Path]] = []
     for p_str in glob.glob(str(OUT_DIR / "day*.json")):
         p = Path(p_str)
         m = DAY_JSON_RE.match(p.name)
         if not m:
             continue
         d = int(m.group(1))
+        lang_tag = m.group(2)
+        if lang_tag:
+            variant_days.add(d)
+        parsed_files.append((d, lang_tag, p))
+
+    days: dict[int, bool] = {}
+    generated_today = False
+    today_day = None
+    for d, lang_tag, p in parsed_files:
+        if lang_tag is None and d in variant_days:
+            continue
         data = _read_json(p)
-        pub = bool(data.get("_published"))
-        days[d] = (days[d] and pub) if d in days else pub
+        settled = _is_variant_settled(data)
+        days[d] = (days[d] and settled) if d in days else settled
         if data.get("_generated_date") == today_str or (data.get("_published_at") or "").startswith(today_str):
             generated_today = True
             today_day = d
@@ -129,21 +147,23 @@ def resolve_workflow():
             day = today_day
         else:
             day = next_new_day
+    elif is_daily_preview_cron:
+        day = today_day if (generated_today and today_day) else next_new_day
+    elif past_peak_trigger and not generated_today:
+        day = next_new_day
+    elif pending_day is not None:
+        day = pending_day
+    elif generated_today and today_day:
+        day = today_day
     else:
-        if past_peak_trigger and not generated_today:
-            day = next_new_day
-        elif pending_day is not None:
-            day = pending_day
-        elif generated_today and today_day:
-            day = today_day
-        else:
-            day = next_new_day
+        day = next_new_day
 
     if event_name == "workflow_dispatch":
         mode = manual_mode or "preview"
+    elif is_daily_preview_cron:
+        mode = "poll_tg" if generated_today else "preview"
     else:
-        has_pending_preview = bool(_day_variant_files(day)) and not days.get(day, False)
-        mode = "preview" if (past_peak_trigger and not generated_today and not has_pending_preview) else "poll_tg"
+        mode = "poll_tg"
 
     print(f"day={day}")
     print(f"mode={mode}")
@@ -277,8 +297,9 @@ def _build_scorecard_caption(
         ig_tags = [t for t in (data.get("researched_hashtags") or []) if str(t).lower() != "#shorts"][:5]
     ig_tags_line = " ".join(str(t) for t in ig_tags[:5])
 
+    label = f"{total_variants} video" if total_variants == 1 else f"{total_variants} videos"
     footer = (
-        f"\n\nReply ok to publish ALL {total_variants} videos (auto in {mins_limit}m), "
+        f"\n\nReply ok to publish ALL {label} (auto in {mins_limit}m), "
         f"alt (Hook B), ab (IG Trial), stats, comments, or edit text."
         if idx == total_variants - 1
         else ""
@@ -295,29 +316,88 @@ def _build_scorecard_caption(
     return (body + narration[:budget] + footer).replace("*", "")[:MAX_TG_CAPTION]
 
 
+def _cleanup_bad_outputs(day: int, lang_code: str):
+    for suffix in (f"day{day}_{lang_code}.mp4", f"day{day}_{lang_code}_cover.jpg"):
+        p = OUT_DIR / suffix
+        if p.exists():
+            try:
+                p.unlink()
+            except OSError:
+                pass
+
+
+def _render_variants_isolated(day: int, use_alt: bool = False) -> tuple[int, list[str]]:
+    variants = _day_variant_files(day)
+    ok_count = 0
+    failed: list[str] = []
+
+    for meta_path in variants:
+        data = _read_json(meta_path)
+        lang_code = str(data.get("lang") or "en").lower()
+        if use_alt and not _has_alt_hook(data):
+            continue
+        cmd = [sys.executable, "make_video.py", "--day", str(day), "--lang", lang_code]
+        if use_alt:
+            cmd.append("--use-alt-hook")
+        try:
+            subprocess.run(cmd, check=True)
+            mp4 = OUT_DIR / f"day{day}_{lang_code}.mp4"
+            if not mp4.exists() or mp4.stat().st_size < MIN_VALID_MP4_BYTES:
+                raise RuntimeError(f"Output MP4 missing or too small for {lang_code}")
+            if data.pop("_render_failed", None) is not None:
+                _write_json(meta_path, data)
+            ok_count += 1
+        except Exception as e:
+            print(f"[TG] Render/QA failed for Day {day} [{lang_code}]: {e}")
+            if not use_alt:
+                _cleanup_bad_outputs(day, lang_code)
+                data["_render_failed"] = True
+                _write_json(meta_path, data)
+            failed.append(lang_code.upper())
+
+    return ok_count, failed
+
+
 def send_video_for_approval(day: int, use_alt: bool = False):
     import requests
     variants = _day_variant_files(day)
     if not variants:
         raise FileNotFoundError(f"No metadata files found for Day {day}")
 
-    mins_limit = int(round(_auto_publish_hours() * 60))
+    ready_entries: list[tuple[dict, str, str, Path]] = []
+    skipped_langs: list[str] = []
 
-    for idx, meta_path in enumerate(variants):
+    for meta_path in variants:
         data = _read_json(meta_path)
         lang_code = str(data.get("lang") or "en").lower()
         lang_name = data.get("lang_name") or ("English" if lang_code == "en" else lang_code.upper())
+        if data.get("_render_failed") and not use_alt:
+            skipped_langs.append(lang_code.upper())
+            continue
 
         candidates = []
         if use_alt:
             candidates.append(OUT_DIR / f"day{day}_{lang_code}_alt.mp4")
         candidates.extend([OUT_DIR / f"day{day}_{lang_code}.mp4", OUT_DIR / f"day{day}.mp4"])
-        video_path = next((p for p in candidates if p.exists()), None)
+        video_path = next(
+            (p for p in candidates if p.exists() and p.stat().st_size >= MIN_VALID_MP4_BYTES),
+            None,
+        )
         if not video_path:
-            raise FileNotFoundError(f"Missing video file for Day {day} [{lang_code}]")
+            skipped_langs.append(lang_code.upper())
+            continue
+        ready_entries.append((data, lang_code, lang_name, video_path))
 
+    if not ready_entries:
+        raise FileNotFoundError(
+            f"No valid rendered MP4 files found for Day {day} (skipped: {', '.join(skipped_langs) or 'none'})"
+        )
+
+    mins_limit = int(round(_auto_publish_hours() * 60))
+
+    for idx, (data, lang_code, lang_name, video_path) in enumerate(ready_entries):
         caption = _build_scorecard_caption(
-            data, day, lang_code, lang_name, idx, len(variants), mins_limit, use_alt=use_alt
+            data, day, lang_code, lang_name, idx, len(ready_entries), mins_limit, use_alt=use_alt
         )
 
         last_err = ""
@@ -358,6 +438,12 @@ def send_video_for_approval(day: int, use_alt: bool = False):
         if not uploaded:
             send_message(f"⚠️ Video attachment error ({video_path.name}): {last_err}\n\n{caption}")
 
+    if skipped_langs:
+        send_message(
+            f"⚠️ Day {day}: Skipped {', '.join(skipped_langs)} (render/QA failed — broken clip blocked). "
+            f"Passing preview(s) above are ready and will publish normally."
+        )
+
 
 def _find_pending_day(state: dict) -> int | None:
     if state.get("pending_day"):
@@ -371,20 +457,27 @@ def _find_pending_day(state: dict) -> int | None:
         if not m:
             continue
         d = _read_json(p)
-        if "day" in d and not d.get("_published"):
+        if "day" in d and not _is_variant_settled(d):
             candidates.append(int(d["day"]))
     return max(candidates) if candidates else None
 
 
-def _publish_all_variants(day: int, ig_trial: bool = False, use_alt: bool = False) -> tuple[int, list[str]]:
+def _publish_all_variants(
+    day: int, ig_trial: bool = False, use_alt: bool = False
+) -> tuple[int, list[str], list[str]]:
     variants = _day_variant_files(day)
     ok_count = 0
     errors: list[str] = []
+    skipped: list[str] = []
 
     for meta_path in variants:
         data = _read_json(meta_path)
         lang_code = str(data.get("lang") or "en").lower()
         if not ig_trial and data.get("_published"):
+            continue
+        if data.get("_render_failed"):
+            print(f"[TG] Skipping Day {day} [{lang_code}] (marked _render_failed).")
+            skipped.append(lang_code.upper())
             continue
 
         video_path = OUT_DIR / f"day{day}_{lang_code}.mp4"
@@ -394,23 +487,34 @@ def _publish_all_variants(day: int, ig_trial: bool = False, use_alt: bool = Fals
                     [sys.executable, "make_video.py", "--day", str(day), "--lang", lang_code, "--use-alt-hook"],
                     check=True,
                 )
-            elif not video_path.exists():
+            elif not video_path.exists() or video_path.stat().st_size < MIN_VALID_MP4_BYTES:
                 subprocess.run(
                     [sys.executable, "make_video.py", "--day", str(day), "--lang", lang_code],
                     check=True,
                 )
+            if not video_path.exists() or video_path.stat().st_size < MIN_VALID_MP4_BYTES:
+                raise RuntimeError(f"Missing valid MP4 for Day {day} [{lang_code}]")
+        except Exception as e:
+            err = f"Day {day} [{lang_code}] render/QA failed — skipped ({str(e)[:120]})"
+            print(f"[TG] {err}")
+            _cleanup_bad_outputs(day, lang_code)
+            data["_render_failed"] = True
+            _write_json(meta_path, data)
+            skipped.append(lang_code.upper())
+            continue
 
+        try:
             cmd = [sys.executable, "publish_all.py", "--day", str(day), "--lang", lang_code]
             if ig_trial:
                 cmd.append("--ig-trial")
             subprocess.run(cmd, check=True)
             ok_count += 1
         except subprocess.CalledProcessError as e:
-            err = f"Day {day} [{lang_code}] failed (exit {e.returncode})"
+            err = f"Day {day} [{lang_code}] publish failed (exit {e.returncode})"
             print(f"[TG] {err}")
             errors.append(err)
 
-    return ok_count, errors
+    return ok_count, errors, skipped
 
 
 def _should_auto_publish(state: dict) -> bool:
@@ -600,16 +704,21 @@ def poll_updates():
         if day is not None and _should_auto_publish(state):
             mins_limit = int(round(_auto_publish_hours() * 60))
             use_alt = bool(state.get("use_alt_hook", False))
-            # Clear timer before publishing so a permanent API error doesn't retry every 15m
             state["preview_sent_at"] = None
             _save_state(state)
 
             print(f"[TG] Auto-publishing Day {day} after {mins_limit}m timeout.")
             send_message(f"🚀 Peak Hour Auto-Publish ({mins_limit}m elapsed): Publishing Day {day} now!")
-            ok_count, errors = _publish_all_variants(day, ig_trial=False, use_alt=use_alt)
+            ok_count, errors, skipped = _publish_all_variants(day, ig_trial=False, use_alt=use_alt)
+            skip_note = f" (skipped QA-failed: {', '.join(skipped)})" if skipped else ""
             if errors:
-                send_message(f"⚠️ Day {day} auto-publish finished with errors ({ok_count} ok):\n" + "\n".join(errors))
+                send_message(
+                    f"⚠️ Day {day} auto-publish finished with errors ({ok_count} ok{skip_note}):\n"
+                    + "\n".join(errors)
+                )
             else:
+                if skipped:
+                    send_message(f"✅ Published Day {day}: {ok_count} ok{skip_note}.")
                 state["pending_day"] = None
                 state["use_alt_hook"] = False
                 _save_state(state)
@@ -648,18 +757,26 @@ def poll_updates():
             send_message(f"ℹ️ Day {day} does not have an alternate Hook B saved. Send custom edit text instead.")
             return
         send_message(f"🔄 Swapping Day {day} to Hook B and re-rendering previews...")
-        subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all", "--use-alt-hook"], check=True)
+        ok_alt, failed_alt = _render_variants_isolated(day, use_alt=True)
+        if ok_alt == 0:
+            send_message(
+                f"⚠️ Hook B render failed for Day {day} ({', '.join(failed_alt) or 'no output'}); keeping previous preview."
+            )
+            return
         send_video_for_approval(day, use_alt=True)
         set_pending_day(day, use_alt=True)
         return
 
     if clean_word in AB_WORDS:
         send_message(f"🧪 Publishing Day {day} Hook B as an Instagram Trial Reel A/B test...")
-        ok_count, errors = _publish_all_variants(day, ig_trial=True, use_alt=True)
+        ok_count, errors, skipped = _publish_all_variants(day, ig_trial=True, use_alt=True)
+        skip_note = f" (skipped: {', '.join(skipped)})" if skipped else ""
         if errors:
-            send_message(f"⚠️ Hook B Trial publish finished with errors ({ok_count} ok):\n" + "\n".join(errors))
+            send_message(
+                f"⚠️ Hook B Trial publish finished with errors ({ok_count} ok{skip_note}):\n" + "\n".join(errors)
+            )
         else:
-            send_message(f"✅ Published {ok_count} Day {day} Hook B Trial variant(s).")
+            send_message(f"✅ Published {ok_count} Day {day} Hook B Trial variant(s){skip_note}.")
             state["pending_day"] = None
             state["preview_sent_at"] = None
             state["use_alt_hook"] = False
@@ -668,28 +785,36 @@ def poll_updates():
 
     if clean_word in APPROVE_WORDS:
         use_alt = bool(state.get("use_alt_hook", False))
-        send_message(f"🚀 Approved Day {day}! Publishing all language variants now...")
-        ok_count, errors = _publish_all_variants(day, ig_trial=False, use_alt=use_alt)
+        send_message(f"🚀 Approved Day {day}! Publishing all ready language variants now...")
+        ok_count, errors, skipped = _publish_all_variants(day, ig_trial=False, use_alt=use_alt)
+        skip_note = f" (skipped QA-failed: {', '.join(skipped)})" if skipped else ""
         if errors:
-            send_message(f"⚠️ Day {day} publish finished with errors ({ok_count} ok):\n" + "\n".join(errors))
+            send_message(
+                f"⚠️ Day {day} publish finished with errors ({ok_count} ok{skip_note}):\n" + "\n".join(errors)
+            )
         else:
+            if skipped:
+                send_message(f"✅ Published Day {day}: {ok_count} ok{skip_note}.")
             state["pending_day"] = None
             state["preview_sent_at"] = None
             state["use_alt_hook"] = False
             _save_state(state)
         return
 
-    # Free-text creative revision
     print(f"[TG] Revision requested for Day {day}: {latest_cmd}")
     for meta_path in _day_variant_files(day):
         data = _read_json(meta_path)
         data["_feedback"] = latest_cmd
         data["_revised"] = True
+        data.pop("_render_failed", None)
         _write_json(meta_path, data)
 
     send_message(f"✏️ Got your edit for Day {day}: \"{latest_cmd}\"\nRegenerating scripts and videos now...")
     subprocess.run([sys.executable, "make_script.py", "--day", str(day), "--revise"], check=True)
-    subprocess.run([sys.executable, "make_video.py", "--day", str(day), "--lang", "all"], check=True)
+    ok_rev, failed_rev = _render_variants_isolated(day, use_alt=False)
+    if ok_rev == 0:
+        send_message(f"⚠️ Revised render failed for all variants of Day {day} ({', '.join(failed_rev)}).")
+        return
     send_video_for_approval(day, use_alt=False)
     set_pending_day(day, use_alt=False)
 
