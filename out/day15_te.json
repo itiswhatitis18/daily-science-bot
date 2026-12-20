@@ -1,0 +1,174 @@
+{
+  "day": 15,
+  "lang": "te",
+  "lang_name": "Telugu",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "te-IN-MohanNeural",
+  "peak_region": "Andhra Pradesh & Telangana",
+  "viewership_rationale": "With a reach score of 900.0, Telugu-speaking audiences show the highest engagement potential for historical innovation content, which performs exceptionally well in this demographic's short-form video ecosystem.",
+  "topic": "Paper Towel",
+  "topic_cluster": "everyday_invention",
+  "angle": "How a 1900s inventor turned a blotting paper idea into a kitchen staple",
+  "wiki_title": "Paper towel",
+  "wiki_url": "https://en.wikipedia.org/wiki/Paper_towel",
+  "hook_archetype": "micro_mystery",
+  "hook_archetype_label": "Micro-Mystery Open Loop",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 30.2,
+  "word_count": 80,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "వంటగది రహస్యం",
+  "verified_facts": [
+    "Scott Paper Company introduced paper towel rolls for kitchens in 1931.",
+    "Nibroc Paper Towels were mass-produced starting in 1922.",
+    "Paper towels absorb water due to their loosely woven fibers enabling capillary action."
+  ],
+  "yt_title": "మనం వాడే పేపర్ టవల్ వెనుక ఉన్న ఆసక్తికరమైన చరిత్ర!",
+  "yt_tags": [
+    "paper towel history",
+    "kitchen inventions",
+    "how paper towels are made",
+    "history of everyday objects",
+    "interesting facts telugu",
+    "telugu facts",
+    "inventions that changed the world",
+    "scott paper company",
+    "nibroc paper towels",
+    "kitchen hacks history",
+    "science behind paper towels",
+    "amazing inventions"
+  ],
+  "researched_hashtags": [
+    "#తెలుగుఫాక్ట్స్",
+    "#ఆసక్తికరమైనవిషయాలు",
+    "#వంటగది",
+    "#చరిత్ర",
+    "#సైన్స్",
+    "#తెలుగు",
+    "#sciencehistory",
+    "#everydayobjects"
+  ],
+  "ig_hashtags": [
+    "#తెలుగుఫాక్ట్స్",
+    "#ఆసక్తికరమైనవిషయాలు",
+    "#వంటగది",
+    "#చరిత్ర",
+    "#మిస్టరీ"
+  ],
+  "fb_hashtags": [
+    "#తెలుగుఫాక్ట్స్",
+    "#ఆసక్తికరమైనవిషయాలు",
+    "#వంటగది",
+    "#చరిత్ర",
+    "#మిస్టరీ"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#తెలుగుఫాక్ట్స్",
+    "#ఆసక్తికరమైనవిషయాలు",
+    "#వంటగది",
+    "#చరిత్ర"
+  ],
+  "yt_autocomplete_signals": [
+    "paper towels",
+    "paper towel squishy",
+    "paper towel flowers",
+    "paper towel squishy cracking",
+    "paper towel roll crafts",
+    "paper towel holder",
+    "paper towels blacklite district",
+    "paper towel slime"
+  ],
+  "title": "మనం వాడే పేపర్ టవల్ వెనుక ఉన్న ఆసక్తికరమైన చరిత్ర!",
+  "description": "మీ వంటగదిలో ఉండే ఈ పేపర్ టవల్ వెనుక ఒక పెద్ద చరిత్ర ఉందని మీకు తెలుసా? ఇది ఎలా మొదలైందో ఇప్పుడు చూద్దాం.\n\n#Shorts #తెలుగుఫాక్ట్స్ #ఆసక్తికరమైనవిషయాలు #వంటగది #చరిత్ర",
+  "yt_description": "మీ వంటగదిలో ఉండే ఈ పేపర్ టవల్ వెనుక ఒక పెద్ద చరిత్ర ఉందని మీకు తెలుసా? ఇది ఎలా మొదలైందో ఇప్పుడు చూద్దాం.\n\n#Shorts #తెలుగుఫాక్ట్స్ #ఆసక్తికరమైనవిషయాలు #వంటగది #చరిత్ర",
+  "ig_caption": "వంటగదిలో మనం వాడే పేపర్ టవల్ ఒకప్పుడు కేవలం ఒక ప్రయోగం మాత్రమే. ఇది మన జీవితాన్ని ఎలా మార్చిందో చూడండి. ఈ వీడియోను మీ వంటగదిలో ఎక్కువగా పేపర్ టవల్స్ వాడే స్నేహితుడికి పంపండి!\n\n#తెలుగుఫాక్ట్స్ #ఆసక్తికరమైనవిషయాలు #వంటగది #చరిత్ర #మిస్టరీ",
+  "fb_caption": "1931లో కిచెన్ రోల్స్ రాకముందు మనం వంటగదిలో పడిన మరకలను ఎలా శుభ్రం చేసేవారమో తెలుసా? పేపర్ టవల్స్ వాడటం వల్ల పర్యావరణానికి మేలు జరుగుతుందా లేక హాని జరుగుతుందా అని మీరు అనుకుంటున్నారు?\n\n#తెలుగుఫాక్ట్స్ #ఆసక్తికరమైనవిషయాలు #వంటగది #చరిత్ర #మిస్టరీ",
+  "alt_hook": {
+    "hook_archetype": "micro_mystery",
+    "narration": "1931కి ముందు వంటగదిలో మరకలు పడితే ఏం చేసేవారో తెలుసా? ఈ చిన్న పేపర్ రోల్ వెనుక ఉన్న అసలు కథ ఇదే.",
+    "pov_badge": "1931 నాటి మలుపు",
+    "stock_query": "vintage kitchen interior"
+  },
+  "alt_hook_narration": "1931కి ముందు వంటగదిలో మరకలు పడితే ఏం చేసేవారో తెలుసా? ఈ చిన్న పేపర్ రోల్ వెనుక ఉన్న అసలు కథ ఇదే.",
+  "alt_pov_badge": "1931 నాటి మలుపు",
+  "alt_stock_query": "vintage kitchen interior",
+  "beats": [
+    {
+      "narration": "వంటగదిలో మనం వాడే ఈ పేపర్ టవల్ వెనుక ఒక ఆసక్తికరమైన రహస్యం దాగి ఉంది. అది ఏంటో తెలుసా?",
+      "use_wiki_photo": false,
+      "stock_query": "paper towel roll",
+      "alt_stock_query": "kitchen paper towel",
+      "overlay_pill": "",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "1907లో స్కాట్ పేపర్ కంపెనీ మొదట వీటిని కేవలం హైజీన్ కోసం మాత్రమే తయారు చేసింది.",
+      "use_wiki_photo": false,
+      "stock_query": "old paper factory",
+      "alt_stock_query": "vintage paper rolls",
+      "overlay_pill": "1907",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "కానీ 1922లో 'నిబ్రోక్' పేరుతో వీటిని మాస్ ప్రొడక్షన్ చేయడం మొదలుపెట్టారు.",
+      "use_wiki_photo": true,
+      "stock_query": "paper manufacturing machine",
+      "alt_stock_query": "industrial paper mill",
+      "overlay_pill": "1922",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "చివరకు 1931లో, ఈ పేపర్ టవల్స్ మన వంటగదిలోకి రోల్స్ రూపంలో అడుగుపెట్టాయి.",
+      "use_wiki_photo": true,
+      "stock_query": "kitchen paper towel roll",
+      "alt_stock_query": "modern kitchen counter",
+      "overlay_pill": "1931",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "ఇవి నీటిని పీల్చుకోవడానికి కారణం వీటిలో ఉండే లూజ్ ఫైబర్స్, ఇవే గ్రావిటీకి వ్యతిరేకంగా పనిచేస్తాయి.",
+      "use_wiki_photo": true,
+      "stock_query": "macro water absorption",
+      "alt_stock_query": "paper fiber texture",
+      "overlay_pill": "",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "ఒక చిన్న ఆలోచన మన రోజువారీ పనులను ఎంత సులభం చేసిందో చూడండి, ఇదే ఆవిష్కరణల గొప్పతనం.",
+      "use_wiki_photo": true,
+      "stock_query": "happy person cleaning",
+      "alt_stock_query": "organized kitchen",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "అసలు ఈ పేపర్ టవల్స్ వెనుక ఉన్న ఆసక్తికరమైన రహస్యం ఏంటంటే...",
+      "use_wiki_photo": true,
+      "stock_query": "mystery kitchen object",
+      "alt_stock_query": "curious person looking",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-20",
+  "_strategy_applied_at": "2026-12-20T09:20:18Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 41.54,
+    "size_mb": 26.66,
+    "mean_volume_db": -16.4,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": 7.3,
+    "word_sync_mode": "edge_word_boundary",
+    "cover_path": "day15_te_cover.jpg"
+  },
+  "actual_duration_sec": 41.54
+}
