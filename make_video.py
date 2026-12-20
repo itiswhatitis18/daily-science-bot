@@ -1058,8 +1058,26 @@ def qa_verify_final_video(video_path: Path, expected_dur: float, lang_code: str,
 
     if black_hits:
         if worst_dur >= 2.0:
+            bad_segs = []
+            for seg in sorted(work_dir.glob("seg_*.mp4")):
+                sv = run_cmd(
+                    ["ffmpeg", "-i", str(seg), "-vf", "blackdetect=d=0.4:pix_th=0.03:pic_th=0.98", "-an", "-f", "null", "-"],
+                    check=False,
+                )
+                hits = re.findall(r"black_duration:\s*([\d.]+)", sv.stderr)
+                if hits:
+                    bad_segs.append(f"{seg.name}({hits[0]}s, {seg.stat().st_size // 1024}KB)")
+            bad_stocks = []
+            for stk in sorted(work_dir.parent.glob("stock_*.mp4")):
+                sv = run_cmd(
+                    ["ffmpeg", "-i", str(stk), "-vf", "blackdetect=d=0.4:pix_th=0.03:pic_th=0.98", "-an", "-f", "null", "-"],
+                    check=False,
+                )
+                hits = re.findall(r"black_duration:\s*([\d.]+)", sv.stderr)
+                if hits:
+                    bad_stocks.append(f"{stk.name}({hits[0]}s, {stk.stat().st_size // 1024}KB)")
+            print(f"[QA:DEBUG] black segs={bad_segs} | black stocks={bad_stocks}")
             raise RuntimeError(f"QA Failed: Extended black screen detected at {span_desc}.")
-        print(f"[QA] WARNING: Short dark/black segment detected at {span_desc} — continuing for review.")
     if freeze_hits:
         raise RuntimeError(f"QA Failed: Frozen video detected ({freeze_hits[0]}s).")
 
