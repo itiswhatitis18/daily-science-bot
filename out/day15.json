@@ -28,62 +28,60 @@
   "hook_archetype_label": "Micro-Mystery Open Loop",
   "runtime_profile": "narrative_mystery",
   "target_duration_sec": 33,
-  "est_runtime_sec": 42.3,
-  "word_count": 112,
+  "est_runtime_sec": 36.2,
+  "word_count": 96,
   "cta_type": "opinion_split_debate",
-  "pov_badge": "THE KITCHEN MYSTERY",
+  "pov_badge": "THE 1907 MISTAKE",
   "verified_facts": [
-    "Scott Paper Company introduced paper towel rolls for kitchens in 1931.",
-    "William E. Corbin, Henry Chase, and Harold Titus developed Nibroc Paper Towels in 1919.",
-    "Paper towels absorb water due to the capillary effect in loosely woven fibers.",
-    "Nibroc is Corbin spelled backwards.",
-    "The Scott Paper Company originally sold Sani-Towels for restroom hygiene in 1907."
+    "In 1907, Scott Paper Company accidentally created paper towels from toilet tissue that was rolled too thick.",
+    "William Corbin and the Brown Company developed the Nibroc paper towel in 1922.",
+    "Scott Paper Company introduced kitchen-specific paper towel rolls in 1931.",
+    "Paper towels absorb water via the capillary effect due to their loose fiber weave."
   ],
-  "yt_title": "The Secret Origin of Your Kitchen Paper Towels",
+  "yt_title": "The Accidental Invention of the Paper Towel",
   "yt_tags": [
-    "paper towels",
-    "history of paper towels",
-    "how paper towels are made",
+    "paper towel history",
     "scott paper company",
+    "how paper towels are made",
     "nibroc paper towels",
     "everyday inventions",
-    "kitchen hacks",
-    "household items",
-    "history of inventions",
-    "how it works",
-    "paper towel history",
-    "curious facts"
+    "kitchen hacks history",
+    "accidental inventions",
+    "paper towel facts",
+    "william corbin",
+    "history of household items",
+    "science of paper towels"
   ],
   "researched_hashtags": [
-    "#everydayinventions",
-    "#historyfacts",
-    "#kitchenhacks",
-    "#innovation",
-    "#sciencehistory",
+    "#inventionhistory",
     "#everydayobjects",
+    "#paperhistory",
+    "#kitchenhacks",
+    "#sciencehistory",
     "#didyouknow",
-    "#engineering"
+    "#engineering",
+    "#mrbot"
   ],
   "ig_hashtags": [
-    "#everydayinventions",
-    "#historyfacts",
+    "#inventionhistory",
+    "#everydayobjects",
+    "#paperhistory",
     "#kitchenhacks",
-    "#innovation",
     "#mrbot"
   ],
   "fb_hashtags": [
-    "#everydayinventions",
-    "#historyfacts",
+    "#inventionhistory",
+    "#everydayobjects",
+    "#paperhistory",
     "#kitchenhacks",
-    "#innovation",
     "#mrbot"
   ],
   "yt_hashtags": [
     "#Shorts",
-    "#everydayinventions",
-    "#historyfacts",
-    "#kitchenhacks",
-    "#innovation"
+    "#inventionhistory",
+    "#everydayobjects",
+    "#paperhistory",
+    "#kitchenhacks"
   ],
   "yt_autocomplete_signals": [
     "paper towels",
@@ -97,71 +95,73 @@
     "paper towel now",
     "paper towel test"
   ],
-  "title": "The Secret Origin of Your Kitchen Paper Towels",
-  "description": "Ever wonder why your kitchen roll is designed the way it is? It turns out this household staple has a bizarre origin story involving a name spelled backward.\n\n#Shorts #everydayinventions #historyfacts #kitchenhacks #innovation",
-  "yt_description": "Ever wonder why your kitchen roll is designed the way it is? It turns out this household staple has a bizarre origin story involving a name spelled backward.\n\n#Shorts #everydayinventions #historyfacts #kitchenhacks #innovation",
-  "ig_caption": "Your kitchen roll has a secret identity. This 1900s invention changed everything about how we clean up spills. Send this to the person who uses half a roll for one spill.\n\n#everydayinventions #historyfacts #kitchenhacks #innovation #mrbot",
-  "fb_caption": "Before 1931, the paper towel didn't even exist in our kitchens. Do you think we rely on disposable paper too much, or is it the most essential invention of the century?\n\n#everydayinventions #historyfacts #kitchenhacks #innovation #mrbot",
+  "title": "The Accidental Invention of the Paper Towel",
+  "description": "What started as a manufacturing error in 1907 became a global kitchen staple. Discover the accidental history of the paper towel and decide: are they better than reusable cloth?\n\n#Shorts #inventionhistory #everydayobjects #paperhistory #kitchenhacks",
+  "yt_description": "What started as a manufacturing error in 1907 became a global kitchen staple. Discover the accidental history of the paper towel and decide: are they better than reusable cloth?\n\n#Shorts #inventionhistory #everydayobjects #paperhistory #kitchenhacks",
+  "ig_caption": "A 1907 factory mistake changed your kitchen forever. It’s wild how a failed toilet tissue roll became a household essential. Send this to the friend who uses an entire roll for one spill.\n\n#inventionhistory #everydayobjects #paperhistory #kitchenhacks #mrbot",
+  "fb_caption": "In 1907, a batch of toilet tissue was rolled too thick, so the manufacturer rebranded it as a towel. Today, we're debating: are disposable paper towels actually better than traditional reusable cloth?\n\n#inventionhistory #everydayobjects #paperhistory #kitchenhacks #mrbot",
   "alt_hook": {
     "hook_archetype": "micro_mystery",
-    "narration": "Before this was in every kitchen, it was a failed experiment in a New Hampshire mill.",
-    "pov_badge": "THE 1919 EXPERIMENT",
-    "stock_query": "old paper mill"
+    "narration": "Your kitchen counter hides a 1907 secret that almost ended up in the trash.",
+    "pov_badge": "THE KITCHEN SECRET",
+    "stock_query": "messy kitchen counter"
   },
-  "alt_hook_narration": "Before this was in every kitchen, it was a failed experiment in a New Hampshire mill.",
-  "alt_pov_badge": "THE 1919 EXPERIMENT",
-  "alt_stock_query": "old paper mill",
+  "alt_hook_narration": "Your kitchen counter hides a 1907 secret that almost ended up in the trash.",
+  "alt_pov_badge": "THE KITCHEN SECRET",
+  "alt_stock_query": "messy kitchen counter",
   "beats": [
     {
-      "narration": "Before this was a kitchen staple, it was a secret experiment hidden in a 1919 paper mill.",
+      "narration": "In 1907, a massive manufacturing error at Scott Paper almost ruined their business.",
       "use_wiki_photo": false,
-      "stock_query": "vintage paper mill",
-      "alt_stock_query": "old factory interior",
-      "overlay_pill": "1919",
+      "stock_query": "paper factory machinery",
+      "alt_stock_query": "vintage paper rolls",
+      "overlay_pill": "1907",
       "beat_role": "hook"
     },
     {
-      "narration": "Three inventors were trying to perfect a new type of absorbent paper, eventually landing on a name that was just their own spelled backward.",
+      "narration": "Their toilet tissue was rolled way too thick to be sold, so they pivoted and launched Sani-Towels instead.",
       "use_wiki_photo": false,
-      "stock_query": "paper texture close-up",
-      "alt_stock_query": "macro paper fibers",
-      "overlay_pill": "NIBROC",
+      "stock_query": "thick paper roll",
+      "alt_stock_query": "vintage bathroom tissue",
+      "overlay_pill": "",
       "beat_role": "setup"
     },
     {
-      "narration": "It works through the capillary effect, where water travels between loosely woven fibers, defying gravity to soak up your mess.",
+      "narration": "But the real innovation came in 1922 when William Corbin’s Brown Company perfected the Nibroc towel.",
       "use_wiki_photo": true,
-      "stock_query": "water spill absorption",
-      "alt_stock_query": "liquid soaking paper",
-      "overlay_pill": "CAPILLARY EFFECT",
+      "stock_query": "vintage paper mill",
+      "alt_stock_query": "industrial paper factory",
+      "overlay_pill": "1922",
       "beat_role": "mechanism"
     },
     {
-      "narration": "While Scott Paper Company pushed them for restrooms in 1907, the kitchen roll didn't hit homes until 1931.",
+      "narration": "By 1931, Scott Paper finally introduced the perforated kitchen roll we recognize today.",
       "use_wiki_photo": true,
-      "stock_query": "vintage kitchen 1930s",
-      "alt_stock_query": "old advertisement paper",
+      "stock_query": "kitchen paper towel",
+      "alt_stock_query": "perforated paper roll",
       "overlay_pill": "1931",
       "beat_role": "reveal"
     },
     {
-      "narration": "It’s wild how a simple industrial experiment became the one thing we reach for every time we drop a glass.",
-      "use_wiki_photo": false,
+      "narration": "It’s a reminder that some of our most 'essential' tools were just clever solutions to someone else's bad day.",
+      "use_wiki_photo": true,
       "stock_query": "person cleaning spill",
-      "alt_stock_query": "kitchen counter mess",
+      "alt_stock_query": "wiping kitchen counter",
       "overlay_pill": "",
       "beat_role": "takeaway"
     },
     {
-      "narration": "And that is exactly why you should always wonder about the history behind",
-      "use_wiki_photo": false,
-      "stock_query": "paper towel roll",
-      "alt_stock_query": "kitchen paper roll",
-      "overlay_pill": "",
+      "narration": "But now that we have the choice, are disposable paper towels actually superior to reusable cloth? Because...",
+      "use_wiki_photo": true,
+      "stock_query": "reusable cloth towel",
+      "alt_stock_query": "stack of towels",
+      "overlay_pill": "DEBATE",
       "beat_role": "loop"
     }
   ],
   "_fact_checked": true,
   "_generated_date": "2026-12-20",
-  "_strategy_applied_at": "2026-12-20T09:20:18Z"
+  "_strategy_applied_at": "2026-12-20T09:20:18Z",
+  "_feedback": "Start directly with the 1907 mistake: Scott Paper had paper rolled too thick for toilet tissue, so Arthur Scott turned it into Sani-Towels. Clearly credit William Corbin's Brown Company (not Scott Paper) for 1922 Nibroc towels, then Scott Paper's 1931 kitchen roll. Keep it tight for 20-25 seconds, remove \"ఇదే ఆవిష్కరణల గొప్పతనం\" and the hanging ending, and end with a debate question: kitchen paper towels vs reusable cloth — which is better?",
+  "_revised": true
 }
