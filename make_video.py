@@ -124,7 +124,7 @@ async def _synth_edge_tts_with_boundaries(text: str, out_mp3: Path, voice: str, 
     """Stream Edge-TTS audio AND capture exact WordBoundary timestamps (100ns ticks -> sec)."""
     import edge_tts
 
-    comm = edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch)
+    comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
     audio_chunks = bytearray()
     word_events = []
 
