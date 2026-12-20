@@ -798,7 +798,7 @@ def _call_strategy_llm(prompt: str) -> dict | None:
             from google.genai import types
 
             client = genai.Client(api_key=gemini_key)
-            for model_name in ("gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3-flash-preview"):
+            for model_name in ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]:
                 try:
                     resp = client.models.generate_content(
                         model=model_name,
