@@ -150,7 +150,7 @@
   "qa_report": {
     "passed": true,
     "duration_sec": 43.8,
-    "size_mb": 18.67,
+    "size_mb": 18.77,
     "mean_volume_db": -16.3,
     "black_segments": 0,
     "black_span": "",
@@ -164,5 +164,11 @@
   },
   "actual_duration_sec": 43.8,
   "_feedback": "Start directly with the 1907 mistake: Scott Paper had paper rolled too thick for toilet tissue, so Arthur Scott turned it into Sani-Towels. Clearly credit William Corbin's Brown Company (not Scott Paper) for 1922 Nibroc towels, then Scott Paper's 1931 kitchen roll. Keep it tight for 20-25 seconds, remove \"ఇదే ఆవిష్కరణల గొప్పతనం\" and the hanging ending, and end with a debate question: kitchen paper towels vs reusable cloth — which is better?",
-  "_revised": true
+  "_revised": true,
+  "yt_video_id": "Ls4ucCGyeoo",
+  "yt_url": "https://youtube.com/shorts/Ls4ucCGyeoo",
+  "fb_reel_id": "1599046485603018",
+  "ig_media_id": "18101928920661613",
+  "_published": true,
+  "_published_at": "2026-12-20T10:59:40Z"
 }
