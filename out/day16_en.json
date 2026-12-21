@@ -180,7 +180,7 @@
   "qa_report": {
     "passed": true,
     "duration_sec": 35.4,
-    "size_mb": 17.3,
+    "size_mb": 18.73,
     "mean_volume_db": -17.0,
     "black_segments": 0,
     "black_span": "",
@@ -194,5 +194,11 @@
   },
   "actual_duration_sec": 35.4,
   "_feedback": "Here's how itiswhatitis performed over the last 28 days (November 22 – December 19, 2026). Since the channel was created on November 22, 2026, there isn't a previous period to compare against yet.\n\n### Channel overview\n\nAll of your views and watch time in this period came from Shorts, with 24 Shorts published.\n\n| Metric | Last 28 days |\n| :--- | :--- |\n| Views | 10,653 |\n| Watch time | 22.98 hours |\n| Average view duration | 0:16 |\n| Subscribers gained | +3 |\n| Published Shorts | 24 |\n\n### Top-performing Shorts\n\nYour top 5 Shorts all focus on quick, surprising origin stories about everyday foods and items across multiple languages:\n\n| Short | Views | Watch time |\n| :--- | :--- | :--- |\n| [The Accidental History of the Ice Cream Cone](https://studio.youtube.com/video/Rk3tA4OQ2ss/analytics) | 1,296 | 3.01 hours |\n| [Warum wir Würfelzucker Jacob Rad zu verdanken haben](https://studio.youtube.com/video/abkB2-IfLUc/analytics) | 1,242 | 2.46 hours |\n| [ஐஸ்கிரீம் கோன் எப்படி உருவானது? ஒரு விபத்து\\!](https://studio.youtube.com/video/9EgVAORmOBY/analytics) | 1,165 | 1.81 hours |\n| [The Secret History of the Plastic Straw](https://studio.youtube.com/video/R_4mTgHgxGc/analytics) | 1,101 | 1.89 hours |\n| [天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル](https://studio.youtube.com/video/k4Ig-Shsspw/analytics) | 1,098 | 4.04 hours |\n\n### Key takeaways & next steps\n\n*   Double down on \"accidental origin\" topics: Viewers are consistently clicking and watching Shorts about how everyday items and foods were invented. Look for more surprising stories in this same niche.\n*   Watch your retention on longer Shorts: [天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル](https://studio.youtube.com/video/k4Ig-Shsspw/analytics) (47 seconds) drove the highest watch time (4.04 hours) and brought in a new subscriber, showing that viewers will stay for slightly longer Shorts when the story holds their attention.\n*   Turn viewers into subscribers: With 10,653 views and 3 net subscribers, there's room to remind viewers to subscribe—try adding a quick visual or spoken callout near the end of your Shorts once the payoff lands. Make accordingly",
-  "_revised": true
+  "_revised": true,
+  "yt_video_id": "W58ifiS3RS0",
+  "yt_url": "https://youtube.com/shorts/W58ifiS3RS0",
+  "fb_reel_id": "1905820330597983",
+  "ig_media_id": "18514526425099138",
+  "_published": true,
+  "_published_at": "2026-12-21T09:48:45Z"
 }
