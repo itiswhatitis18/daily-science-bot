@@ -15,60 +15,61 @@
   "hook_archetype_label": "Visceral POV / Sensory Moment",
   "runtime_profile": "narrative_mystery",
   "target_duration_sec": 33,
-  "est_runtime_sec": 43.8,
-  "word_count": 116,
+  "est_runtime_sec": 37.4,
+  "word_count": 99,
   "cta_type": "opinion_split_debate",
-  "pov_badge": "FLAMME D'HIER",
+  "pov_badge": "LUMIÈRE D'AUTREFOIS",
   "verified_facts": [
-    "The word bougie comes from the city of Béjaïa in Algeria, which exported wax.",
-    "Early candles were made of tallow or beeswax.",
-    "Modern wicks are designed to curl and self-trim during combustion.",
-    "Candles have been used for over two millennia for light and ritual."
+    "The word 'bougie' likely comes from the city of Béjaïa (Bougie) in Algeria, a major wax exporter.",
+    "Early candles used rushes dipped in animal or vegetable fat.",
+    "Beeswax was historically reserved for the elite and churches due to high costs.",
+    "Modern wicks are designed to self-trim through incineration."
   ],
   "yt_title": "L'histoire secrète de votre bougie parfumée",
   "yt_tags": [
+    "histoire bougie",
+    "origine bougie",
     "bougie parfumée",
-    "histoire des objets",
-    "science maison",
-    "comment fabriquer une bougie",
     "anecdote historique",
     "culture générale",
-    "objets du quotidien",
+    "découverte insolite",
     "cire d'abeille",
-    "bougie artisanale",
-    "décoration intérieure",
-    "faits insolites"
+    "Béjaïa histoire",
+    "objets du quotidien",
+    "science maison",
+    "faits historiques",
+    "curiosités"
   ],
   "researched_hashtags": [
-    "#bougie",
     "#histoire",
+    "#anecdote",
+    "#bougie",
+    "#culture",
     "#science",
-    "#deco",
     "#savoir",
     "#sciencehistory",
-    "#everydayobjects",
-    "#didyouknow"
+    "#everydayobjects"
   ],
   "ig_hashtags": [
-    "#bougieparfumee",
     "#histoire",
     "#anecdote",
-    "#decointerieur",
-    "#savoir"
+    "#bougie",
+    "#culture",
+    "#mrbot"
   ],
   "fb_hashtags": [
-    "#bougieparfumee",
     "#histoire",
     "#anecdote",
-    "#decointerieur",
-    "#savoir"
+    "#bougie",
+    "#culture",
+    "#mrbot"
   ],
   "yt_hashtags": [
     "#Shorts",
-    "#bougie",
     "#histoire",
-    "#science",
-    "#deco"
+    "#anecdote",
+    "#bougie",
+    "#culture"
   ],
   "yt_autocomplete_signals": [
     "scented candle",
@@ -81,73 +82,73 @@
     "scented candle making"
   ],
   "title": "L'histoire secrète de votre bougie parfumée",
-  "description": "Vous allumez votre bougie sans réfléchir, mais saviez-vous qu'elle cache une origine géographique surprenante ? Découvrez comment cet objet a traversé les siècles.\n\n#Shorts #bougie #histoire #science #deco",
-  "yt_description": "Vous allumez votre bougie sans réfléchir, mais saviez-vous qu'elle cache une origine géographique surprenante ? Découvrez comment cet objet a traversé les siècles.\n\n#Shorts #bougie #histoire #science #deco",
-  "ig_caption": "POV : Vous allumez une bougie, mais vous ne connaissez pas son secret. C'est fascinant de voir comment un simple objet a survécu à l'électricité. Envoyez ça à l'ami qui en a toujours une allumée.\n\n#bougieparfumee #histoire #anecdote #decointerieur #savoir",
-  "fb_caption": "La bougie est passée d'un outil de survie médiéval à un accessoire de luxe moderne. Préférez-vous l'ambiance d'une bougie ou la praticité d'une lampe LED ?\n\n#bougieparfumee #histoire #anecdote #decointerieur #savoir",
+  "description": "Vous allumez votre bougie sans réfléchir, mais saviez-vous que son nom vient d'une ville algérienne ? Découvrez l'évolution fascinante de cet objet millénaire.\n\n#Shorts #histoire #anecdote #bougie #culture",
+  "yt_description": "Vous allumez votre bougie sans réfléchir, mais saviez-vous que son nom vient d'une ville algérienne ? Découvrez l'évolution fascinante de cet objet millénaire.\n\n#Shorts #histoire #anecdote #bougie #culture",
+  "ig_caption": "POV : Vous réalisez que votre bougie porte le nom d'une ville antique. C'est fou comme un simple objet cache des siècles de commerce. Envoyez ça à votre ami qui adore les bougies parfumées.\n\n#histoire #anecdote #bougie #culture #mrbot",
+  "fb_caption": "La bougie est passée de simple source de lumière à accessoire de luxe indispensable. Préférez-vous l'ambiance des bougies classiques ou les diffuseurs modernes ?\n\n#histoire #anecdote #bougie #culture #mrbot",
   "alt_hook": {
     "hook_archetype": "visceral_pov",
-    "narration": "POV : Vous sentez la cire fondre sous vos yeux, ignorant que vous tenez un morceau d'histoire antique entre vos mains.",
-    "pov_badge": "CIRE FONDUE",
-    "stock_query": "melting candle wax"
+    "narration": "POV : Vous êtes au Moyen Âge, et cette bougie coûte une fortune.",
+    "pov_badge": "MOYEN ÂGE LUXE",
+    "stock_query": "medieval candle interior"
   },
-  "alt_hook_narration": "POV : Vous sentez la cire fondre sous vos yeux, ignorant que vous tenez un morceau d'histoire antique entre vos mains.",
-  "alt_pov_badge": "CIRE FONDUE",
-  "alt_stock_query": "melting candle wax",
+  "alt_hook_narration": "POV : Vous êtes au Moyen Âge, et cette bougie coûte une fortune.",
+  "alt_pov_badge": "MOYEN ÂGE LUXE",
+  "alt_stock_query": "medieval candle interior",
   "beats": [
     {
-      "narration": "POV : Vous allumez votre bougie, ignorant que vous tenez un morceau d'histoire antique entre vos mains.",
+      "narration": "POV : Vous allumez une bougie, sans savoir que son nom vient d'une ville algérienne, Béjaïa.",
       "use_wiki_photo": false,
-      "stock_query": "lit candle close-up",
-      "alt_stock_query": "burning wick macro",
-      "overlay_pill": "",
+      "stock_query": "lighting scented candle",
+      "alt_stock_query": "candle flame close-up",
+      "overlay_pill": "BÉJAÏA",
       "beat_role": "hook"
     },
     {
-      "narration": "Depuis deux millénaires, la combustion transforme la cire en lumière grâce à la capillarité de la mèche.",
+      "narration": "Au 14ème siècle, le mot « bougie » apparaît, lié à ce port qui exportait massivement de la cire.",
       "use_wiki_photo": false,
-      "stock_query": "candle flame burning",
-      "alt_stock_query": "wick fire macro",
-      "overlay_pill": "2000 ANS",
+      "stock_query": "ancient port map",
+      "alt_stock_query": "old wax trade",
+      "overlay_pill": "XIV SIÈCLE",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "Avant cela, on utilisait des joncs trempés dans la graisse animale, une méthode bien moins élégante.",
+      "use_wiki_photo": false,
+      "stock_query": "rush candle making",
+      "alt_stock_query": "animal fat tallow",
+      "overlay_pill": "",
       "beat_role": "mechanism"
     },
     {
-      "narration": "Au Moyen Âge, le mot français « bougie » naît en référence à la ville de Béjaïa, en Algérie.",
+      "narration": "La cire d'abeille était si chère qu'elle était réservée aux églises et à l'élite fortunée.",
       "use_wiki_photo": false,
-      "stock_query": "ancient city port",
-      "alt_stock_query": "old map parchment",
-      "overlay_pill": "BÉJAÏA",
+      "stock_query": "beeswax candle church",
+      "alt_stock_query": "luxury candle interior",
+      "overlay_pill": "PRIX ÉLEVÉ",
       "beat_role": "reveal"
     },
     {
-      "narration": "À l'époque, la cire d'abeille était un luxe réservé aux élites, tandis que le suif sentait mauvais.",
+      "narration": "Aujourd'hui, nos mèches sont conçues pour se courber et s'auto-nettoyer par le feu.",
       "use_wiki_photo": false,
-      "stock_query": "beeswax honeycomb",
-      "alt_stock_query": "tallow candle",
-      "overlay_pill": "LUXE",
+      "stock_query": "burning candle wick",
+      "alt_stock_query": "candle flame macro",
+      "overlay_pill": "AUTO-NETTOYAGE",
       "beat_role": "mechanism"
     },
     {
-      "narration": "Aujourd'hui, nos mèches sont conçues pour se courber et s'auto-nettoyer par incinération, fini les ciseaux.",
+      "narration": "C'est fascinant de voir comment un simple outil de survie est devenu notre symbole ultime de confort.",
       "use_wiki_photo": false,
-      "stock_query": "candle wick burning",
-      "alt_stock_query": "modern candle wick",
-      "overlay_pill": "AUTO-NETTOYANT",
-      "beat_role": "mechanism"
-    },
-    {
-      "narration": "C'est fou de voir comment un outil de survie est devenu notre meilleur allié pour créer une ambiance cosy.",
-      "use_wiki_photo": false,
-      "stock_query": "cozy living room",
-      "alt_stock_query": "scented candle home",
+      "stock_query": "cozy home interior",
+      "alt_stock_query": "relaxing candle light",
       "overlay_pill": "",
       "beat_role": "takeaway"
     },
     {
-      "narration": "Tout commence par une simple flamme qui, quand vous allumez votre bougie...",
+      "narration": "Tout commence quand...",
       "use_wiki_photo": false,
-      "stock_query": "match lighting candle",
-      "alt_stock_query": "fire spark macro",
+      "stock_query": "candle flame flickering",
+      "alt_stock_query": "dark room candle",
       "overlay_pill": "",
       "beat_role": "loop"
     }
@@ -157,18 +158,20 @@
   "_strategy_applied_at": "2026-12-21T06:35:08Z",
   "qa_report": {
     "passed": true,
-    "duration_sec": 31.33,
-    "size_mb": 12.74,
+    "duration_sec": 27.02,
+    "size_mb": 13.86,
     "mean_volume_db": -16.5,
-    "black_segments": 1,
-    "black_span": "4.166667s-4.933333s (0.766667s)",
+    "black_segments": 0,
+    "black_span": "",
     "freeze_segments": 0,
     "font_verified": true,
     "sfx_active": true,
-    "sfx_cues": 7,
-    "broll_match_score": 7.1,
+    "sfx_cues": 6,
+    "broll_match_score": 7.5,
     "word_sync_mode": "edge_word_boundary",
     "cover_path": "day16_fr_cover.jpg"
   },
-  "actual_duration_sec": 31.33
+  "actual_duration_sec": 27.02,
+  "_feedback": "Here's how itiswhatitis performed over the last 28 days (November 22 – December 19, 2026). Since the channel was created on November 22, 2026, there isn't a previous period to compare against yet.\n\n### Channel overview\n\nAll of your views and watch time in this period came from Shorts, with 24 Shorts published.\n\n| Metric | Last 28 days |\n| :--- | :--- |\n| Views | 10,653 |\n| Watch time | 22.98 hours |\n| Average view duration | 0:16 |\n| Subscribers gained | +3 |\n| Published Shorts | 24 |\n\n### Top-performing Shorts\n\nYour top 5 Shorts all focus on quick, surprising origin stories about everyday foods and items across multiple languages:\n\n| Short | Views | Watch time |\n| :--- | :--- | :--- |\n| [The Accidental History of the Ice Cream Cone](https://studio.youtube.com/video/Rk3tA4OQ2ss/analytics) | 1,296 | 3.01 hours |\n| [Warum wir Würfelzucker Jacob Rad zu verdanken haben](https://studio.youtube.com/video/abkB2-IfLUc/analytics) | 1,242 | 2.46 hours |\n| [ஐஸ்கிரீம் கோன் எப்படி உருவானது? ஒரு விபத்து\\!](https://studio.youtube.com/video/9EgVAORmOBY/analytics) | 1,165 | 1.81 hours |\n| [The Secret History of the Plastic Straw](https://studio.youtube.com/video/R_4mTgHgxGc/analytics) | 1,101 | 1.89 hours |\n| [天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル](https://studio.youtube.com/video/k4Ig-Shsspw/analytics) | 1,098 | 4.04 hours |\n\n### Key takeaways & next steps\n\n*   Double down on \"accidental origin\" topics: Viewers are consistently clicking and watching Shorts about how everyday items and foods were invented. Look for more surprising stories in this same niche.\n*   Watch your retention on longer Shorts: [天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル](https://studio.youtube.com/video/k4Ig-Shsspw/analytics) (47 seconds) drove the highest watch time (4.04 hours) and brought in a new subscriber, showing that viewers will stay for slightly longer Shorts when the story holds their attention.\n*   Turn viewers into subscribers: With 10,653 views and 3 net subscribers, there's room to remind viewers to subscribe—try adding a quick visual or spoken callout near the end of your Shorts once the payoff lands. Make accordingly",
+  "_revised": true
 }
