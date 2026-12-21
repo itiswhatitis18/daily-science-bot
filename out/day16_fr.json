@@ -1,0 +1,174 @@
+{
+  "day": 16,
+  "lang": "fr",
+  "lang_name": "French",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "fr-FR-HenriNeural",
+  "peak_region": "France & Francophone World",
+  "viewership_rationale": "The French market demonstrates the highest reach-weighted score (2956.8) for lifestyle and home decor content, showing a strong cultural affinity for the aesthetic and historical narrative of scented candles.",
+  "topic": "Scented Candle",
+  "topic_cluster": "everyday_invention",
+  "angle": "From ancient religious lamps to today’s cozy home fragrance",
+  "wiki_title": "Candle",
+  "wiki_url": "https://en.wikipedia.org/wiki/Candle",
+  "hook_archetype": "visceral_pov",
+  "hook_archetype_label": "Visceral POV / Sensory Moment",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 43.8,
+  "word_count": 116,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "FLAMME D'HIER",
+  "verified_facts": [
+    "The word bougie comes from the city of Béjaïa in Algeria, which exported wax.",
+    "Early candles were made of tallow or beeswax.",
+    "Modern wicks are designed to curl and self-trim during combustion.",
+    "Candles have been used for over two millennia for light and ritual."
+  ],
+  "yt_title": "L'histoire secrète de votre bougie parfumée",
+  "yt_tags": [
+    "bougie parfumée",
+    "histoire des objets",
+    "science maison",
+    "comment fabriquer une bougie",
+    "anecdote historique",
+    "culture générale",
+    "objets du quotidien",
+    "cire d'abeille",
+    "bougie artisanale",
+    "décoration intérieure",
+    "faits insolites"
+  ],
+  "researched_hashtags": [
+    "#bougie",
+    "#histoire",
+    "#science",
+    "#deco",
+    "#savoir",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#bougieparfumee",
+    "#histoire",
+    "#anecdote",
+    "#decointerieur",
+    "#savoir"
+  ],
+  "fb_hashtags": [
+    "#bougieparfumee",
+    "#histoire",
+    "#anecdote",
+    "#decointerieur",
+    "#savoir"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#bougie",
+    "#histoire",
+    "#science",
+    "#deco"
+  ],
+  "yt_autocomplete_signals": [
+    "scented candle",
+    "scented candle making at home",
+    "scented candles at home",
+    "scented candles business",
+    "scented candles diy",
+    "scented candles ad",
+    "scented candles wedding",
+    "scented candle making"
+  ],
+  "title": "L'histoire secrète de votre bougie parfumée",
+  "description": "Vous allumez votre bougie sans réfléchir, mais saviez-vous qu'elle cache une origine géographique surprenante ? Découvrez comment cet objet a traversé les siècles.\n\n#Shorts #bougie #histoire #science #deco",
+  "yt_description": "Vous allumez votre bougie sans réfléchir, mais saviez-vous qu'elle cache une origine géographique surprenante ? Découvrez comment cet objet a traversé les siècles.\n\n#Shorts #bougie #histoire #science #deco",
+  "ig_caption": "POV : Vous allumez une bougie, mais vous ne connaissez pas son secret. C'est fascinant de voir comment un simple objet a survécu à l'électricité. Envoyez ça à l'ami qui en a toujours une allumée.\n\n#bougieparfumee #histoire #anecdote #decointerieur #savoir",
+  "fb_caption": "La bougie est passée d'un outil de survie médiéval à un accessoire de luxe moderne. Préférez-vous l'ambiance d'une bougie ou la praticité d'une lampe LED ?\n\n#bougieparfumee #histoire #anecdote #decointerieur #savoir",
+  "alt_hook": {
+    "hook_archetype": "visceral_pov",
+    "narration": "POV : Vous sentez la cire fondre sous vos yeux, ignorant que vous tenez un morceau d'histoire antique entre vos mains.",
+    "pov_badge": "CIRE FONDUE",
+    "stock_query": "melting candle wax"
+  },
+  "alt_hook_narration": "POV : Vous sentez la cire fondre sous vos yeux, ignorant que vous tenez un morceau d'histoire antique entre vos mains.",
+  "alt_pov_badge": "CIRE FONDUE",
+  "alt_stock_query": "melting candle wax",
+  "beats": [
+    {
+      "narration": "POV : Vous allumez votre bougie, ignorant que vous tenez un morceau d'histoire antique entre vos mains.",
+      "use_wiki_photo": false,
+      "stock_query": "lit candle close-up",
+      "alt_stock_query": "burning wick macro",
+      "overlay_pill": "",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "Depuis deux millénaires, la combustion transforme la cire en lumière grâce à la capillarité de la mèche.",
+      "use_wiki_photo": false,
+      "stock_query": "candle flame burning",
+      "alt_stock_query": "wick fire macro",
+      "overlay_pill": "2000 ANS",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "Au Moyen Âge, le mot français « bougie » naît en référence à la ville de Béjaïa, en Algérie.",
+      "use_wiki_photo": false,
+      "stock_query": "ancient city port",
+      "alt_stock_query": "old map parchment",
+      "overlay_pill": "BÉJAÏA",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "À l'époque, la cire d'abeille était un luxe réservé aux élites, tandis que le suif sentait mauvais.",
+      "use_wiki_photo": false,
+      "stock_query": "beeswax honeycomb",
+      "alt_stock_query": "tallow candle",
+      "overlay_pill": "LUXE",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "Aujourd'hui, nos mèches sont conçues pour se courber et s'auto-nettoyer par incinération, fini les ciseaux.",
+      "use_wiki_photo": false,
+      "stock_query": "candle wick burning",
+      "alt_stock_query": "modern candle wick",
+      "overlay_pill": "AUTO-NETTOYANT",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "C'est fou de voir comment un outil de survie est devenu notre meilleur allié pour créer une ambiance cosy.",
+      "use_wiki_photo": false,
+      "stock_query": "cozy living room",
+      "alt_stock_query": "scented candle home",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "Tout commence par une simple flamme qui, quand vous allumez votre bougie...",
+      "use_wiki_photo": false,
+      "stock_query": "match lighting candle",
+      "alt_stock_query": "fire spark macro",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-21",
+  "_strategy_applied_at": "2026-12-21T06:35:08Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 31.33,
+    "size_mb": 12.74,
+    "mean_volume_db": -16.5,
+    "black_segments": 1,
+    "black_span": "4.166667s-4.933333s (0.766667s)",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 7.1,
+    "word_sync_mode": "edge_word_boundary",
+    "cover_path": "day16_fr_cover.jpg"
+  },
+  "actual_duration_sec": 31.33
+}

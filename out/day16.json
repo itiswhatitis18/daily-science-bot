@@ -1,0 +1,181 @@
+{
+  "day": 16,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "rotated_cluster",
+  "regional_target": {
+    "lang_code": "fr",
+    "lang_name": "French",
+    "peak_region": "France & Francophone World",
+    "viewership_rationale": "The French market demonstrates the highest reach-weighted score (2956.8) for lifestyle and home decor content, showing a strong cultural affinity for the aesthetic and historical narrative of scented candles.",
+    "voice": "fr-FR-HenriNeural",
+    "empirical_30d_wiki_views": {
+      "de": 3040,
+      "ja": 2028,
+      "fr": 1848,
+      "pt": 1020,
+      "es": 631,
+      "ko": 115,
+      "ar": 93,
+      "bn": 54,
+      "ta": 51,
+      "hi": 35,
+      "te": 17,
+      "ml": 15,
+      "kn": 7
+    }
+  },
+  "topic": "Scented Candle",
+  "topic_cluster": "everyday_invention",
+  "angle": "From ancient religious lamps to today’s cozy home fragrance",
+  "wiki_title": "Candle",
+  "wiki_url": "https://en.wikipedia.org/wiki/Candle",
+  "hook_archetype": "visceral_pov",
+  "hook_archetype_label": "Visceral POV / Sensory Moment",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 42.3,
+  "word_count": 112,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "ANCIENT FLAME IGNITED",
+  "verified_facts": [
+    "Candles have been used for over two millennia.",
+    "Beeswax candles were historically expensive and limited to the elite.",
+    "The word candle comes from the Latin 'candēre', meaning to shine.",
+    "Modern candle wicks are designed to self-trim through incineration.",
+    "Candle combustion relies on capillary action to move melted wax up the wick."
+  ],
+  "yt_title": "The Secret History of Your Scented Candle",
+  "yt_tags": [
+    "scented candles",
+    "candle history",
+    "how candles work",
+    "candle making science",
+    "everyday inventions",
+    "history of light",
+    "beeswax vs paraffin",
+    "candle wick science",
+    "home fragrance",
+    "ancient technology",
+    "trivia facts",
+    "how it works"
+  ],
+  "researched_hashtags": [
+    "#candlehistory",
+    "#everydayinventions",
+    "#scentedcandles",
+    "#sciencefacts",
+    "#historyoflight",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#candlehistory",
+    "#everydayinventions",
+    "#scentedcandles",
+    "#sciencefacts",
+    "#mrbot"
+  ],
+  "fb_hashtags": [
+    "#candlehistory",
+    "#everydayinventions",
+    "#scentedcandles",
+    "#sciencefacts",
+    "#mrbot"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#candlehistory",
+    "#everydayinventions",
+    "#scentedcandles",
+    "#sciencefacts"
+  ],
+  "yt_autocomplete_signals": [
+    "scented candles",
+    "scented candle making",
+    "scented candles wdng crshrs",
+    "scented candles diy",
+    "scented candle making at home for beginners",
+    "scented candle collection",
+    "scented candles drake",
+    "scented candles toxic",
+    "scented candle use",
+    "scented candle"
+  ],
+  "title": "The Secret History of Your Scented Candle",
+  "description": "Ever wonder why we still light candles in the age of LED bulbs? Discover the ancient science behind your favorite home fragrance.\n\n#Shorts #candlehistory #everydayinventions #scentedcandles #sciencefacts",
+  "yt_description": "Ever wonder why we still light candles in the age of LED bulbs? Discover the ancient science behind your favorite home fragrance.\n\n#Shorts #candlehistory #everydayinventions #scentedcandles #sciencefacts",
+  "ig_caption": "POV: You’re holding 2,000 years of history in your hand. Most people think candles are just for vibes, but they’re actually a feat of capillary engineering. Send this to the friend who has a candle for every mood.\n\n#candlehistory #everydayinventions #scentedcandles #sciencefacts #mrbot",
+  "fb_caption": "Candles have been lighting up human history for over two millennia, evolving from animal fat to modern luxury scents. Do you think candles are a cozy essential or just a fire hazard waiting to happen?\n\n#candlehistory #everydayinventions #scentedcandles #sciencefacts #mrbot",
+  "alt_hook": {
+    "hook_archetype": "narrative_mystery",
+    "narration": "Before the lightbulb, the world was held together by a single, burning string.",
+    "pov_badge": "THE FIRST LIGHT",
+    "stock_query": "ancient oil lamp"
+  },
+  "alt_hook_narration": "Before the lightbulb, the world was held together by a single, burning string.",
+  "alt_pov_badge": "THE FIRST LIGHT",
+  "alt_stock_query": "ancient oil lamp",
+  "beats": [
+    {
+      "narration": "POV: You strike a match, and for a second, you’re connected to a ritual two millennia old.",
+      "use_wiki_photo": false,
+      "stock_query": "striking match close-up",
+      "alt_stock_query": "candle flame macro",
+      "overlay_pill": "2,000 YEARS",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "Long before electricity, ancient civilizations dipped plant fibers into animal fat just to see in the dark.",
+      "use_wiki_photo": false,
+      "stock_query": "ancient clay lamp",
+      "alt_stock_query": "primitive tallow candle",
+      "overlay_pill": "",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "It’s a self-sustaining engine: the flame melts the wax, which travels up the wick through capillary action.",
+      "use_wiki_photo": true,
+      "stock_query": "candle wick burning",
+      "alt_stock_query": "wax melting macro",
+      "overlay_pill": "CAPILLARY ACTION",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "Back then, beeswax was for the elite. If you were common, you settled for smelly, smoky tallow.",
+      "use_wiki_photo": true,
+      "stock_query": "beeswax honeycomb",
+      "alt_stock_query": "vintage candle shop",
+      "overlay_pill": "ELITE VS COMMON",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "Modern wicks are smarter, too. They’re engineered to curve and self-trim as they burn, preventing that old-school soot.",
+      "use_wiki_photo": true,
+      "stock_query": "candle wick trimming",
+      "alt_stock_query": "burning candle wick",
+      "overlay_pill": "SELF-TRIMMING",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "We don’t need them for light anymore, but we keep them because they turn a house into a sanctuary.",
+      "use_wiki_photo": true,
+      "stock_query": "cozy living room",
+      "alt_stock_query": "scented candle home",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "It’s a simple, ancient spark that proves,",
+      "use_wiki_photo": true,
+      "stock_query": "candle flame glowing",
+      "alt_stock_query": "match lighting candle",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-21",
+  "_strategy_applied_at": "2026-12-21T06:35:08Z"
+}

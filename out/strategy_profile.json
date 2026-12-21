@@ -1,38 +1,38 @@
 {
-  "updated_at": "2026-12-20T09:20:18Z",
-  "matured_count": 11,
-  "maturing_count": 9,
+  "updated_at": "2026-12-21T06:35:08Z",
+  "matured_count": 12,
+  "maturing_count": 10,
   "best_video": {
     "day": 2,
     "lang": "en",
     "topic": "Microwave Oven",
-    "title": "The Accidental Invention That Changed How We Heat Food",
+    "title": "The Secret History of the Microwave Oven",
     "week1_views": 1097,
     "week1_likes": 5,
     "algo_score": 907.6,
-    "why_it_won": "The Microwave Oven video achieved the highest algo score (907.6) and views (1097) in the cohort. Its shorter runtime bucket (18-26s) combined with a concise word count (52 words) dramatically optimized the Average View Percentage (AVP), minimizing drop-offs compared to longer, heavier scripts like the 150-word Japanese Pencil Eraser video."
+    "why_it_won": "Achieved the highest algorithmic score (907.6) due to an optimal 18-26s runtime bucket combined with a concise word count of 52 words. This concise formatting maintained a high Average View Percentage (AVP) and minimized drop-off compared to the 39s+ runtime buckets."
   },
   "target_audience": {
-    "primary_demographic": "Curious minds and history enthusiasts aged 18-35 who enjoy bite-sized, surprising facts about everyday objects.",
+    "primary_demographic": "Curious adults aged 22-45 interested in trivia, everyday science, and how common household objects work.",
     "core_interests": [
-      "History of everyday inventions",
-      "Science and technology explainers",
-      "Trivia and fun facts",
-      "Quick educational content"
+      "Micro-history",
+      "Science trivia",
+      "Inventions and engineering",
+      "Educational entertainment"
     ],
     "curiosity_triggers": [
-      "Counterintuitive origin stories",
-      "Secret mechanisms behind common household items",
-      "Rapid-fire pacing with zero fluff"
+      "Counterintuitive origin stories of everyday items",
+      "Rapid-fire pacing revealing hidden mechanisms",
+      "Immediate payoff hooks within the first 3 seconds"
     ],
-    "platform_fit": "Highly optimized for YouTube Shorts and Instagram Reels due to punchy pacing, high early retention triggers, and concise visual storytelling."
+    "platform_fit": "Optimized for YouTube Shorts, Instagram Reels, and Facebook Reels where high early retention and efficient loop triggers dominate algorithmic distribution."
   },
   "script_upgrades": {
     "target_word_count": 68,
     "beat_count": 7,
-    "hook_formula": "Start with a high-stakes, shocking realization about a familiar item to immediately halt the scroll.",
-    "storytelling_structure": "Hook -> Origin Mystery -> The Accidental Discovery -> Rapid Scale & Impact -> Open-ended Closing Question",
-    "prompt_guidance": "Keep sentences short, dynamic, and free of filler words. Emphasize active verbs and sudden shifts in perspective."
+    "hook_formula": "Disruptive statement about a mundane household object followed by an immediate counterintuitive truth.",
+    "storytelling_structure": "Open with the hook, transition into the accidental discovery, reveal the core mechanism in 3 swift beats, and close with a sharp concluding loop.",
+    "prompt_guidance": "Keep sentences punchy and visual. Avoid complex jargon. Ensure each sentence corresponds to a distinct visual beat shift to maximize retention."
   },
   "video_quality_upgrades": {
     "tts_voice": "en-US-AndrewNeural",
@@ -69,25 +69,24 @@
       "best_sends_per_reach_pct": 0.0
     },
     "ja": {
-      "count": 1,
-      "avg_views": 977.0,
-      "avg_algo_score": 838.6,
+      "count": 2,
+      "avg_views": 860.0,
+      "avg_algo_score": 728.5,
       "best_sends_per_reach_pct": 0.0
     }
   },
   "rapid_48h_signals": {
-    "checked_at": "2026-12-20T09:18:40Z",
+    "checked_at": "2026-12-21T06:34:10Z",
     "newly_checked_48h": [
-      "D12[EN]",
-      "D12[HI]",
-      "D13[EN]",
-      "D13[DE]"
+      "D14[EN]",
+      "D14[TA]"
     ],
     "early_winners": [
-      "D10[JA](legacy)",
       "D11[JA](legacy)",
       "D12[EN](myth_buster)",
-      "D13[DE](visceral_pov)"
+      "D13[DE](visceral_pov)",
+      "D14[EN](hidden_object_secret)",
+      "D14[TA](hidden_object_secret)"
     ],
     "early_flops": []
   },
@@ -95,7 +94,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 14.38,
+      "age_days": 15.26,
       "topic": "Microwave Oven",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -124,7 +123,7 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 8.18,
+      "age_days": 9.06,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -168,9 +167,43 @@
       }
     },
     {
+      "day": 10,
+      "lang": "ja",
+      "age_days": 7.04,
+      "topic": "Plastic Water Bottle",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "28-38s",
+      "title": "誰もが使っている「水筒」の驚きの歴史とは？",
+      "word_count": 89,
+      "hook": "私たちが毎日何気なく使っている水筒。",
+      "total_views": 743,
+      "total_likes": 4,
+      "engagement_pct": 0.54,
+      "algo_score": 618.4,
+      "youtube": {
+        "views": 743,
+        "likes": 4,
+        "comments": 0,
+        "published_at": "2026-12-14T05:41:12Z"
+      },
+      "instagram": {},
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-14T06:22:12+0000"
+      }
+    },
+    {
       "day": 5,
       "lang": "en",
-      "age_days": 12.21,
+      "age_days": 13.1,
       "topic": "QWERTY Keyboard",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -204,7 +237,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 15.02,
+      "age_days": 15.9,
       "topic": "Paperclip",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -238,7 +271,7 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 9.07,
+      "age_days": 9.96,
       "topic": "USB Flash Drive",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -284,7 +317,7 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 8.18,
+      "age_days": 9.07,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -330,7 +363,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 13.74,
+      "age_days": 14.62,
       "topic": "Post‑it Notes",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -359,7 +392,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 9.91,
+      "age_days": 10.8,
       "topic": "Selfie Stick",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -393,7 +426,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 13.09,
+      "age_days": 13.98,
       "topic": "Velcro",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -427,7 +460,7 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 7.16,
+      "age_days": 8.05,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -473,7 +506,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 10.68,
+      "age_days": 11.56,
       "topic": "Traffic Light",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -507,43 +540,9 @@
   ],
   "maturing_videos": [
     {
-      "day": 10,
-      "lang": "ja",
-      "age_days": 6.15,
-      "topic": "Plastic Water Bottle",
-      "topic_cluster": "everyday_invention",
-      "hook_archetype": "legacy",
-      "runtime_bucket": "28-38s",
-      "title": "誰もが使っている「水筒」の驚きの歴史とは？",
-      "word_count": 89,
-      "hook": "私たちが毎日何気なく使っている水筒。",
-      "total_views": 743,
-      "total_likes": 4,
-      "engagement_pct": 0.54,
-      "algo_score": 618.4,
-      "youtube": {
-        "views": 743,
-        "likes": 4,
-        "comments": 0,
-        "published_at": "2026-12-14T05:41:12Z"
-      },
-      "instagram": {},
-      "facebook": {
-        "views": 0,
-        "blue_plays": 0,
-        "total_plays": 0,
-        "replays": 0,
-        "shares": 0,
-        "likes": 0,
-        "comments": 0,
-        "avg_watch_sec": 0.0,
-        "published_at": "2026-12-14T06:22:12+0000"
-      }
-    },
-    {
       "day": 11,
       "lang": "en",
-      "age_days": 5.11,
+      "age_days": 6.0,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -589,7 +588,7 @@
     {
       "day": 11,
       "lang": "ja",
-      "age_days": 4.08,
+      "age_days": 4.96,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -597,12 +596,12 @@
       "title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
       "word_count": 102,
       "hook": "お湯を注いでたった二分で完成する、世界中で愛されるインスタントラーメン。",
-      "total_views": 1119,
+      "total_views": 1120,
       "total_likes": 5,
       "engagement_pct": 0.45,
-      "algo_score": 925.2,
+      "algo_score": 926.0,
       "youtube": {
-        "views": 1098,
+        "views": 1099,
         "likes": 4,
         "comments": 0,
         "published_at": "2026-12-16T07:33:18Z"
@@ -635,7 +634,7 @@
     {
       "day": 12,
       "lang": "en",
-      "age_days": 2.99,
+      "age_days": 3.87,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -681,7 +680,7 @@
     {
       "day": 12,
       "lang": "hi",
-      "age_days": 2.99,
+      "age_days": 3.87,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -727,7 +726,7 @@
     {
       "day": 13,
       "lang": "en",
-      "age_days": 2.49,
+      "age_days": 3.38,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -773,7 +772,7 @@
     {
       "day": 13,
       "lang": "de",
-      "age_days": 2.0,
+      "age_days": 2.88,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -781,12 +780,12 @@
       "title": "Warum wir Würfelzucker Jacob Rad zu verdanken haben",
       "word_count": 93,
       "hook": "POV: Du willst nur einen Kaffee, aber musst erst einen steinharten Zuckerhut mit einem Hammer zertrümmern.",
-      "total_views": 1137,
+      "total_views": 1366,
       "total_likes": 4,
-      "engagement_pct": 0.35,
-      "algo_score": 933.6,
+      "engagement_pct": 0.29,
+      "algo_score": 1116.8,
       "youtube": {
-        "views": 1015,
+        "views": 1244,
         "likes": 3,
         "comments": 0,
         "published_at": "2026-12-18T09:24:26Z"
@@ -819,7 +818,7 @@
     {
       "day": 14,
       "lang": "en",
-      "age_days": 1.15,
+      "age_days": 2.03,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -827,19 +826,19 @@
       "title": "The Accidental History of the Ice Cream Cone",
       "word_count": 102,
       "hook": "Look at your ice cream cone; that crispy shell is actually a 19th-century kitchen hack.",
-      "total_views": 1410,
+      "total_views": 1418,
       "total_likes": 16,
       "engagement_pct": 1.13,
-      "algo_score": 1224.0,
+      "algo_score": 1230.4,
       "youtube": {
-        "views": 1281,
+        "views": 1289,
         "likes": 14,
         "comments": 0,
         "published_at": "2026-12-19T05:42:51Z"
       },
       "instagram": {
         "views": 129,
-        "reach": 121,
+        "reach": 122,
         "shares": 0,
         "saved": 0,
         "likes": 2,
@@ -865,7 +864,7 @@
     {
       "day": 14,
       "lang": "ta",
-      "age_days": 1.14,
+      "age_days": 2.03,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -873,13 +872,13 @@
       "title": "ஐஸ்கிரீம் கோன் எப்படி உருவானது? ஒரு விபத்து!",
       "word_count": 65,
       "hook": "உங்க கையில் இருக்கும் இந்த ஐஸ்கிரீம் கோன், ஒரு காலத்தில் வெறும் விபத்தாக உருவானது என்று சொன்னால் நம்புவீர்களா?",
-      "total_views": 1283,
-      "total_likes": 11,
-      "engagement_pct": 0.86,
-      "algo_score": 1092.4,
+      "total_views": 1320,
+      "total_likes": 12,
+      "engagement_pct": 0.91,
+      "algo_score": 1128.0,
       "youtube": {
-        "views": 1159,
-        "likes": 7,
+        "views": 1196,
+        "likes": 8,
         "comments": 0,
         "published_at": "2026-12-19T05:48:43Z"
       },
@@ -906,6 +905,98 @@
         "comments": 0,
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-19T05:49:20+0000"
+      }
+    },
+    {
+      "day": 15,
+      "lang": "en",
+      "age_days": 0.82,
+      "topic": "Paper Towel",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "micro_mystery",
+      "runtime_bucket": "28-38s",
+      "title": "The Accidental Invention of the Paper Towel",
+      "word_count": 96,
+      "hook": "In 1907, a massive manufacturing error at Scott Paper almost ruined their business.",
+      "total_views": 985,
+      "total_likes": 3,
+      "engagement_pct": 0.3,
+      "algo_score": 821.0,
+      "youtube": {
+        "views": 852,
+        "likes": 3,
+        "comments": 1,
+        "published_at": "2026-12-20T10:53:20Z"
+      },
+      "instagram": {
+        "views": 133,
+        "reach": 120,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 7.75,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-20T10:54:08+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-20T10:53:29+0000"
+      }
+    },
+    {
+      "day": 15,
+      "lang": "te",
+      "age_days": 0.82,
+      "topic": "Paper Towel",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "micro_mystery",
+      "runtime_bucket": "39s+",
+      "title": "కిచెన్ పేపర్ టవల్స్ ఎలా పుట్టాయో తెలుసా?",
+      "word_count": 88,
+      "hook": "1907లో స్కాట్ పేపర్ కంపెనీ చేసిన ఒక పొరపాటు, నేడు మన కిచెన్లలో ఒక ముఖ్యమైన వస్తువుగా ఎలా మారిందో తెలుసా?",
+      "total_views": 123,
+      "total_likes": 1,
+      "engagement_pct": 0.81,
+      "algo_score": 104.4,
+      "youtube": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-20T10:57:50Z"
+      },
+      "instagram": {
+        "views": 122,
+        "reach": 109,
+        "shares": 0,
+        "saved": 0,
+        "likes": 1,
+        "comments": 0,
+        "avg_watch_sec": 9.31,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-20T10:59:30+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-20T10:58:10+0000"
       }
     }
   ]
