@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-21T06:35:08Z",
+  "updated_at": "2026-12-22T04:43:07Z",
   "matured_count": 12,
-  "maturing_count": 10,
+  "maturing_count": 12,
   "best_video": {
     "day": 2,
     "lang": "en",
@@ -76,11 +76,8 @@
     }
   },
   "rapid_48h_signals": {
-    "checked_at": "2026-12-21T06:34:10Z",
-    "newly_checked_48h": [
-      "D14[EN]",
-      "D14[TA]"
-    ],
+    "checked_at": "2026-12-22T04:43:07Z",
+    "newly_checked_48h": [],
     "early_winners": [
       "D11[JA](legacy)",
       "D12[EN](myth_buster)",
@@ -94,7 +91,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 15.26,
+      "age_days": 16.19,
       "topic": "Microwave Oven",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -123,7 +120,7 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 9.06,
+      "age_days": 9.98,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -169,7 +166,7 @@
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 7.04,
+      "age_days": 7.96,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -203,7 +200,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 13.1,
+      "age_days": 14.02,
       "topic": "QWERTY Keyboard",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -237,7 +234,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 15.9,
+      "age_days": 16.83,
       "topic": "Paperclip",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -271,7 +268,7 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 9.96,
+      "age_days": 10.88,
       "topic": "USB Flash Drive",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -317,7 +314,7 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 9.07,
+      "age_days": 9.99,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -363,7 +360,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 14.62,
+      "age_days": 15.54,
       "topic": "Post‑it Notes",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -392,7 +389,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 10.8,
+      "age_days": 11.72,
       "topic": "Selfie Stick",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -426,7 +423,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 13.98,
+      "age_days": 14.9,
       "topic": "Velcro",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -460,7 +457,7 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 8.05,
+      "age_days": 8.97,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -506,7 +503,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 11.56,
+      "age_days": 12.48,
       "topic": "Traffic Light",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -542,7 +539,7 @@
     {
       "day": 11,
       "lang": "en",
-      "age_days": 6.0,
+      "age_days": 6.92,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -588,7 +585,7 @@
     {
       "day": 11,
       "lang": "ja",
-      "age_days": 4.96,
+      "age_days": 5.89,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -634,7 +631,7 @@
     {
       "day": 12,
       "lang": "en",
-      "age_days": 3.87,
+      "age_days": 4.8,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -642,12 +639,12 @@
       "title": "The Secret History of the Plastic Straw",
       "word_count": 69,
       "hook": "You think the plastic straw is a modern invention? It’s not.",
-      "total_views": 1245,
+      "total_views": 1250,
       "total_likes": 10,
       "engagement_pct": 0.8,
-      "algo_score": 1056.0,
+      "algo_score": 1060.0,
       "youtube": {
-        "views": 1099,
+        "views": 1104,
         "likes": 9,
         "comments": 0,
         "published_at": "2026-12-17T09:34:43Z"
@@ -680,7 +677,7 @@
     {
       "day": 12,
       "lang": "hi",
-      "age_days": 3.87,
+      "age_days": 4.79,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -726,7 +723,7 @@
     {
       "day": 13,
       "lang": "en",
-      "age_days": 3.38,
+      "age_days": 4.3,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -772,7 +769,7 @@
     {
       "day": 13,
       "lang": "de",
-      "age_days": 2.88,
+      "age_days": 3.8,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -818,7 +815,7 @@
     {
       "day": 14,
       "lang": "en",
-      "age_days": 2.03,
+      "age_days": 2.96,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -826,12 +823,12 @@
       "title": "The Accidental History of the Ice Cream Cone",
       "word_count": 102,
       "hook": "Look at your ice cream cone; that crispy shell is actually a 19th-century kitchen hack.",
-      "total_views": 1418,
+      "total_views": 1421,
       "total_likes": 16,
       "engagement_pct": 1.13,
-      "algo_score": 1230.4,
+      "algo_score": 1232.8,
       "youtube": {
-        "views": 1289,
+        "views": 1292,
         "likes": 14,
         "comments": 0,
         "published_at": "2026-12-19T05:42:51Z"
@@ -864,7 +861,7 @@
     {
       "day": 14,
       "lang": "ta",
-      "age_days": 2.03,
+      "age_days": 2.95,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -872,12 +869,12 @@
       "title": "ஐஸ்கிரீம் கோன் எப்படி உருவானது? ஒரு விபத்து!",
       "word_count": 65,
       "hook": "உங்க கையில் இருக்கும் இந்த ஐஸ்கிரீம் கோன், ஒரு காலத்தில் வெறும் விபத்தாக உருவானது என்று சொன்னால் நம்புவீர்களா?",
-      "total_views": 1320,
+      "total_views": 1327,
       "total_likes": 12,
-      "engagement_pct": 0.91,
-      "algo_score": 1128.0,
+      "engagement_pct": 0.9,
+      "algo_score": 1133.6,
       "youtube": {
-        "views": 1196,
+        "views": 1203,
         "likes": 8,
         "comments": 0,
         "published_at": "2026-12-19T05:48:43Z"
@@ -910,7 +907,7 @@
     {
       "day": 15,
       "lang": "en",
-      "age_days": 0.82,
+      "age_days": 1.74,
       "topic": "Paper Towel",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "micro_mystery",
@@ -918,12 +915,12 @@
       "title": "The Accidental Invention of the Paper Towel",
       "word_count": 96,
       "hook": "In 1907, a massive manufacturing error at Scott Paper almost ruined their business.",
-      "total_views": 985,
+      "total_views": 982,
       "total_likes": 3,
-      "engagement_pct": 0.3,
-      "algo_score": 821.0,
+      "engagement_pct": 0.31,
+      "algo_score": 818.6,
       "youtube": {
-        "views": 852,
+        "views": 849,
         "likes": 3,
         "comments": 1,
         "published_at": "2026-12-20T10:53:20Z"
@@ -956,7 +953,7 @@
     {
       "day": 15,
       "lang": "te",
-      "age_days": 0.82,
+      "age_days": 1.74,
       "topic": "Paper Towel",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "micro_mystery",
@@ -964,10 +961,10 @@
       "title": "కిచెన్ పేపర్ టవల్స్ ఎలా పుట్టాయో తెలుసా?",
       "word_count": 88,
       "hook": "1907లో స్కాట్ పేపర్ కంపెనీ చేసిన ఒక పొరపాటు, నేడు మన కిచెన్లలో ఒక ముఖ్యమైన వస్తువుగా ఎలా మారిందో తెలుసా?",
-      "total_views": 123,
+      "total_views": 124,
       "total_likes": 1,
       "engagement_pct": 0.81,
-      "algo_score": 104.4,
+      "algo_score": 105.2,
       "youtube": {
         "views": 1,
         "likes": 0,
@@ -975,13 +972,13 @@
         "published_at": "2026-12-20T10:57:50Z"
       },
       "instagram": {
-        "views": 122,
-        "reach": 109,
+        "views": 123,
+        "reach": 110,
         "shares": 0,
         "saved": 0,
         "likes": 1,
         "comments": 0,
-        "avg_watch_sec": 9.31,
+        "avg_watch_sec": 9.27,
         "sends_per_reach_pct": 0.0,
         "saves_per_reach_pct": 0.0,
         "share_tier": "baseline",
@@ -997,6 +994,98 @@
         "comments": 0,
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-20T10:58:10+0000"
+      }
+    },
+    {
+      "day": 16,
+      "lang": "en",
+      "age_days": 0.79,
+      "topic": "Scented Candle",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "visceral_pov",
+      "runtime_bucket": "28-38s",
+      "title": "Why Your Scented Candle Has a Secret History",
+      "word_count": 114,
+      "hook": "POV: You are watching a wick melt into a pool of liquid wax, releasing a scent that connects you to two millennia of history.",
+      "total_views": 152,
+      "total_likes": 2,
+      "engagement_pct": 1.32,
+      "algo_score": 133.6,
+      "youtube": {
+        "views": 143,
+        "likes": 2,
+        "comments": 0,
+        "published_at": "2026-12-21T09:47:37Z"
+      },
+      "instagram": {
+        "views": 9,
+        "reach": 9,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 5.15,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-21T09:48:40+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-21T09:48:03+0000"
+      }
+    },
+    {
+      "day": 16,
+      "lang": "fr",
+      "age_days": 0.79,
+      "topic": "Scented Candle",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "visceral_pov",
+      "runtime_bucket": "28-38s",
+      "title": "L'histoire secrète de votre bougie parfumée",
+      "word_count": 99,
+      "hook": "POV : Vous allumez une bougie, sans savoir que son nom vient d'une ville algérienne, Béjaïa.",
+      "total_views": 14,
+      "total_likes": 1,
+      "engagement_pct": 7.14,
+      "algo_score": 17.2,
+      "youtube": {
+        "views": 7,
+        "likes": 1,
+        "comments": 0,
+        "published_at": "2026-12-21T09:51:36Z"
+      },
+      "instagram": {
+        "views": 7,
+        "reach": 6,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 7.67,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-21T09:52:35+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-21T09:52:04+0000"
       }
     }
   ]

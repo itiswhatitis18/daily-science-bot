@@ -1,0 +1,167 @@
+{
+  "day": 17,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "rotated_cluster",
+  "regional_target": {
+    "lang_code": "ja",
+    "lang_name": "Japanese",
+    "peak_region": "Japan",
+    "viewership_rationale": "Japan has the highest reach-weighted score (1132.3) and a strong cultural affinity for tea-drinking rituals and high-quality kitchen appliance innovation, making this historical narrative highly engaging for the demographic.",
+    "voice": "ja-JP-KeitaNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 871,
+      "fr": 284,
+      "es": 110,
+      "de": 102,
+      "pt": 56,
+      "ko": 53,
+      "ar": 52,
+      "hi": 23,
+      "bn": 12,
+      "mr": 11,
+      "gu": 3
+    }
+  },
+  "topic": "Electric Kettle",
+  "topic_cluster": "everyday_invention",
+  "angle": "Why a British engineer’s quest for faster tea changed kitchen appliances",
+  "wiki_title": "Kettle",
+  "wiki_url": "https://en.wikipedia.org/wiki/Kettle",
+  "hook_archetype": "impossible_number",
+  "hook_archetype_label": "Impossible Number / Stat Shock",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 34.0,
+  "word_count": 90,
+  "cta_type": "Send this to the friend who burns their tea",
+  "pov_badge": "13 AMPS DRAW",
+  "verified_facts": [
+    "Electric kettles draw up to 13 amps of current.",
+    "Leslie Large designed the first immersion heating element in 1922.",
+    "Russell Hobbs released the first fully automatic kettle in 1955."
+  ],
+  "yt_title": "The Secret History of Your Electric Kettle",
+  "yt_tags": [
+    "electric kettle",
+    "kitchen appliance history",
+    "how electric kettles work",
+    "tea kettle science",
+    "Russell Hobbs kettle",
+    "kitchen gadgets",
+    "everyday inventions",
+    "boiling water",
+    "appliance engineering",
+    "home technology",
+    "tea preparation",
+    "history of appliances"
+  ],
+  "researched_hashtags": [
+    "#kitchenscience",
+    "#appliancehistory",
+    "#teatime",
+    "#engineeringmarvels",
+    "#everydayinventions",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#kitchenscience",
+    "#appliancehistory",
+    "#teatime",
+    "#engineeringmarvels",
+    "#mrbot"
+  ],
+  "fb_hashtags": [
+    "#kitchenscience",
+    "#appliancehistory",
+    "#teatime",
+    "#engineeringmarvels",
+    "#mrbot"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#kitchenscience",
+    "#appliancehistory",
+    "#teatime",
+    "#engineeringmarvels"
+  ],
+  "yt_autocomplete_signals": [
+    "electric kettle",
+    "electric kettle review",
+    "electric kettle repair",
+    "electric kettle for coffee",
+    "electric kettle recipes",
+    "electric kettle with tea infuser",
+    "electric kettle with temperature control",
+    "electric kettle for tea"
+  ],
+  "title": "The Secret History of Your Electric Kettle",
+  "description": "Ever wonder why your kettle is so fast? It’s all thanks to a 1920s engineering breakthrough that changed how we boil water forever. How did we go from primitive stovetop pots to instant boiling?\n\n#Shorts #kitchenscience #appliancehistory #teatime #engineeringmarvels",
+  "yt_description": "Ever wonder why your kettle is so fast? It’s all thanks to a 1920s engineering breakthrough that changed how we boil water forever. How did we go from primitive stovetop pots to instant boiling?\n\n#Shorts #kitchenscience #appliancehistory #teatime #engineeringmarvels",
+  "ig_caption": "Your kettle pulls 13 amps of power just to get your tea ready. It’s the ultimate kitchen hack that turned a luxury item into a daily essential. Send this to the friend who burns their tea.\n\n#kitchenscience #appliancehistory #teatime #engineeringmarvels #mrbot",
+  "fb_caption": "The electric kettle was once a primitive, inefficient luxury item. Now, it’s the fastest way to boil water in your home. Do you prefer the classic stovetop whistle or the modern electric auto-shutoff?\n\n#kitchenscience #appliancehistory #teatime #engineeringmarvels #mrbot",
+  "alt_hook": {
+    "hook_archetype": "origin_story",
+    "narration": "Before 1922, boiling water was a slow, inefficient chore.",
+    "pov_badge": "1922 BREAKTHROUGH",
+    "stock_query": "vintage kitchen stove"
+  },
+  "alt_hook_narration": "Before 1922, boiling water was a slow, inefficient chore.",
+  "alt_pov_badge": "1922 BREAKTHROUGH",
+  "alt_stock_query": "vintage kitchen stove",
+  "beats": [
+    {
+      "narration": "Your electric kettle draws up to 13 amps of power, a massive chunk of your home's total energy.",
+      "use_wiki_photo": false,
+      "stock_query": "electric kettle boiling",
+      "alt_stock_query": "kitchen power outlet",
+      "overlay_pill": "13 AMPS DRAW",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "Early 1890s models were inefficient, keeping the heating element separate from the water.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage metal kettle",
+      "alt_stock_query": "old kitchen appliance",
+      "overlay_pill": "1890s",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "Everything changed in 1922 when Leslie Large invented a tube-sheathed element that could be fully immersed.",
+      "use_wiki_photo": true,
+      "stock_query": "heating element wire",
+      "alt_stock_query": "metal tube coil",
+      "overlay_pill": "1922",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "By 1955, the Russell Hobbs K1 added a bimetallic strip to automatically cut the power at boiling.",
+      "use_wiki_photo": true,
+      "stock_query": "modern electric kettle",
+      "alt_stock_query": "boiling water steam",
+      "overlay_pill": "1955",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "We went from primitive cauldrons to instant, automated convenience, proving that small engineering tweaks define our daily lives.",
+      "use_wiki_photo": false,
+      "stock_query": "person making tea",
+      "alt_stock_query": "happy kitchen scene",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "It’s a massive amount of energy, considering that",
+      "use_wiki_photo": false,
+      "stock_query": "electric kettle base",
+      "alt_stock_query": "power cord plug",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-22",
+  "_strategy_applied_at": "2026-12-22T04:43:07Z"
+}

@@ -1,0 +1,167 @@
+{
+  "day": 17,
+  "lang": "ja",
+  "lang_name": "Japanese",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "ja-JP-KeitaNeural",
+  "peak_region": "Japan",
+  "viewership_rationale": "Japan has the highest reach-weighted score (1132.3) and a strong cultural affinity for tea-drinking rituals and high-quality kitchen appliance innovation, making this historical narrative highly engaging for the demographic.",
+  "topic": "Electric Kettle",
+  "topic_cluster": "everyday_invention",
+  "angle": "Why a British engineer’s quest for faster tea changed kitchen appliances",
+  "wiki_title": "Kettle",
+  "wiki_url": "https://en.wikipedia.org/wiki/Kettle",
+  "hook_archetype": "impossible_number",
+  "hook_archetype_label": "Impossible Number / Stat Shock",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 31.3,
+  "word_count": 83,
+  "cta_type": "specific_recipient_identity",
+  "pov_badge": "133年間の進化",
+  "verified_facts": [
+    "The first electric kettle was developed in 1891 by Carpenter Electric & Co.",
+    "Leslie Large designed the immersion heating element in 1922.",
+    "Russell Hobbs released the first fully automatic kettle in 1955."
+  ],
+  "yt_title": "なぜ電気ケトルは世界を変えたのか？意外な歴史の真実",
+  "yt_tags": [
+    "電気ケトル",
+    "キッチン家電",
+    "歴史",
+    "雑学",
+    "科学",
+    "生活の知恵",
+    "家電の歴史",
+    "ティータイム",
+    "イギリス",
+    "発明",
+    "暮らしのヒント",
+    "キッチンツール"
+  ],
+  "researched_hashtags": [
+    "#キッチン家電",
+    "#暮らしの知恵",
+    "#雑学",
+    "#歴史",
+    "#電気ケトル",
+    "#科学",
+    "#sciencehistory",
+    "#everydayobjects"
+  ],
+  "ig_hashtags": [
+    "#キッチン家電",
+    "#暮らしの知恵",
+    "#雑学",
+    "#歴史",
+    "#電気ケトル"
+  ],
+  "fb_hashtags": [
+    "#キッチン家電",
+    "#暮らしの知恵",
+    "#雑学",
+    "#歴史",
+    "#電気ケトル"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#キッチン家電",
+    "#暮らしの知恵",
+    "#雑学",
+    "#歴史"
+  ],
+  "yt_autocomplete_signals": [
+    "electric kettle",
+    "electric kettle recommendations",
+    "electric kettle lyra",
+    "electric kettle 2026",
+    "electric kettle portable",
+    "electric kettle coffee",
+    "electric kettle repair",
+    "electric kettle hotel",
+    "japanese electric kettle"
+  ],
+  "title": "なぜ電気ケトルは世界を変えたのか？意外な歴史の真実",
+  "description": "毎日使う電気ケトル、実は130年以上前のイギリスで生まれた革命的な発明でした。なぜこの小さな家電が私たちの生活を劇的に変えたのか、その秘密に迫ります。\n\n#Shorts #キッチン家電 #暮らしの知恵 #雑学 #歴史",
+  "yt_description": "毎日使う電気ケトル、実は130年以上前のイギリスで生まれた革命的な発明でした。なぜこの小さな家電が私たちの生活を劇的に変えたのか、その秘密に迫ります。\n\n#Shorts #キッチン家電 #暮らしの知恵 #雑学 #歴史",
+  "ig_caption": "毎日使う電気ケトル、実は130年以上前のイギリスで生まれた革命的な発明でした。忙しい朝に欠かせないこの速さの裏には、エンジニアの執念が隠されています。毎朝コーヒーを淹れるあの友人に送ってあげて。\n\n#キッチン家電 #暮らしの知恵 #雑学 #歴史 #電気ケトル",
+  "fb_caption": "電気ケトルが普及する前、お湯を沸かすのは本当に大変な作業でした。1955年に登場した世界初の自動停止機能付きケトルが、今の私たちのキッチンをどう変えたのか解説します。\n\n#キッチン家電 #暮らしの知恵 #雑学 #歴史 #電気ケトル",
+  "alt_hook": {
+    "hook_archetype": "story_start",
+    "narration": "1891年、世界で初めて電気で水を沸かすという無謀な挑戦が始まりました。",
+    "pov_badge": "1891年の挑戦",
+    "stock_query": "vintage electric kettle"
+  },
+  "alt_hook_narration": "1891年、世界で初めて電気で水を沸かすという無謀な挑戦が始まりました。",
+  "alt_pov_badge": "1891年の挑戦",
+  "alt_stock_query": "vintage electric kettle",
+  "beats": [
+    {
+      "narration": "13アンペア。これが現代の電気ケトルが消費する、驚異的な電力の正体です。",
+      "use_wiki_photo": false,
+      "stock_query": "electric kettle boiling",
+      "alt_stock_query": "modern kitchen appliance",
+      "overlay_pill": "13Aの衝撃",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "かつては非効率な加熱装置でしたが、1922年に革命が起きました。",
+      "use_wiki_photo": false,
+      "stock_query": "old heating element",
+      "alt_stock_query": "vintage wire coil",
+      "overlay_pill": "1922年",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "レスリー・ラージが開発した直接浸水型のヒーターが、沸騰時間を劇的に短縮したのです。",
+      "use_wiki_photo": false,
+      "stock_query": "boiling water bubbles",
+      "alt_stock_query": "metal heating tube",
+      "overlay_pill": "効率化の鍵",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "さらに1955年、ラッセルホブスが世界初の自動停止機能を搭載しました。",
+      "use_wiki_photo": false,
+      "stock_query": "automatic kettle switch",
+      "alt_stock_query": "steam rising kettle",
+      "overlay_pill": "1955年",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "この小さな進化が、私たちのティータイムをより手軽で安全なものに変えたのです。",
+      "use_wiki_photo": false,
+      "stock_query": "pouring hot tea",
+      "alt_stock_query": "happy person drinking",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "そんな電気ケトルが消費する電力は、実は家庭のヒューズの限界に近い、",
+      "use_wiki_photo": false,
+      "stock_query": "electrical fuse box",
+      "alt_stock_query": "modern kitchen counter",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-22",
+  "_strategy_applied_at": "2026-12-22T04:43:07Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 30.28,
+    "size_mb": 17.49,
+    "mean_volume_db": -16.5,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": false,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": 7.3,
+    "word_sync_mode": "edge_word_boundary",
+    "cover_path": "day17_ja_cover.jpg"
+  },
+  "actual_duration_sec": 30.28
+}
