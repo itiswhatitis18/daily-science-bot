@@ -151,7 +151,7 @@
   "qa_report": {
     "passed": true,
     "duration_sec": 30.28,
-    "size_mb": 17.49,
+    "size_mb": 17.53,
     "mean_volume_db": -16.5,
     "black_segments": 0,
     "black_span": "",
@@ -163,5 +163,11 @@
     "word_sync_mode": "edge_word_boundary",
     "cover_path": "day17_ja_cover.jpg"
   },
-  "actual_duration_sec": 30.28
+  "actual_duration_sec": 30.28,
+  "yt_video_id": "EBegJ5QBVYM",
+  "yt_url": "https://youtube.com/shorts/EBegJ5QBVYM",
+  "fb_reel_id": "2019894368985907",
+  "ig_media_id": "18107258213536753",
+  "_published": true,
+  "_published_at": "2026-12-22T06:43:25Z"
 }
