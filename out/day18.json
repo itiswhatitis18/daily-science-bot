@@ -1,0 +1,167 @@
+{
+  "day": 18,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "rotated_cluster",
+  "regional_target": {
+    "lang_code": "hi",
+    "lang_name": "Hindi",
+    "peak_region": "India / Hindi Belt",
+    "viewership_rationale": "Hindi holds the highest weighted reach score (1300.0) among eligible languages, indicating massive viral potential for historical trivia and 'life hack' style storytelling in the Indian market.",
+    "voice": "hi-IN-MadhurNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 344,
+      "fr": 308,
+      "es": 143,
+      "pt": 123,
+      "te": 35,
+      "ko": 30,
+      "bn": 29,
+      "ar": 27,
+      "ml": 9,
+      "ta": 6
+    }
+  },
+  "topic": "Safety Pin",
+  "topic_cluster": "everyday_invention",
+  "angle": "How a simple metal clasp saved lives during wartime and beyond",
+  "wiki_title": "Safety pin",
+  "wiki_url": "https://en.wikipedia.org/wiki/Safety_pin",
+  "hook_archetype": "micro_mystery",
+  "hook_archetype_label": "Micro-Mystery Open Loop",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 40.4,
+  "word_count": 107,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "THE $15 DEBT",
+  "verified_facts": [
+    "Walter Hunt invented the safety pin in 1849 to pay a $15 debt.",
+    "Hunt sold the patent for $400, while the buyer made millions.",
+    "Dr. Chevalier Jackson created instruments to remove swallowed safety pins.",
+    "The fibula is considered an early precursor to the safety pin."
+  ],
+  "yt_title": "The $15 Invention That Made Millions",
+  "yt_tags": [
+    "safety pin history",
+    "walter hunt",
+    "everyday inventions",
+    "history trivia",
+    "accidental inventions",
+    "how safety pins work",
+    "industrial revolution inventions",
+    "chevalier jackson",
+    "safety pin origin",
+    "patent history"
+  ],
+  "researched_hashtags": [
+    "#historybuff",
+    "#everydayobjects",
+    "#inventionstories",
+    "#innovation",
+    "#sciencehistory",
+    "#didyouknow",
+    "#engineering",
+    "#mrbot"
+  ],
+  "ig_hashtags": [
+    "#historybuff",
+    "#everydayobjects",
+    "#inventionstories",
+    "#innovation",
+    "#mrbot"
+  ],
+  "fb_hashtags": [
+    "#historybuff",
+    "#everydayobjects",
+    "#inventionstories",
+    "#innovation",
+    "#mrbot"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#historybuff",
+    "#everydayobjects",
+    "#inventionstories",
+    "#innovation"
+  ],
+  "yt_autocomplete_signals": [
+    "safety pin necklace",
+    "safety pin necklace meaning",
+    "safety pin",
+    "safety pin tattoo meaning",
+    "safety pin keychain",
+    "safety pin crafts",
+    "safety pin bracelet",
+    "safety pin tattoo",
+    "safety pin history",
+    "safety pin story"
+  ],
+  "title": "The $15 Invention That Made Millions",
+  "description": "Walter Hunt invented the safety pin to pay off a small debt, but the patent buyer made millions. Would you have sold the rights for quick cash?\n\n#Shorts #historybuff #everydayobjects #inventionstories #innovation",
+  "yt_description": "Walter Hunt invented the safety pin to pay off a small debt, but the patent buyer made millions. Would you have sold the rights for quick cash?\n\n#Shorts #historybuff #everydayobjects #inventionstories #innovation",
+  "ig_caption": "He invented a global icon to pay a $15 debt and walked away with nothing. Send this to the friend who always has a 'million dollar' business idea.\n\n#historybuff #everydayobjects #inventionstories #innovation #mrbot",
+  "fb_caption": "Walter Hunt invented the safety pin to pay a $15 debt, but the company that bought it made millions. Do you think inventors should be able to reclaim patents if they become massive successes?\n\n#historybuff #everydayobjects #inventionstories #innovation #mrbot",
+  "alt_hook": {
+    "hook_archetype": "micro_mystery",
+    "narration": "This tiny metal wire was designed to solve a $15 problem, but it ended up creating a medical crisis.",
+    "pov_badge": "THE DANGER PIN",
+    "stock_query": "metal wire coil"
+  },
+  "alt_hook_narration": "This tiny metal wire was designed to solve a $15 problem, but it ended up creating a medical crisis.",
+  "alt_pov_badge": "THE DANGER PIN",
+  "alt_stock_query": "metal wire coil",
+  "beats": [
+    {
+      "narration": "This tiny metal wire was designed to solve a $15 problem, but it ended up creating a medical crisis.",
+      "use_wiki_photo": false,
+      "stock_query": "metal wire coil",
+      "alt_stock_query": "shiny safety pin",
+      "overlay_pill": "$15 DEBT",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "In 1849, mechanic Walter Hunt needed cash fast. He twisted a brass wire, added a clasp, and patented the safety pin.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage brass wire",
+      "alt_stock_query": "old patent document",
+      "overlay_pill": "1849",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "He sold the patent for $400 to pay his debt. The company made millions, while Hunt kept just $385.",
+      "use_wiki_photo": true,
+      "stock_query": "money exchange hands",
+      "alt_stock_query": "old bank notes",
+      "overlay_pill": "400 DOLLARS",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "But the design had a dark side. Children kept swallowing them, leading Dr. Chevalier Jackson to invent tools just to extract them.",
+      "use_wiki_photo": true,
+      "stock_query": "medical surgical tools",
+      "alt_stock_query": "doctor examining patient",
+      "overlay_pill": "DANGER PINS",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "It’s a reminder that even the simplest household tools carry a history of both genius and unintended danger.",
+      "use_wiki_photo": true,
+      "stock_query": "modern household items",
+      "alt_stock_query": "close up safety pin",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "Which is exactly why we still wonder how",
+      "use_wiki_photo": true,
+      "stock_query": "abstract metal texture",
+      "alt_stock_query": "spinning metal object",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-23",
+  "_strategy_applied_at": "2026-12-23T05:01:48Z"
+}

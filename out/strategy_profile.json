@@ -1,38 +1,37 @@
 {
-  "updated_at": "2026-12-22T04:43:07Z",
-  "matured_count": 12,
-  "maturing_count": 12,
+  "updated_at": "2026-12-23T05:01:48Z",
+  "matured_count": 13,
+  "maturing_count": 13,
   "best_video": {
     "day": 2,
     "lang": "en",
     "topic": "Microwave Oven",
-    "title": "The Secret History of the Microwave Oven",
+    "title": "The Accidental Invention That Changed How We Heat Food",
     "week1_views": 1097,
     "week1_likes": 5,
     "algo_score": 907.6,
-    "why_it_won": "Achieved the highest algorithmic score (907.6) due to an optimal 18-26s runtime bucket combined with a concise word count of 52 words. This concise formatting maintained a high Average View Percentage (AVP) and minimized drop-off compared to the 39s+ runtime buckets."
+    "why_it_won": "Achieved the highest algorithm score (907.6) and over 1,000 views in its runtime bracket (18-26s) due to concise pacing (52 words) compared to heavy 150+ word scripts, striking the optimal length-to-retention ratio on YouTube Shorts."
   },
   "target_audience": {
-    "primary_demographic": "Curious adults aged 22-45 interested in trivia, everyday science, and how common household objects work.",
+    "primary_demographic": "Curious minds and history enthusiasts aged 18-35 who enjoy bite-sized educational trivia about everyday household items.",
     "core_interests": [
-      "Micro-history",
+      "Inventions and technology history",
       "Science trivia",
-      "Inventions and engineering",
-      "Educational entertainment"
+      "How things work"
     ],
     "curiosity_triggers": [
-      "Counterintuitive origin stories of everyday items",
-      "Rapid-fire pacing revealing hidden mechanisms",
-      "Immediate payoff hooks within the first 3 seconds"
+      "Counterintuitive origin stories of everyday objects",
+      "Rapid-fire pacing with zero fluff",
+      "Visual explanations of common household tech"
     ],
-    "platform_fit": "Optimized for YouTube Shorts, Instagram Reels, and Facebook Reels where high early retention and efficient loop triggers dominate algorithmic distribution."
+    "platform_fit": "YouTube Shorts and Instagram Reels focusing on fast-paced, high-retention micro-documentaries."
   },
   "script_upgrades": {
-    "target_word_count": 68,
+    "target_word_count": 75,
     "beat_count": 7,
-    "hook_formula": "Disruptive statement about a mundane household object followed by an immediate counterintuitive truth.",
-    "storytelling_structure": "Open with the hook, transition into the accidental discovery, reveal the core mechanism in 3 swift beats, and close with a sharp concluding loop.",
-    "prompt_guidance": "Keep sentences punchy and visual. Avoid complex jargon. Ensure each sentence corresponds to a distinct visual beat shift to maximize retention."
+    "hook_formula": "Start with a startling misconception or accidental discovery within the first 2 seconds.",
+    "storytelling_structure": "Hook -> The Accidental Discovery -> The Science Explained -> Modern Impact Twist",
+    "prompt_guidance": "Keep sentences punchy and visual. Avoid over-explaining mechanics and focus on the narrative hook and human element of the invention."
   },
   "video_quality_upgrades": {
     "tts_voice": "en-US-AndrewNeural",
@@ -63,9 +62,9 @@
   ],
   "language_performance": {
     "en": {
-      "count": 10,
-      "avg_views": 181.3,
-      "avg_algo_score": 163.6,
+      "count": 11,
+      "avg_views": 165.8,
+      "avg_algo_score": 150.7,
       "best_sends_per_reach_pct": 0.0
     },
     "ja": {
@@ -76,14 +75,18 @@
     }
   },
   "rapid_48h_signals": {
-    "checked_at": "2026-12-22T04:43:07Z",
-    "newly_checked_48h": [],
+    "checked_at": "2026-12-23T04:59:55Z",
+    "newly_checked_48h": [
+      "D15[EN]",
+      "D15[TE]"
+    ],
     "early_winners": [
       "D11[JA](legacy)",
       "D12[EN](myth_buster)",
       "D13[DE](visceral_pov)",
       "D14[EN](hidden_object_secret)",
-      "D14[TA](hidden_object_secret)"
+      "D14[TA](hidden_object_secret)",
+      "D15[EN](micro_mystery)"
     ],
     "early_flops": []
   },
@@ -91,7 +94,7 @@
     {
       "day": 2,
       "lang": "en",
-      "age_days": 16.19,
+      "age_days": 17.2,
       "topic": "Microwave Oven",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -120,7 +123,7 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 9.98,
+      "age_days": 11.0,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -166,7 +169,7 @@
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 7.96,
+      "age_days": 8.97,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -200,7 +203,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 14.02,
+      "age_days": 15.03,
       "topic": "QWERTY Keyboard",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -234,7 +237,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 16.83,
+      "age_days": 17.84,
       "topic": "Paperclip",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -268,7 +271,7 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 10.88,
+      "age_days": 11.89,
       "topic": "USB Flash Drive",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -314,7 +317,7 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 9.99,
+      "age_days": 11.0,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -360,7 +363,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 15.54,
+      "age_days": 16.56,
       "topic": "Post‑it Notes",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -389,7 +392,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 11.72,
+      "age_days": 12.73,
       "topic": "Selfie Stick",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -423,7 +426,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 14.9,
+      "age_days": 15.91,
       "topic": "Velcro",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -457,7 +460,7 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 8.97,
+      "age_days": 9.98,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -503,7 +506,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 12.48,
+      "age_days": 13.5,
       "topic": "Traffic Light",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -533,13 +536,11 @@
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-09T17:06:16+0000"
       }
-    }
-  ],
-  "maturing_videos": [
+    },
     {
       "day": 11,
       "lang": "en",
-      "age_days": 6.92,
+      "age_days": 7.93,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -581,11 +582,13 @@
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-16T07:39:15+0000"
       }
-    },
+    }
+  ],
+  "maturing_videos": [
     {
       "day": 11,
       "lang": "ja",
-      "age_days": 5.89,
+      "age_days": 6.9,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -631,7 +634,7 @@
     {
       "day": 12,
       "lang": "en",
-      "age_days": 4.8,
+      "age_days": 5.81,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -677,7 +680,7 @@
     {
       "day": 12,
       "lang": "hi",
-      "age_days": 4.79,
+      "age_days": 5.81,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -723,7 +726,7 @@
     {
       "day": 13,
       "lang": "en",
-      "age_days": 4.3,
+      "age_days": 5.31,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -769,7 +772,7 @@
     {
       "day": 13,
       "lang": "de",
-      "age_days": 3.8,
+      "age_days": 4.82,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -815,7 +818,7 @@
     {
       "day": 14,
       "lang": "en",
-      "age_days": 2.96,
+      "age_days": 3.97,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -823,12 +826,12 @@
       "title": "The Accidental History of the Ice Cream Cone",
       "word_count": 102,
       "hook": "Look at your ice cream cone; that crispy shell is actually a 19th-century kitchen hack.",
-      "total_views": 1421,
+      "total_views": 1422,
       "total_likes": 16,
       "engagement_pct": 1.13,
-      "algo_score": 1232.8,
+      "algo_score": 1233.6,
       "youtube": {
-        "views": 1292,
+        "views": 1293,
         "likes": 14,
         "comments": 0,
         "published_at": "2026-12-19T05:42:51Z"
@@ -861,7 +864,7 @@
     {
       "day": 14,
       "lang": "ta",
-      "age_days": 2.95,
+      "age_days": 3.97,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -907,7 +910,7 @@
     {
       "day": 15,
       "lang": "en",
-      "age_days": 1.74,
+      "age_days": 2.75,
       "topic": "Paper Towel",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "micro_mystery",
@@ -915,12 +918,12 @@
       "title": "The Accidental Invention of the Paper Towel",
       "word_count": 96,
       "hook": "In 1907, a massive manufacturing error at Scott Paper almost ruined their business.",
-      "total_views": 982,
+      "total_views": 1124,
       "total_likes": 3,
-      "engagement_pct": 0.31,
-      "algo_score": 818.6,
+      "engagement_pct": 0.27,
+      "algo_score": 932.2,
       "youtube": {
-        "views": 849,
+        "views": 991,
         "likes": 3,
         "comments": 1,
         "published_at": "2026-12-20T10:53:20Z"
@@ -953,7 +956,7 @@
     {
       "day": 15,
       "lang": "te",
-      "age_days": 1.74,
+      "age_days": 2.75,
       "topic": "Paper Towel",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "micro_mystery",
@@ -999,7 +1002,7 @@
     {
       "day": 16,
       "lang": "en",
-      "age_days": 0.79,
+      "age_days": 1.8,
       "topic": "Scented Candle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -1007,12 +1010,12 @@
       "title": "Why Your Scented Candle Has a Secret History",
       "word_count": 114,
       "hook": "POV: You are watching a wick melt into a pool of liquid wax, releasing a scent that connects you to two millennia of history.",
-      "total_views": 152,
+      "total_views": 158,
       "total_likes": 2,
-      "engagement_pct": 1.32,
-      "algo_score": 133.6,
+      "engagement_pct": 1.27,
+      "algo_score": 138.4,
       "youtube": {
-        "views": 143,
+        "views": 149,
         "likes": 2,
         "comments": 0,
         "published_at": "2026-12-21T09:47:37Z"
@@ -1045,7 +1048,7 @@
     {
       "day": 16,
       "lang": "fr",
-      "age_days": 0.79,
+      "age_days": 1.8,
       "topic": "Scented Candle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -1053,12 +1056,12 @@
       "title": "L'histoire secrète de votre bougie parfumée",
       "word_count": 99,
       "hook": "POV : Vous allumez une bougie, sans savoir que son nom vient d'une ville algérienne, Béjaïa.",
-      "total_views": 14,
+      "total_views": 18,
       "total_likes": 1,
-      "engagement_pct": 7.14,
-      "algo_score": 17.2,
+      "engagement_pct": 5.56,
+      "algo_score": 20.4,
       "youtube": {
-        "views": 7,
+        "views": 11,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-21T09:51:36Z"
@@ -1086,6 +1089,98 @@
         "comments": 0,
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-21T09:52:04+0000"
+      }
+    },
+    {
+      "day": 17,
+      "lang": "en",
+      "age_days": 0.93,
+      "topic": "Electric Kettle",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "impossible_number",
+      "runtime_bucket": "28-38s",
+      "title": "The Secret History of Your Electric Kettle",
+      "word_count": 90,
+      "hook": "Your electric kettle draws up to 13 amps of power, a massive chunk of your home's total energy.",
+      "total_views": 350,
+      "total_likes": 7,
+      "engagement_pct": 2.0,
+      "algo_score": 322.0,
+      "youtube": {
+        "views": 235,
+        "likes": 5,
+        "comments": 0,
+        "published_at": "2026-12-22T06:38:54Z"
+      },
+      "instagram": {
+        "views": 115,
+        "reach": 107,
+        "shares": 0,
+        "saved": 0,
+        "likes": 2,
+        "comments": 0,
+        "avg_watch_sec": 6.03,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-22T06:39:37+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-22T06:38:57+0000"
+      }
+    },
+    {
+      "day": 17,
+      "lang": "ja",
+      "age_days": 0.93,
+      "topic": "Electric Kettle",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "impossible_number",
+      "runtime_bucket": "28-38s",
+      "title": "なぜ電気ケトルは世界を変えたのか？意外な歴史の真実",
+      "word_count": 83,
+      "hook": "13アンペア。これが現代の電気ケトルが消費する、驚異的な電力の正体です。",
+      "total_views": 122,
+      "total_likes": 0,
+      "engagement_pct": 0.0,
+      "algo_score": 97.6,
+      "youtube": {
+        "views": 5,
+        "likes": 0,
+        "comments": 0,
+        "published_at": "2026-12-22T06:42:23Z"
+      },
+      "instagram": {
+        "views": 117,
+        "reach": 107,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 5.76,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-22T06:43:19+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-22T06:42:41+0000"
       }
     }
   ]

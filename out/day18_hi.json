@@ -1,0 +1,169 @@
+{
+  "day": 18,
+  "lang": "hi",
+  "lang_name": "Hindi",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "hi-IN-MadhurNeural",
+  "peak_region": "India / Hindi Belt",
+  "viewership_rationale": "Hindi holds the highest weighted reach score (1300.0) among eligible languages, indicating massive viral potential for historical trivia and 'life hack' style storytelling in the Indian market.",
+  "topic": "Safety Pin",
+  "topic_cluster": "everyday_invention",
+  "angle": "How a simple metal clasp saved lives during wartime and beyond",
+  "wiki_title": "Safety pin",
+  "wiki_url": "https://en.wikipedia.org/wiki/Safety_pin",
+  "hook_archetype": "micro_mystery",
+  "hook_archetype_label": "Micro-Mystery Open Loop",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 41.5,
+  "word_count": 110,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "15 डॉलर का कर्ज",
+  "verified_facts": [
+    "Walter Hunt invented the safety pin in 1849 to pay a $15 debt.",
+    "He sold the patent for $400, while the company made millions.",
+    "Dr. Chevalier Jackson called swallowed safety pins 'danger pins'.",
+    "The safety pin features a spring mechanism and a protective clasp."
+  ],
+  "yt_title": "सेफ्टी पिन का वो रहस्य जो आपने कभी नहीं सुना",
+  "yt_tags": [
+    "safety pin history",
+    "safety pin invention",
+    "Walter Hunt",
+    "history of everyday objects",
+    "amazing facts in hindi",
+    "safety pin facts",
+    "interesting history",
+    "inventions that changed the world",
+    "science facts hindi",
+    "history of safety pin",
+    "unknown facts",
+    "educational shorts"
+  ],
+  "researched_hashtags": [
+    "#इतिहास",
+    "#अनोखेतथ्य",
+    "#विज्ञान",
+    "#सेफ्टीपिन",
+    "#रोचकजानकारी",
+    "#हिन्दी",
+    "#रोचकतथ्य",
+    "#sciencehistory"
+  ],
+  "ig_hashtags": [
+    "#इतिहास",
+    "#अनोखेतथ्य",
+    "#विज्ञान",
+    "#सेफ्टीपिन",
+    "#रोचकजानकारी"
+  ],
+  "fb_hashtags": [
+    "#इतिहास",
+    "#अनोखेतथ्य",
+    "#विज्ञान",
+    "#सेफ्टीपिन",
+    "#रोचकजानकारी"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#इतिहास",
+    "#अनोखेतथ्य",
+    "#विज्ञान",
+    "#सेफ्टीपिन"
+  ],
+  "yt_autocomplete_signals": [
+    "safety pin",
+    "safety pin hair clip",
+    "safety pin keychain",
+    "safety pin diy",
+    "safety pin song",
+    "safety pin bag charm",
+    "safety pin clip",
+    "safety pin se ring",
+    "safety pin hindi",
+    "safety pin hindi mein"
+  ],
+  "title": "सेफ्टी पिन का वो रहस्य जो आपने कभी नहीं सुना",
+  "description": "क्या आप जानते हैं कि एक छोटी सी सेफ्टी पिन ने इतिहास बदल दिया? जानिए कैसे एक मामूली कर्ज ने इस आविष्कार को जन्म दिया।\n\n#Shorts #इतिहास #अनोखेतथ्य #विज्ञान #सेफ्टीपिन",
+  "yt_description": "क्या आप जानते हैं कि एक छोटी सी सेफ्टी पिन ने इतिहास बदल दिया? जानिए कैसे एक मामूली कर्ज ने इस आविष्कार को जन्म दिया।\n\n#Shorts #इतिहास #अनोखेतथ्य #विज्ञान #सेफ्टीपिन",
+  "ig_caption": "सिर्फ 15 डॉलर के कर्ज ने दुनिया को सेफ्टी पिन दी। क्या आपको लगता है कि वॉल्टर हंट को इसका पछतावा हुआ होगा? उस दोस्त को भेजें जिसे इतिहास में दिलचस्पी है।\n\n#इतिहास #अनोखेतथ्य #विज्ञान #सेफ्टीपिन #रोचकजानकारी",
+  "fb_caption": "वॉल्टर हंट ने सिर्फ 15 डॉलर का कर्ज चुकाने के लिए सेफ्टी पिन का आविष्कार किया था। क्या आपको लगता है कि आज के दौर में भी ऐसे छोटे आविष्कार दुनिया बदल सकते हैं?\n\n#इतिहास #अनोखेतथ्य #विज्ञान #सेफ्टीपिन #रोचकजानकारी",
+  "alt_hook": {
+    "hook_archetype": "micro_mystery",
+    "narration": "एक छोटी सी धातु की पिन, जिसने लाखों लोगों की जान बचाई और एक आदमी को करोड़पति बनने से रोक दिया।",
+    "pov_badge": "अनोखा आविष्कार",
+    "stock_query": "vintage safety pin"
+  },
+  "alt_hook_narration": "एक छोटी सी धातु की पिन, जिसने लाखों लोगों की जान बचाई और एक आदमी को करोड़पति बनने से रोक दिया।",
+  "alt_pov_badge": "अनोखा आविष्कार",
+  "alt_stock_query": "vintage safety pin",
+  "beats": [
+    {
+      "narration": "क्या आप जानते हैं कि एक मामूली सेफ्टी पिन का आविष्कार सिर्फ 15 डॉलर का कर्ज चुकाने के लिए हुआ था?",
+      "use_wiki_photo": false,
+      "stock_query": "safety pin close up",
+      "alt_stock_query": "metal sewing pin",
+      "overlay_pill": "1849",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "1849 में वॉल्टर हंट ने पीतल के तार को मोड़कर यह स्प्रिंग वाला क्लैस्प बनाया ताकि सुई चुभे नहीं।",
+      "use_wiki_photo": false,
+      "stock_query": "brass wire coil",
+      "alt_stock_query": "hand holding pin",
+      "overlay_pill": "",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "हंट ने पेटेंट 400 डॉलर में बेच दिया, जबकि कंपनी ने इससे लाखों कमाए। वह तो बस अपना कर्ज चुकाना चाहते थे।",
+      "use_wiki_photo": false,
+      "stock_query": "old money cash",
+      "alt_stock_query": "vintage patent document",
+      "overlay_pill": "$400",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "लेकिन यह पिन सिर्फ कपड़ों के लिए नहीं थी। डॉक्टर इसे 'डेंजर पिन' कहते थे क्योंकि बच्चे इसे निगल जाते थे।",
+      "use_wiki_photo": false,
+      "stock_query": "medical x-ray",
+      "alt_stock_query": "doctor holding tool",
+      "overlay_pill": "डेंजर पिन",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "सोचिए, एक छोटी सी गलती या जरूरत कैसे पूरी दुनिया की रोजमर्रा की जिंदगी का हिस्सा बन जाती है।",
+      "use_wiki_photo": false,
+      "stock_query": "modern household items",
+      "alt_stock_query": "people using pins",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "इसीलिए आज भी हर घर में मौजूद है",
+      "use_wiki_photo": false,
+      "stock_query": "safety pin on fabric",
+      "alt_stock_query": "sewing kit",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-23",
+  "_strategy_applied_at": "2026-12-23T05:01:48Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 38.73,
+    "size_mb": 29.86,
+    "mean_volume_db": -16.2,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": 7.2,
+    "word_sync_mode": "edge_word_boundary",
+    "cover_path": "day18_hi_cover.jpg"
+  },
+  "actual_duration_sec": 38.73
+}
