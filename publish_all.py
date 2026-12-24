@@ -1,4 +1,5 @@
 import argparse
+import datetime
 import json
 import os
 import re
@@ -9,40 +10,67 @@ import time
 from pathlib import Path
 import requests
 
+from mrbot_utils import (
+    iter_all_item_jsons,
+    now_utc,
+    parse_iso_utc,
+    read_json,
+    write_json,
+)
+
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 GRAPH_VER = os.environ.get("META_GRAPH_VER", "v22.0").strip() or "v22.0"
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VER}"
+YT_DAILY_CAP = 3
+QUOTA_DEFER_OLDEST_HOURS = 22.0
 
 
-def _env(name: str, lang: str = "") -> str:
-    channel_mode = (os.environ.get("CHANNEL_MODE") or "rotated_cluster").strip().lower()
+def _account_prefix(lang: str = "", is_series: bool = False) -> str:
+    """Resolve optional account env prefix (SERIES_ACCOUNT_PREFIX or multi_account_map)."""
+    if is_series:
+        series_prefix = (os.environ.get("SERIES_ACCOUNT_PREFIX") or "").strip()
+        if series_prefix:
+            return series_prefix
+    channel_mode = (os.environ.get("CHANNEL_MODE") or "single_channel_hybrid").strip().lower()
     if lang and channel_mode == "multi_account_map":
-        scoped = os.environ.get(f"{lang.upper()}_{name}", "").strip()
+        return f"{lang.upper()}_"
+    return ""
+
+
+def _account_scope_key(lang: str = "", is_series: bool = False) -> str:
+    prefix = _account_prefix(lang=lang, is_series=is_series)
+    return prefix.rstrip("_").lower() if prefix else "primary"
+
+
+def _env(name: str, lang: str = "", is_series: bool = False) -> str:
+    prefix = _account_prefix(lang=lang, is_series=is_series)
+    if prefix:
+        scoped = os.environ.get(f"{prefix}{name}", "").strip()
         if scoped:
             return scoped
     val = os.environ.get(name, "").strip()
     if not val:
-        raise RuntimeError(f"Missing env var: {name}")
+        raise RuntimeError(f"Missing env var: {prefix + name if prefix else name}")
     return val
 
 
-def _opt_env(name: str, lang: str = "", default: str = "") -> str:
-    channel_mode = (os.environ.get("CHANNEL_MODE") or "rotated_cluster").strip().lower()
-    if lang and channel_mode == "multi_account_map":
-        scoped = os.environ.get(f"{lang.upper()}_{name}", "").strip()
+def _opt_env(name: str, lang: str = "", default: str = "", is_series: bool = False) -> str:
+    prefix = _account_prefix(lang=lang, is_series=is_series)
+    if prefix:
+        scoped = os.environ.get(f"{prefix}{name}", "").strip()
         if scoped:
             return scoped
     return (os.environ.get(name) or default).strip()
 
 
-def _yt_token(lang: str = "") -> str:
+def _yt_token(lang: str = "", is_series: bool = False) -> str:
     r = requests.post(
         "https://oauth2.googleapis.com/token",
         data={
-            "client_id": _env("YT_CLIENT_ID", lang),
-            "client_secret": _env("YT_CLIENT_SECRET", lang),
-            "refresh_token": _env("YT_REFRESH_TOKEN", lang),
+            "client_id": _env("YT_CLIENT_ID", lang, is_series=is_series),
+            "client_secret": _env("YT_CLIENT_SECRET", lang, is_series=is_series),
+            "refresh_token": _env("YT_REFRESH_TOKEN", lang, is_series=is_series),
             "grant_type": "refresh_token",
         },
         timeout=30,
@@ -53,6 +81,60 @@ def _yt_token(lang: str = "") -> str:
     if not tok:
         raise RuntimeError(f"YT OAuth missing token: {r.text}")
     return tok
+
+
+def check_rolling_24h_yt_cap(
+    out_dir: Path | None = None,
+    account_scope: str = "primary",
+    now_dt: datetime.datetime | None = None,
+    cap: int = YT_DAILY_CAP,
+) -> dict:
+    """Count unique YT publish timestamps in the last rolling 24h for the target account.
+
+    Ignores IG-only `ab` trial tests (items without yt_video_id / published_results.youtube).
+    Returns dict with: count, allowed, status ('ok' | 'defer' | 'block'), oldest_age_hours.
+    """
+    target_dir = out_dir or OUT_DIR
+    ref_now = now_dt or now_utc()
+    seen_ts: list[datetime.datetime] = []
+    seen_keys: set[str] = set()
+
+    for p, info in iter_all_item_jsons(target_dir, include_legacy_shadowed=False):
+        data = read_json(p)
+        if not data:
+            continue
+        # Only count items targeting the same YT account scope.
+        is_ser = info["cohort"] == "series"
+        item_scope = str(data.get("_yt_account_scope") or _account_scope_key(info["lang"], is_series=is_ser)).lower()
+        if item_scope != account_scope.lower():
+            continue
+        # Never count IG-only `ab` trial tests.
+        pub_res = data.get("published_results") if isinstance(data.get("published_results"), dict) else {}
+        has_yt = bool(data.get("yt_video_id") or pub_res.get("youtube"))
+        if not has_yt:
+            continue
+        ts_str = str(data.get("_published_at") or data.get("_yt_published_at") or "").strip()
+        if not ts_str:
+            continue
+        dt = parse_iso_utc(ts_str)
+        if dt is None:
+            continue
+        age_h = (ref_now - dt).total_seconds() / 3600.0
+        if 0.0 <= age_h < 24.0:
+            uniq_key = dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            if uniq_key not in seen_keys:
+                seen_keys.add(uniq_key)
+                seen_ts.append(dt)
+
+    count = len(seen_ts)
+    if count < cap:
+        return {"count": count, "allowed": True, "status": "ok", "oldest_age_hours": None}
+
+    oldest = min(seen_ts)
+    oldest_age_h = round((ref_now - oldest).total_seconds() / 3600.0, 2)
+    if oldest_age_h >= QUOTA_DEFER_OLDEST_HOURS:
+        return {"count": count, "allowed": False, "status": "defer", "oldest_age_hours": oldest_age_h}
+    return {"count": count, "allowed": False, "status": "block", "oldest_age_hours": oldest_age_h}
 
 
 def _fb_page_token(user_tok: str, page_id: str) -> str:
@@ -161,8 +243,8 @@ def _resolve_cover_path(mp4_path: Path, data: dict) -> Path | None:
     return None
 
 
-def _build_yt_payload(data: dict, lang: str) -> dict:
-    privacy = (_opt_env("YT_PRIVACY", lang, "public") or "public").lower()
+def _build_yt_payload(data: dict, lang: str, is_series: bool = False, include_paid_promo: bool = True) -> dict:
+    privacy = (_opt_env("YT_PRIVACY", lang, "public", is_series=is_series) or "public").lower()
     if privacy not in {"public", "unlisted", "private"}:
         privacy = "public"
 
@@ -178,7 +260,7 @@ def _build_yt_payload(data: dict, lang: str) -> dict:
         "#" + re.sub(r"[^\w]", "", str(t).lstrip("#"))
         for t in (data.get("yt_hashtags") or ["#Shorts"])
         if re.sub(r"[^\w]", "", str(t).lstrip("#"))
-    ][:5]
+    ][:12]
     hstr = " ".join(htags)
     if hstr and "#" not in desc:
         desc = f"{desc}\n\n{hstr}".strip()
@@ -193,43 +275,183 @@ def _build_yt_payload(data: dict, lang: str) -> dict:
         "privacyStatus": privacy,
         "selfDeclaredMadeForKids": False,
     }
-    # Only declare synthetic media when photorealistic synthetic scenes were generated
     if data.get("_contains_synthetic_media") is True:
         status_obj["containsSyntheticMedia"] = True
     elif "_contains_synthetic_media" in data:
         status_obj["containsSyntheticMedia"] = bool(data["_contains_synthetic_media"])
 
-    return {
+    payload = {
         "snippet": {
             "title": title,
             "description": desc[:4900],
             "tags": tags,
-            "categoryId": "28",
+            "categoryId": "24" if is_series else "28",
         },
         "status": status_obj,
     }
+    if include_paid_promo:
+        payload["paidProductPlacementDetails"] = {"hasPaidProductPlacement": False}
+    return payload
 
 
-def publish_youtube(mp4_path: Path, data: dict, lang: str = "", dry_run: bool = False) -> tuple[str, str]:
-    payload = _build_yt_payload(data, lang)
+def _yt_is_processed(vid: str, tok: str) -> bool:
+    try:
+        r = requests.get(
+            "https://www.googleapis.com/youtube/v3/videos",
+            params={"part": "status", "id": vid},
+            headers={"Authorization": f"Bearer {tok}"},
+            timeout=20,
+        )
+        if not r.ok:
+            print(f"[YouTube] videos.list(status) failed ({r.status_code}): {r.text[:140]}")
+            return False
+        items = r.json().get("items") or []
+        if not items:
+            return False
+        up_status = str(((items[0].get("status") or {}).get("uploadStatus")) or "").lower()
+        return up_status == "processed"
+    except Exception as exc:
+        print(f"[YouTube] videos.list(status) error: {exc}")
+        return False
+
+
+def _post_yt_first_comment(vid: str, comment_text: str, tok: str) -> bool:
+    text = (comment_text or "").strip()
+    if not text:
+        return False
+    try:
+        r = requests.post(
+            "https://www.googleapis.com/youtube/v3/commentThreads",
+            params={"part": "snippet"},
+            headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+            json={
+                "snippet": {
+                    "videoId": vid,
+                    "topLevelComment": {"snippet": {"textOriginal": text[:500]}},
+                }
+            },
+            timeout=20,
+        )
+        if r.ok:
+            print(f"[YouTube] Posted first comment on {vid}")
+            return True
+        print(f"[YouTube] First comment skipped ({r.status_code}): {r.text[:160]}")
+        return False
+    except Exception as exc:
+        print(f"[YouTube] First comment warning: {exc}")
+        return False
+
+
+def _try_set_yt_thumbnail(vid: str, cover_path: Path, tok: str) -> str:
+    """Attempt thumbnails.set ONLY after uploadStatus == 'processed' (else defer)."""
+    if not cover_path or not cover_path.exists():
+        return "missing"
+    if cover_path.stat().st_size > 50 * 1024 * 1024:
+        print(f"[YouTube] Skipping cover > 50 MB: {cover_path.name}")
+        return "oversize"
+    if not _yt_is_processed(vid, tok):
+        print(f"[YouTube] {vid} not yet processed; deferring thumbnails.set to next poll tick.")
+        return "deferred"
+    try:
+        thumb_resp = requests.post(
+            "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+            params={"videoId": vid, "uploadType": "media"},
+            headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"},
+            data=cover_path.read_bytes(),
+            timeout=30,
+        )
+        if thumb_resp.ok:
+            print(f"[YouTube] Custom cover thumbnail set for {vid}")
+            return "set"
+        print(f"[YouTube] Thumbnail rejected ({thumb_resp.status_code}): {thumb_resp.text[:160]}")
+        return "rejected"
+    except Exception as exc:
+        print(f"[YouTube] Thumbnail warning: {exc}")
+        return "error"
+
+
+def _assign_series_playlist(vid: str, data: dict, tok: str) -> str | None:
+    """Find/create `Season {s}: {topic}`, cache yt_playlist_id in series_catalog.json, and append episode."""
+    try:
+        import series_manager
+        season_num = int(data.get("season_number") or 1)
+        month_key = str(data.get("month_key") or "")
+        catalog = series_manager.load_series_catalog()
+        season = (catalog.get("seasons") or {}).get(month_key) or {}
+        pl_title = f"Season {season_num}: {season.get('title') or season.get('topic') or month_key}"
+        pl_id = str(season.get("yt_playlist_id") or "").strip()
+
+        if not pl_id:
+            cr = requests.post(
+                "https://www.googleapis.com/youtube/v3/playlists",
+                params={"part": "snippet,status"},
+                headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+                json={
+                    "snippet": {"title": pl_title[:100], "description": str(season.get("premise") or "")[:400]},
+                    "status": {"privacyStatus": "public"},
+                },
+                timeout=20,
+            )
+            if cr.ok:
+                pl_id = str(cr.json().get("id") or "")
+                if pl_id and month_key in (catalog.get("seasons") or {}):
+                    catalog["seasons"][month_key]["yt_playlist_id"] = pl_id
+                    series_manager.save_series_catalog(catalog)
+                    print(f"[YouTube] Created playlist '{pl_title}' ({pl_id})")
+            else:
+                print(f"[YouTube] Playlist create warning ({cr.status_code}): {cr.text[:160]}")
+                return None
+
+        if pl_id:
+            ins = requests.post(
+                "https://www.googleapis.com/youtube/v3/playlistItems",
+                params={"part": "snippet"},
+                headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+                json={
+                    "snippet": {
+                        "playlistId": pl_id,
+                        "resourceId": {"kind": "youtube#video", "videoId": vid},
+                    }
+                },
+                timeout=20,
+            )
+            if ins.ok:
+                print(f"[YouTube] Added {vid} to playlist {pl_id}")
+                return pl_id
+            print(f"[YouTube] Playlist append warning ({ins.status_code}): {ins.text[:160]}")
+    except Exception as exc:
+        print(f"[YouTube] Playlist integration warning: {exc}")
+    return None
+
+
+def publish_youtube(mp4_path: Path, data: dict, lang: str = "", dry_run: bool = False, is_series: bool = False) -> tuple[str, str]:
+    payload = _build_yt_payload(data, lang, is_series=is_series, include_paid_promo=True)
     if dry_run:
         print(f"[DryRun:YouTube] Would upload {mp4_path.name} -> title='{payload['snippet']['title']}' status={payload['status']}")
         return "dryrun_yt_id", "https://youtube.com/shorts/dryrun_yt_id"
 
-    tok = _yt_token(lang)
+    tok = _yt_token(lang, is_series=is_series)
     size = mp4_path.stat().st_size
-    init = requests.post(
-        "https://www.googleapis.com/upload/youtube/v3/videos",
-        params={"uploadType": "resumable", "part": "snippet,status"},
-        headers={
-            "Authorization": f"Bearer {tok}",
-            "Content-Type": "application/json; charset=UTF-8",
-            "X-Upload-Content-Length": str(size),
-            "X-Upload-Content-Type": "video/mp4",
-        },
-        json=payload,
-        timeout=30,
-    )
+
+    def _init_upload(body: dict, parts: str) -> requests.Response:
+        return requests.post(
+            "https://www.googleapis.com/upload/youtube/v3/videos",
+            params={"uploadType": "resumable", "part": parts},
+            headers={
+                "Authorization": f"Bearer {tok}",
+                "Content-Type": "application/json; charset=UTF-8",
+                "X-Upload-Content-Length": str(size),
+                "X-Upload-Content-Type": "video/mp4",
+            },
+            json=body,
+            timeout=30,
+        )
+
+    init = _init_upload(payload, "snippet,status,paidProductPlacementDetails")
+    if not init.ok and ("paidProductPlacementDetails" in init.text or init.status_code == 400):
+        print(f"[YouTube] paidProductPlacementDetails rejected ({init.status_code}); retrying without field.")
+        payload_fb = _build_yt_payload(data, lang, is_series=is_series, include_paid_promo=False)
+        init = _init_upload(payload_fb, "snippet,status")
     if not init.ok:
         raise RuntimeError(f"YT Init {init.status_code}: {init.text}")
 
@@ -255,34 +477,33 @@ def publish_youtube(mp4_path: Path, data: dict, lang: str = "", dry_run: bool = 
     if not vid:
         raise RuntimeError(f"YT missing id: {up.text}")
 
+    # Thumbnail (only after uploadStatus == 'processed')
     cover_path = _resolve_cover_path(mp4_path, data)
     if cover_path and os.environ.get("YT_UPLOAD_THUMBNAIL", "1").strip() != "0":
-        try:
-            thumb_resp = requests.post(
-                "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
-                params={"videoId": vid, "uploadType": "media"},
-                headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"},
-                data=cover_path.read_bytes(),
-                timeout=30,
-            )
-            if thumb_resp.ok:
-                print(f"[YouTube] Custom cover thumbnail set for {vid}")
-            else:
-                print(f"[YouTube] Thumbnail note ({thumb_resp.status_code}): {thumb_resp.text[:140]}")
-        except Exception as exc:
-            print(f"[YouTube] Thumbnail warning: {exc}")
+        t_state = _try_set_yt_thumbnail(vid, cover_path, tok)
+        data["_thumbnail_pending"] = (t_state == "deferred")
+
+    # First-hour boost: post debate question comment (never fail upload on missing scope)
+    debate_q = str(data.get("debate_question") or "").strip()
+    if debate_q:
+        posted = _post_yt_first_comment(vid, debate_q, tok)
+        data["_first_comment_posted"] = posted
+
+    # Series playlist auto-assignment (never fail upload on missing scope)
+    if is_series:
+        _assign_series_playlist(vid, data, tok)
 
     return vid, f"https://youtube.com/shorts/{vid}"
 
 
-def publish_facebook_reel(mp4_path: Path, data: dict, lang: str = "", dry_run: bool = False) -> str:
+def publish_facebook_reel(mp4_path: Path, data: dict, lang: str = "", dry_run: bool = False, is_series: bool = False) -> str:
     cap = (data.get("fb_caption") or data.get("description") or data.get("title") or "").strip()[:2200]
     if dry_run:
         print(f"[DryRun:Facebook] Would upload {mp4_path.name} -> cap_len={len(cap)}")
         return "dryrun_fb_id"
 
-    page_id = _env("META_PAGE_ID", lang)
-    ptok = _fb_page_token(_env("META_ACCESS_TOKEN", lang), page_id)
+    page_id = _env("META_PAGE_ID", lang, is_series=is_series)
+    ptok = _fb_page_token(_env("META_ACCESS_TOKEN", lang, is_series=is_series), page_id)
     tmp_dst = Path(tempfile.gettempdir()) / f"meta_{mp4_path.stem}.mp4"
     meta_mp4 = _prep_meta_mp4(mp4_path, tmp_dst)
     size = meta_mp4.stat().st_size
@@ -354,6 +575,7 @@ def publish_instagram_reel(
     lang: str = "",
     use_trial: bool | None = None,
     dry_run: bool = False,
+    is_series: bool = False,
 ) -> str:
     raw_cap = (data.get("ig_caption") or data.get("description") or data.get("title") or "").strip()[:2200]
     trial_enabled = (
@@ -370,8 +592,8 @@ def publish_instagram_reel(
         )
         return "dryrun_ig_id"
 
-    tok = _env("META_ACCESS_TOKEN", lang)
-    ig_id = _env("IG_USER_ID", lang)
+    tok = _env("META_ACCESS_TOKEN", lang, is_series=is_series)
+    ig_id = _env("IG_USER_ID", lang, is_series=is_series)
 
     tmp_dst = Path(tempfile.gettempdir()) / f"meta_{mp4_path.stem}.mp4"
     meta_mp4 = _prep_meta_mp4(mp4_path, tmp_dst)
@@ -496,19 +718,28 @@ def _publish_one(
     force: bool,
     ig_trial_only: bool = False,
     dry_run: bool = False,
+    out_dir: Path | None = None,
 ):
-    data = json.loads(meta_path.read_text(encoding="utf-8"))
+    data = read_json(meta_path)
+    is_series = str(data.get("slot") or "").startswith("night_series") or meta_path.name.startswith("series_")
+    scope = _account_scope_key(lang=lang, is_series=is_series)
+    target_out = out_dir or meta_path.parent
+
+    def _save():
+        if not dry_run:
+            write_json(meta_path, data)
 
     if ig_trial_only:
-        hook_b_mp4 = OUT_DIR / f"day{day}_{lang or 'en'}_hookB.mp4"
+        hook_b_mp4 = target_out / f"{meta_path.stem}_hookB.mp4"
         src_mp4 = hook_b_mp4 if hook_b_mp4.exists() else mp4_path
         alt_data = dict(data)
-        if data.get("alt_hook_narration"):
-            alt_data["ig_caption"] = f"{data.get('alt_hook_narration')}\n\n{data.get('ig_caption', '')}"[:2200]
-        iid = publish_instagram_reel(src_mp4, alt_data, lang=lang, use_trial=True, dry_run=dry_run)
+        hb_narr = (data.get("hook_b") or {}).get("narration") or data.get("alt_hook_narration")
+        if hb_narr:
+            alt_data["ig_caption"] = f"{hb_narr}\n\n{data.get('ig_caption', '')}"[:2200]
+        iid = publish_instagram_reel(src_mp4, alt_data, lang=lang, use_trial=True, dry_run=dry_run, is_series=is_series)
         if not dry_run:
             data["ig_trial_media_id"] = iid
-            meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+            _save()
         msg = f"🧪 {label} Hook B published as IG Trial Reel: {iid}"
         if not dry_run:
             _tg(msg)
@@ -519,36 +750,77 @@ def _publish_one(
         print(f"[Skip] {label} already marked _published=True")
         return
 
+    # Rolling 24h YT cap guard (channel-scoped; ignores IG-only ab tests).
+    need_yt = not (data.get("yt_video_id") and not force)
+    if need_yt:
+        cap_res = check_rolling_24h_yt_cap(out_dir=target_out, account_scope=scope)
+        if not cap_res["allowed"]:
+            if cap_res["status"] == "defer":
+                data["waiting_for_quota"] = True
+                if not data.get("quota_notified"):
+                    msg = (
+                        f"⏳ {label} deferred (rolling 24h YT cap: {cap_res['count']}/3, "
+                        f"oldest upload is {cap_res['oldest_age_hours']}h old >= 22h). "
+                        f"Will auto-retry on next poll once it crosses 24h."
+                    )
+                    if not dry_run:
+                        _tg(msg)
+                        data["quota_notified"] = True
+                    print(msg)
+                _save()
+                return
+            else:
+                msg = (
+                    f"🛑 {label} HARD-BLOCKED by rolling 24h YT cap ({cap_res['count']}/3, "
+                    f"oldest upload is {cap_res['oldest_age_hours']}h old < 22h — manual burst guard). No retry."
+                )
+                data["waiting_for_quota"] = False
+                data["quota_blocked"] = True
+                _save()
+                if not dry_run:
+                    _tg(msg)
+                raise RuntimeError(msg)
+
     if not dry_run:
-        _ensure_mp4(meta_path, mp4_path, day, lang)
-        data = json.loads(meta_path.read_text(encoding="utf-8"))
+        if not is_series and day > 0:
+            _ensure_mp4(meta_path, mp4_path, day, lang)
+        elif not mp4_path.exists():
+            raise FileNotFoundError(f"Missing video for {label}: {mp4_path}")
+        data = read_json(meta_path)
+
     title = data.get("yt_title") or data.get("title") or label
     done, skipped, errs = [], [], []
+    data["_yt_account_scope"] = scope
 
-    def _save():
-        if not dry_run:
-            meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-
+    # Per-platform idempotency: save each platform ID immediately upon success!
     if data.get("yt_video_id") and not force:
         url = data.get("yt_url") or f"https://youtube.com/shorts/{data['yt_video_id']}"
         skipped.append(f"• YouTube Shorts (already live): {url}")
     else:
         try:
-            yid, url = publish_youtube(mp4_path, data, lang=lang, dry_run=dry_run)
+            yid, url = publish_youtube(mp4_path, data, lang=lang, dry_run=dry_run, is_series=is_series)
             if not dry_run:
                 data["yt_video_id"], data["yt_url"] = yid, url
+                data["waiting_for_quota"] = False
+                data.pop("quota_blocked", None)
+                if not data.get("_published_at"):
+                    data["_published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                 _save()
             done.append(f"• YouTube Shorts: {url}")
+            if data.get("_first_comment_posted"):
+                done.append("  ↳ First debate comment posted! Please pin it manually in YouTube Studio.")
         except Exception as exc:
             errs.append(f"YouTube: {exc}")
 
-    if data.get("fb_reel_id") and not force:
-        skipped.append(f"• Facebook Reel (already live): {data['fb_reel_id']}")
+    fb_existing = data.get("fb_video_id") or data.get("fb_reel_id")
+    if fb_existing and not force:
+        skipped.append(f"• Facebook Reel (already live): {fb_existing}")
     else:
         try:
-            fid = publish_facebook_reel(mp4_path, data, lang=lang, dry_run=dry_run)
+            fid = publish_facebook_reel(mp4_path, data, lang=lang, dry_run=dry_run, is_series=is_series)
             if not dry_run:
                 data["fb_reel_id"] = fid
+                data["fb_video_id"] = fid
                 _save()
             done.append(f"• Facebook Reel ID: {fid}")
         except Exception as exc:
@@ -561,7 +833,7 @@ def _publish_one(
         skipped.append(f"• Instagram Reel (already live): {data['ig_media_id']}")
     else:
         try:
-            iid = publish_instagram_reel(mp4_path, data, lang=lang, dry_run=dry_run)
+            iid = publish_instagram_reel(mp4_path, data, lang=lang, dry_run=dry_run, is_series=is_series)
             if not dry_run:
                 data["ig_media_id"] = iid
                 _save()
@@ -570,12 +842,22 @@ def _publish_one(
             errs.append(f"Instagram: {exc}")
 
     if not dry_run:
-        all_live = bool(data.get("yt_video_id") and data.get("fb_reel_id") and data.get("ig_media_id"))
+        all_live = bool(data.get("yt_video_id") and (data.get("fb_video_id") or data.get("fb_reel_id")) and data.get("ig_media_id"))
         if all_live:
             data["_published"] = True
             if not data.get("_published_at"):
                 data["_published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
             _save()
+            # Merge _pending_continuity into series_state.json ONLY on confirmed publish.
+            if is_series and data.get("_pending_continuity"):
+                try:
+                    import series_manager
+                    series_manager.commit_episode_continuity(data)
+                    data.pop("_pending_continuity", None)
+                    _save()
+                    done.append("• Series continuity committed to series_state.json")
+                except Exception as exc:
+                    errs.append(f"Continuity commit warning: {exc}")
 
     if not done and not skipped:
         msg = f"❌ {label} failed on all platforms:\n" + "\n".join(errs)
@@ -594,33 +876,47 @@ def _publish_one(
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--day", type=int, required=True)
+    p.add_argument("--day", type=int, default=0)
     p.add_argument("--lang", type=str, default="")
+    p.add_argument("--meta", type=str, default="", help="Explicit metadata JSON path (sci_day* / series_*)")
+    p.add_argument("--slot", type=str, default="")
     p.add_argument("--force", action="store_true")
     p.add_argument("--ig-trial", action="store_true", help="Publish Hook B / cut to Instagram Trial Reels only")
     p.add_argument("--dry-run", action="store_true", help="Validate payloads & idempotency without uploading")
     args = p.parse_args()
 
     targets = []
-    if args.lang:
-        lang = args.lang.strip().lower()
-        targets.append((OUT_DIR / f"day{args.day}_{lang}.json", OUT_DIR / f"day{args.day}_{lang}.mp4", f"Day {args.day} [{lang.upper()}]", lang))
-    else:
-        variants = sorted(OUT_DIR.glob(f"day{args.day}_*.json"))
-        if variants:
-            for mp in variants:
-                lang = mp.stem.split("_", 1)[1]
-                targets.append((mp, OUT_DIR / f"{mp.stem}.mp4", f"Day {args.day} [{lang.upper()}]", lang))
+    if args.meta:
+        mp = Path(args.meta)
+        data = read_json(mp)
+        lang = (args.lang or str(data.get("lang") or "en")).strip().lower()
+        day_n = int(data.get("day") or data.get("episode") or 0)
+        targets.append((mp, mp.with_suffix(".mp4"), mp.stem, lang, day_n))
+    elif args.day > 0:
+        if args.lang:
+            lang = args.lang.strip().lower()
+            sci_cand = OUT_DIR / f"sci_day{args.day}_{lang}.json"
+            leg_cand = OUT_DIR / f"day{args.day}_{lang}.json"
+            mp = sci_cand if sci_cand.exists() else leg_cand
+            targets.append((mp, mp.with_suffix(".mp4"), f"Day {args.day} [{lang.upper()}]", lang, args.day))
         else:
-            targets.append((OUT_DIR / f"day{args.day}.json", OUT_DIR / f"day{args.day}.mp4", f"Day {args.day}", ""))
+            variants = sorted(list(OUT_DIR.glob(f"sci_day{args.day}_*.json")) + list(OUT_DIR.glob(f"day{args.day}_*.json")))
+            if variants:
+                for mp in variants:
+                    lang = mp.stem.rsplit("_", 1)[1]
+                    targets.append((mp, mp.with_suffix(".mp4"), f"Day {args.day} [{lang.upper()}]", lang, args.day))
+            else:
+                targets.append((OUT_DIR / f"day{args.day}.json", OUT_DIR / f"day{args.day}.mp4", f"Day {args.day}", "", args.day))
+    else:
+        raise ValueError("Provide --meta <path> or --day <N>.")
 
-    for idx, (meta_path, mp4_path, label, lang) in enumerate(targets):
+    for idx, (meta_path, mp4_path, label, lang, day_n) in enumerate(targets):
         if not meta_path.exists():
             raise FileNotFoundError(f"Missing {meta_path}")
         if idx > 0 and not args.dry_run:
             time.sleep(5)
         _publish_one(
-            meta_path, mp4_path, label, args.day, lang, args.force,
+            meta_path, mp4_path, label, day_n, lang, args.force,
             ig_trial_only=args.ig_trial, dry_run=args.dry_run,
         )
 

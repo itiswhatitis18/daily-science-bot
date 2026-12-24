@@ -1,6 +1,0 @@
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/seg_0.mp4'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/seg_1.mp4'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/seg_2.mp4'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/seg_3.mp4'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/seg_4.mp4'
-file '/home/runner/work/daily-science-bot/daily-science-bot/_work/day14/lang_ta/seg_5.mp4'

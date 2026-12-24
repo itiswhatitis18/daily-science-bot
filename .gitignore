@@ -1,6 +1,10 @@
+_work/
+*.mp4
 out/*.mp4
 out/*.wav
 out/*.mp3
+out/*.jpg
+out/*.png
 out/*_cover.jpg
 sfx/*.wav
 *.tmp

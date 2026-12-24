@@ -1,49 +1,115 @@
-name: Daily Cloud Video Pipeline
+name: Daily Cloud Video Pipeline (v3 Peak Hours)
 
 on:
   schedule:
-    - cron: '5 12 * * *'               # 05:35 PM IST (12:05 UTC): daily preview (off top-of-hour delay)
-    - cron: '35 12 * * *'              # 06:05 PM IST (12:35 UTC): auto-retry preview ONLY if 05:35 failed
-    - cron: '*/15 * * * *'             # Every 15m: Telegram commands + 90m auto-publish + early comment alerts
+    - cron: '5 3 * * *'     # 08:35 IST: science_morning preview (EN)
+    - cron: '25 3 * * *'    # 08:55 IST: Morning TG poll (light check)
+    - cron: '40 3 * * *'    # 09:10 IST: Morning TG poll (light check)
+    - cron: '50 3 * * *'    # 09:20 IST: Morning auto-publish (45m window)
+    - cron: '20 4 * * *'    # 09:50 IST: Morning follow-up / quota retry
+    - cron: '5 7 * * *'     # 12:35 IST: science_midday preview (regional)
+    - cron: '50 7 * * *'    # 13:20 IST: Midday auto-publish (45m window)
+    - cron: '5 13 * * *'    # 18:35 IST: night_series preview (Ep X/N)
+    - cron: '35 13 * * *'   # 19:05 IST: Evening retry (only if no preview_sent_at) / TG poll
+    - cron: '5 14 * * *'    # 19:35 IST: Evening TG poll (light check)
+    - cron: '35 14 * * *'   # 20:05 IST: Evening auto-publish (90m window)
+    - cron: '5 15 * * *'    # 20:35 IST: Evening follow-up / quota retry
   workflow_dispatch:
     inputs:
-      mode:
-        description: 'Run mode'
+      slot:
+        description: 'Slot or action to run'
         required: true
-        default: 'preview'
+        default: 'science_morning'
         type: choice
         options:
-          - preview
+          - science_morning
+          - science_midday
+          - night_series
           - poll_tg
-          - revise
-          - publish
-          - autopilot
           - week1_upgrade
           - dry_run_test
+          - revise
+          - publish
       day:
-        description: 'Day number (leave blank to auto-pick)'
+        description: 'Optional science day override'
+        required: false
+      season_month_override:
+        description: 'Optional YYYY-MM for dry_run_test (e.g. 2027-01)'
+        required: false
+      episode_override:
+        description: 'Optional episode number for dry_run_test (e.g. 1, 16, 31)'
         required: false
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: daily-pipeline
   cancel-in-progress: false
 
 jobs:
-  run-pipeline:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      slot: ${{ steps.gate.outputs.slot }}
+      mode: ${{ steps.gate.outputs.mode }}
+      day: ${{ steps.gate.outputs.day }}
+      needs_heavy: ${{ steps.gate.outputs.needs_heavy }}
+      needs_render: ${{ steps.gate.outputs.needs_render }}
+      season_month_override: ${{ steps.gate.outputs.season_month_override }}
+      episode_override: ${{ steps.gate.outputs.episode_override }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python (stdlib gate only)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Route slot & check pending work (no apt/pip)
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          MANUAL_SLOT: ${{ github.event.inputs.slot }}
+          MANUAL_DAY: ${{ github.event.inputs.day }}
+          SEASON_MONTH_OVERRIDE: ${{ github.event.inputs.season_month_override }}
+          EPISODE_OVERRIDE: ${{ github.event.inputs.episode_override }}
+          DAILY_SCIENCE_MORNING: ${{ vars.DAILY_SCIENCE_MORNING || 'true' }}
+          DAILY_SCIENCE_MIDDAY: ${{ vars.DAILY_SCIENCE_MIDDAY || 'true' }}
+          SERIES_MODE: ${{ vars.SERIES_MODE || 'true' }}
+          SCIENCE_AUTO_PUBLISH_HOURS: ${{ vars.SCIENCE_AUTO_PUBLISH_HOURS || '0.75' }}
+          AUTO_PUBLISH_HOURS: ${{ vars.AUTO_PUBLISH_HOURS || '1.5' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tg_bridge.py check_gate >> "$GITHUB_OUTPUT"
+
+      - name: Alert Telegram if check job fails
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=Mr.bot check job FAILED. Logs: ${RUN_URL}" >/dev/null || true
+          fi
+
+  heavy:
+    needs: check
+    if: needs.check.outputs.needs_heavy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
-      - name: Install FFmpeg & Multilingual Unicode Fonts
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -53,27 +119,36 @@ jobs:
       - name: Install Python dependencies
         run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow
 
-      - name: Resolve target day & mode
-        id: meta
-        env:
-          MANUAL_DAY: ${{ github.event.inputs.day }}
-          MANUAL_MODE: ${{ github.event.inputs.mode }}
-          EVENT_NAME: ${{ github.event_name }}
-          SCHEDULE_CRON: ${{ github.event.schedule }}
-        run: python tg_bridge.py resolve_workflow >> "$GITHUB_OUTPUT"
+      - name: Install FFmpeg & Multilingual Unicode Fonts (render jobs only)
+        if: needs.check.outputs.needs_render == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk
 
-      - name: Run Peak-Hour Multilingual Viral Pipeline
+      - name: Run Mr.bot v3 Slot Pipeline
         env:
-          DAY: ${{ steps.meta.outputs.day }}
-          MODE: ${{ steps.meta.outputs.mode }}
-          AUTO_PUBLISH_HOURS: "1.5"
-          CHANNEL_MODE: ${{ vars.CHANNEL_MODE || 'rotated_cluster' }}
+          SLOT: ${{ needs.check.outputs.slot }}
+          MODE: ${{ needs.check.outputs.mode }}
+          DAY: ${{ needs.check.outputs.day }}
+          SEASON_MONTH_OVERRIDE: ${{ needs.check.outputs.season_month_override }}
+          EPISODE_OVERRIDE: ${{ needs.check.outputs.episode_override }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+          CURRENT_ARTIFACT_NAME: mrbot-${{ needs.check.outputs.slot }}-${{ github.run_id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCIENCE_AUTO_PUBLISH_HOURS: ${{ vars.SCIENCE_AUTO_PUBLISH_HOURS || '0.75' }}
+          AUTO_PUBLISH_HOURS: ${{ vars.AUTO_PUBLISH_HOURS || '1.5' }}
+          CHANNEL_MODE: ${{ vars.CHANNEL_MODE || 'single_channel_hybrid' }}
           PRIMARY_LANG: ${{ vars.PRIMARY_LANG || 'en' }}
-          REGIONAL_LANG_COUNT: ${{ vars.REGIONAL_LANG_COUNT || '1' }}
-          IG_USE_TRIAL_REELS: ${{ vars.IG_USE_TRIAL_REELS || 'false' }}
-          IG_TRIAL_STRATEGY: ${{ vars.IG_TRIAL_STRATEGY || 'AUTO' }}
+          SERIES_LANG: ${{ vars.SERIES_LANG || 'en' }}
+          SERIES_MODE: ${{ vars.SERIES_MODE || 'true' }}
+          SERIES_ANIMATED: ${{ vars.SERIES_ANIMATED || 'true' }}
+          SERIES_ENGINE: ${{ vars.SERIES_ENGINE || 'hybrid_25d' }}
+          SERIES_REQUIRE_ZERO_GLITCH: ${{ vars.SERIES_REQUIRE_ZERO_GLITCH || 'true' }}
+          SERIES_LENGTH: ${{ vars.SERIES_LENGTH }}
+          SERIES_ACCOUNT_PREFIX: ${{ vars.SERIES_ACCOUNT_PREFIX }}
+          DAILY_SCIENCE_MORNING: ${{ vars.DAILY_SCIENCE_MORNING || 'true' }}
+          DAILY_SCIENCE_MIDDAY: ${{ vars.DAILY_SCIENCE_MIDDAY || 'true' }}
           TTS_ENGINE: ${{ vars.TTS_ENGINE || 'edge' }}
-          EARLY_COMMENT_ALERTS: ${{ vars.EARLY_COMMENT_ALERTS || '1' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -83,175 +158,73 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YT_PRIVACY: ${{ secrets.YT_PRIVACY }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SERIES_YT_REFRESH_TOKEN: ${{ secrets.SERIES_YT_REFRESH_TOKEN }}
+          SERIES_IG_USER_ID: ${{ secrets.SERIES_IG_USER_ID }}
+          SERIES_META_PAGE_ID: ${{ secrets.SERIES_META_PAGE_ID }}
+          SERIES_META_ACCESS_TOKEN: ${{ secrets.SERIES_META_ACCESS_TOKEN }}
         run: |
-          mkdir -p out
-
-          is_flag_true() {
-            python -c 'import json,pathlib,sys; d=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")); sys.exit(0 if d.get(sys.argv[2]) is True else 1)' "$1" "$2"
-          }
-
-          set_json_flag() {
-            python -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); k,v=sys.argv[2],sys.argv[3]; d=json.loads(p.read_text(encoding="utf-8")); d.pop(k,None) if v=="__DEL__" else d.__setitem__(k,True if v=="true" else (False if v=="false" else v)); p.write_text(json.dumps(d,indent=2,ensure_ascii=False),encoding="utf-8")' "$1" "$2" "$3"
-          }
-
-          render_day_variants() {
-            local d="$1"
-            local ok_count=0
-            local failed_langs=""
-            local variant_json
-            for variant_json in out/day${d}_*.json; do
-              [ -f "$variant_json" ] || continue
-              local fname
-              fname="$(basename "$variant_json")"
-              if [[ ! "$fname" =~ ^day${d}_([a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?)\.json$ ]]; then
-                continue
-              fi
-              local lang="${BASH_REMATCH[1],,}"
-              if is_flag_true "$variant_json" "_published"; then
-                echo "[Render] Skipping already published $variant_json"
-                ok_count=$((ok_count + 1))
-                continue
-              fi
-              set_json_flag "$variant_json" "_render_failed" "__DEL__"
-              echo "[Render] Rendering Day ${d} [${lang}]..."
-              if python make_video.py --day "$d" --lang "$lang"; then
-                if [ -s "out/day${d}_${lang}.mp4" ]; then
-                  ok_count=$((ok_count + 1))
-                else
-                  echo "[Render] ERROR: Missing output MP4 for Day ${d} [${lang}]"
-                  rm -f "out/day${d}_${lang}.mp4" "out/day${d}_${lang}_cover.jpg"
-                  set_json_flag "$variant_json" "_render_failed" "true"
-                  failed_langs="${failed_langs} ${lang}"
-                fi
-              else
-                echo "[Render] ERROR: Day ${d} [${lang}] failed render/QA — removing bad MP4 & continuing."
-                rm -f "out/day${d}_${lang}.mp4" "out/day${d}_${lang}_cover.jpg"
-                set_json_flag "$variant_json" "_render_failed" "true"
-                failed_langs="${failed_langs} ${lang}"
-              fi
-            done
-            if [ -n "$failed_langs" ]; then
-              echo "[Render] WARNING: Skipped failed variant(s):${failed_langs}"
-            fi
-            if [ "$ok_count" -eq 0 ]; then
-              echo "[Render] ERROR: All language variants failed for Day ${d}."
-              return 1
-            fi
-            return 0
-          }
-
-          publish_dual_day() {
-            local d="$1"
-            if ! ls out/day${d}_*.json >/dev/null 2>&1; then
-              echo "No metadata found for Day ${d}; generating scripts and videos first..."
-              python make_script.py --day "$d"
-              render_day_variants "$d"
-            fi
-            local pub_ok=0
-            local pub_err=0
-            local variant_json
-            for variant_json in out/day${d}_*.json; do
-              [ -f "$variant_json" ] || continue
-              local fname
-              fname="$(basename "$variant_json")"
-              if [[ ! "$fname" =~ ^day${d}_([a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?)\.json$ ]]; then
-                continue
-              fi
-              local lang="${BASH_REMATCH[1],,}"
-              if is_flag_true "$variant_json" "_published"; then
-                echo "[Publish] Skipping already published $variant_json"
-                continue
-              fi
-              if is_flag_true "$variant_json" "_render_failed"; then
-                echo "[Publish] Skipping QA/render-failed $variant_json"
-                continue
-              fi
-              if [ ! -s "out/day${d}_${lang}.mp4" ]; then
-                if ! python make_video.py --day "$d" --lang "$lang" || [ ! -s "out/day${d}_${lang}.mp4" ]; then
-                  echo "[Publish] ERROR: Day ${d} [${lang}] failed render/QA — skipping."
-                  rm -f "out/day${d}_${lang}.mp4" "out/day${d}_${lang}_cover.jpg"
-                  set_json_flag "$variant_json" "_render_failed" "true"
-                  pub_err=$((pub_err + 1))
-                  continue
-                fi
-              fi
-              if python publish_all.py --day "$d" --lang "$lang"; then
-                pub_ok=$((pub_ok + 1))
-              else
-                echo "[Publish] ERROR: publish_all.py failed for Day ${d} [${lang}]"
-                pub_err=$((pub_err + 1))
-              fi
-            done
-            if [ "$pub_ok" -eq 0 ] && [ "$pub_err" -gt 0 ]; then
-              return 1
-            fi
-            return 0
-          }
-
+          mkdir -p out series
           if [ "$MODE" = "poll_tg" ]; then
             python tg_bridge.py poll_updates
+          elif [ "$MODE" = "publish_due" ] || [ "$MODE" = "publish" ]; then
+            python tg_bridge.py publish_due --slot "$SLOT"
           elif [ "$MODE" = "week1_upgrade" ]; then
             python analytics_feedback.py --mode force
           elif [ "$MODE" = "dry_run_test" ]; then
-            python -m py_compile make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py
-            if [ -f test_mrbot.py ]; then python test_mrbot.py; fi
-            python analytics_feedback.py --mode auto --dry-run || true
-            python make_script.py --day "$DAY"
-            render_day_variants "$DAY"
-            for dry_json in out/day${DAY}_*.json; do
-              [ -f "$dry_json" ] || continue
-              dry_fname="$(basename "$dry_json")"
-              [[ "$dry_fname" =~ ^day${DAY}_([a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?)\.json$ ]] || continue
-              dry_lang="${BASH_REMATCH[1],,}"
-              if is_flag_true "$dry_json" "_render_failed"; then
-                echo "[DryRun] Skipping failed variant $dry_json"
-                continue
-              fi
-              python publish_all.py --day "$DAY" --lang "$dry_lang" --dry-run
-            done
+            python -m py_compile mrbot_utils.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py
+            python test_mrbot.py
+            DRY_SLOT="${SLOT:-science_morning}"
+            if [ -n "$SEASON_MONTH_OVERRIDE" ]; then
+              DRY_SLOT="night_series"
+            fi
+            if [ "$DRY_SLOT" = "night_series" ]; then
+              python make_script.py --slot night_series --season-month "${SEASON_MONTH_OVERRIDE:-2027-01}" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
+              python make_video.py --slot night_series --season-month "${SEASON_MONTH_OVERRIDE:-2027-01}" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
+            else
+              python make_script.py --slot "$DRY_SLOT" --day "$DAY" --dry-run
+              python make_video.py --slot "$DRY_SLOT" --day "$DAY" --dry-run
+            fi
           elif [ "$MODE" = "preview" ]; then
-            python analytics_feedback.py --mode auto || true
-            python make_script.py --day "$DAY"
-            render_day_variants "$DAY"
-            python tg_bridge.py send_video_for_approval "$DAY"
-          elif [ "$MODE" = "autopilot" ]; then
-            python analytics_feedback.py --mode auto || true
-            python make_script.py --day "$DAY"
-            render_day_variants "$DAY"
-            publish_dual_day "$DAY"
+            if [ "$SLOT" = "night_series" ]; then
+              python make_script.py --slot night_series
+              python make_video.py --slot night_series
+            else
+              python make_script.py --slot "$SLOT" --day "$DAY"
+              python make_video.py --slot "$SLOT" --day "$DAY"
+            fi
+            python tg_bridge.py send_slot_preview --slot "$SLOT"
           elif [ "$MODE" = "revise" ]; then
-            python make_script.py --day "$DAY" --revise
-            render_day_variants "$DAY"
-            python tg_bridge.py send_video_for_approval "$DAY"
-          elif [ "$MODE" = "publish" ]; then
-            publish_dual_day "$DAY"
+            python make_script.py --slot "$SLOT" --revise
+            python make_video.py --slot "$SLOT"
+            python tg_bridge.py send_slot_preview --slot "$SLOT"
           fi
 
-      - name: Upload Dry-Run Preview Artifacts
-        if: always() && steps.meta.outputs.mode == 'dry_run_test'
+      - name: Upload reviewed MP4 & cover artifacts (exact reuse on publish)
+        if: always() && (needs.check.outputs.mode == 'preview' || needs.check.outputs.mode == 'revise' || needs.check.outputs.mode == 'dry_run_test' || needs.check.outputs.mode == 'poll_tg')
         uses: actions/upload-artifact@v4
         with:
-          name: mrbot-dry-run-day-${{ steps.meta.outputs.day }}
-          retention-days: 3
-          if-no-files-found: warn
+          name: mrbot-${{ needs.check.outputs.slot }}-${{ github.run_id }}
+          retention-days: 2
+          if-no-files-found: ignore
           path: |
-            out/day${{ steps.meta.outputs.day }}_*.mp4
-            out/day${{ steps.meta.outputs.day }}_*.jpg
-            out/day${{ steps.meta.outputs.day }}_*.json
+            out/*.mp4
+            out/*_cover.jpg
 
-      - name: Commit JSON state & strategy ledger (excludes media & _work)
-        if: steps.meta.outputs.mode != 'dry_run_test'
+      - name: Commit JSON state (out/*.json + conditional series/*.json)
+        if: needs.check.outputs.mode != 'dry_run_test'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- 'out/*.json'
-          git diff --cached --quiet || git commit -m "chore: day ${{ steps.meta.outputs.day }} (${{ steps.meta.outputs.mode }})"
+          if compgen -G 'series/*.json' > /dev/null; then
+            git add -- 'series/*.json'
+          fi
+          git diff --cached --quiet || git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }})"
           git pull --rebase origin main
           git push
 
@@ -260,12 +233,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          FAILED_DAY: ${{ steps.meta.outputs.day }}
-          FAILED_MODE: ${{ steps.meta.outputs.mode }}
+          FAILED_SLOT: ${{ needs.check.outputs.slot }}
+          FAILED_MODE: ${{ needs.check.outputs.mode }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-              --data-urlencode "text=🚨 Mr.bot FAILED (day=${FAILED_DAY:-?}, mode=${FAILED_MODE:-?}). Open logs: ${RUN_URL}" >/dev/null || true
+              --data-urlencode "text=Mr.bot FAILED (slot=${FAILED_SLOT:-?}, mode=${FAILED_MODE:-?}). Logs: ${RUN_URL}" >/dev/null || true
           fi

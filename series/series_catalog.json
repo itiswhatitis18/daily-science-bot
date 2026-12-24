@@ -1,0 +1,47 @@
+{
+  "current_season": 1,
+  "used_topics": [
+    "The Glass Meridian"
+  ],
+  "used_genres": [
+    "sci-fi countdown"
+  ],
+  "seasons": {
+    "2027-01": {
+      "season_number": 1,
+      "month_key": "2027-01",
+      "title": "The Glass Meridian",
+      "topic": "The Glass Meridian",
+      "genre": "sci-fi countdown",
+      "total_episodes": 31,
+      "setting": "An isolated Arctic observatory station during polar night",
+      "palette": "deep navy (#0B132B), ice cyan (#19E6FF), emergency amber (#FFB703)",
+      "central_mystery": "Every midnight, the observatory's atomic clock loses exactly 17 seconds—and a sealed glass chamber below Station Zero emits a message dated tomorrow.",
+      "ep1_hook": "At 11:59 PM on polar night, the station clock struck zero twice—and the radio played our own distress call from tomorrow.",
+      "ep16_twist": "The voice on tomorrow's distress call isn't warning us about an outside storm; it belongs to Commander Hale, who was never supposed to arrive until February.",
+      "finale_payoff": "Opening the glass meridian vault reveals the clock is counting down to a solar-blackout rescue window, not a disaster—and the crew escapes with one unanswered coordinate pointing to Season 2.",
+      "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on.",
+      "characters": {
+        "narrator": {
+          "name": "Dr. Maya Sato",
+          "voice": "en-US-AvaNeural",
+          "rate": "+4%",
+          "pitch": "+0Hz"
+        },
+        "hale": {
+          "name": "Commander Hale",
+          "voice": "en-US-AndrewNeural",
+          "rate": "+2%",
+          "pitch": "-2Hz"
+        },
+        "chen": {
+          "name": "Tech Lead Chen",
+          "voice": "en-US-BrianNeural",
+          "rate": "+5%",
+          "pitch": "+1Hz"
+        }
+      },
+      "yt_playlist_id": ""
+    }
+  }
+}

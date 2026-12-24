@@ -11,6 +11,14 @@ import subprocess
 from pathlib import Path
 import requests
 
+from mrbot_utils import (
+    GEMINI_MODELS,
+    build_canonical_scorecard,
+    call_gemini_generate,
+    read_json,
+    write_json,
+)
+
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 WORK_DIR = ROOT / "_work"
@@ -18,10 +26,12 @@ MUSIC_DIR = ROOT / "music"
 SFX_DIR = ROOT / "sfx"
 STRATEGY_PATH = OUT_DIR / "strategy_profile.json"
 
+MAX_PIXABAY_BYTES = 30 * 1024 * 1024  # 30 MB cap
+
 for _d in (OUT_DIR, WORK_DIR, MUSIC_DIR, SFX_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "DailyScienceBot/8.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
+HEADERS = {"User-Agent": "DailyScienceBot/9.0 (https://github.com/itiswhatitis18/daily-science-bot)"}
 
 BAD_IMAGE_TERMS = (
     ".svg", ".gif", "icon", "logo", "flag", "map", "chart", "diagram",
@@ -67,8 +77,8 @@ def load_video_quality_config() -> dict:
             st = json.load(open(STRATEGY_PATH, encoding="utf-8"))
             vq = st.get("video_quality_upgrades") or {}
             defaults.update({k: v for k, v in vq.items() if v is not None})
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[Config] Warning reading {STRATEGY_PATH.name}: {exc}")
     if os.environ.get("SFX_GAIN"):
         try:
             defaults["sfx_gain"] = float(os.environ["SFX_GAIN"])
@@ -120,11 +130,30 @@ def _adjust_rate_and_pitch(base_rate: str, beat_role: str, has_pill: bool) -> tu
     return f"{rate_val:+d}%", pitch
 
 
+def _edge_tts_supports_boundary(comm_cls) -> bool:
+    import inspect
+    try:
+        sig = inspect.signature(comm_cls.__init__)
+        return "boundary" in sig.parameters or any(
+            p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+        )
+    except Exception as exc:
+        print(f"[TTS] Could not inspect edge_tts.Communicate signature ({exc}); assuming boundary supported.")
+        return True
+
+
 async def _synth_edge_tts_with_boundaries(text: str, out_mp3: Path, voice: str, rate: str, pitch: str) -> list[dict]:
     """Stream Edge-TTS audio AND capture exact WordBoundary timestamps (100ns ticks -> sec)."""
     import edge_tts
 
-    comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
+    kwargs = {"rate": rate, "pitch": pitch}
+    supports_boundary = _edge_tts_supports_boundary(edge_tts.Communicate)
+    if supports_boundary:
+        kwargs["boundary"] = "WordBoundary"
+    else:
+        print(f"[TTS] Installed edge-tts does not accept boundary='WordBoundary'; using default events for {voice}.")
+
+    comm = edge_tts.Communicate(text, voice, **kwargs)
     audio_chunks = bytearray()
     word_events = []
 
@@ -145,9 +174,15 @@ async def _synth_edge_tts_with_boundaries(text: str, out_mp3: Path, voice: str, 
 
     if audio_chunks:
         out_mp3.write_bytes(bytes(audio_chunks))
+        if not word_events:
+            print(f"[TTS] Voice {voice} returned zero WordBoundary events (len={len(text)} chars).")
     else:
-        # Fallback if stream yielded no audio bytes
-        await edge_tts.Communicate(text, voice=voice, rate=rate, pitch="+0Hz").save(str(out_mp3))
+        # Fallback if stream yielded no audio bytes (still pass boundary="WordBoundary" when supported)
+        print(f"[TTS] Stream yielded no audio bytes for {voice}; retrying with save().")
+        fb_kwargs = {"voice": voice, "rate": rate, "pitch": "+0Hz"}
+        if supports_boundary:
+            fb_kwargs["boundary"] = "WordBoundary"
+        await edge_tts.Communicate(text, **fb_kwargs).save(str(out_mp3))
     return word_events
 
 
@@ -182,7 +217,8 @@ def _align_with_faster_whisper(audio_path: Path) -> list[dict]:
                         "end": round(float(w.end), 4),
                     })
         return words
-    except Exception:
+    except Exception as exc:
+        print(f"[TTS:Align] faster-whisper fallback unavailable ({type(exc).__name__}: {exc}).")
         return []
 
 
@@ -229,6 +265,26 @@ def _proportional_word_timings(display_txt: str, dur: float, lang_code: str) -> 
     return out
 
 
+def verify_beat_audio(wav_path: Path, min_dur: float = 0.25, min_mean_db: float = -38.0) -> tuple[bool, str]:
+    """Per-beat TTS verification: duration > 0.25s and volumedetect mean_volume > -38 dB."""
+    if not wav_path.exists() or wav_path.stat().st_size < 4_000:
+        return False, f"beat wav missing or too small ({wav_path.stat().st_size if wav_path.exists() else 0} bytes)"
+    try:
+        dur = get_duration(wav_path)
+    except Exception as exc:
+        return False, f"ffprobe duration failed: {exc}"
+    if dur <= min_dur:
+        return False, f"beat duration too short ({dur:.2f}s <= {min_dur:.2f}s)"
+    vol = run_cmd(["ffmpeg", "-i", str(wav_path), "-af", "volumedetect", "-f", "null", "-"], check=False)
+    m_vol = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", vol.stderr or "")
+    if not m_vol:
+        return False, "volumedetect returned no mean_volume"
+    mean_db = float(m_vol.group(1))
+    if mean_db <= min_mean_db:
+        return False, f"beat audio too quiet/silent ({mean_db:.1f} dB <= {min_mean_db:.1f} dB)"
+    return True, f"ok ({dur:.2f}s, {mean_db:.1f}dB)"
+
+
 def _synth_beat_audio(
     tts_text: str,
     display_txt: str,
@@ -239,7 +295,7 @@ def _synth_beat_audio(
     pitch: str,
     pre_pad_sec: float = 0.0,
 ) -> tuple[list[dict], str]:
-    """Synthesize a single beat, capture exact word boundaries, trim silence, and apply click-free fades."""
+    """Synthesize a single beat, capture exact word boundaries, trim silence, and verify non-silent audio (3 retries)."""
     tts_engine = (os.environ.get("TTS_ENGINE") or "edge").strip().lower()
     raw_input = beat_wav.with_suffix(".mp3")
     word_events: list[dict] = []
@@ -253,6 +309,30 @@ def _synth_beat_audio(
             word_events = kw
             sync_mode = "faster_whisper" if kw else "proportional"
 
+    def _convert_to_wav(src_audio: Path) -> float:
+        lead_t = _detect_leading_silence_sec(src_audio)
+        if word_events:
+            lead_t = min(lead_t, word_events[0]["start"])
+        af_parts = [
+            "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB:"
+            "stop_periods=-1:stop_duration=0.08:stop_threshold=-45dB",
+            "afade=t=in:st=0:d=0.015",
+        ]
+        if pre_pad_sec > 0.01:
+            delay_ms = int(round(pre_pad_sec * 1000))
+            af_parts.append(f"adelay={delay_ms}|{delay_ms}")
+        af_parts.append("apad=pad_dur=0.06")
+        run_cmd([
+            "ffmpeg", "-y", "-i", str(src_audio),
+            "-af", ",".join(af_parts), "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
+            str(beat_wav)
+        ])
+        return lead_t
+
+    lead_trim = 0.0
+    audio_verified = False
+    last_audio_err = ""
+
     if raw_input.suffix == ".mp3":
         base_list = LANG_VOICE_MAP.get(lang_code, ["en-US-AndrewNeural"])
         voices = []
@@ -260,9 +340,8 @@ def _synth_beat_audio(
             if v and v not in voices:
                 voices.append(v)
 
-        synthesized = False
         for voice in voices:
-            for attempt in range(2):
+            for attempt in range(3):
                 try:
                     if raw_input.exists():
                         raw_input.unlink()
@@ -270,41 +349,40 @@ def _synth_beat_audio(
                     word_events = asyncio.run(
                         _synth_edge_tts_with_boundaries(tts_text, raw_input, voice=voice, rate=rate, pitch=use_pitch)
                     )
-                    if raw_input.exists() and raw_input.stat().st_size > 1200:
-                        synthesized = True
+                    if not raw_input.exists() or raw_input.stat().st_size <= 1200:
+                        last_audio_err = f"{voice} attempt {attempt + 1}: empty/tiny mp3"
+                        print(f"[TTS] {last_audio_err}")
+                        continue
+                    lead_trim = _convert_to_wav(raw_input)
+                    ok_aud, reason_aud = verify_beat_audio(beat_wav)
+                    if ok_aud:
+                        audio_verified = True
                         if word_events:
                             sync_mode = "edge_word_boundary"
                         break
+                    last_audio_err = f"{voice} attempt {attempt + 1}: {reason_aud}"
+                    print(f"[TTS] Silent/truncated beat audio — retrying ({last_audio_err})")
                 except Exception as e:
-                    print(f"[TTS] {voice} retry {attempt + 1} ({e})")
-            if synthesized:
+                    last_audio_err = f"{voice} attempt {attempt + 1}: {e}"
+                    print(f"[TTS] {last_audio_err}")
+            if audio_verified:
                 break
 
-        if not synthesized:
+        if not audio_verified:
+            print(f"[TTS] Edge-TTS failed verification ({last_audio_err}); trying gTTS fallback...")
             from gtts import gTTS
             gtts_lang = lang_code if lang_code in LANG_VOICE_MAP else "en"
             gTTS(text=tts_text, lang=gtts_lang, slow=False).save(str(raw_input))
-
-    lead_trim = _detect_leading_silence_sec(raw_input)
-    if word_events:
-        lead_trim = min(lead_trim, word_events[0]["start"])
-
-    # Optional pre-pad silence before dramatic reveal + micro-fades for click-free concatenation
-    af_parts = [
-        "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-45dB:"
-        "stop_periods=-1:stop_duration=0.08:stop_threshold=-45dB",
-        "afade=t=in:st=0:d=0.015",
-    ]
-    if pre_pad_sec > 0.01:
-        delay_ms = int(round(pre_pad_sec * 1000))
-        af_parts.append(f"adelay={delay_ms}|{delay_ms}")
-    af_parts.append("apad=pad_dur=0.06")
-
-    run_cmd([
-        "ffmpeg", "-y", "-i", str(raw_input),
-        "-af", ",".join(af_parts), "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
-        str(beat_wav)
-    ])
+            lead_trim = _convert_to_wav(raw_input)
+            ok_g, reason_g = verify_beat_audio(beat_wav)
+            if not ok_g:
+                raise RuntimeError(f"TTS verification failed loudly for '{tts_text[:50]}': {reason_g} (last Edge error: {last_audio_err})")
+            audio_verified = True
+    else:
+        lead_trim = _convert_to_wav(raw_input)
+        ok_k, reason_k = verify_beat_audio(beat_wav)
+        if not ok_k:
+            raise RuntimeError(f"Kokoro TTS beat verification failed: {reason_k}")
 
     dur = max(0.6, get_duration(beat_wav))
     if not word_events:
@@ -322,6 +400,7 @@ def _synth_beat_audio(
             shifted.append({"word": w["word"], "start": round(st, 4), "end": round(min(dur, en), 4)})
         return shifted, sync_mode
 
+    print(f"[TTS:Sync] Falling back to proportional word timings for {lang_code} (no WordBoundary or Whisper alignment).")
     return _proportional_word_timings(display_txt, dur, lang_code), "proportional"
 
 
@@ -385,7 +464,7 @@ def synthesize_voice(beats: list[dict], work_dir: Path, lang_code: str, preferre
     full_voice = work_dir / f"full_voice_{lang_code}.wav"
     run_cmd([
         "ffmpeg", "-y", "-i", str(raw_joined),
-        "-af", "acompressor=threshold=-18dB:ratio=2.5:attack=8:release=100,loudnorm=I=-14:TP=-1.5:LRA=7,apad=pad_dur=0.22",
+        "-af", "acompressor=threshold=-18dB:ratio=2.5:attack=8:release=100,loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur=0.22",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
         str(full_voice)
     ])
@@ -579,7 +658,8 @@ def fetch_wiki_page_images(wiki_title: str, shared_dir: Path) -> list[Path]:
                     out_p = shared_dir / f"wiki_photo_{idx}.jpg"
                     out_p.write_bytes(img_resp.content)
                     saved.append(out_p)
-            except Exception:
+            except Exception as exc:
+                print(f"[WikiImages] Download warning for {url}: {exc}")
                 continue
     except Exception as e:
         print(f"[WikiImages] Warning: {e}")
@@ -588,60 +668,122 @@ def fetch_wiki_page_images(wiki_title: str, shared_dir: Path) -> list[Path]:
     return saved
 
 
-def _score_thumbnail_with_gemini(thumb_url: str, query: str, narration: str) -> float:
-    """Score B-roll thumbnail relevance & watermark cleanliness (1-10) using Gemini Vision."""
+def _score_thumbnail_with_gemini(thumb_url: str, query: str, narration: str) -> float | None:
+    """Score B-roll thumbnail relevance & quality (1-10) using Gemini Vision.
+
+    Returns None when Vision is unavailable/disabled (logs concrete reason; never silent 7.0).
+    """
     global _VISION_QUOTA_EXHAUSTED
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if _VISION_QUOTA_EXHAUSTED or not gemini_key or not thumb_url:
-        return 7.0
+    if _VISION_QUOTA_EXHAUSTED:
+        print(f"[VisionQA] Skipped '{query}': Gemini quota exhausted earlier in this run.")
+        return None
+    if not gemini_key:
+        print(f"[VisionQA] Skipped '{query}': GEMINI_API_KEY not set.")
+        return None
+    if not thumb_url:
+        print(f"[VisionQA] Skipped '{query}': empty thumbnail URL.")
+        return None
     if os.environ.get("VISION_VERIFY_BROLL", "1").strip() == "0":
-        return 7.0
+        print(f"[VisionQA] Skipped '{query}': VISION_VERIFY_BROLL=0.")
+        return None
 
     try:
         tr = requests.get(thumb_url, headers=HEADERS, timeout=10)
         if tr.status_code != 200 or len(tr.content) < 1500:
-            return 6.5
+            print(f"[VisionQA] Thumbnail fetch issue for '{query}': HTTP {tr.status_code}, {len(tr.content)} bytes.")
+            return None
 
-        from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=gemini_key)
         prompt = (
             f"Rate this stock video thumbnail from 1 to 10 for a vertical science short.\n"
             f"Query: '{query}'\nNarration context: '{narration[:140]}'\n"
-            "Deduct heavily (<5) if unrelated to the query, has watermarks/logos/text overlays, or is blurry/black.\n"
-            'Return ONLY JSON: {"score": 8, "reason": "brief"}'
+            "Reject (<5) if unrelated, dark/black, low-detail/blurry, or has watermarks/logos/text overlays.\n"
+            'Return ONLY JSON: {"score": 8, "reason": "brief", "reject_flags": []}'
         )
-        resp = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
+        raw_text, model_used = call_gemini_generate(
             contents=[
                 types.Part.from_bytes(data=tr.content, mime_type="image/jpeg"),
                 prompt,
             ],
-            config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.1),
+            response_mime_type="application/json",
+            temperature=0.1,
+            models=GEMINI_MODELS,
+            max_attempts=1,
         )
-        data = json.loads(resp.text)
-        return float(data.get("score", 7.0))
+        clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw_text or "").strip(), flags=re.IGNORECASE)
+        data = json.loads(clean)
+        score = float(data.get("score"))
+        reason = str(data.get("reason") or "").strip()
+        flags = [str(f).lower() for f in (data.get("reject_flags") or [])]
+        bad_flags = {"dark", "black", "low_detail", "blurry", "text_heavy", "watermark", "irrelevant"}
+        if any(f in bad_flags for f in flags) and score >= 5.0:
+            score = 4.0
+        print(f"[VisionQA:{model_used}] '{query}' -> {score:.1f}/10 ({reason or 'ok'})")
+        return max(0.0, min(10.0, score))
     except Exception as e:
         err = str(e)
         if "429" in err or "quota" in err.lower():
             _VISION_QUOTA_EXHAUSTED = True
-            print("[VisionQA] Gemini quota hit; skipping remaining vision checks gracefully.")
-        return 7.0
+            print(f"[VisionQA] Gemini quota hit ({err[:120]}); skipping remaining vision checks.")
+        else:
+            print(f"[VisionQA] Failed scoring '{query}' ({type(e).__name__}: {err[:180]}).")
+        return None
 
 
-def fetch_stock_portrait_video(
-    query: str,
-    out_mp4: Path,
-    used_ids: set[str],
-    high_energy: bool = False,
-    narration: str = "",
-) -> tuple[bool, float]:
-    """Fetch vertical stock video, preferring Vision-verified non-watermarked clips."""
-    if out_mp4.exists() and out_mp4.stat().st_size > 80_000:
-        return True, 7.5
+def _pick_pixabay_rendition(vids: dict) -> dict:
+    """Prefer medium/small renditions and cap at <= 30 MB to prevent timeouts & corrupt downloads."""
+    for key in ("medium", "small", "tiny", "large"):
+        cand = vids.get(key) or {}
+        url = cand.get("url")
+        if not url:
+            continue
+        size_bytes = int(cand.get("size") or 0)
+        if size_bytes > 0 and size_bytes > MAX_PIXABAY_BYTES:
+            print(f"  [Pixabay] Skipping '{key}' rendition ({size_bytes / (1024 * 1024):.1f} MB > 30 MB cap).")
+            continue
+        return cand
+    return {}
 
-    candidates = []
+
+def _download_capped_video(url: str, out_mp4: Path, max_bytes: int = MAX_PIXABAY_BYTES) -> bool:
+    """Stream video download with hard size cap (30 MB) so huge clips never hang or bloat."""
+    try:
+        with requests.get(url, headers=HEADERS, timeout=30, stream=True) as vr:
+            if vr.status_code != 200:
+                print(f"  [Download] HTTP {vr.status_code} for {url[:80]}")
+                return False
+            cl = vr.headers.get("Content-Length")
+            if cl and cl.isdigit() and int(cl) > max_bytes:
+                print(f"  [Download] Skipped oversize clip ({int(cl) / (1024 * 1024):.1f} MB > 30 MB cap).")
+                return False
+            tmp_out = out_mp4.with_suffix(".part")
+            written = 0
+            with open(tmp_out, "wb") as f:
+                for chunk in vr.iter_content(chunk_size=65536):
+                    if not chunk:
+                        continue
+                    written += len(chunk)
+                    if written > max_bytes:
+                        print(f"  [Download] Aborted clip exceeding 30 MB cap.")
+                        f.close()
+                        tmp_out.unlink(missing_ok=True)
+                        return False
+                    f.write(chunk)
+            if written < 80_000:
+                print(f"  [Download] Rejected tiny clip ({written} bytes).")
+                tmp_out.unlink(missing_ok=True)
+                return False
+            tmp_out.replace(out_mp4)
+            return True
+    except Exception as exc:
+        print(f"  [Download] Error for {url[:80]}: {exc}")
+        return False
+
+
+def _gather_stock_candidates(query: str, used_ids: set[str], high_energy: bool = False) -> list[tuple[str, str, str, str]]:
+    candidates: list[tuple[str, str, str, str]] = []
     pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
     if pixabay_key:
         try:
@@ -673,8 +815,7 @@ def fetch_stock_portrait_video(
                 vid_key = f"px_{hit.get('id')}"
                 if vid_key in used_ids:
                     continue
-                vids = hit.get("videos", {})
-                cand = vids.get("large") or vids.get("medium") or vids.get("small") or {}
+                cand = _pick_pixabay_rendition(hit.get("videos") or {})
                 link = cand.get("url")
                 thumb = cand.get("thumbnail") or (f"https://i.vimeocdn.com/video/{hit['picture_id']}_640x360.jpg" if hit.get("picture_id") else "")
                 if link:
@@ -697,63 +838,270 @@ def fetch_stock_portrait_video(
                 if vid_key in used_ids:
                     continue
                 urls = hit.get("urls", {})
-                link = urls.get("mp4") or urls.get("mp4_download") or urls.get("mp4_preview")
+                link = urls.get("mp4_preview") or urls.get("mp4") or urls.get("mp4_download")
                 thumb = hit.get("thumbnail") or hit.get("poster") or ""
                 if link:
                     candidates.append(("Coverr", vid_key, link, thumb))
         except Exception as e:
             print(f"  [Coverr] Warning for '{query}': {e}")
 
+    return candidates
+
+
+def fetch_stock_portrait_video(
+    query: str,
+    out_mp4: Path,
+    used_ids: set[str],
+    high_energy: bool = False,
+    narration: str = "",
+) -> tuple[bool, float | None]:
+    """Fetch vertical stock video (<= 30 MB), preferring Vision-verified non-watermarked clips."""
+    if out_mp4.exists() and out_mp4.stat().st_size > 80_000:
+        return True, None
+
+    candidates = _gather_stock_candidates(query, used_ids, high_energy=high_energy)
     best_fallback = None
-    for src_name, vid_key, link, thumb in candidates[:5]:
+    for src_name, vid_key, link, thumb in candidates[:6]:
         score = _score_thumbnail_with_gemini(thumb, query, narration)
-        if score < 5.0:
+        if score is not None and score < 5.0:
             print(f"  [VisionQA] Rejected {vid_key} ({score:.1f}/10) for '{query}'")
             if best_fallback is None or score > best_fallback[0]:
                 best_fallback = (score, src_name, vid_key, link)
             continue
-        try:
-            vr = requests.get(link, headers=HEADERS, timeout=30)
-            if vr.status_code == 200 and len(vr.content) > 80_000:
-                out_mp4.write_bytes(vr.content)
-                used_ids.add(vid_key)
-                print(f"  [{src_name}] Verified {vid_key} ({score:.1f}/10) for '{query}'")
-                return True, score
-        except Exception:
-            continue
+        if _download_capped_video(link, out_mp4, MAX_PIXABAY_BYTES):
+            used_ids.add(vid_key)
+            sc_label = f"{score:.1f}/10" if score is not None else "unscored"
+            print(f"  [{src_name}] Downloaded {vid_key} ({sc_label}) for '{query}'")
+            return True, score
 
     if best_fallback:
         score, src_name, vid_key, link = best_fallback
-        try:
-            vr = requests.get(link, headers=HEADERS, timeout=30)
-            if vr.status_code == 200 and len(vr.content) > 80_000:
-                out_mp4.write_bytes(vr.content)
-                used_ids.add(vid_key)
-                return True, score
-        except Exception:
-            pass
+        if _download_capped_video(link, out_mp4, MAX_PIXABAY_BYTES):
+            used_ids.add(vid_key)
+            print(f"  [{src_name}] Used fallback {vid_key} ({score:.1f}/10) for '{query}'")
+            return True, score
 
-    return False, 0.0
+    return False, None
+
+
+def probe_video_stream(media_path: Path) -> dict:
+    """Inspect video stream metadata via ffprobe (codec, pix_fmt, width, height, duration)."""
+    res = run_cmd([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=codec_name,pix_fmt,width,height,r_frame_rate:format=duration",
+        "-of", "json", str(media_path),
+    ], check=False)
+    if res.returncode != 0:
+        return {}
+    try:
+        body = json.loads(res.stdout or "{}")
+        st = (body.get("streams") or [{}])[0]
+        fmt = body.get("format") or {}
+        dur = float(fmt.get("duration") or 0.0)
+        return {
+            "codec_name": str(st.get("codec_name") or ""),
+            "pix_fmt": str(st.get("pix_fmt") or ""),
+            "width": int(st.get("width") or 0),
+            "height": int(st.get("height") or 0),
+            "r_frame_rate": str(st.get("r_frame_rate") or ""),
+            "duration": dur,
+        }
+    except Exception as exc:
+        print(f"[Probe] Failed parsing ffprobe output for {media_path.name}: {exc}")
+        return {}
+
+
+def verify_segment_clip(seg_path: Path, min_dur: float = 0.4) -> tuple[bool, str]:
+    """Run ffprobe stream/duration check + blackdetect on a normalized segment."""
+    if not seg_path.exists() or seg_path.stat().st_size < 10_000:
+        return False, f"segment missing or tiny ({seg_path.stat().st_size if seg_path.exists() else 0} bytes)"
+
+    info = probe_video_stream(seg_path)
+    if not info:
+        return False, "ffprobe failed or no video stream"
+    if float(info.get("duration") or 0.0) < min_dur:
+        return False, f"duration too short ({info.get('duration', 0):.2f}s < {min_dur:.2f}s)"
+    pix_fmt = info.get("pix_fmt") or ""
+    if pix_fmt and pix_fmt != "yuv420p":
+        return False, f"unexpected pix_fmt '{pix_fmt}' (expected yuv420p)"
+
+    bd = run_cmd([
+        "ffmpeg", "-i", str(seg_path),
+        "-vf", "blackdetect=d=0.4:pix_th=0.03:pic_th=0.98",
+        "-an", "-f", "null", "-",
+    ], check=False)
+    spans = re.findall(
+        r"black_start:\s*([\d.]+)\s+black_end:\s*([\d.]+)\s+black_duration:\s*([\d.]+)",
+        bd.stderr or "",
+    )
+    if spans:
+        bs, be, dur_s = spans[0]
+        return False, f"black frames detected {bs}s-{be}s ({dur_s}s)"
+    return True, "ok"
+
+
+def render_styled_gradient_clip(out_mp4: Path, duration: float, color_hex: str = "0x162447"):
+    """Last-resort non-black animated gradient clip normalized identically to all segments."""
+    vf = (
+        f"color=c={color_hex}:s=1080x1920:d={duration:.3f}:r=30,"
+        "geq=r='clip(40+80*Y/H+25*sin(T*1.6+X/220),0,255)':"
+        "g='clip(58+70*(1-Y/H)+22*cos(T*1.3+Y/260),0,255)':"
+        "b='clip(110+95*X/W+30*sin(T*1.1),0,255)',"
+        "scale=1080:1920,setsar=1,format=yuv420p"
+    )
+    run_cmd([
+        "ffmpeg", "-y", "-f", "lavfi", "-i", vf,
+        "-t", f"{duration:.3f}",
+        "-fps_mode", "cfr", "-r", "30", "-pix_fmt", "yuv420p",
+        "-video_track_timescale", "30000",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-an",
+        str(out_mp4),
+    ])
+
+
+def compute_lipsync_states(
+    rms_values: list[float],
+    window_ms: int = 80,
+    open_thresh: float = 0.08,
+    close_thresh: float = 0.04,
+    min_hold_ms: int = 130,
+) -> list[bool]:
+    """Convert ~80ms RMS loudness samples into flicker-free mouth open/closed states with hysteresis."""
+    if not rms_values:
+        return []
+    min_hold_steps = max(1, int(math.ceil(min_hold_ms / max(1, window_ms))))
+    states: list[bool] = []
+    is_open = False
+    # Start ready to respond immediately on the first speech onset, then hold for min_hold_steps.
+    hold_count = min_hold_steps
+
+    for val in rms_values:
+        desired = is_open
+        if not is_open and val >= open_thresh:
+            desired = True
+        elif is_open and val <= close_thresh:
+            desired = False
+
+        if desired != is_open and hold_count >= min_hold_steps:
+            is_open = desired
+            hold_count = 0
+        else:
+            hold_count += 1
+        states.append(is_open)
+
+    return states
+
+
+def compute_blink_schedule(total_dur: float, seed: int = 42, blink_dur_s: float = 0.14) -> list[tuple[float, float]]:
+    """Generate natural randomized eye-blink windows (2.8-4.5s interval, 140ms closed)."""
+    rng = random.Random(seed)
+    blinks: list[tuple[float, float]] = []
+    t = rng.uniform(1.8, 3.2)
+    while t + blink_dur_s < total_dur - 0.3:
+        blinks.append((round(t, 3), round(t + blink_dur_s, 3)))
+        t += rng.uniform(2.8, 4.5)
+    return blinks
 
 
 def render_image_to_portrait_clip(img_path: Path, out_mp4: Path, duration: float, zoom_in: bool = True, zoom_speed: float = 0.0020):
+    """Supersampled 2x Ken Burns clip to kill zoompan micro-jitter/shimmer before downsampling to 1080x1920."""
     frames = max(30, int(math.ceil(duration * 30)))
     max_z = round(1.0 + min(0.24, zoom_speed * frames), 3)
     zoom_expr = (
         f"min(zoom+{zoom_speed},{max_z})" if zoom_in else f"if(eq(on,1),{max_z},max(zoom-{zoom_speed},1.0))"
     )
+    # Supersample 2x (2060x2760) during zoompan, then downsample smoothly to 1080x1920 CFR 30 yuv420p.
     vf = (
-        f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=26:8,eq=brightness=-0.06[bg];"
-        f"[0:v]scale=1030:-2:force_original_aspect_ratio=decrease,"
-        f"zoompan=z='{zoom_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1030x1380:fps=30[fg];"
-        f"[bg][fg]overlay=(W-w)/2:(H-h)/2,eq=contrast=1.06:saturation=1.12,format=yuv420p"
+        f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=26:8,eq=brightness=-0.06,format=yuv420p[bg];"
+        f"[0:v]scale=2060:-2:force_original_aspect_ratio=decrease,"
+        f"zoompan=z='{zoom_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=2060x2760:fps=30,"
+        f"scale=1030:1380:flags=lanczos,format=yuv420p[fg];"
+        f"[bg][fg]overlay=(W-w)/2:(H-h)/2,scale=1080:1920,setsar=1,eq=contrast=1.06:saturation=1.12,format=yuv420p"
     )
     run_cmd([
         "ffmpeg", "-y", "-loop", "1", "-i", str(img_path),
         "-filter_complex", vf, "-t", f"{duration:.3f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-r", "30", "-an",
+        "-fps_mode", "cfr", "-r", "30", "-pix_fmt", "yuv420p",
+        "-video_track_timescale", "30000",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-an",
         str(out_mp4)
     ])
+
+
+def render_season_pack_beat(
+    beat: dict,
+    out_mp4: Path,
+    duration: float,
+    month_key: str,
+    beat_idx: int = 0,
+    zoom_speed: float = 0.0020,
+) -> Path | None:
+    """Render hybrid 2.5D animated beat if assets/seasons/{YYYY-MM}/scenes|chars exists (< 15 MB pack).
+
+    Returns None when season art pack is absent so caller falls back cleanly to stock/Wiki path.
+    """
+    pack_dir = ROOT / "assets" / "seasons" / month_key
+    scenes_dir = pack_dir / "scenes"
+    chars_dir = pack_dir / "chars"
+    if not scenes_dir.exists():
+        return None
+
+    scene_name = re.sub(r"[^a-zA-Z0-9_-]", "", str(beat.get("scene") or ""))
+    char_name = re.sub(r"[^a-zA-Z0-9_-]", "", str(beat.get("character") or ""))
+    pose_name = re.sub(r"[^a-zA-Z0-9_-]", "", str(beat.get("pose") or "neutral"))
+
+    scene_file = None
+    for ext in (".png", ".jpg", ".jpeg", ".webp"):
+        cand = scenes_dir / f"{scene_name}{ext}"
+        if scene_name and cand.exists():
+            scene_file = cand
+            break
+    if not scene_file:
+        all_scenes = sorted(list(scenes_dir.glob("*.png")) + list(scenes_dir.glob("*.jpg")))
+        if not all_scenes:
+            return None
+        scene_file = all_scenes[beat_idx % len(all_scenes)]
+
+    camera = str(beat.get("camera") or "zoom_in").lower()
+    zoom_in = camera != "zoom_out"
+    fx = str(beat.get("fx") or "none").lower()
+
+    char_file = None
+    if chars_dir.exists() and char_name:
+        for stem in (f"{char_name}_{pose_name}", char_name):
+            cand = chars_dir / f"{stem}.png"
+            if cand.exists():
+                char_file = cand
+                break
+
+    if char_file:
+        frames = max(30, int(math.ceil(duration * 30)))
+        max_z = round(1.0 + min(0.18, zoom_speed * frames), 3)
+        z_expr = f"min(zoom+{zoom_speed},{max_z})" if zoom_in else f"if(eq(on,1),{max_z},max(zoom-{zoom_speed},1.0))"
+        shake_expr = "8*sin(t*42)" if camera == "shake_hit" else "0"
+        fx_filter = ",eq=brightness='if(lt(t,0.18),0.15,0)'" if fx == "flash" else ""
+        fc = (
+            f"[0:v]scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,"
+            f"zoompan=z='{z_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=2160x3840:fps=30,"
+            f"scale=1080:1920:flags=lanczos,format=yuv420p[bg];"
+            f"[1:v]scale=760:-2:force_original_aspect_ratio=decrease[ch];"
+            f"[bg][ch]overlay=x='(W-w)/2+{shake_expr}':y='H-h-120':shortest=1"
+            f"{fx_filter},scale=1080:1920,setsar=1,format=yuv420p[vout]"
+        )
+        run_cmd([
+            "ffmpeg", "-y", "-loop", "1", "-i", str(scene_file),
+            "-loop", "1", "-i", str(char_file),
+            "-filter_complex", fc, "-map", "[vout]",
+            "-t", f"{duration:.3f}",
+            "-fps_mode", "cfr", "-r", "30", "-pix_fmt", "yuv420p",
+            "-video_track_timescale", "30000",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-an",
+            str(out_mp4),
+        ])
+    else:
+        render_image_to_portrait_clip(scene_file, out_mp4, duration, zoom_in=zoom_in, zoom_speed=zoom_speed)
+
+    return out_mp4
 
 
 def normalize_video_to_portrait(
@@ -763,38 +1111,53 @@ def normalize_video_to_portrait(
     mode: str = "standard",
     start_offset: float = 0.0,
 ):
-    """Normalize stock video with pattern-interrupt motion styles (punch, push, pop, standard)."""
+    """Normalize stock video identically (1080x1920, SAR 1, CFR 30, yuv420p, timescale 30000) with EOF-clamped seek."""
+    safe_offset = 0.0
+    if start_offset > 0.1:
+        try:
+            clip_dur = get_duration(raw_mp4)
+            # Never seek past clip duration minus segment duration!
+            max_safe = max(0.0, clip_dur - duration - 0.15)
+            safe_offset = min(start_offset, max_safe)
+            if safe_offset < start_offset:
+                print(f"  [SeekClamp] Clamped offset {start_offset:.2f}s -> {safe_offset:.2f}s (clip_dur={clip_dur:.2f}s, seg={duration:.2f}s)")
+        except Exception as exc:
+            print(f"  [SeekClamp] Could not probe {raw_mp4.name} ({exc}); resetting start_offset to 0.")
+            safe_offset = 0.0
+
     if mode == "punch":
         vf = (
             "scale=1240:2204:force_original_aspect_ratio=increase,"
             f"crop='1080+160*(1-min(t/{max(1.2, duration):.2f},1))':'1920+284*(1-min(t/{max(1.2, duration):.2f},1))',"
-            "scale=1080:1920,fps=30,eq=contrast=1.08:saturation=1.18,format=yuv420p"
+            "scale=1080:1920,setsar=1,fps=30,eq=contrast=1.08:saturation=1.18,format=yuv420p"
         )
     elif mode == "push":
         vf = (
             "scale=1200:2133:force_original_aspect_ratio=increase,"
             f"crop='1080+120*min(t/{max(1.2, duration):.2f},1)':'1920+213*min(t/{max(1.2, duration):.2f},1)',"
-            "scale=1080:1920,fps=30,eq=contrast=1.07:saturation=1.14,format=yuv420p"
+            "scale=1080:1920,setsar=1,fps=30,eq=contrast=1.07:saturation=1.14,format=yuv420p"
         )
     elif mode == "pop":
         vf = (
             "scale=1160:2062:force_original_aspect_ratio=increase,"
             "crop=1080:1920:(iw-1080)/2:(ih-1920)/2,"
-            "fps=30,eq=contrast=1.10:saturation=1.20:brightness=0.02,format=yuv420p"
+            "scale=1080:1920,setsar=1,fps=30,eq=contrast=1.10:saturation=1.20:brightness=0.02,format=yuv420p"
         )
     else:
         vf = (
             "scale=1080:1920:force_original_aspect_ratio=increase,"
-            "crop=1080:1920,fps=30,eq=contrast=1.06:saturation=1.12,format=yuv420p"
+            "crop=1080:1920,setsar=1,fps=30,eq=contrast=1.06:saturation=1.12,format=yuv420p"
         )
 
     cmd = ["ffmpeg", "-y", "-stream_loop", "-1"]
-    if start_offset > 0.1:
-        cmd.extend(["-ss", f"{start_offset:.2f}"])
+    if safe_offset > 0.1:
+        cmd.extend(["-ss", f"{safe_offset:.2f}"])
     cmd.extend([
         "-i", str(raw_mp4),
         "-t", f"{duration:.3f}", "-vf", vf,
-        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-r", "30", "-an",
+        "-fps_mode", "cfr", "-r", "30", "-pix_fmt", "yuv420p",
+        "-video_track_timescale", "30000",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-an",
         str(out_mp4)
     ])
     run_cmd(cmd)
@@ -1019,23 +1382,46 @@ def _check_target_font_installed(lang_code: str) -> bool:
     return bool(res.stdout.strip())
 
 
-def qa_verify_final_video(video_path: Path, expected_dur: float, lang_code: str, work_dir: Path) -> dict:
-    """Expanded QA Gate: size, duration, loudness, blackdetect, freezedetect, frame variance, and font check."""
+def qa_verify_final_video(
+    video_path: Path,
+    expected_dur: float,
+    lang_code: str,
+    work_dir: Path,
+    lufs_target: float = -14.0,
+    require_zero_glitch: bool = False,
+) -> dict:
+    """Expanded QA Gate: size, duration, loudness, silencedetect (missing-voice guard), blackdetect, freezedetect, frame variance, and font check."""
     if not video_path.exists() or video_path.stat().st_size < 150_000:
         raise RuntimeError(f"QA Failed: {video_path} missing or suspiciously small.")
 
     actual_dur = get_duration(video_path)
-    if abs(actual_dur - expected_dur) > 1.2 or actual_dur > 59.5 or actual_dur < 8.0:
+    if abs(actual_dur - expected_dur) > 1.5 or actual_dur > 59.5 or actual_dur < 8.0:
         raise RuntimeError(f"QA Failed: Duration out of bounds ({actual_dur:.2f}s vs expected {expected_dur:.2f}s).")
 
     vol = run_cmd(["ffmpeg", "-i", str(video_path), "-af", "volumedetect", "-f", "null", "-"], check=False)
     m_vol = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", vol.stderr)
     mean_db = float(m_vol.group(1)) if m_vol else -20.0
     if mean_db < -42.0:
-        raise RuntimeError(f"QA Failed: Audio track too quiet ({mean_db} dB).")
+        raise RuntimeError(f"QA Failed: Audio track too quiet (mean_volume={mean_db} dB).")
 
-    # Strictly match true black (<=3% luminance) lasting >=0.6s and capture exact timestamps
-    vf_qa = "blackdetect=d=0.6:pix_th=0.03:pic_th=0.98,freezedetect=n=0.002:d=3.8"
+    # Missing-voice guard: silencedetect catches 1.5s+ mute gaps even when overall mean_volume looks normal.
+    sil = run_cmd([
+        "ffmpeg", "-i", str(video_path),
+        "-af", "silencedetect=noise=-35dB:d=1.2", "-f", "null", "-",
+    ], check=False)
+    silence_spans = re.findall(
+        r"silence_start:\s*([\d.]+)\s+silence_end:\s*([\d.]+)\s+silence_duration:\s*([\d.]+)",
+        sil.stderr or "",
+    )
+    bad_silences = [(s, e, d) for s, e, d in silence_spans if float(d) > 1.5]
+    if bad_silences:
+        ws, we, wd = max(bad_silences, key=lambda x: float(x[2]))
+        raise RuntimeError(
+            f"QA Failed: Audio silence gap detected (missing voice) at {ws}s-{we}s ({wd}s > 1.5s)."
+        )
+
+    # Strictly match true black (<=3% luminance) lasting >=0.4s and capture exact timestamps
+    vf_qa = "blackdetect=d=0.4:pix_th=0.03:pic_th=0.98,freezedetect=n=0.002:d=3.8"
     v_qa = run_cmd(["ffmpeg", "-i", str(video_path), "-vf", vf_qa, "-an", "-f", "null", "-"], check=False)
     black_spans = re.findall(
         r"black_start:\s*([\d.]+)\s+black_end:\s*([\d.]+)\s+black_duration:\s*([\d.]+)",
@@ -1056,9 +1442,9 @@ def qa_verify_final_video(video_path: Path, expected_dur: float, lang_code: str,
     else:
         worst_dur = 0.0
 
+    bad_segs: list[str] = []
     if black_hits:
-        if worst_dur >= 2.0:
-            bad_segs = []
+        if worst_dur >= 2.0 or (require_zero_glitch and worst_dur >= 0.4):
             for seg in sorted(work_dir.glob("seg_*.mp4")):
                 sv = run_cmd(
                     ["ffmpeg", "-i", str(seg), "-vf", "blackdetect=d=0.4:pix_th=0.03:pic_th=0.98", "-an", "-f", "null", "-"],
@@ -1077,7 +1463,9 @@ def qa_verify_final_video(video_path: Path, expected_dur: float, lang_code: str,
                 if hits:
                     bad_stocks.append(f"{stk.name}({hits[0]}s, {stk.stat().st_size // 1024}KB)")
             print(f"[QA:DEBUG] black segs={bad_segs} | black stocks={bad_stocks}")
-            raise RuntimeError(f"QA Failed: Extended black screen detected at {span_desc}.")
+            seg_note = f" offending={', '.join(bad_segs)}" if bad_segs else ""
+            raise RuntimeError(f"QA Failed: Extended black screen detected at {span_desc}.{seg_note}")
+        print(f"[QA] WARNING: Short black span detected at {span_desc} (< 2.0s threshold).")
     if freeze_hits:
         raise RuntimeError(f"QA Failed: Frozen video detected ({freeze_hits[0]}s).")
 
@@ -1100,6 +1488,8 @@ def qa_verify_final_video(video_path: Path, expected_dur: float, lang_code: str,
         "duration_sec": round(actual_dur, 2),
         "size_mb": round(video_path.stat().st_size / (1024 * 1024), 2),
         "mean_volume_db": round(mean_db, 1),
+        "lufs_target": float(lufs_target),
+        "silence_gaps": len(bad_silences),
         "black_segments": len(black_hits),
         "black_span": span_desc,
         "freeze_segments": len(freeze_hits),
@@ -1108,6 +1498,62 @@ def qa_verify_final_video(video_path: Path, expected_dur: float, lang_code: str,
     print(f"[QA] Passed {video_path.name}! {report}")
     return report
 
+
+def _ensure_non_black_segment(
+    seg_path: Path,
+    dur: float,
+    beat_idx: int,
+    fallback_raw: Path | None,
+    mode: str,
+    start_offset: float,
+    wiki_photos: list[Path],
+    zoom_speed: float,
+    alt_query: str = "",
+    shared_dir: Path | None = None,
+    used_stock_ids: set[str] | None = None,
+    narration: str = "",
+) -> Path:
+    """Verify a normalized segment with ffprobe+blackdetect; auto-swap on failure."""
+    ok, reason = verify_segment_clip(seg_path, min_dur=max(0.25, min(0.4, dur * 0.5)))
+    if ok:
+        return seg_path
+    print(f"  [SegQA] {seg_path.name} FAILED ({reason}); attempting auto-swap...")
+
+    # 1. Try backup stock clip from alt_query
+    if alt_query and shared_dir is not None and used_stock_ids is not None:
+        swap_raw = shared_dir / f"stock_{beat_idx}_swap.mp4"
+        ok_swap, _ = fetch_stock_portrait_video(alt_query, swap_raw, used_stock_ids, narration=narration)
+        if ok_swap:
+            normalize_video_to_portrait(swap_raw, seg_path, dur, mode=mode, start_offset=0.0)
+            ok2, reason2 = verify_segment_clip(seg_path, min_dur=max(0.25, min(0.4, dur * 0.5)))
+            if ok2:
+                print(f"  [SegQA] Auto-swapped {seg_path.name} with backup stock clip ('{alt_query}').")
+                return seg_path
+            print(f"  [SegQA] Backup stock clip also failed ({reason2}).")
+
+    # 2. Try resetting offset to 0 on fallback_raw if we had seeked
+    if fallback_raw is not None and fallback_raw.exists() and start_offset > 0.1:
+        normalize_video_to_portrait(fallback_raw, seg_path, dur, mode=mode, start_offset=0.0)
+        ok3, reason3 = verify_segment_clip(seg_path, min_dur=max(0.25, min(0.4, dur * 0.5)))
+        if ok3:
+            print(f"  [SegQA] Recovered {seg_path.name} by resetting seek offset to 0.")
+            return seg_path
+        print(f"  [SegQA] Reset-offset retry failed ({reason3}).")
+
+    # 3. Fallback to Ken Burns over verified Wikipedia/local photo
+    if wiki_photos:
+        img = wiki_photos[beat_idx % len(wiki_photos)]
+        render_image_to_portrait_clip(img, seg_path, dur, zoom_in=(beat_idx % 2 == 0), zoom_speed=zoom_speed)
+        ok4, reason4 = verify_segment_clip(seg_path, min_dur=max(0.25, min(0.4, dur * 0.5)))
+        if ok4:
+            print(f"  [SegQA] Recovered {seg_path.name} with Ken Burns over {img.name}.")
+            return seg_path
+        print(f"  [SegQA] Wiki Ken Burns fallback failed ({reason4}).")
+
+    # 4. Last resort: styled gradient clip (guaranteed non-black yuv420p)
+    render_styled_gradient_clip(seg_path, dur)
+    print(f"  [SegQA] Recovered {seg_path.name} with styled gradient clip.")
+    return seg_path
 
 
 def _render_beat_visual_with_interrupts(
@@ -1123,7 +1569,7 @@ def _render_beat_visual_with_interrupts(
     zoom_speed: float,
     broll_scores: list[float],
 ) -> Path:
-    """Render beat visual with no static photos in first 6s and pattern interrupts every 1.5-2.8s."""
+    """Render beat visual with no static photos in first 6s, pattern interrupts, and per-segment blackdetect auto-swap."""
     in_first_6s = (beat_idx <= 1) or (float(beat.get("start", 0.0)) < 6.0)
     prefer_wiki = False if in_first_6s else bool(beat.get("use_wiki_photo", False))
 
@@ -1137,7 +1583,11 @@ def _render_beat_visual_with_interrupts(
             wiki_photos[wiki_idx_ref[0]], out_seg, dur, zoom_in=(beat_idx % 2 == 0), zoom_speed=zoom_speed
         )
         wiki_idx_ref[0] += 1
-        return out_seg
+        return _ensure_non_black_segment(
+            out_seg, dur, beat_idx, None, "standard", 0.0,
+            wiki_photos, zoom_speed, alt_query=alt_query,
+            shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=narration,
+        )
 
     raw_primary = shared_dir / f"stock_{beat_idx}_a.mp4"
     ok_a, sc_a = fetch_stock_portrait_video(
@@ -1148,7 +1598,8 @@ def _render_beat_visual_with_interrupts(
             alt_query, raw_primary, used_stock_ids, high_energy=(beat_idx == 0), narration=narration
         )
     if ok_a:
-        broll_scores.append(sc_a)
+        if sc_a is not None:
+            broll_scores.append(sc_a)
         # Split beats > 2.6s into 2 sub-shots (1.5-2.8s pattern interrupt)
         if dur > 2.6:
             split_a = round(dur * 0.52, 3)
@@ -1157,59 +1608,79 @@ def _render_beat_visual_with_interrupts(
             sub_b = lang_work / f"seg_{beat_idx}_b.mp4"
             mode_a = "punch" if beat_idx == 0 else ("push" if beat_idx % 2 == 0 else "standard")
             normalize_video_to_portrait(raw_primary, sub_a, split_a, mode=mode_a, start_offset=0.0)
+            _ensure_non_black_segment(
+                sub_a, split_a, beat_idx, raw_primary, mode_a, 0.0,
+                wiki_photos, zoom_speed, alt_query=alt_query,
+                shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=narration,
+            )
 
             raw_alt = shared_dir / f"stock_{beat_idx}_b.mp4"
             ok_b = False
             if alt_query and alt_query != s_query:
                 ok_b, sc_b = fetch_stock_portrait_video(alt_query, raw_alt, used_stock_ids, narration=narration)
-                if ok_b:
+                if ok_b and sc_b is not None:
                     broll_scores.append(sc_b)
-            if ok_b:
-                normalize_video_to_portrait(raw_alt, sub_b, split_b, mode="pop", start_offset=0.0)
-            else:
-                normalize_video_to_portrait(raw_primary, sub_b, split_b, mode="pop", start_offset=min(2.2, split_a))
+            off_b = 0.0 if ok_b else min(2.2, split_a)
+            src_b = raw_alt if ok_b else raw_primary
+            normalize_video_to_portrait(src_b, sub_b, split_b, mode="pop", start_offset=off_b)
+            _ensure_non_black_segment(
+                sub_b, split_b, beat_idx, src_b, "pop", off_b,
+                wiki_photos, zoom_speed, alt_query=s_query,
+                shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=narration,
+            )
 
             sub_list = lang_work / f"sub_{beat_idx}.txt"
             sub_list.write_text(f"file '{sub_a.as_posix()}'\nfile '{sub_b.as_posix()}'\n", encoding="utf-8")
-            run_cmd(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(sub_list), "-c", "copy", str(out_seg)])
-            return out_seg
+            run_cmd(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(sub_list), "-c", "copy", "-an", str(out_seg)])
+            return _ensure_non_black_segment(
+                out_seg, dur, beat_idx, raw_primary, "standard", 0.0,
+                wiki_photos, zoom_speed, alt_query=alt_query,
+                shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=narration,
+            )
 
         mode = "punch" if beat_idx == 0 else ("push" if beat_idx % 2 == 0 else "pop")
         normalize_video_to_portrait(raw_primary, out_seg, dur, mode=mode)
-        return out_seg
+        return _ensure_non_black_segment(
+            out_seg, dur, beat_idx, raw_primary, mode, 0.0,
+            wiki_photos, zoom_speed, alt_query=alt_query,
+            shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=narration,
+        )
 
     # Fallback if stock APIs returned nothing
-    if not in_first_6s and wiki_photos:
+    if wiki_photos:
         img = wiki_photos[wiki_idx_ref[0] % len(wiki_photos)]
         wiki_idx_ref[0] += 1
-        render_image_to_portrait_clip(img, out_seg, dur, zoom_in=(beat_idx % 2 == 0), zoom_speed=zoom_speed)
-        return out_seg
+        render_image_to_portrait_clip(img, out_seg, dur, zoom_in=True, zoom_speed=max(0.0020, zoom_speed))
+        return _ensure_non_black_segment(
+            out_seg, dur, beat_idx, None, "standard", 0.0,
+            wiki_photos, zoom_speed, alt_query="",
+        )
 
-    if wiki_photos:
-        img = wiki_photos[beat_idx % len(wiki_photos)]
-        render_image_to_portrait_clip(img, out_seg, dur, zoom_in=True, zoom_speed=max(0.0024, zoom_speed))
-        return out_seg
-
-    raise RuntimeError(f"No verified visual available for beat {beat_idx} ('{s_query}').")
+    # Final fallback: styled gradient clip (never crash on missing B-roll or emit black)
+    print(f"  [Visual] No stock/wiki clip for beat {beat_idx} ('{s_query}'); using styled gradient clip.")
+    render_styled_gradient_clip(out_seg, dur)
+    return out_seg
 
 
 def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_hook: bool = False):
-    data = json.load(open(meta_path, encoding="utf-8"))
-    day = int(data["day"])
+    data = read_json(meta_path)
+    is_series = str(data.get("slot") or "").startswith("night_series") or meta_path.name.startswith("series_")
+    day = int(data.get("day") or data.get("episode") or 0)
     lang_code = str(data.get("lang") or "en").strip().lower()
+    lufs_target = -16.0 if is_series else -14.0
     beats = [dict(b) for b in (data.get("beats") or [])]
     if not beats:
         raise RuntimeError(f"No script beats found in {meta_path}.")
 
-    pov_badge = str(data.get("pov_badge") or "")
+    pov_badge = str(data.get("series_badge") or data.get("pov_badge") or "")
     suffix = "_hookB" if use_alt_hook else ""
     if use_alt_hook:
-        alt = data.get("alt_hook") or {}
+        alt = data.get("hook_b") or data.get("alt_hook") or {}
         if alt.get("narration"):
             beats[0]["narration"] = alt["narration"]
         if alt.get("stock_query"):
             beats[0]["stock_query"] = alt["stock_query"]
-        if alt.get("pov_badge"):
+        if alt.get("pov_badge") and not is_series:
             pov_badge = str(alt["pov_badge"])
 
     lang_work = shared_dir / f"lang_{lang_code}{suffix}"
@@ -1220,11 +1691,12 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     preferred_voice = str(data.get("tts_voice") or (vq.get("tts_voice") if lang_code == "en" else ""))
     tts_rate = str(vq.get("tts_rate") or "+4%")
 
-    print(f"[Video] Day {day} [{lang_code.upper()}{suffix}]: Synthesizing expressive voiceover...")
+    item_label = meta_path.stem
+    print(f"[Video] {item_label}{suffix}: Synthesizing expressive voiceover (LUFS target={lufs_target})...")
     full_voice, timed_beats, sync_mode = synthesize_voice(beats, lang_work, lang_code, preferred_voice, tts_rate)
     total_dur = get_duration(full_voice)
 
-    wiki_photos = fetch_wiki_page_images(data.get("wiki_title", data.get("topic", "")), shared_dir)
+    wiki_photos = fetch_wiki_page_images(data.get("wiki_title", data.get("topic", "")), shared_dir) if not is_series else []
     wiki_idx_ref = [0]
     used_stock_ids: set[str] = set()
     visual_segments = []
@@ -1232,19 +1704,32 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     zoom_speed = float(vq.get("zoom_speed", 0.0020))
 
     for i, beat in enumerate(timed_beats):
-        seg_mp4 = _render_beat_visual_with_interrupts(
-            beat_idx=i,
-            beat=beat,
-            dur=beat["duration"],
-            lang_work=lang_work,
-            shared_dir=shared_dir,
-            topic=str(data.get("topic") or "science"),
-            wiki_photos=wiki_photos,
-            wiki_idx_ref=wiki_idx_ref,
-            used_stock_ids=used_stock_ids,
-            zoom_speed=zoom_speed,
-            broll_scores=broll_scores,
-        )
+        seg_mp4 = None
+        if is_series and os.environ.get("SERIES_ANIMATED", "true").strip().lower() in {"1", "true", "yes"}:
+            month_key = str(data.get("month_key") or "")
+            if month_key:
+                pack_out = lang_work / f"seg_{i}.mp4"
+                seg_mp4 = render_season_pack_beat(beat, pack_out, beat["duration"], month_key, beat_idx=i, zoom_speed=zoom_speed)
+                if seg_mp4:
+                    seg_mp4 = _ensure_non_black_segment(
+                        seg_mp4, beat["duration"], i, None, "standard", 0.0,
+                        wiki_photos, zoom_speed, alt_query=str(beat.get("stock_query") or ""),
+                        shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=str(beat.get("narration") or ""),
+                    )
+        if seg_mp4 is None:
+            seg_mp4 = _render_beat_visual_with_interrupts(
+                beat_idx=i,
+                beat=beat,
+                dur=beat["duration"],
+                lang_work=lang_work,
+                shared_dir=shared_dir,
+                topic=str(data.get("topic") or "science"),
+                wiki_photos=wiki_photos,
+                wiki_idx_ref=wiki_idx_ref,
+                used_stock_ids=used_stock_ids,
+                zoom_speed=zoom_speed,
+                broll_scores=broll_scores,
+            )
         visual_segments.append(seg_mp4)
 
     seg_list = lang_work / "video_list.txt"
@@ -1253,7 +1738,8 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
             f.write(f"file '{p.as_posix()}'\n")
 
     raw_concat = lang_work / "raw_video.mp4"
-    run_cmd(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(seg_list), "-c", "copy", str(raw_concat)])
+    # Concat video-only normalized segments (identical 1080x1920, SAR 1, CFR 30, yuv420p, timescale 30000).
+    run_cmd(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(seg_list), "-c", "copy", "-an", str(raw_concat)])
 
     # Generate transparent PNG overlay pills where Pillow is available; fallback to ASS PillCard style
     pill_overlays: list[tuple[Path, float, float]] = []
@@ -1282,7 +1768,8 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     sfx_gain = float(vq.get("sfx_gain", 0.18))
     sfx_mix, sfx_count = build_sfx_track(timed_beats, total_dur, lang_work, sfx_gain=sfx_gain)
 
-    final_mp4 = OUT_DIR / f"day{day}_{lang_code}{suffix}.mp4"
+    out_dir = meta_path.parent
+    final_mp4 = out_dir / f"{meta_path.stem}{suffix}.mp4"
     music_vol = float(vq.get("music_volume", 0.13))
     ass_escaped = ass_path.as_posix().replace(":", "\\:").replace("'", "\\'")
 
@@ -1311,7 +1798,6 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
 
     v_filters = []
     cur_v = "0:v"
-    # Thin top progress bar sliding 0 -> 100%
     v_filters.append(f"[{cur_v}][{bar_idx}:v]overlay=x='-W+(W*t/{total_dur:.3f})':y=12:shortest=1[vp]")
     cur_v = "vp"
 
@@ -1321,40 +1807,67 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
         v_filters.append(f"[{cur_v}][{inp}:v]overlay=x=(W-w)/2:y=310:enable='between(t,{st_s:.2f},{en_s:.2f})':shortest=1[{nxt}]")
         cur_v = nxt
 
-    # Subtle loop whip/flash pulse on last 0.20s -> seamless bridge back to Frame 0
-    flash_start = max(1.0, total_dur - 0.20)
-    v_filters.append(f"[{cur_v}]eq=brightness='if(gte(t,{flash_start:.2f}),0.12,0)':contrast='if(gte(t,{flash_start:.2f}),1.08,1.0)',ass='{ass_escaped}'[vout]")
+    is_finale = str(data.get("episode_role") or "").upper() == "FINALE"
+    if not is_finale:
+        flash_start = max(1.0, total_dur - 0.20)
+        v_filters.append(f"[{cur_v}]eq=brightness='if(gte(t,{flash_start:.2f}),0.12,0)':contrast='if(gte(t,{flash_start:.2f}),1.08,1.0)',ass='{ass_escaped}',format=yuv420p[vout]")
+    else:
+        v_filters.append(f"[{cur_v}]ass='{ass_escaped}',format=yuv420p[vout]")
 
-    # Audio graph: voice sidechain-ducks BGM + mixes SFX + masters at -14 LUFS
+    # Audio graph: resample ALL inputs to 48kHz, dual-mono voice sidechain-ducks BGM + mixes SFX,
+    # amix normalize=0 dropout_transition=0 + aresample=async=1:first_pts=0 + loudnorm + pad lead 0.15s / tail 0.25s
+    loudnorm_filter = f"loudnorm=I={int(lufs_target)}:TP=-1.5:LRA=11"
     a_filters = [
-        "[1:a]asplit=2[v_main][v_sc]",
-        f"[2:a]volume={music_vol:.3f}[bgm_raw]",
+        "[1:a]aresample=48000,aformat=channel_layouts=stereo,adelay=150|150,asplit=2[v_main][v_sc]",
+        f"[2:a]aresample=48000,aformat=channel_layouts=stereo,volume={music_vol:.3f}[bgm_raw]",
         "[bgm_raw][v_sc]sidechaincompress=threshold=0.02:ratio=5.5:attack=25:release=320:makeup=1[bgm_duck]",
     ]
     if sfx_idx is not None:
-        a_filters.append(f"[v_main][bgm_duck][{sfx_idx}:a]amix=inputs=3:duration=first:dropout_transition=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9[aout]")
+        a_filters.append(f"[{sfx_idx}:a]aresample=48000,aformat=channel_layouts=stereo[sfx_48k]")
+        a_filters.append(
+            f"[v_main][bgm_duck][sfx_48k]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,"
+            f"aresample=async=1:first_pts=0,{loudnorm_filter},apad=pad_dur=0.25[aout]"
+        )
     else:
-        a_filters.append("[v_main][bgm_duck]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9[aout]")
+        a_filters.append(
+            f"[v_main][bgm_duck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+            f"aresample=async=1:first_pts=0,{loudnorm_filter},apad=pad_dur=0.25[aout]"
+        )
 
     filter_complex = ";".join(v_filters + a_filters)
     cmd.extend([
         "-filter_complex", filter_complex,
         "-map", "[vout]", "-map", "[aout]",
         "-t", f"{total_dur:.3f}",
+        "-fps_mode", "cfr", "-r", "30", "-pix_fmt", "yuv420p",
+        "-video_track_timescale", "30000",
         "-c:v", "libx264", "-profile:v", "high", "-level", "4.0",
-        "-preset", "medium", "-crf", "19", "-r", "30",
-        "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
+        "-preset", "veryfast", "-crf", "19",
+        "-c:a", "aac", "-profile:a", "aac_low", "-ar", "48000", "-ac", "2", "-b:a", "192k",
         "-movflags", "+faststart",
         str(final_mp4)
     ])
     run_cmd(cmd)
 
-    qa_report = qa_verify_final_video(final_mp4, total_dur, lang_code, lang_work)
-    avg_broll = round(statistics.mean(broll_scores), 1) if broll_scores else 7.0
-    cover_path = OUT_DIR / f"day{day}_{lang_code}{suffix}_cover.jpg"
+    require_zero_glitch = is_series and os.environ.get("SERIES_REQUIRE_ZERO_GLITCH", "true").strip().lower() in {"1", "true", "yes"}
+    qa_report = qa_verify_final_video(
+        final_mp4, total_dur, lang_code, lang_work,
+        lufs_target=lufs_target, require_zero_glitch=require_zero_glitch,
+    )
+    avg_broll = round(statistics.mean(broll_scores), 1) if broll_scores else None
+    cover_path = out_dir / f"{meta_path.stem}{suffix}_cover.jpg"
     export_cover_frame(final_mp4, cover_path, pov_badge or str(data.get("yt_title") or ""), total_dur, lang_work)
 
-    # Persist telemetry back into day metadata without breaking existing fields
+    # Canonical scorecard schema (read by tg_bridge.py) + legacy qa_report fields
+    scorecard = build_canonical_scorecard(
+        runtime_s=qa_report["duration_sec"],
+        qa_status="PASS" if qa_report.get("passed") else "FAIL",
+        mean_db=qa_report.get("mean_volume_db"),
+        sfx_cues=sfx_count,
+        broll_score=avg_broll,
+        sync_mode=sync_mode,
+        lufs_target=lufs_target,
+    )
     qa_report.update({
         "sfx_active": sfx_mix is not None,
         "sfx_cues": sfx_count,
@@ -1363,33 +1876,101 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
         "cover_path": cover_path.name if cover_path.exists() else "",
     })
     if not use_alt_hook:
+        data["scorecard"] = scorecard
+        data.update(scorecard)
         data["qa_report"] = qa_report
         data["actual_duration_sec"] = qa_report["duration_sec"]
-        meta_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        write_json(meta_path, data)
 
-    if lang_code == "en" and not use_alt_hook:
-        shutil.copy2(final_mp4, OUT_DIR / f"day{day}.mp4")
+    if meta_path.name == f"day{day}_en.json" and not use_alt_hook:
+        shutil.copy2(final_mp4, out_dir / f"day{day}.mp4")
     print(f"[Video] Rendered production Short -> {final_mp4}")
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--day", type=int, required=True)
+    parser.add_argument("--day", type=int, default=0)
     parser.add_argument("--lang", default="all", help="Language code ('en', 'ta', etc.) or 'all'")
+    parser.add_argument("--meta", type=str, default="", help="Explicit metadata JSON path (for sci_day* / series_*)")
+    parser.add_argument("--slot", type=str, default="")
+    parser.add_argument("--season-month", type=str, default="")
+    parser.add_argument("--episode", type=int, default=0)
+    parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--use-alt-hook", action="store_true", help="Render alternate Hook B variant")
     args = parser.parse_args()
 
     vq = load_video_quality_config()
+
+    if args.meta:
+        meta_path = Path(args.meta)
+        if not meta_path.exists():
+            raise FileNotFoundError(f"Missing metadata file: {meta_path}")
+        if args.dry_run:
+            print(f"[DryRun:Video] Validated render target {meta_path.name}")
+            return
+        shared_dir = WORK_DIR / meta_path.stem
+        shared_dir.mkdir(parents=True, exist_ok=True)
+        render_single_variant(meta_path, shared_dir, vq, use_alt_hook=args.use_alt_hook)
+        return
+
+    if args.slot == "night_series" or args.season_month:
+        mk = (args.season_month or "").strip()
+        ep = args.episode
+        series_lang = (args.lang if args.lang and args.lang != "all" else os.environ.get("SERIES_LANG", "en")).strip().lower()
+        if not mk or ep <= 0:
+            import series_manager
+            st = series_manager.load_series_state()
+            mk = mk or st.get("month_key", "")
+            ep = ep or int(st.get("current_episode", 1))
+        meta_path = OUT_DIR / f"series_{mk}_ep{ep:02d}_{series_lang}.json"
+        if args.dry_run:
+            print(f"[DryRun:Video] Slot night_series -> {meta_path.name} (exists={meta_path.exists()})")
+            return
+        if not meta_path.exists():
+            raise FileNotFoundError(f"Missing series metadata: {meta_path}")
+        shared_dir = WORK_DIR / meta_path.stem
+        shared_dir.mkdir(parents=True, exist_ok=True)
+        render_single_variant(meta_path, shared_dir, vq, use_alt_hook=args.use_alt_hook)
+        return
+
+    if args.slot in {"science_morning", "science_midday"}:
+        from mrbot_utils import find_today_science_day, next_science_day
+        d = args.day or find_today_science_day(OUT_DIR) or next_science_day(OUT_DIR)
+        if args.lang and args.lang != "all":
+            variants = [OUT_DIR / f"sci_day{d}_{args.lang.lower()}.json"]
+        elif args.slot == "science_morning":
+            prim = (os.environ.get("PRIMARY_LANG") or "en").strip().lower()
+            variants = [OUT_DIR / f"sci_day{d}_{prim}.json"]
+        else:
+            prim = (os.environ.get("PRIMARY_LANG") or "en").strip().lower()
+            variants = [p for p in sorted(OUT_DIR.glob(f"sci_day{d}_*.json")) if not p.stem.endswith(f"_{prim}")]
+        if args.dry_run:
+            print(f"[DryRun:Video] Slot {args.slot} -> {[v.name for v in variants]}")
+            return
+        shared_dir = WORK_DIR / f"sci_day{d}"
+        shared_dir.mkdir(parents=True, exist_ok=True)
+        for meta_path in variants:
+            if meta_path.exists():
+                render_single_variant(meta_path, shared_dir, vq, use_alt_hook=args.use_alt_hook)
+        return
+
+    if args.day <= 0:
+        raise ValueError("Provide either --meta <path>, --slot <slot>, or --day <N>.")
+
     shared_dir = WORK_DIR / f"day{args.day}"
     shared_dir.mkdir(parents=True, exist_ok=True)
 
     if args.lang == "all":
-        variants = sorted(OUT_DIR.glob(f"day{args.day}_*.json"))
+        variants = sorted(list(OUT_DIR.glob(f"sci_day{args.day}_*.json")) + list(OUT_DIR.glob(f"day{args.day}_*.json")))
         if not variants and (OUT_DIR / f"day{args.day}.json").exists():
             variants = [OUT_DIR / f"day{args.day}.json"]
     else:
-        cand = OUT_DIR / f"day{args.day}_{args.lang}.json"
-        variants = [cand] if cand.exists() else [OUT_DIR / f"day{args.day}.json"]
+        cands = [OUT_DIR / f"sci_day{args.day}_{args.lang}.json", OUT_DIR / f"day{args.day}_{args.lang}.json", OUT_DIR / f"day{args.day}.json"]
+        variants = [next((c for c in cands if c.exists()), cands[1])]
+
+    if args.dry_run:
+        print(f"[DryRun:Video] Day {args.day} -> {[v.name for v in variants]}")
+        return
 
     if not variants:
         raise FileNotFoundError(f"No metadata files found for Day {args.day}.")

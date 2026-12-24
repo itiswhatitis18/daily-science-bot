@@ -10,6 +10,14 @@ from collections import defaultdict
 from pathlib import Path
 import requests
 
+from mrbot_utils import (
+    GEMINI_MODELS,
+    call_gemini_generate,
+    extract_platform_ids,
+    iter_all_item_jsons,
+    read_json,
+)
+
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 ANALYTICS_PATH = OUT_DIR / "analytics.json"
@@ -377,11 +385,15 @@ def fetch_youtube_analytics(video_ids: list[str], yt_token: str, diag: dict) -> 
             )
             if not r.ok:
                 reason = _google_err_reason(r)
-                if r.status_code in (401, 403):
-                    diag["yt_analytics"] = f"Missing yt-analytics.readonly scope ({reason}); using Data API fallback"
+                if r.status_code in (401, 403) or "insufficientpermissions" in reason.lower() or "insufficient" in reason.lower():
+                    diag["yt_analytics"] = (
+                        "insufficientPermissions — fix: re-auth YT_REFRESH_TOKEN with "
+                        "https://www.googleapis.com/auth/yt-analytics.readonly (Data API v3 fallback active)"
+                    )
                     print(f"[Analytics:YT] WARNING: {diag['yt_analytics']}")
                 else:
                     diag["yt_analytics"] = f"HTTP {r.status_code}: {reason}"
+                    print(f"[Analytics:YT] Error: {diag['yt_analytics']}")
                 break
 
             body = r.json()
@@ -608,7 +620,7 @@ def fetch_ig_stats(media_id: str, meta_token: str, diag: dict, cached_post: dict
     }
 
 
-def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, cached_post: dict | None = None) -> dict | None:
+def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, cached_post: dict | None = None, post_id: str = "") -> dict | None:
     if not reel_id or not (page_token or meta_token):
         return None
 
@@ -621,6 +633,7 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, c
     replays = 0
     avg_watch_sec = 0.0
     published_at = str((cached_post or {}).get("created_time") or "")
+    fb_probe_notes: list[str] = []
 
     tokens_to_try = list(dict.fromkeys([t for t in (page_token, meta_token) if t]))
 
@@ -639,16 +652,22 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, c
                     shares = max(shares, int(((body.get("shares") or {}).get("count")) or 0))
                     published_at = str(body.get("created_time") or published_at)
                     break
-            except Exception:
+                else:
+                    fb_probe_notes.append(f"node:{r.status_code}")
+            except Exception as exc:
+                fb_probe_notes.append(f"node_err:{str(exc)[:40]}")
                 continue
         if views or likes or comments:
             break
 
     if not diag.get("_fb_insights_blocked"):
+        # Endpoint 1: /{video_id}/video_insights
+        vid_endpoint_keys: list[str] = []
         for tok in tokens_to_try:
             for metric_name in (
                 "blue_reels_play_count",
                 "fb_reels_total_plays",
+                "total_video_views",
                 "fb_reels_replay_count",
                 "post_video_avg_time_watched",
             ):
@@ -664,9 +683,11 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, c
                             if not vals:
                                 continue
                             val = float(vals[0].get("value", 0) or 0)
+                            if val > 0:
+                                vid_endpoint_keys.append(f"{metric_name}={int(val)}")
                             if metric_name == "blue_reels_play_count":
                                 blue_plays = max(blue_plays, int(val))
-                            elif metric_name == "fb_reels_total_plays":
+                            elif metric_name in ("fb_reels_total_plays", "total_video_views"):
                                 total_plays = max(total_plays, int(val))
                             elif metric_name == "fb_reels_replay_count":
                                 replays = max(replays, int(val))
@@ -678,12 +699,49 @@ def fetch_fb_stats(reel_id: str, page_token: str, meta_token: str, diag: dict, c
                             diag["_fb_insights_blocked"] = "1"
                             diag["fb_err"] = "Missing read_insights permission"
                             break
-                        if not diag.get("fb_err"):
-                            diag["fb_err"] = f"{metric_name}: {(err_obj.get('message') or ins.text)[:55]}"
-                except Exception:
+                        fb_probe_notes.append(f"vi/{metric_name}:{(err_obj.get('message') or ins.text)[:35]}")
+                except Exception as exc:
+                    fb_probe_notes.append(f"vi_err/{metric_name}:{str(exc)[:30]}")
                     continue
             if blue_plays > 0 or total_plays > 0 or diag.get("_fb_insights_blocked"):
                 break
+        if vid_endpoint_keys:
+            diag["fb_video_insights_hit"] = ",".join(vid_endpoint_keys[:4])
+
+        # Endpoint 2: /{post_id}/insights (probed separately when plays return 0)
+        if max(views, blue_plays, total_plays) == 0 and not diag.get("_fb_insights_blocked"):
+            target_post_id = (post_id or reel_id).strip()
+            post_endpoint_keys: list[str] = []
+            for tok in tokens_to_try:
+                for p_metric in ("post_video_views", "post_media_view"):
+                    try:
+                        pins = requests.get(
+                            f"{GRAPH_BASE}/{target_post_id}/insights",
+                            params={"metric": p_metric, "access_token": tok},
+                            timeout=20,
+                        )
+                        if pins.ok:
+                            for m_item in pins.json().get("data", []):
+                                vals = m_item.get("values") or []
+                                if not vals:
+                                    continue
+                                val = int(float(vals[0].get("value", 0) or 0))
+                                if val > 0:
+                                    post_endpoint_keys.append(f"{p_metric}={val}")
+                                total_plays = max(total_plays, val)
+                        else:
+                            err_obj = (pins.json().get("error") or {})
+                            fb_probe_notes.append(f"pi/{p_metric}:{(err_obj.get('message') or pins.text)[:35]}")
+                    except Exception as exc:
+                        fb_probe_notes.append(f"pi_err/{p_metric}:{str(exc)[:30]}")
+                        continue
+                if total_plays > 0:
+                    break
+            if post_endpoint_keys:
+                diag["fb_post_insights_hit"] = ",".join(post_endpoint_keys[:4])
+
+    if fb_probe_notes and not diag.get("fb_err"):
+        diag["fb_err"] = "; ".join(fb_probe_notes[:3])[:140]
 
     views = max(views, blue_plays, total_plays)
     return {
@@ -736,14 +794,14 @@ def compute_algo_score(yt_s: dict, ig_s: dict, fb_s: dict) -> float:
 
 
 def _derive_cohort_weights(pool: list[dict]) -> dict:
-    """Compute data-backed winner weights from matured + rapid cohorts."""
+    """Compute data-backed winner weights STRICTLY from the science cohort (excludes series_*)."""
+    science_pool = [r for r in pool if str(r.get("cohort") or "science") != "series"]
     by_arch = defaultdict(list)
     by_bucket = defaultdict(list)
     by_cluster = defaultdict(list)
     by_lang = defaultdict(list)
 
-    for rec in pool:
-        sc = float(rec.get("algo_score", 0.0))
+    for rec in science_pool:
         by_arch[rec.get("hook_archetype") or "legacy"].append(rec)
         by_bucket[rec.get("runtime_bucket") or "28-38s"].append(rec)
         by_cluster[rec.get("topic_cluster") or "everyday_invention"].append(rec)
@@ -766,6 +824,8 @@ def _derive_cohort_weights(pool: list[dict]) -> dict:
         "winning_bucket": winning_bucket,
         "punchy_min_sec": 18,
         "punchy_max_sec": 26,
+        "midday_min_sec": 20,
+        "midday_max_sec": 28,
         "narrative_min_sec": 28,
         "narrative_max_sec": 38,
     }
@@ -785,6 +845,7 @@ def _derive_cohort_weights(pool: list[dict]) -> dict:
         "optimal_duration_range": opt_duration,
         "winning_topic_clusters": cluster_ranked,
         "language_performance": lang_perf,
+        "science_language_performance": lang_perf,
     }
 
 
@@ -794,25 +855,18 @@ def _call_strategy_llm(prompt: str) -> dict | None:
 
     if gemini_key:
         try:
-            from google import genai
-            from google.genai import types
-
-            client = genai.Client(api_key=gemini_key)
-            for model_name in ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]:
-                try:
-                    resp = client.models.generate_content(
-                        model=model_name,
-                        contents=prompt,
-                        config=types.GenerateContentConfig(
-                            response_mime_type="application/json",
-                            temperature=0.25,
-                        ),
-                    )
-                    return json.loads(resp.text)
-                except Exception as e:
-                    print(f"[Strategy] Gemini/{model_name} warning: {str(e)[:180]}")
+            text, model_used = call_gemini_generate(
+                contents=prompt,
+                response_mime_type="application/json",
+                temperature=0.25,
+                models=GEMINI_MODELS,
+                max_attempts=1,
+            )
+            clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", (text or "").strip(), flags=re.IGNORECASE)
+            print(f"[Strategy] Generated via Gemini ({model_used})")
+            return json.loads(clean)
         except Exception as e:
-            print(f"[Strategy] Gemini init warning: {e}")
+            print(f"[Strategy] Gemini fallback reason: {str(e)[:180]}")
 
     if groq_key:
         for model_name in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
@@ -1026,12 +1080,24 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[st
             yt = m.get("youtube") or {}
             ig = m.get("instagram") or {}
             fb = m.get("facebook") or {}
-            yt_str = f"YT {yt.get('engaged_views', yt.get('views', 0))}ev/{yt.get('avg_view_percentage', '?')}%"
+            item_tag = m.get("item_label") or f"D{m['day']}[{m['lang'].upper()}]"
+            if yt.get("avg_view_percentage") is not None:
+                yt_str = f"YT {yt.get('engaged_views', yt.get('views', 0))}ev/{yt['avg_view_percentage']}%"
+            else:
+                yt_str = f"YT {yt.get('views', 0)}v"
             ig_spr = ig.get("sends_per_reach_pct", 0)
             ig_badge = "🔥" if ig_spr >= 2.5 else ("✅" if ig_spr >= 1.0 else "")
             ig_str = f"IG {ig.get('views', 0)}v/{ig_spr}%send{ig_badge}"
             fb_str = f"FB {fb.get('blue_plays', fb.get('views', 0))}p/{fb.get('shares', 0)}sh"
-            lines.append(f"• D{m['day']}[{m['lang'].upper()}] ({m.get('hook_archetype', 'std')[:10]}): {yt_str} | {ig_str} | {fb_str}")
+            lines.append(f"• {item_tag} ({m.get('hook_archetype', 'std')[:10]}): {yt_str} | {ig_str} | {fb_str}")
+        lines.append("")
+
+    if maturing:
+        lines.append("⏳ Maturing (<7d):")
+        for m in sorted(maturing, key=lambda x: float(x.get("age_days", 0)), reverse=True)[:10]:
+            days_left = max(0.0, MATURATION_DAYS - float(m.get("age_days", 0)))
+            item_tag = m.get("item_label") or f"D{m['day']}[{m['lang'].upper()}]"
+            lines.append(f"• {item_tag} | {m.get('total_views', 0):,}v | {days_left:.1f}d to 7d")
         lines.append("")
 
     if rapid.get("early_winners") or rapid.get("early_flops"):
@@ -1045,9 +1111,15 @@ def format_telegram_upgrade_report(strategy: dict, newly_matured_labels: list[st
         diag_parts.append(f"YTA: {diag['yt_analytics']}")
     if diag.get("ig_err"):
         diag_parts.append(f"IG_note: {diag['ig_err']}")
+    if diag.get("fb_video_insights_hit"):
+        diag_parts.append(f"FB_vi: {diag['fb_video_insights_hit']}")
+    if diag.get("fb_post_insights_hit"):
+        diag_parts.append(f"FB_pi: {diag['fb_post_insights_hit']}")
+    if diag.get("fb_err"):
+        diag_parts.append(f"FB_note: {diag['fb_err']}")
 
     lines.extend([
-        f"⚙️ Target Formula: ~{su.get('target_word_count', 72)}w, {su.get('beat_count', 7)} beats | Bucket: {(strategy.get('optimal_duration_range') or {}).get('winning_bucket', '18-26s')}",
+        f"⚙️ Target Formula (science): ~{su.get('target_word_count', 72)}w, {su.get('beat_count', 7)} beats | Bucket: {(strategy.get('optimal_duration_range') or {}).get('winning_bucket', '18-26s')}",
         f"🔌 Diagnostics: {' | '.join(diag_parts)}",
     ])
     return "\n".join(lines)[:3950]
@@ -1087,36 +1159,29 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
     ig_by_id = {str(x.get("id")): x for x in ig_posts if x.get("id")}
     fb_by_id = {str(x.get("id")): x for x in fb_posts if x.get("id")}
 
-    all_files = sorted(OUT_DIR.glob("day*.json"))
-    variant_days = {
-        int(m.group(1))
-        for p in all_files
-        if (m := re.search(r"day(\d+)_[a-z]+\.json$", p.name))
-    }
-
     loaded_items = []
-    for p in all_files:
-        m_var = re.search(r"day(\d+)_([a-z]+)\.json$", p.name)
-        m_leg = re.search(r"day(\d+)\.json$", p.name)
-        if m_var:
-            day_num, lang_code = int(m_var.group(1)), m_var.group(2)
-        elif m_leg:
-            day_num = int(m_leg.group(1))
-            if day_num in variant_days:
-                continue
-            lang_code = "en"
-        else:
+    item_meta_by_path: dict[Path, dict] = {}
+    for p, info in iter_all_item_jsons(OUT_DIR, include_legacy_shadowed=False):
+        d = read_json(p)
+        if not d:
             continue
-
-        try:
-            d = json.load(open(p, encoding="utf-8"))
-        except Exception:
-            continue
-
+        cohort = info["cohort"]
+        lang_code = str(d.get("lang") or info["lang"] or "en").lower()
+        sort_num = int(info.get("day") or info.get("episode") or 0)
         ids = _deep_extract_ids(d)
-        loaded_items.append((p, day_num, lang_code, ids, d))
+        item_meta_by_path[p] = {
+            "cohort": cohort,
+            "kind": info["kind"],
+            "label": (
+                f"S{d.get('season_number', '?')}E{info['episode']:02d}[{lang_code.upper()}]"
+                if cohort == "series"
+                else f"D{sort_num}[{lang_code.upper()}]"
+            ),
+            "post_id": str(d.get("fb_post_id") or "").strip(),
+        }
+        loaded_items.append((p, sort_num, lang_code, ids, d))
 
-    loaded_items.sort(key=lambda item: (item[1], 0 if item[2] == "en" else 1))
+    loaded_items.sort(key=lambda item: (item_meta_by_path[item[0]]["cohort"] == "series", item[1], 0 if item[2] == "en" else 1))
 
     yt_matches = _match_posts_to_days(loaded_items, yt_posts, "yt", ("title", "description"), "published_at") if not dry_run else {}
     ig_matches = _match_posts_to_days(loaded_items, ig_posts, "ig", ("caption",), "timestamp") if not dry_run else {}
@@ -1177,7 +1242,8 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
         else:
             live_yt = yt_map.get(yt_id) if yt_id else None
             live_ig = fetch_ig_stats(ig_id, meta_token, diag, ig_by_id.get(ig_id) or ig_matches.get(idx)) if ig_id else None
-            live_fb = fetch_fb_stats(fb_id, page_token, meta_token, diag, fb_by_id.get(fb_id) or fb_matches.get(idx)) if fb_id else None
+            post_id = item_meta_by_path[p]["post_id"]
+            live_fb = fetch_fb_stats(fb_id, page_token, meta_token, diag, fb_by_id.get(fb_id) or fb_matches.get(idx), post_id=post_id) if fb_id else None
 
         if not dry_run and not d.get("_published_at"):
             api_ts = (live_yt or {}).get("published_at") or (live_ig or {}).get("published_at") or (live_fb or {}).get("published_at")
@@ -1217,6 +1283,8 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
             algo_score = compute_algo_score(yt_s, ig_s, fb_s)
 
             matured_records.append({
+                "cohort": item_meta_by_path[p]["cohort"],
+                "item_label": item_meta_by_path[p]["label"],
                 "day": day_num,
                 "lang": lang_code,
                 "age_days": age_days,
@@ -1254,6 +1322,8 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
                     early_flops.append(f"{label}({hook_arch})")
 
             maturing_records.append({
+                "cohort": item_meta_by_path[p]["cohort"],
+                "item_label": item_meta_by_path[p]["label"],
                 "day": day_num,
                 "lang": lang_code,
                 "age_days": age_days,
