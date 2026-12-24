@@ -1,0 +1,115 @@
+{
+  "slot": "night_series",
+  "item_id": "series_2027-01_ep01_en",
+  "season_number": 1,
+  "month_key": "2027-01",
+  "episode": 1,
+  "total_episodes": 31,
+  "episode_role": "START",
+  "series_badge": "S1 • EP 1/31 • START",
+  "badge": {
+    "pill": "S1 • EP 1/31 • START",
+    "frame1": "SEASON 1 PREMIERE",
+    "end_card": "TO BE CONTINUED • EP 2/31",
+    "accent": "cyan"
+  },
+  "lang": "en",
+  "lang_name": "English",
+  "tts_voice": "en-US-AvaNeural",
+  "topic": "The Glass Meridian",
+  "title": "[Ep 1/31 | START] The Glass Meridian S1E1: 17 Seconds Lost",
+  "yt_title": "[Ep 1/31 | START] The Glass Meridian S1E1: 17 Seconds Lost",
+  "yt_description": "Midnight in the Arctic. The atomic clock just skipped 17 seconds.\n\n#Shorts #AnimatedSeries #Mystery",
+  "ig_caption": "Seventeen seconds vanish. What's breathing in the glass chamber?\n\n#mystery #animatedseries #storytime #scifi #mrbot",
+  "fb_caption": "The station clock lost 17 seconds, and Station Zero is pinging tomorrow.\n\n#mystery #storytime",
+  "debate_question": "Is the observatory altering time, or recording a message from a parallel timeline?",
+  "cta_type": "opinion_split_debate",
+  "hook_a": {
+    "narration": "Midnight in the Arctic. The atomic clock just skipped 17 seconds.",
+    "pov_badge": "S1 • EP 1/31 • START",
+    "stock_query": "digital atomic clock counting down frozen arctic research station"
+  },
+  "hook_b": {
+    "narration": "Seventeen seconds vanish into the dark, and Station Zero just pinged tomorrow's date.",
+    "pov_badge": "S1 • EP 1/31 • START",
+    "stock_query": "futuristic digital monitor glowing red in dark underground bunker"
+  },
+  "alt_hook": {
+    "narration": "Seventeen seconds vanish into the dark, and Station Zero just pinged tomorrow's date.",
+    "pov_badge": "S1 • EP 1/31 • START",
+    "stock_query": "futuristic digital monitor glowing red in dark underground bunker"
+  },
+  "alt_hook_narration": "Seventeen seconds vanish into the dark, and Station Zero just pinged tomorrow's date.",
+  "no_loop": false,
+  "beats": [
+    {
+      "narration": "Dr. Vance slammed her hand against the master terminal as the secondary chronometer flatlined. Seventeen seconds. Exactly the same delta as yesterday, and the day before. Below the floorboards, the sealed glass chamber of Station Zero began to hum, a low-frequency vibration that rattled her teeth in her skull.",
+      "scene": "Observatory Control Room - Midnight",
+      "character": "Dr. Elena Vance",
+      "pose": "Panicking over glowing terminal, eyes wide",
+      "camera": "shake_hit",
+      "fx": "vignette_pulse",
+      "sfx": "boom_low",
+      "stock_query": "female scientist panicking at computer monitor in dark laboratory"
+    },
+    {
+      "narration": "A sharp hiss echoed through the ventilation shafts as the atmospheric pressure in the lower shaft dropped to zero. On the primary monitor, a fresh transmission blinked into existence, stamped with a timestamp twenty-four hours in the future. Elena stared at the glowing characters, realizing the message was addressed directly to her.",
+      "scene": "Station Zero Access Corridor",
+      "character": "Dr. Elena Vance",
+      "pose": "Staring in horror at a glowing monitor screen",
+      "camera": "zoom_in",
+      "fx": "flash",
+      "sfx": "tick",
+      "stock_query": "glowing text on computer screen in dark room close up"
+    }
+  ],
+  "word_count": 101,
+  "_generated_date": "2026-12-24",
+  "_pending_continuity": {
+    "season_number": 1,
+    "month_key": "2027-01",
+    "episode": 1,
+    "total_episodes": 31,
+    "summary_delta": "Dr. Vance discovers the daily 17-second time loss has triggered an immediate transmission from tomorrow inside Station Zero.",
+    "new_clue": "The glass chamber below Station Zero emits a message dated tomorrow.",
+    "last_ending_line": "A sharp hiss echoed through the ventilation shafts as the atmospheric pressure in the lower shaft dropped to zero. On the primary monitor, a fresh transmission blinked into existence, stamped with a timestamp twenty-four hours in the future. Elena stared at the glowing characters, realizing the message was addressed directly to her.",
+    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
+  },
+  "_needs_review": false,
+  "scorecard": {
+    "runtime_s": 36.13,
+    "qa_status": "PASS",
+    "mean_db": -19.0,
+    "sfx_cues": 3,
+    "broll_score": 8.0,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0
+  },
+  "runtime_s": 36.13,
+  "qa_status": "PASS",
+  "mean_db": -19.0,
+  "sfx_cues": 3,
+  "broll_score": 8.0,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 36.13,
+    "size_mb": 12.67,
+    "mean_volume_db": -19.0,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 3,
+    "broll_match_score": 8.0,
+    "word_sync_mode": "edge_word_boundary",
+    "cover_path": "series_2027-01_ep01_en_cover.jpg"
+  },
+  "actual_duration_sec": 36.13,
+  "preview_run_id": "51625869187",
+  "preview_artifact_name": "mrbot-night_series-51625869187"
+}
