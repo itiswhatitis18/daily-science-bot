@@ -353,14 +353,41 @@ Rules:
 - 26-40s target (75-110 words). Advance the plot every beat.
 - {loop_rule}
 - {'Include a viewer-prediction question CTA.' if require_prediction_cta else 'End with a sharp cliffhanger or debate question.'}
-- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a, hook_b, beats (each with narration, scene, character, pose, camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query), summary_delta, new_clue."""
+- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a (object with narration, pov_badge, stock_query), hook_b (object with narration, pov_badge, stock_query), beats (each with narration, scene, character, pose, camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query), summary_delta, new_clue."""
 
     raw_text, _ = call_gemini_generate(contents=prompt, response_mime_type="application/json", models=GEMINI_MODELS)
     raw = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.IGNORECASE))
-    beats = raw.get("beats") or []
+    if isinstance(raw, list) and raw and isinstance(raw[0], dict):
+        raw = raw[0]
+    if not isinstance(raw, dict):
+        raise RuntimeError(f"Expected JSON object from Gemini for series episode, got {type(raw).__name__}")
+    raw_beats = raw.get("beats")
+    beats = [
+        b if isinstance(b, dict) else {"narration": str(b).strip(), "stock_query": ""}
+        for b in (raw_beats if isinstance(raw_beats, list) else [])
+        if b
+    ]
     yt_title = format_episode_title(ep, total, role, str(raw.get("yt_title") or season["title"]))
-    hb = raw.get("hook_b") or raw.get("alt_hook") or {}
-    last_line = str((beats[-1].get("narration") if beats else "") or "")
+    first_narration = str(beats[0].get("narration") or "") if beats else ""
+    first_query = str(beats[0].get("stock_query") or "") if beats else ""
+
+    def _norm_hook(val, fallback_narration: str) -> dict:
+        if isinstance(val, dict):
+            out = dict(val)
+            out["narration"] = str(out.get("narration") or out.get("text") or out.get("hook") or fallback_narration).strip()
+            out.setdefault("pov_badge", badge["frame1"])
+            if first_query and not out.get("stock_query"):
+                out["stock_query"] = first_query
+            return out
+        narration = val.strip() if isinstance(val, str) else ""
+        out = {"narration": narration or fallback_narration, "pov_badge": badge["frame1"]}
+        if first_query:
+            out["stock_query"] = first_query
+        return out
+
+    ha = _norm_hook(raw.get("hook_a"), first_narration)
+    hb = _norm_hook(raw.get("hook_b") or raw.get("alt_hook"), "")
+    last_line = str(beats[-1].get("narration") or "") if beats else ""
     return {
         "slot": "night_series",
         "item_id": f"series_{month_key}_ep{ep:02d}_{lang}",
@@ -377,12 +404,12 @@ Rules:
         "topic": season["topic"],
         "title": yt_title,
         "yt_title": yt_title,
-        "yt_description": f"{raw.get('yt_hook_body', season['central_mystery'])}\n\n#Shorts #AnimatedSeries #Mystery",
-        "ig_caption": f"{raw.get('ig_hook_body', season['central_mystery'])}\n\n#mystery #animatedseries #storytime #scifi #mrbot",
-        "fb_caption": f"{raw.get('fb_hook_body', season['central_mystery'])}\n\n#mystery #storytime",
+        "yt_description": f"{raw.get('yt_hook_body') or season['central_mystery']}\n\n#Shorts #AnimatedSeries #Mystery",
+        "ig_caption": f"{raw.get('ig_hook_body') or season['central_mystery']}\n\n#mystery #animatedseries #storytime #scifi #mrbot",
+        "fb_caption": f"{raw.get('fb_hook_body') or season['central_mystery']}\n\n#mystery #storytime",
         "debate_question": str(raw.get("debate_question") or "What do you think happens next?"),
         "cta_type": "prediction_cta" if require_prediction_cta else "opinion_split_debate",
-        "hook_a": raw.get("hook_a") or {"narration": beats[0]["narration"] if beats else "", "pov_badge": badge["frame1"]},
+        "hook_a": ha,
         "hook_b": hb,
         "alt_hook": hb,
         "alt_hook_narration": str(hb.get("narration") or ""),
