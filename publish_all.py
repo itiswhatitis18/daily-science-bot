@@ -667,23 +667,64 @@ def publish_instagram_reel(
         raise RuntimeError(last_err)
 
     status = ""
-    for _ in range(36):
-        st = requests.get(
-            f"{GRAPH_BASE}/{cid}",
-            params={"fields": "status_code,status", "access_token": tok},
-            timeout=20,
-        )
+    last_detail = ""
+    poll_fields = "status_code,status"
+    for poll_idx in range(36):
+        try:
+            st = requests.get(
+                f"{GRAPH_BASE}/{cid}",
+                params={"fields": poll_fields, "access_token": tok},
+                timeout=20,
+            )
+        except Exception as exc:
+            last_detail = f"poll_exc={exc}"
+            print(f"[IG] Status poll {poll_idx + 1}/36 error: {last_detail}")
+            if poll_idx < 35:
+                time.sleep(5)
+            continue
+
         if st.ok:
-            sdata = st.json()
-            status = (sdata.get("status_code") or "").upper()
-            if status == "FINISHED":
-                break
-            if status in {"ERROR", "EXPIRED"}:
-                raise RuntimeError(f"IG Processing Failed: {sdata}")
-        time.sleep(5)
+            try:
+                sdata = st.json()
+            except ValueError:
+                last_detail = f"non_json_200={st.text[:220]}"
+                print(f"[IG] Status poll {poll_idx + 1}/36 warning: {last_detail}")
+            else:
+                status = (sdata.get("status_code") or "").upper()
+                last_detail = str(sdata)[:220]
+                if status == "FINISHED":
+                    break
+                if status in {"ERROR", "EXPIRED"}:
+                    raise RuntimeError(f"IG Processing Failed: {sdata}")
+        else:
+            detail = f"HTTP {st.status_code}: {st.text[:220]}"
+            if detail != last_detail or poll_idx == 0:
+                print(f"[IG] Status poll {poll_idx + 1}/36 error: {detail}")
+            last_detail = detail
+            if (
+                st.status_code == 400
+                and poll_fields != "status_code"
+                and "status" in st.text.lower()
+                and "field" in st.text.lower()
+            ):
+                poll_fields = "status_code"
+                print("[IG] Retrying status poll with fields=status_code only.")
+                continue
+            if st.status_code in {401, 403}:
+                raise RuntimeError(f"IG Status Auth Failed: {detail}")
+            try:
+                err_code = (st.json().get("error") or {}).get("code")
+            except ValueError:
+                err_code = None
+            if err_code in {190, 200}:
+                raise RuntimeError(f"IG Status OAuth Failed (code={err_code}): {detail}")
+        if poll_idx < 35:
+            time.sleep(5)
 
     if status != "FINISHED":
-        raise RuntimeError(f"IG timeout status={status or 'UNKNOWN'}")
+        raise RuntimeError(
+            f"IG timeout status={status or 'UNKNOWN'} detail={last_detail or 'none'}"
+        )
 
     pub = requests.post(
         f"{GRAPH_BASE}/{ig_id}/media_publish",
