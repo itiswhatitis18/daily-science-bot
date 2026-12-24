@@ -150,7 +150,7 @@
   "qa_report": {
     "passed": true,
     "duration_sec": 39.38,
-    "size_mb": 15.71,
+    "size_mb": 15.81,
     "mean_volume_db": -16.8,
     "black_segments": 0,
     "black_span": "",
@@ -162,5 +162,7 @@
     "word_sync_mode": "edge_word_boundary",
     "cover_path": "day19_es_cover.jpg"
   },
-  "actual_duration_sec": 39.38
+  "actual_duration_sec": 39.38,
+  "yt_video_id": "5WIBQAvoqLg",
+  "yt_url": "https://youtube.com/shorts/5WIBQAvoqLg"
 }
