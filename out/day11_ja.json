@@ -123,5 +123,40 @@
   "ig_media_id": "18039107657671440",
   "_published_at": "2026-12-16T07:28:28+0000",
   "_48h_checked": true,
-  "_48h_algo_score": 760.0
+  "_48h_algo_score": 760.0,
+  "week1_stats": {
+    "locked_at": "2026-12-24T06:07:03Z",
+    "age_days": 7.94,
+    "youtube": {
+      "views": 1099,
+      "likes": 4,
+      "comments": 0,
+      "published_at": "2026-12-16T07:33:18Z"
+    },
+    "instagram": {
+      "views": 21,
+      "reach": 15,
+      "shares": 0,
+      "saved": 0,
+      "likes": 1,
+      "comments": 0,
+      "avg_watch_sec": 40.7,
+      "sends_per_reach_pct": 0.0,
+      "saves_per_reach_pct": 0.0,
+      "share_tier": "baseline",
+      "published_at": "2026-12-16T07:28:28+0000"
+    },
+    "facebook": {
+      "views": 0,
+      "blue_plays": 0,
+      "total_plays": 0,
+      "replays": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 0.0,
+      "published_at": "2026-12-16T07:34:19+0000"
+    }
+  },
+  "_week1_locked": true
 }

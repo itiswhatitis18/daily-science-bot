@@ -1,0 +1,166 @@
+{
+  "day": 19,
+  "lang": "es",
+  "lang_name": "Spanish",
+  "channel_mode": "rotated_cluster",
+  "tts_voice": "es-MX-JorgeNeural",
+  "peak_region": "Latin America & Spain",
+  "viewership_rationale": "With a reach score of 2306.4, Spanish-speaking markets demonstrate the highest engagement potential for food-trend content, driven by a massive, highly active demographic on short-form platforms.",
+  "topic": "Bubble Tea",
+  "topic_cluster": "everyday_invention",
+  "angle": "The Taiwanese drink that turned a milk tea trend into a global phenomenon",
+  "wiki_title": "Bubble tea",
+  "wiki_url": "https://en.wikipedia.org/wiki/Bubble_tea",
+  "hook_archetype": "visceral_pov",
+  "hook_archetype_label": "Visceral POV / Sensory Moment",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 50.6,
+  "word_count": 134,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "TAICHUNG TAIWÁN 1987",
+  "verified_facts": [
+    "Bubble tea originated in Taiwan in the 1980s.",
+    "Two tea rooms, Chun Shui Tang and Hanlin, claim its invention.",
+    "A 2019 ruling declared bubble tea non-patentable.",
+    "The drink uses tapioca pearls made from cassava starch."
+  ],
+  "yt_title": "¿Cómo el té de burbujas conquistó el mundo?",
+  "yt_tags": [
+    "bubble tea",
+    "historia del boba",
+    "té de burbujas",
+    "tapioca",
+    "origen boba tea",
+    "bebidas virales",
+    "curiosidades taiwán",
+    "cultura asiática",
+    "té con leche",
+    "datos curiosos",
+    "historia de la comida"
+  ],
+  "researched_hashtags": [
+    "#tedeburbujas",
+    "#boba",
+    "#historiadelacomida",
+    "#curiosidades",
+    "#taiwan",
+    "#ciencia",
+    "#historia",
+    "#sciencehistory"
+  ],
+  "ig_hashtags": [
+    "#tedeburbujas",
+    "#boba",
+    "#historiadelacomida",
+    "#curiosidades",
+    "#taiwan"
+  ],
+  "fb_hashtags": [
+    "#tedeburbujas",
+    "#boba",
+    "#historiadelacomida",
+    "#curiosidades",
+    "#taiwan"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#tedeburbujas",
+    "#boba",
+    "#historiadelacomida",
+    "#curiosidades"
+  ],
+  "yt_autocomplete_signals": [
+    "bubble tea",
+    "bubble tea pandas",
+    "bubble tea shop dance",
+    "bubble tea asmr",
+    "bubble tea song",
+    "bubble tea and cigarettes",
+    "bubble tea gnarly",
+    "bubble tea recipe"
+  ],
+  "title": "¿Cómo el té de burbujas conquistó el mundo?",
+  "description": "El té de burbujas pasó de ser un experimento en Taiwán a un fenómeno global. ¿Sabías que su origen causó una batalla legal histórica?\n\n#Shorts #tedeburbujas #boba #historiadelacomida #curiosidades",
+  "yt_description": "El té de burbujas pasó de ser un experimento en Taiwán a un fenómeno global. ¿Sabías que su origen causó una batalla legal histórica?\n\n#Shorts #tedeburbujas #boba #historiadelacomida #curiosidades",
+  "ig_caption": "POV: Estás probando la primera perla de tapioca de la historia. Esta bebida cambió el mundo, pero su origen es un misterio legal. Envíaselo a ese amigo que siempre pide boba.\n\n#tedeburbujas #boba #historiadelacomida #curiosidades #taiwan",
+  "fb_caption": "Dos casas de té en Taiwán pelearon años en los tribunales por ser las creadoras del bubble tea. ¿Crees que una receta tan simple debería tener dueño o es patrimonio de todos?\n\n#tedeburbujas #boba #historiadelacomida #curiosidades #taiwan",
+  "alt_hook": {
+    "hook_archetype": "visceral_pov",
+    "narration": "POV: Sientes la textura gomosa de la tapioca al primer sorbo. Es el sabor que conquistó al planeta, pero nació de una disputa legal.",
+    "pov_badge": "SORBO PERFECTO",
+    "stock_query": "boba tea straw"
+  },
+  "alt_hook_narration": "POV: Sientes la textura gomosa de la tapioca al primer sorbo. Es el sabor que conquistó al planeta, pero nació de una disputa legal.",
+  "alt_pov_badge": "SORBO PERFECTO",
+  "alt_stock_query": "boba tea straw",
+  "beats": [
+    {
+      "narration": "POV: Sientes la textura gomosa de la tapioca al primer sorbo. Es el sabor que conquistó al planeta, pero nació de una disputa legal.",
+      "use_wiki_photo": false,
+      "stock_query": "boba tea straw",
+      "alt_stock_query": "tapioca pearls close-up",
+      "overlay_pill": "",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "Todo empezó en Taiwán a finales de los ochenta. Dos casas de té, Chun Shui Tang y Hanlin, reclamaron ser las inventoras.",
+      "use_wiki_photo": false,
+      "stock_query": "taiwan tea house",
+      "alt_stock_query": "vintage tea shop",
+      "overlay_pill": "1987",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "La clave son las perlas de tapioca hechas de yuca, que se mezclan con té, leche y jarabe para crear esa explosión dulce.",
+      "use_wiki_photo": true,
+      "stock_query": "tapioca pearls boiling",
+      "alt_stock_query": "pouring milk tea",
+      "overlay_pill": "CASSAVA STARCH",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "La pelea fue tan intensa que llegó a los tribunales, pero en 2019 un juez dictaminó que la receta no era patentable.",
+      "use_wiki_photo": true,
+      "stock_query": "courtroom gavel",
+      "alt_stock_query": "legal document",
+      "overlay_pill": "2019 RULING",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "Al final, el boba no pertenece a nadie, sino a todos. Es la prueba de que las mejores ideas no se protegen, se comparten.",
+      "use_wiki_photo": true,
+      "stock_query": "people drinking boba",
+      "alt_stock_query": "happy friends cafe",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "Y así es como una simple bebida de tapioca se convirtió en un icono global, empezando con un solo...",
+      "use_wiki_photo": true,
+      "stock_query": "boba tea cup",
+      "alt_stock_query": "straw in drink",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-24",
+  "_strategy_applied_at": "2026-12-24T06:09:22Z",
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 39.38,
+    "size_mb": 15.71,
+    "mean_volume_db": -16.8,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": 7.5,
+    "word_sync_mode": "edge_word_boundary",
+    "cover_path": "day19_es_cover.jpg"
+  },
+  "actual_duration_sec": 39.38
+}

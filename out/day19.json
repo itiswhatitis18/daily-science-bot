@@ -1,0 +1,169 @@
+{
+  "day": 19,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "rotated_cluster",
+  "regional_target": {
+    "lang_code": "es",
+    "lang_name": "Spanish",
+    "peak_region": "Latin America & Spain",
+    "viewership_rationale": "With a reach score of 2306.4, Spanish-speaking markets demonstrate the highest engagement potential for food-trend content, driven by a massive, highly active demographic on short-form platforms.",
+    "voice": "es-MX-JorgeNeural",
+    "empirical_30d_wiki_views": {
+      "ja": 2236,
+      "de": 1306,
+      "es": 961,
+      "fr": 770,
+      "ko": 421,
+      "pt": 229,
+      "ar": 149,
+      "hi": 32,
+      "ta": 22
+    }
+  },
+  "topic": "Bubble Tea",
+  "topic_cluster": "everyday_invention",
+  "angle": "The Taiwanese drink that turned a milk tea trend into a global phenomenon",
+  "wiki_title": "Bubble tea",
+  "wiki_url": "https://en.wikipedia.org/wiki/Bubble_tea",
+  "hook_archetype": "visceral_pov",
+  "hook_archetype_label": "Visceral POV / Sensory Moment",
+  "runtime_profile": "narrative_mystery",
+  "target_duration_sec": 33,
+  "est_runtime_sec": 40.8,
+  "word_count": 108,
+  "cta_type": "opinion_split_debate",
+  "pov_badge": "TAICHUNG 1987",
+  "verified_facts": [
+    "Bubble tea originated in Taiwan in the 1980s.",
+    "Two tea rooms, Chun Shui Tang and Hanlin Tea Room, both claim its invention.",
+    "A 2019 court ruling declared bubble tea non-patentable.",
+    "The term 'boba' originates from a nickname for Hong Kong actress Amy Yip.",
+    "The drink was introduced to the United States in the 1990s."
+  ],
+  "yt_title": "The Bitter Legal Battle Behind Your Favorite Boba Tea",
+  "yt_tags": [
+    "bubble tea history",
+    "boba tea origin",
+    "taiwanese food history",
+    "how bubble tea started",
+    "tapioca pearls",
+    "chun shui tang",
+    "hanlin tea room",
+    "boba vs bubble tea",
+    "everyday inventions",
+    "food industry history",
+    "asian american culture",
+    "what is boba made of"
+  ],
+  "researched_hashtags": [
+    "#bobalife",
+    "#foodhistory",
+    "#bubbletea",
+    "#taiwanese",
+    "#innovation",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#bobalife",
+    "#foodhistory",
+    "#bubbletea",
+    "#taiwanese",
+    "#everydayinvention"
+  ],
+  "fb_hashtags": [
+    "#bobalife",
+    "#foodhistory",
+    "#bubbletea",
+    "#taiwanese",
+    "#everydayinvention"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#bobalife",
+    "#foodhistory",
+    "#bubbletea",
+    "#taiwanese"
+  ],
+  "yt_autocomplete_signals": [
+    "bubble tea",
+    "bubble tea pandas",
+    "bubble tea song",
+    "bubble tea dark cat",
+    "bubble tea and cigarettes",
+    "bubble tea recipe",
+    "bubble tea shop dance",
+    "bubble tea asmr",
+    "bubble tea benefits",
+    "bubble tea history"
+  ],
+  "title": "The Bitter Legal Battle Behind Your Favorite Boba Tea",
+  "description": "Two tea rooms spent decades fighting over who invented bubble tea. It’s a global phenomenon now, but the legal battle reveals a strange truth about the drink you love. Was it really worth the court case?\n\n#Shorts #bobalife #foodhistory #bubbletea #taiwanese",
+  "yt_description": "Two tea rooms spent decades fighting over who invented bubble tea. It’s a global phenomenon now, but the legal battle reveals a strange truth about the drink you love. Was it really worth the court case?\n\n#Shorts #bobalife #foodhistory #bubbletea #taiwanese",
+  "ig_caption": "POV: You’re holding a cup of history that sparked a massive legal war. This drink became a global icon, but the origin story is split between two rival shops. Send this to the friend who needs a boba run right now.\n\n#bobalife #foodhistory #bubbletea #taiwanese #everydayinvention",
+  "fb_caption": "Two Taiwanese tea rooms spent years in court fighting over the rights to the world's most famous milk tea. The judge eventually ruled that the drink was simply too iconic to be owned by anyone. Do you think the original inventors deserve a patent, or should food recipes always be free for everyone to copy?\n\n#bobalife #foodhistory #bubbletea #taiwanese #everydayinvention",
+  "alt_hook": {
+    "hook_archetype": "narration",
+    "narration": "Before it was a global obsession, bubble tea was just a local experiment in 1980s Taiwan.",
+    "pov_badge": "TAIWAN 1980S",
+    "stock_query": "vintage taiwan street"
+  },
+  "alt_hook_narration": "Before it was a global obsession, bubble tea was just a local experiment in 1980s Taiwan.",
+  "alt_pov_badge": "TAIWAN 1980S",
+  "alt_stock_query": "vintage taiwan street",
+  "beats": [
+    {
+      "narration": "POV: You’re piercing the seal of a fresh milk tea, unaware that this drink once triggered a massive legal war.",
+      "use_wiki_photo": false,
+      "stock_query": "boba tea straw",
+      "alt_stock_query": "piercing plastic seal",
+      "overlay_pill": "TAICHUNG 1987",
+      "beat_role": "hook"
+    },
+    {
+      "narration": "In the 1980s, two rival tea rooms in Taiwan both claimed they invented the mix of tea, milk, and chewy tapioca.",
+      "use_wiki_photo": false,
+      "stock_query": "taiwan tea room",
+      "alt_stock_query": "steaming milk tea",
+      "overlay_pill": "1987 DISPUTE",
+      "beat_role": "setup"
+    },
+    {
+      "narration": "The fight for the title of 'original creator' dragged on for years, eventually landing in a courtroom.",
+      "use_wiki_photo": false,
+      "stock_query": "courtroom gavel",
+      "alt_stock_query": "legal documents",
+      "overlay_pill": "NON-PATENTABLE",
+      "beat_role": "mechanism"
+    },
+    {
+      "narration": "In 2019, the court finally ruled: bubble tea is non-patentable. It belongs to everyone.",
+      "use_wiki_photo": false,
+      "stock_query": "crowded tea shop",
+      "alt_stock_query": "people drinking boba",
+      "overlay_pill": "2019 RULING",
+      "beat_role": "reveal"
+    },
+    {
+      "narration": "It’s a reminder that the best inventions aren't locked behind patents; they’re the ones that evolve through culture.",
+      "use_wiki_photo": false,
+      "stock_query": "modern boba shop",
+      "alt_stock_query": "diverse crowd drinking",
+      "overlay_pill": "",
+      "beat_role": "takeaway"
+    },
+    {
+      "narration": "Which is why every time you take a sip, you're tasting a piece of history that started with...",
+      "use_wiki_photo": false,
+      "stock_query": "close up boba",
+      "alt_stock_query": "tapioca pearls",
+      "overlay_pill": "",
+      "beat_role": "loop"
+    }
+  ],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-24",
+  "_strategy_applied_at": "2026-12-24T06:09:22Z"
+}

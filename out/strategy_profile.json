@@ -1,37 +1,38 @@
 {
-  "updated_at": "2026-12-23T05:01:48Z",
-  "matured_count": 13,
-  "maturing_count": 13,
+  "updated_at": "2026-12-24T06:09:22Z",
+  "matured_count": 14,
+  "maturing_count": 14,
   "best_video": {
-    "day": 2,
-    "lang": "en",
-    "topic": "Microwave Oven",
-    "title": "The Accidental Invention That Changed How We Heat Food",
-    "week1_views": 1097,
+    "day": 11,
+    "lang": "ja",
+    "topic": "Instant Noodles",
+    "title": "Instant Noodles (Japanese Market Cohort)",
+    "week1_views": 1120,
     "week1_likes": 5,
-    "algo_score": 907.6,
-    "why_it_won": "Achieved the highest algorithm score (907.6) and over 1,000 views in its runtime bracket (18-26s) due to concise pacing (52 words) compared to heavy 150+ word scripts, striking the optimal length-to-retention ratio on YouTube Shorts."
+    "algo_score": 926.0,
+    "why_it_won": "Achieved the highest overall algorithm score (926.0) due to exceptional localized topic resonance in the Japanese market combined with a disciplined runtime window (28-38s) and higher information density (102 words), which maximized early engagement signals compared to western language counterparts."
   },
   "target_audience": {
-    "primary_demographic": "Curious minds and history enthusiasts aged 18-35 who enjoy bite-sized educational trivia about everyday household items.",
+    "primary_demographic": "Curious, tech-savvy adults aged 18-34 interested in everyday consumer products, industrial history, and micro-innovations.",
     "core_interests": [
-      "Inventions and technology history",
-      "Science trivia",
-      "How things work"
+      "Everyday object origins",
+      "Behind-the-scenes manufacturing",
+      "Surprising trivia & facts",
+      "Fast-paced educational content"
     ],
     "curiosity_triggers": [
-      "Counterintuitive origin stories of everyday objects",
-      "Rapid-fire pacing with zero fluff",
-      "Visual explanations of common household tech"
+      "Counterintuitive design flaws",
+      "Hidden origin stories",
+      "How commonplace items were invented by accident"
     ],
-    "platform_fit": "YouTube Shorts and Instagram Reels focusing on fast-paced, high-retention micro-documentaries."
+    "platform_fit": "YouTube Shorts & Instagram Reels with high reliance on early retention and multi-platform algorithmic pushes."
   },
   "script_upgrades": {
-    "target_word_count": 75,
+    "target_word_count": 78,
     "beat_count": 7,
-    "hook_formula": "Start with a startling misconception or accidental discovery within the first 2 seconds.",
-    "storytelling_structure": "Hook -> The Accidental Discovery -> The Science Explained -> Modern Impact Twist",
-    "prompt_guidance": "Keep sentences punchy and visual. Avoid over-explaining mechanics and focus on the narrative hook and human element of the invention."
+    "hook_formula": "Pattern-interrupt statement challenging common assumptions about a household object within the first 3 seconds.",
+    "storytelling_structure": "Rapid-fire hook -> unexpected historical turning point -> micro-twist -> quick, satisfying resolution.",
+    "prompt_guidance": "Keep sentences punchy and visual. Avoid fluff. Emphasize active verbs and temporal shifts to sustain minute-long engagement."
   },
   "video_quality_upgrades": {
     "tts_voice": "en-US-AndrewNeural",
@@ -61,40 +62,87 @@
     "everyday_invention"
   ],
   "language_performance": {
+    "ja": {
+      "count": 3,
+      "avg_views": 946.7,
+      "avg_algo_score": 794.3,
+      "best_sends_per_reach_pct": 0.0
+    },
     "en": {
       "count": 11,
       "avg_views": 165.8,
       "avg_algo_score": 150.7,
       "best_sends_per_reach_pct": 0.0
-    },
-    "ja": {
-      "count": 2,
-      "avg_views": 860.0,
-      "avg_algo_score": 728.5,
-      "best_sends_per_reach_pct": 0.0
     }
   },
   "rapid_48h_signals": {
-    "checked_at": "2026-12-23T04:59:55Z",
+    "checked_at": "2026-12-24T06:07:03Z",
     "newly_checked_48h": [
-      "D15[EN]",
-      "D15[TE]"
+      "D16[EN]",
+      "D16[FR]"
     ],
     "early_winners": [
-      "D11[JA](legacy)",
       "D12[EN](myth_buster)",
       "D13[DE](visceral_pov)",
       "D14[EN](hidden_object_secret)",
       "D14[TA](hidden_object_secret)",
       "D15[EN](micro_mystery)"
     ],
-    "early_flops": []
+    "early_flops": [
+      "D16[FR](visceral_pov)"
+    ]
   },
   "matured_videos": [
     {
+      "day": 11,
+      "lang": "ja",
+      "age_days": 7.94,
+      "topic": "Instant Noodles",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "legacy",
+      "runtime_bucket": "28-38s",
+      "title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
+      "word_count": 102,
+      "hook": "お湯を注いでたった二分で完成する、世界中で愛されるインスタントラーメン。",
+      "total_views": 1120,
+      "total_likes": 5,
+      "engagement_pct": 0.45,
+      "algo_score": 926.0,
+      "youtube": {
+        "views": 1099,
+        "likes": 4,
+        "comments": 0,
+        "published_at": "2026-12-16T07:33:18Z"
+      },
+      "instagram": {
+        "views": 21,
+        "reach": 15,
+        "shares": 0,
+        "saved": 0,
+        "likes": 1,
+        "comments": 0,
+        "avg_watch_sec": 40.7,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-16T07:28:28+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-16T07:34:19+0000"
+      }
+    },
+    {
       "day": 2,
       "lang": "en",
-      "age_days": 17.2,
+      "age_days": 18.24,
       "topic": "Microwave Oven",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -123,7 +171,7 @@
     {
       "day": 9,
       "lang": "ja",
-      "age_days": 11.0,
+      "age_days": 12.04,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -169,7 +217,7 @@
     {
       "day": 10,
       "lang": "ja",
-      "age_days": 8.97,
+      "age_days": 10.02,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -203,7 +251,7 @@
     {
       "day": 5,
       "lang": "en",
-      "age_days": 15.03,
+      "age_days": 16.08,
       "topic": "QWERTY Keyboard",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -237,7 +285,7 @@
     {
       "day": 1,
       "lang": "en",
-      "age_days": 17.84,
+      "age_days": 18.89,
       "topic": "Paperclip",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -271,7 +319,7 @@
     {
       "day": 8,
       "lang": "en",
-      "age_days": 11.89,
+      "age_days": 12.94,
       "topic": "USB Flash Drive",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -317,7 +365,7 @@
     {
       "day": 9,
       "lang": "en",
-      "age_days": 11.0,
+      "age_days": 12.05,
       "topic": "Pencil Eraser",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -363,7 +411,7 @@
     {
       "day": 3,
       "lang": "en",
-      "age_days": 16.56,
+      "age_days": 17.6,
       "topic": "Post‑it Notes",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -392,7 +440,7 @@
     {
       "day": 7,
       "lang": "en",
-      "age_days": 12.73,
+      "age_days": 13.78,
       "topic": "Selfie Stick",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -426,7 +474,7 @@
     {
       "day": 4,
       "lang": "en",
-      "age_days": 15.91,
+      "age_days": 16.96,
       "topic": "Velcro",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -460,7 +508,7 @@
     {
       "day": 10,
       "lang": "en",
-      "age_days": 9.98,
+      "age_days": 11.03,
       "topic": "Plastic Water Bottle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -506,7 +554,7 @@
     {
       "day": 6,
       "lang": "en",
-      "age_days": 13.5,
+      "age_days": 14.54,
       "topic": "Traffic Light",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -540,7 +588,7 @@
     {
       "day": 11,
       "lang": "en",
-      "age_days": 7.93,
+      "age_days": 8.98,
       "topic": "Instant Noodles",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "legacy",
@@ -586,55 +634,9 @@
   ],
   "maturing_videos": [
     {
-      "day": 11,
-      "lang": "ja",
-      "age_days": 6.9,
-      "topic": "Instant Noodles",
-      "topic_cluster": "everyday_invention",
-      "hook_archetype": "legacy",
-      "runtime_bucket": "28-38s",
-      "title": "天ぷらの揚げ方が生んだ！世界を変えた2分間のお手軽ヌードル",
-      "word_count": 102,
-      "hook": "お湯を注いでたった二分で完成する、世界中で愛されるインスタントラーメン。",
-      "total_views": 1120,
-      "total_likes": 5,
-      "engagement_pct": 0.45,
-      "algo_score": 926.0,
-      "youtube": {
-        "views": 1099,
-        "likes": 4,
-        "comments": 0,
-        "published_at": "2026-12-16T07:33:18Z"
-      },
-      "instagram": {
-        "views": 21,
-        "reach": 15,
-        "shares": 0,
-        "saved": 0,
-        "likes": 1,
-        "comments": 0,
-        "avg_watch_sec": 40.7,
-        "sends_per_reach_pct": 0.0,
-        "saves_per_reach_pct": 0.0,
-        "share_tier": "baseline",
-        "published_at": "2026-12-16T07:28:28+0000"
-      },
-      "facebook": {
-        "views": 0,
-        "blue_plays": 0,
-        "total_plays": 0,
-        "replays": 0,
-        "shares": 0,
-        "likes": 0,
-        "comments": 0,
-        "avg_watch_sec": 0.0,
-        "published_at": "2026-12-16T07:34:19+0000"
-      }
-    },
-    {
       "day": 12,
       "lang": "en",
-      "age_days": 5.81,
+      "age_days": 6.86,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -680,7 +682,7 @@
     {
       "day": 12,
       "lang": "hi",
-      "age_days": 5.81,
+      "age_days": 6.85,
       "topic": "Plastic Straw",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "myth_buster",
@@ -726,7 +728,7 @@
     {
       "day": 13,
       "lang": "en",
-      "age_days": 5.31,
+      "age_days": 6.36,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -772,7 +774,7 @@
     {
       "day": 13,
       "lang": "de",
-      "age_days": 4.82,
+      "age_days": 5.86,
       "topic": "Sugar Cube",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -818,7 +820,7 @@
     {
       "day": 14,
       "lang": "en",
-      "age_days": 3.97,
+      "age_days": 5.02,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -826,12 +828,12 @@
       "title": "The Accidental History of the Ice Cream Cone",
       "word_count": 102,
       "hook": "Look at your ice cream cone; that crispy shell is actually a 19th-century kitchen hack.",
-      "total_views": 1422,
+      "total_views": 1421,
       "total_likes": 16,
       "engagement_pct": 1.13,
-      "algo_score": 1233.6,
+      "algo_score": 1232.8,
       "youtube": {
-        "views": 1293,
+        "views": 1292,
         "likes": 14,
         "comments": 0,
         "published_at": "2026-12-19T05:42:51Z"
@@ -864,7 +866,7 @@
     {
       "day": 14,
       "lang": "ta",
-      "age_days": 3.97,
+      "age_days": 5.01,
       "topic": "Ice Cream Cone",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "hidden_object_secret",
@@ -910,7 +912,7 @@
     {
       "day": 15,
       "lang": "en",
-      "age_days": 2.75,
+      "age_days": 3.8,
       "topic": "Paper Towel",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "micro_mystery",
@@ -918,12 +920,12 @@
       "title": "The Accidental Invention of the Paper Towel",
       "word_count": 96,
       "hook": "In 1907, a massive manufacturing error at Scott Paper almost ruined their business.",
-      "total_views": 1124,
+      "total_views": 1125,
       "total_likes": 3,
       "engagement_pct": 0.27,
-      "algo_score": 932.2,
+      "algo_score": 933.0,
       "youtube": {
-        "views": 991,
+        "views": 992,
         "likes": 3,
         "comments": 1,
         "published_at": "2026-12-20T10:53:20Z"
@@ -956,7 +958,7 @@
     {
       "day": 15,
       "lang": "te",
-      "age_days": 2.75,
+      "age_days": 3.8,
       "topic": "Paper Towel",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "micro_mystery",
@@ -1002,7 +1004,7 @@
     {
       "day": 16,
       "lang": "en",
-      "age_days": 1.8,
+      "age_days": 2.85,
       "topic": "Scented Candle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -1010,12 +1012,12 @@
       "title": "Why Your Scented Candle Has a Secret History",
       "word_count": 114,
       "hook": "POV: You are watching a wick melt into a pool of liquid wax, releasing a scent that connects you to two millennia of history.",
-      "total_views": 158,
+      "total_views": 159,
       "total_likes": 2,
-      "engagement_pct": 1.27,
-      "algo_score": 138.4,
+      "engagement_pct": 1.26,
+      "algo_score": 139.2,
       "youtube": {
-        "views": 149,
+        "views": 150,
         "likes": 2,
         "comments": 0,
         "published_at": "2026-12-21T09:47:37Z"
@@ -1048,7 +1050,7 @@
     {
       "day": 16,
       "lang": "fr",
-      "age_days": 1.8,
+      "age_days": 2.84,
       "topic": "Scented Candle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "visceral_pov",
@@ -1056,12 +1058,12 @@
       "title": "L'histoire secrète de votre bougie parfumée",
       "word_count": 99,
       "hook": "POV : Vous allumez une bougie, sans savoir que son nom vient d'une ville algérienne, Béjaïa.",
-      "total_views": 18,
+      "total_views": 22,
       "total_likes": 1,
-      "engagement_pct": 5.56,
-      "algo_score": 20.4,
+      "engagement_pct": 4.55,
+      "algo_score": 23.6,
       "youtube": {
-        "views": 11,
+        "views": 15,
         "likes": 1,
         "comments": 0,
         "published_at": "2026-12-21T09:51:36Z"
@@ -1094,7 +1096,7 @@
     {
       "day": 17,
       "lang": "en",
-      "age_days": 0.93,
+      "age_days": 1.98,
       "topic": "Electric Kettle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "impossible_number",
@@ -1102,12 +1104,12 @@
       "title": "The Secret History of Your Electric Kettle",
       "word_count": 90,
       "hook": "Your electric kettle draws up to 13 amps of power, a massive chunk of your home's total energy.",
-      "total_views": 350,
+      "total_views": 351,
       "total_likes": 7,
-      "engagement_pct": 2.0,
-      "algo_score": 322.0,
+      "engagement_pct": 1.99,
+      "algo_score": 322.8,
       "youtube": {
-        "views": 235,
+        "views": 236,
         "likes": 5,
         "comments": 0,
         "published_at": "2026-12-22T06:38:54Z"
@@ -1140,7 +1142,7 @@
     {
       "day": 17,
       "lang": "ja",
-      "age_days": 0.93,
+      "age_days": 1.97,
       "topic": "Electric Kettle",
       "topic_cluster": "everyday_invention",
       "hook_archetype": "impossible_number",
@@ -1181,6 +1183,98 @@
         "comments": 0,
         "avg_watch_sec": 0.0,
         "published_at": "2026-12-22T06:42:41+0000"
+      }
+    },
+    {
+      "day": 18,
+      "lang": "en",
+      "age_days": 1.01,
+      "topic": "Safety Pin",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "micro_mystery",
+      "runtime_bucket": "28-38s",
+      "title": "The $15 Invention That Made Millions",
+      "word_count": 107,
+      "hook": "This tiny metal wire was designed to solve a $15 problem, but it ended up creating a medical crisis.",
+      "total_views": 1102,
+      "total_likes": 6,
+      "engagement_pct": 0.54,
+      "algo_score": 917.6,
+      "youtube": {
+        "views": 978,
+        "likes": 6,
+        "comments": 0,
+        "published_at": "2026-12-23T05:52:35Z"
+      },
+      "instagram": {
+        "views": 124,
+        "reach": 112,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 10.39,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-23T05:53:44+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-23T05:53:05+0000"
+      }
+    },
+    {
+      "day": 18,
+      "lang": "hi",
+      "age_days": 1.0,
+      "topic": "Safety Pin",
+      "topic_cluster": "everyday_invention",
+      "hook_archetype": "micro_mystery",
+      "runtime_bucket": "28-38s",
+      "title": "सेफ्टी पिन का वो रहस्य जो आपने कभी नहीं सुना",
+      "word_count": 110,
+      "hook": "क्या आप जानते हैं कि एक मामूली सेफ्टी पिन का आविष्कार सिर्फ 15 डॉलर का कर्ज चुकाने के लिए हुआ था?",
+      "total_views": 753,
+      "total_likes": 7,
+      "engagement_pct": 0.93,
+      "algo_score": 644.4,
+      "youtube": {
+        "views": 625,
+        "likes": 7,
+        "comments": 0,
+        "published_at": "2026-12-23T05:58:51Z"
+      },
+      "instagram": {
+        "views": 128,
+        "reach": 109,
+        "shares": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 6.97,
+        "sends_per_reach_pct": 0.0,
+        "saves_per_reach_pct": 0.0,
+        "share_tier": "baseline",
+        "published_at": "2026-12-23T06:00:11+0000"
+      },
+      "facebook": {
+        "views": 0,
+        "blue_plays": 0,
+        "total_plays": 0,
+        "replays": 0,
+        "shares": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_watch_sec": 0.0,
+        "published_at": "2026-12-23T05:59:34+0000"
       }
     }
   ]
