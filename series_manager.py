@@ -218,8 +218,7 @@ def build_series_episode_payload(
     catalog: dict | None = None,
     state: dict | None = None,
     lang: str = "en",
-    dry_run: bool = False,
-) -> dict:
+    dry_run: bool = False, feedback: str = "") -> dict:
     """Build a series episode script & metadata WITHOUT mutating series_state.json.
 
     Stores continuity delta inside `_pending_continuity` for merge ONLY on confirmed publish.
@@ -339,6 +338,11 @@ def build_series_episode_payload(
         if is_finale
         else "End with a crisp complete sentence that loops naturally into Beat 0's tension."
     )
+    feedback_block = (
+        f"\nProducer Edit Request (MANDATORY ? incorporate directly):\n- {feedback.strip()}\n"
+        if (feedback or "").strip()
+        else ""
+    )
     prompt = f"""You are a master serialized short-form thriller writer.
 Series: {season['title']} (Season {season_num}, {month_key})
 Setting: {season['setting']}
@@ -348,7 +352,7 @@ Story so far: {st.get('story_so_far', 'Series premiere.')}
 Open clues: {json.dumps(st.get('open_clues', []))}
 Last ending line: {st.get('last_ending_line', '')}
 
-Rules:
+{feedback_block}Rules:
 - Start mid-action. ZERO recap. NEVER open with "Previously on", "Yesterday we saw", "Welcome", or "Did you know".
 - 26-40s target (75-110 words). Advance the plot every beat.
 - {loop_rule}
@@ -406,6 +410,7 @@ Rules:
         "yt_title": yt_title,
         "yt_description": f"{raw.get('yt_hook_body') or season['central_mystery']}\n\n#Shorts #AnimatedSeries #Mystery",
         "ig_caption": f"{raw.get('ig_hook_body') or season['central_mystery']}\n\n#mystery #animatedseries #storytime #scifi #mrbot",
+        "ig_hashtags": ["#mystery", "#animatedseries", "#storytime", "#scifi", "#mrbot"],
         "fb_caption": f"{raw.get('fb_hook_body') or season['central_mystery']}\n\n#mystery #storytime",
         "debate_question": str(raw.get("debate_question") or "What do you think happens next?"),
         "cta_type": "prediction_cta" if require_prediction_cta else "opinion_split_debate",

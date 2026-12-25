@@ -1254,8 +1254,16 @@ def main():
         mk = (args.season_month or st.get("month_key") or "2027-01").strip()
         ep = args.episode if args.episode > 0 else int(st.get("current_episode") or 1)
         series_lang = (args.lang or os.environ.get("SERIES_LANG") or "en").strip().lower()
-        payload = series_manager.build_series_episode_payload(mk, ep, lang=series_lang, dry_run=args.dry_run)
         out_p = out_dir / f"series_{mk}_ep{ep:02d}_{series_lang}.json"
+        existing_series = read_json(out_p) if (args.revise and out_p.exists()) else {}
+        feedback = str(existing_series.get("_feedback") or "") if args.revise else ""
+        payload = series_manager.build_series_episode_payload(
+            mk, ep, lang=series_lang, dry_run=args.dry_run, feedback=feedback
+        )
+        if args.revise:
+            payload["_revised"] = True
+            if feedback:
+                payload["_feedback"] = feedback
         if args.dry_run and not args.out_dir:
             print(
                 f"[DryRun:Series] {out_p.name} | role={payload['episode_role']} | "

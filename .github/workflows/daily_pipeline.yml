@@ -120,7 +120,7 @@ jobs:
         run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow
 
       - name: Install FFmpeg & Multilingual Unicode Fonts (render jobs only)
-        if: needs.check.outputs.needs_render == 'true'
+        if: needs.check.outputs.needs_render == 'true' || needs.check.outputs.mode == 'poll_tg'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk
@@ -216,17 +216,29 @@ jobs:
             out/*_cover.jpg
 
       - name: Commit JSON state (out/*.json + conditional series/*.json)
-        if: needs.check.outputs.mode != 'dry_run_test'
+        if: needs.check.outputs.mode != 'dry_run_test' && (success() || (failure() && needs.check.outputs.mode == 'poll_tg'))
+        env:
+          STEP_FAILED: ${{ failure() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- 'out/*.json'
-          if compgen -G 'series/*.json' > /dev/null; then
-            git add -- 'series/*.json'
+          if [ "$STEP_FAILED" = "true" ]; then
+            [ -f out/tg_state.json ] && git add -- 'out/tg_state.json'
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }} offset-only)"
+              git checkout -- .
+              git pull --rebase origin main
+              git push
+            fi
+          else
+            git add -- 'out/*.json'
+            if compgen -G 'series/*.json' > /dev/null; then
+              git add -- 'series/*.json'
+            fi
+            git diff --cached --quiet || git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }})"
+            git pull --rebase origin main
+            git push
           fi
-          git diff --cached --quiet || git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }})"
-          git pull --rebase origin main
-          git push
 
       - name: Notify Telegram on pipeline failure
         if: failure()

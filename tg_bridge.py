@@ -669,6 +669,25 @@ def _download_reviewed_artifact(entry: dict, meta_path: Path) -> bool:
     return False
 
 
+def _infer_target_from_reply(reply_msg: dict | None) -> str | None:
+    """Infer target pending item from the Telegram preview message being replied to."""
+    import re
+    if not isinstance(reply_msg, dict):
+        return None
+    ref = f"{reply_msg.get('caption') or ''}\n{reply_msg.get('text') or ''}"
+    if not ref.strip():
+        return None
+    m_id = re.search(r"\b((?:series_\d{4}-\d{2}_ep\d+|sci_day\d+|day\d+)(?:_[a-z]{2})?)\b", ref, re.IGNORECASE)
+    if m_id:
+        return m_id.group(1).lower()
+    if re.search(r"\bS\d+\s*[??|-]\s*EP\s*\d+/\d+", ref, re.IGNORECASE) or "[Ep " in ref:
+        return "ep"
+    m_day = re.search(r"\bDay\s+(\d+)\s*\[", ref, re.IGNORECASE)
+    if m_day:
+        return f"sci_day{m_day.group(1)}"
+    return None
+
+
 def parse_tg_command(raw_text: str) -> tuple[str, str | None]:
     """Parse bare commands ('ok', 'alt', 'ab') and explicit prefixes ('ok sci', 'ok ep', 'alt ep', 'ab ep')."""
     txt = (raw_text or "").strip()
@@ -679,6 +698,13 @@ def parse_tg_command(raw_text: str) -> tuple[str, str | None]:
         return "upgrade", None
     if low in COMMENTS_WORDS:
         return "comments", None
+
+    import re
+    m_pref = re.match(r"^(ep|episode|series|sci|science)\s*[:\-]\s+(.+)$", txt, re.IGNORECASE | re.DOTALL)
+    if m_pref:
+        raw_t = m_pref.group(1).lower()
+        target = "ep" if raw_t in {"ep", "episode", "series"} else "sci"
+        return "revise", target
 
     parts = low.split()
     if len(parts) == 2 and parts[1] in {"sci", "science", "ep", "episode", "series"} or (len(parts) == 2 and (parts[1].startswith("sci_") or parts[1].startswith("series_"))):
@@ -803,6 +829,7 @@ def poll_updates():
         print(f"[TG] getUpdates error: {e}")
 
     latest_cmd = None
+    latest_reply_msg = None
     for upd in updates:
         uid = int(upd.get("update_id", 0))
         if uid >= offset:
@@ -813,6 +840,7 @@ def poll_updates():
         text = (msg.get("text") or "").strip()
         if text:
             latest_cmd = text
+            latest_reply_msg = msg.get("reply_to_message")
     _save_state(state)
 
     if not latest_cmd:
@@ -829,6 +857,14 @@ def poll_updates():
     if action == "comments":
         send_message("💬 Use the latest analytics report for comment status.")
         return
+
+    if action == "revise" and target_hint in {"ep", "sci"}:
+        import re
+        stripped = re.sub(r"^(?:ep|episode|series|sci|science)\s*[:\-]\s+", "", latest_cmd, count=1, flags=re.IGNORECASE).strip()
+        if stripped:
+            latest_cmd = stripped
+    if not target_hint and latest_reply_msg:
+        target_hint = _infer_target_from_reply(latest_reply_msg)
 
     entry = select_pending_entry(state, target_hint=target_hint)
     if entry is None:
@@ -856,7 +892,16 @@ def poll_updates():
         _write_json(meta_path, data)
         send_message(f"✏️ Got your edit for {entry['item_id']}: \"{latest_cmd}\". Revising now...")
         slot = str(entry.get("slot") or "science_morning")
-        subprocess.run([sys.executable, "make_script.py", "--slot", slot, "--revise"], check=True)
+        revise_cmd = [sys.executable, "make_script.py", "--slot", slot, "--revise"]
+        if slot == "night_series":
+            ep_meta = _read_json(meta_path)
+            if ep_meta.get("month_key"):
+                revise_cmd += ["--season-month", str(ep_meta["month_key"])]
+            if ep_meta.get("episode") or entry.get("day"):
+                revise_cmd += ["--episode", str(ep_meta.get("episode") or entry.get("day"))]
+        elif entry.get("day"):
+            revise_cmd += ["--day", str(entry["day"])]
+        subprocess.run(revise_cmd, check=True)
         subprocess.run([sys.executable, "make_video.py", "--meta", str(meta_path)], check=True)
         send_slot_preview(slot, int(entry.get("day") or 0), use_alt=False)
 
