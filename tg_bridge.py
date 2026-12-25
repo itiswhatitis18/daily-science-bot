@@ -751,7 +751,7 @@ def select_pending_entry(state: dict, target_hint: str | None = None) -> dict | 
     return active[0]
 
 
-def _publish_queue_entry(entry: dict, state: dict, ig_trial: bool = False) -> bool:
+def _publish_queue_entry(entry: dict, state: dict, ig_trial: bool = False, manual_override: bool = False) -> bool:
     meta_file = str(entry.get("meta_file") or "")
     meta_path = OUT_DIR / meta_file
     if not meta_path.exists():
@@ -759,7 +759,7 @@ def _publish_queue_entry(entry: dict, state: dict, ig_trial: bool = False) -> bo
         return False
 
     data = _read_json(meta_path)
-    if data.get("_needs_review") and not ig_trial:
+    if data.get("_needs_review") and not ig_trial and not manual_override:
         send_message(f"⚠️ {meta_path.stem} is flagged _needs_review=true — skipping auto-publish. Send 'ok' manually or edit text.")
         return False
 
@@ -873,7 +873,7 @@ def poll_updates():
 
     if action == "ok":
         send_message(f"🚀 Approved {entry['item_id']}! Publishing now...")
-        _publish_queue_entry(entry, state, ig_trial=False)
+        _publish_queue_entry(entry, state, ig_trial=False, manual_override=True)
     elif action == "ab":
         send_message(f"🧪 Publishing {entry['item_id']} Hook B as IG Trial Reel...")
         _publish_queue_entry(entry, state, ig_trial=True)
