@@ -216,26 +216,29 @@ jobs:
             out/*_cover.jpg
 
       - name: Commit JSON state (out/*.json + conditional series/*.json)
-        if: needs.check.outputs.mode != 'dry_run_test' && (success() || (failure() && needs.check.outputs.mode == 'poll_tg'))
-        env:
-          STEP_FAILED: ${{ failure() }}
+        if: success() && needs.check.outputs.mode != 'dry_run_test'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ "$STEP_FAILED" = "true" ]; then
-            [ -f out/tg_state.json ] && git add -- 'out/tg_state.json'
-            if ! git diff --cached --quiet; then
-              git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }} offset-only)"
-              git checkout -- .
-              git pull --rebase origin main
-              git push
-            fi
-          else
-            git add -- 'out/*.json'
-            if compgen -G 'series/*.json' > /dev/null; then
-              git add -- 'series/*.json'
-            fi
-            git diff --cached --quiet || git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }})"
+          git add -- 'out/*.json'
+          if compgen -G 'series/*.json' > /dev/null; then
+            git add -- 'series/*.json'
+          fi
+          git diff --cached --quiet || git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }})"
+          git pull --rebase origin main
+          git push
+
+      - name: Commit Telegram offset only (on poll_tg failure)
+        if: failure() && needs.check.outputs.mode == 'poll_tg'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -f out/tg_state.json ]; then
+            git add -- 'out/tg_state.json'
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }} offset-only)"
+            git checkout -- .
             git pull --rebase origin main
             git push
           fi
