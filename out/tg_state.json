@@ -1,7 +1,7 @@
 {
   "last_update_id": 302815803,
   "pending_day": 20,
-  "preview_sent_at": "2026-12-25T05:37:52Z",
+  "preview_sent_at": "2026-12-25T06:34:30Z",
   "seen_comment_ids": [
     "yt:Ugz_zs4tWzgSNYFjpop4AaABAg"
   ],
@@ -29,14 +29,14 @@
       "meta_file": "sci_day20_en.json",
       "day": 20,
       "lang": "en",
-      "preview_sent_at": "2026-12-25T05:37:52Z",
+      "preview_sent_at": "2026-12-25T06:34:30Z",
       "auto_publish_hours": 0.75,
-      "publish_after": "2026-12-25T06:22:52Z",
+      "publish_after": "2026-12-25T07:19:30Z",
       "use_alt_hook": false,
       "quota_notified": false,
       "waiting_for_quota": false,
-      "preview_run_id": "51732666603",
-      "preview_artifact_name": "mrbot-science_morning-51732666603",
+      "preview_run_id": "51739869313",
+      "preview_artifact_name": "mrbot-science_morning-51739869313",
       "status": "pending"
     }
   }
