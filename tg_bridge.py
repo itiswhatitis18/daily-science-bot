@@ -365,8 +365,8 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
         "slot": slot or "science_morning",
         "mode": mode,
         "day": day,
-        "needs_heavy": "true" if needs_heavy else "false",
-        "needs_render": "true" if needs_render else "false",
+        "needs_heavy": "GO" if needs_heavy else "SKIP",
+        "needs_render": "GO" if needs_render else "SKIP",
         "season_month_override": season_override,
         "episode_override": ep_override,
     }

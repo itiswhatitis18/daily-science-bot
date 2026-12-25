@@ -112,7 +112,7 @@ jobs:
 
   heavy:
     needs: check
-    if: needs.check.outputs.needs_heavy == 'true'
+    if: needs.check.outputs.needs_heavy == 'GO'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -129,7 +129,7 @@ jobs:
         run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow manim
 
       - name: Install FFmpeg, Pango/Cairo & Multilingual Unicode Fonts (render jobs only, no LaTeX)
-        if: needs.check.outputs.needs_render == 'true' || needs.check.outputs.mode == 'poll_tg'
+        if: needs.check.outputs.needs_render == 'GO' || needs.check.outputs.mode == 'poll_tg'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk libcairo2-dev libpango1.0-dev pkg-config build-essential

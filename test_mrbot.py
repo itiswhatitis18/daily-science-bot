@@ -362,6 +362,19 @@ class TestMrBotV3(unittest.TestCase):
         self.assertNotIn("*/30", wf)
         self.assertIn("make_script.py --slot finance_midday --dry-run", wf)
         self.assertIn("REVISE_SLOT=", wf)
+        self.assertIn("needs.check.outputs.needs_heavy == 'GO'", wf)
+        self.assertIn("needs.check.outputs.needs_render == 'GO'", wf)
+        self.assertNotIn("needs.check.outputs.needs_heavy == 'true'", wf)
+        self.assertNotIn("needs.check.outputs.needs_render == 'true'", wf)
+
+        with patch.dict(os.environ, {"EVENT_NAME": "workflow_dispatch", "MANUAL_SLOT": "science_morning"}):
+            gate = tg_bridge.resolve_workflow_dict()
+            self.assertEqual(gate["needs_heavy"], "GO")
+            self.assertEqual(gate["needs_render"], "GO")
+        with patch.dict(os.environ, {"EVENT_NAME": "workflow_dispatch", "MANUAL_SLOT": "weekly_analysis"}):
+            gate_w = tg_bridge.resolve_workflow_dict()
+            self.assertEqual(gate_w["needs_heavy"], "GO")
+            self.assertEqual(gate_w["needs_render"], "SKIP")
 
         import re as _re
         crons = _re.findall(r"cron:\s*'([^']+)'", wf)
