@@ -248,6 +248,36 @@ Return ONLY JSON:
     return plan
 
 
+def _load_night_series_strategy(strategy_path: Path | None = None) -> tuple[str, dict]:
+    p = strategy_path or (OUT_DIR / "strategy.json")
+    if p.exists():
+        try:
+            data = read_json(p)
+            ver = str(data.get("version") or "default")
+            cfg = (data.get("slots") or {}).get("night_series") or {}
+            if isinstance(cfg, dict):
+                return ver, cfg
+        except Exception:
+            pass
+    return "default", {}
+
+
+def _format_series_strategy_block(cfg: dict) -> str:
+    sr = cfg.get("script_rules") if isinstance(cfg.get("script_rules"), dict) else {}
+    lines: list[str] = []
+    if sr.get("do_more"):
+        lines.append("DO MORE: " + "; ".join(str(x) for x in sr["do_more"][:3]))
+    if sr.get("avoid"):
+        lines.append("AVOID: " + "; ".join(str(x) for x in sr["avoid"][:3]))
+    if sr.get("pacing_notes") or cfg.get("pacing_notes"):
+        lines.append(f"PACING: {sr.get('pacing_notes') or cfg.get('pacing_notes')}")
+    if cfg.get("cliffhanger_style"):
+        lines.append(f"CLIFFHANGER STYLE: {cfg['cliffhanger_style']}")
+    if not lines:
+        return ""
+    return "\nWEEKLY RETENTION STRATEGY:\n- " + "\n- ".join(lines) + "\n"
+
+
 def build_series_episode_payload(
     month_key: str,
     ep: int,
@@ -357,6 +387,7 @@ def build_series_episode_payload(
             "word_count": sum(len(b["narration"].split()) for b in beats),
             "_generated_date": today_ist_str(),
             "_ai_generated": True,
+            "_strategy_version": _load_night_series_strategy()[0],
             "_pending_continuity": {
                 "season_number": season_num,
                 "month_key": month_key,
@@ -371,6 +402,8 @@ def build_series_episode_payload(
         }
 
     # Live Gemini generation
+    strat_ver, strat_cfg = _load_night_series_strategy()
+    strategy_block = _format_series_strategy_block(strat_cfg)
     bible = load_series_bible()
     style_lock = str(bible.get("style_lock") or DEFAULT_STYLE_LOCK).strip()
     char_lock = json.dumps(bible.get("characters") or {}, ensure_ascii=False)
@@ -398,7 +431,7 @@ LOCKED VISUAL STYLE (non-photorealistic — keep scenes consistent): {style_lock
 LOCKED CHARACTERS: {char_lock}
 LOCKED LOCATIONS: {loc_lock}
 
-{feedback_block}Rules:
+{feedback_block}{strategy_block}Rules:
 - Start mid-action. ZERO recap. NEVER open with "Previously on", "Yesterday we saw", "Welcome", or "Did you know".
 - BANNED CLICHES: NEVER use "little did she know", "little did he know", "echoed through the shadows", or "unbeknownst".
 - 26-40s target (75-110 words). Advance the plot every beat.
@@ -470,6 +503,7 @@ LOCKED LOCATIONS: {loc_lock}
         "word_count": sum(len(str(b.get("narration") or "").split()) for b in beats),
         "_generated_date": today_ist_str(),
         "_ai_generated": True,
+        "_strategy_version": strat_ver,
         "_pending_continuity": {
             "season_number": season_num,
             "month_key": month_key,

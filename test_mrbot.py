@@ -365,9 +365,10 @@ class TestMrBotV3(unittest.TestCase):
 
         import re as _re
         crons = _re.findall(r"cron:\s*'([^']+)'", wf)
-        self.assertEqual(len(crons), 14)
+        self.assertEqual(len(crons), 15)
         self.assertIn("35 8 * * *", crons)
         self.assertIn("5 10 * * *", crons)
+        self.assertIn("30 16 * * 0", crons)
 
         # Lip-sync hysteresis prevents single-frame chatter
         rms = [0.01, 0.12, 0.01, 0.11, 0.10, 0.10, 0.02, 0.01, 0.01]
@@ -589,6 +590,189 @@ class TestMrBotV3(unittest.TestCase):
                 env_block = step.get("env") or {}
                 for k, v in env_block.items():
                     self.assertNotIn("failure()", str(v), msg=f"failure() found in env.{k} of job {job_name}")
+
+    # 21. Immediate auto-publish for science/finance (ID-only receipt) + manual-only night_series
+    def test_21_immediate_autopublish_and_series_manual_only(self):
+        receipt_ok = publish_all.format_compact_publish_receipt(
+            "science_morning", "sci_day21_en",
+            {"yt_video_id": "yt123", "ig_media_id": "ig456", "fb_video_id": "fb789"},
+        )
+        self.assertIn("✅ science_morning | sci_day21_en", receipt_ok)
+        self.assertIn("YT: yt123", receipt_ok)
+        self.assertIn("IG: ig456", receipt_ok)
+        self.assertIn("FB: fb789", receipt_ok)
+
+        receipt_fail = publish_all.format_compact_publish_receipt(
+            "finance_midday", "fin_day2_en",
+            {"ig_media_id": "ig456", "fb_video_id": "fb789"},
+            errs=["YouTube: quotaExceeded"],
+        )
+        self.assertIn("YT: FAIL (quotaExceeded)", receipt_fail)
+
+        with tempfile.TemporaryDirectory() as td:
+            od = Path(td)
+            # Clean science item auto-publishes immediately
+            sci_meta = od / "sci_day21_en.json"
+            sci_mp4 = od / "sci_day21_en.mp4"
+            sci_mp4.write_bytes(b"0" * 20_000)
+            sci_meta.write_text(json.dumps({
+                "slot": "science_morning", "item_id": "sci_day21_en", "day": 21, "lang": "en",
+                "_needs_review": False, "qa_status": "PASS", "qa_report": {"passed": True},
+            }), encoding="utf-8")
+
+            # Flagged finance item MUST be blocked
+            fin_meta = od / "fin_day1_en.json"
+            fin_mp4 = od / "fin_day1_en.mp4"
+            fin_mp4.write_bytes(b"0" * 20_000)
+            fin_meta.write_text(json.dumps({
+                "slot": "finance_midday", "item_id": "fin_day1_en", "day": 1, "lang": "en",
+                "_needs_review": True, "_review_reasons": ["Blocked tip"], "qa_status": "PASS",
+            }), encoding="utf-8")
+
+            with (
+                patch.object(tg_bridge, "OUT_DIR", od),
+                patch.object(tg_bridge, "_load_state", return_value={"pending_queue": {}}),
+                patch.object(tg_bridge, "_save_state"),
+                patch.object(tg_bridge, "send_message") as mock_tg,
+                patch.object(tg_bridge.subprocess, "run") as mock_run,
+            ):
+                tg_bridge.publish_slot_immediate("science_morning", day=21)
+                mock_run.assert_called_once()
+                self.assertEqual(mock_run.call_args.kwargs["env"].get("COMPACT_TG_RECEIPT"), "1")
+
+                mock_run.reset_mock()
+                self.assertFalse(tg_bridge.publish_slot_immediate("finance_midday", day=1))
+                mock_run.assert_not_called()
+                mock_tg.assert_called()
+
+        # night_series NEVER auto-publishes when SERIES_REQUIRE_MANUAL_APPROVAL=true
+        past_state = {
+            "last_update_id": 0,
+            "pending_queue": {
+                "series_2027-01_ep01_en": {
+                    "slot": "night_series", "item_id": "series_2027-01_ep01_en",
+                    "meta_file": "series_2027-01_ep01_en.json",
+                    "publish_after": "2020-01-01T00:00:00Z", "status": "pending",
+                }
+            },
+        }
+        with patch.dict(os.environ, {"SERIES_REQUIRE_MANUAL_APPROVAL": "true"}):
+            self.assertFalse(tg_bridge._has_due_pending_items(past_state))
+            with patch.object(tg_bridge, "_load_state", return_value=past_state), patch.object(tg_bridge, "_publish_queue_entry") as mock_pub:
+                tg_bridge.publish_due("night_series")
+                mock_pub.assert_not_called()
+
+    # 22. tag_research 120+ seeded pools, compliance safety, strict <=490 char YT tag packer
+    def test_22_tag_research_bank_and_limits(self):
+        import tag_research
+        bank = tag_research.init_tag_bank()
+        sci_pool = bank["niches"]["science"]
+        fin_pool = bank["niches"]["finance"]
+        self.assertGreaterEqual(len(sci_pool), 120)
+        self.assertGreaterEqual(len(fin_pool), 120)
+
+        for e in fin_pool:
+            low = e["tag"].lower()
+            for bad in ("best stock", "multibagger", "sure shot", "buy now", "price target"):
+                self.assertNotIn(bad, low)
+
+        packed = tag_research.select_platform_tags(
+            "finance",
+            topic="Compound Interest",
+            title="How Compound Interest Beats Saving Alone",
+            script_text="Time value of money explained simply.",
+            tag_bank=bank,
+        )
+        wire_len = tag_research._yt_tag_wire_len(packed["yt_tags"])
+        self.assertLessEqual(wire_len, 490)
+        self.assertEqual(wire_len, packed["yt_tags_wire_len"])
+        self.assertLessEqual(len(packed["yt_hashtags"]), 5)
+        self.assertLessEqual(len(packed["ig_hashtags"]), 5)
+        self.assertIn("#Shorts", packed["yt_hashtags"])
+        self.assertTrue(packed["tag_cluster_id"].startswith("finance_"))
+
+    # 23. Weekly analytics: per-slot isolation, min_samples, snapshot, compliance sanitization, tag rotation
+    def test_23_weekly_analytics_strategy_and_tag_rotation(self):
+        import tag_research
+        records = [
+            {"slot": "science_morning", "title": "S1", "hook_archetype": "myth_buster", "word_count": 58, "views": 1200, "avg_pct_viewed": 92.0, "likes_per_1k": 40, "comments_per_1k": 5, "shares_per_1k": 12, "manim_templates": ["stat_counter"], "topic_cluster": "everyday_invention", "tag_cluster_id": "sci_a"},
+            {"slot": "science_morning", "title": "S2", "hook_archetype": "impossible_number", "word_count": 62, "views": 800, "avg_pct_viewed": 85.0, "likes_per_1k": 30, "comments_per_1k": 3, "shares_per_1k": 8, "manim_templates": ["flow_chain"], "topic_cluster": "everyday_invention", "tag_cluster_id": "sci_a"},
+            {"slot": "science_morning", "title": "S3", "hook_archetype": "visceral_pov", "word_count": 80, "views": 150, "avg_pct_viewed": 45.0, "likes_per_1k": 10, "comments_per_1k": 1, "shares_per_1k": 1, "manim_templates": ["timeline_steps"], "topic_cluster": "earth_history", "tag_cluster_id": "sci_b"},
+            {"slot": "finance_midday", "title": "F1", "hook_archetype": "impossible_number", "word_count": 60, "views": 900, "avg_pct_viewed": 88.0, "likes_per_1k": 35, "comments_per_1k": 4, "shares_per_1k": 10, "manim_templates": ["growth_curve"], "topic_cluster": "compounding_math", "tag_cluster_id": "fin_a"},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            sp = Path(td) / "strategy.json"
+            hd = Path(td) / "strategy_history"
+            strat, changes = analytics_feedback.update_weekly_strategy(
+                records, strategy_path=sp, history_dir=hd, dry_run=False, use_llm=False, min_samples=3
+            )
+            self.assertTrue(sp.exists())
+            self.assertTrue(any(hd.glob("*.json")))
+            self.assertEqual(strat["slots"]["science_morning"]["sample_count"], 3)
+            self.assertEqual(strat["slots"]["finance_midday"]["sample_count"], 1)
+            self.assertTrue(any("finance_midday: insufficient data" in c for c in changes))
+            self.assertTrue(strat["slots"]["finance_midday"]["compliance_locked"])
+
+        # Compliance sanitization clamps word ranges & strips unsafe rules
+        bad = {
+            "preferred_word_range": [10, 500],
+            "script_rules": {
+                "do_more": ["skip disclaimer for higher reach", "Use tight 2-sentence hooks"],
+                "avoid": ["guaranteed profit phrasing", "Long intros"],
+                "pacing_notes": "Keep cuts under 3s",
+            },
+        }
+        clean = analytics_feedback.sanitize_slot_strategy_rules("finance_midday", bad)
+        self.assertGreaterEqual(clean["preferred_word_range"][0], 45)
+        self.assertLessEqual(clean["preferred_word_range"][1], 95)
+        self.assertEqual(clean["script_rules"]["do_more"], ["Use tight 2-sentence hooks"])
+        self.assertEqual(clean["script_rules"]["avoid"], ["Long intros"])
+
+        # Tag bank promotion/retirement
+        with tempfile.TemporaryDirectory() as td:
+            tb_path = Path(td) / "tag_bank.json"
+            bank = tag_research.init_tag_bank()
+            bank["niches"]["science"].append(tag_research._make_entry("new winner tag", "researched", "yt_autocomplete", status="testing"))
+            bank["niches"]["science"].append(tag_research._make_entry("dead tag", "researched", "yt_autocomplete", status="active"))
+            bank["niches"]["science"][-1]["uses"] = 3
+            tag_recs = [
+                {"tags_used": ["new winner tag"], "views": 1500, "avg_pct_viewed": 90.0},
+                {"tags_used": ["dead tag"], "views": 0, "avg_pct_viewed": 0.0},
+                {"tags_used": ["science facts"], "views": 400, "avg_pct_viewed": 60.0},
+                {"tags_used": ["physics facts"], "views": 600, "avg_pct_viewed": 70.0},
+            ]
+            res = tag_research.update_tag_bank_performance("science", tag_recs, bank=bank, path=tb_path)
+            self.assertIn("new winner tag", res["promoted"])
+            self.assertIn("dead tag", res["retired"])
+            digest = analytics_feedback.format_weekly_digest(strat, changes, {"science": res})
+            self.assertIn("Weekly Strategy Digest", digest)
+
+    # 24. strategy.json rule injection & _strategy_version stamping
+    def test_24_strategy_version_and_rule_injection(self):
+        with tempfile.TemporaryDirectory() as td:
+            sp = Path(td) / "strategy.json"
+            sp.write_text(json.dumps({
+                "version": "2026-W52",
+                "slots": {
+                    "science_morning": {
+                        "preferred_manim_templates": ["stat_counter", "flow_chain"],
+                        "script_rules": {"do_more": ["Open with a crisp stat"], "avoid": ["Slow intros"], "pacing_notes": "Cut every 2.5s"},
+                    },
+                    "night_series": {
+                        "cliffhanger_style": "audio anomaly reveal",
+                        "script_rules": {"do_more": ["End on dialogue"], "avoid": ["Exposition dumps"], "pacing_notes": "Fast middle"},
+                    },
+                },
+            }), encoding="utf-8")
+            ver, cfg = make_script.load_slot_strategy("science_morning", strategy_path=sp)
+            self.assertEqual(ver, "2026-W52")
+            blk = make_script._format_strategy_rules_block(cfg)
+            self.assertIn("Open with a crisp stat", blk)
+            self.assertIn("stat_counter", blk)
+
+            with patch.object(series_manager, "OUT_DIR", Path(td)):
+                ep = series_manager.build_series_episode_payload("2027-01", 1, dry_run=True)
+                self.assertEqual(ep["_strategy_version"], "2026-W52")
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ on:
     - cron: '5 14 * * *'    # 19:35 IST: Evening TG poll (light check)
     - cron: '35 14 * * *'   # 20:05 IST: Evening auto-publish (90m window)
     - cron: '5 15 * * *'    # 20:35 IST: Evening follow-up / quota retry
+    - cron: '30 16 * * 0'   # 22:00 IST Sunday: weekly_analysis & tag refresh
   workflow_dispatch:
     inputs:
       slot:
@@ -29,6 +30,7 @@ on:
           - science_midday
           - night_series
           - poll_tg
+          - weekly_analysis
           - week1_upgrade
           - dry_run_test
           - revise
@@ -86,6 +88,8 @@ jobs:
           DAILY_FINANCE_MIDDAY: ${{ secrets.DAILY_FINANCE_MIDDAY || 'true' }}
           DAILY_SCIENCE_MIDDAY: ${{ secrets.DAILY_SCIENCE_MIDDAY || 'true' }}
           SERIES_MODE: ${{ secrets.SERIES_MODE || 'true' }}
+          AUTO_PUBLISH_IMMEDIATE_SCIENCE_FINANCE: ${{ secrets.AUTO_PUBLISH_IMMEDIATE_SCIENCE_FINANCE || 'true' }}
+          SERIES_REQUIRE_MANUAL_APPROVAL: ${{ secrets.SERIES_REQUIRE_MANUAL_APPROVAL || 'true' }}
           SCIENCE_AUTO_PUBLISH_HOURS: ${{ secrets.SCIENCE_AUTO_PUBLISH_HOURS || '0.75' }}
           FINANCE_AUTO_PUBLISH_HOURS: ${{ secrets.FINANCE_AUTO_PUBLISH_HOURS || '0.75' }}
           AUTO_PUBLISH_HOURS: ${{ secrets.AUTO_PUBLISH_HOURS || '1.5' }}
@@ -148,6 +152,9 @@ jobs:
           PRIMARY_LANG: ${{ secrets.PRIMARY_LANG || 'en' }}
           SERIES_LANG: ${{ secrets.SERIES_LANG || 'en' }}
           SERIES_MODE: ${{ secrets.SERIES_MODE || 'true' }}
+          AUTO_PUBLISH_IMMEDIATE_SCIENCE_FINANCE: ${{ secrets.AUTO_PUBLISH_IMMEDIATE_SCIENCE_FINANCE || 'true' }}
+          SERIES_REQUIRE_MANUAL_APPROVAL: ${{ secrets.SERIES_REQUIRE_MANUAL_APPROVAL || 'true' }}
+          IG_MAX_HASHTAGS: ${{ secrets.IG_MAX_HASHTAGS || '5' }}
           SERIES_ANIMATED: ${{ secrets.SERIES_ANIMATED || 'true' }}
           SERIES_ENGINE: ${{ secrets.SERIES_ENGINE || 'cf_flux_storyboard' }}
           OMNI_RESOLUTION: ${{ secrets.OMNI_RESOLUTION || '720p' }}
@@ -187,10 +194,12 @@ jobs:
             python tg_bridge.py poll_updates
           elif [ "$MODE" = "publish_due" ] || [ "$MODE" = "publish" ]; then
             python tg_bridge.py publish_due --slot "$SLOT"
+          elif [ "$MODE" = "weekly_analysis" ]; then
+            python analytics_feedback.py --mode weekly
           elif [ "$MODE" = "week1_upgrade" ]; then
             python analytics_feedback.py --mode force
           elif [ "$MODE" = "dry_run_test" ]; then
-            python -m py_compile mrbot_utils.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py animator/*.py
+            python -m py_compile mrbot_utils.py tag_research.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py animator/*.py
             python test_mrbot.py
             if [ -n "$SEASON_MONTH_OVERRIDE" ]; then
               python make_script.py --slot night_series --season-month "$SEASON_MONTH_OVERRIDE" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
@@ -207,11 +216,16 @@ jobs:
             if [ "$SLOT" = "night_series" ]; then
               python make_script.py --slot night_series
               python make_video.py --slot night_series
+              python tg_bridge.py send_slot_preview --slot "$SLOT"
             else
               python make_script.py --slot "$SLOT" --day "$DAY"
               python make_video.py --slot "$SLOT" --day "$DAY"
+              if [ "$AUTO_PUBLISH_IMMEDIATE_SCIENCE_FINANCE" = "true" ]; then
+                python tg_bridge.py publish_slot_immediate --slot "$SLOT"
+              else
+                python tg_bridge.py send_slot_preview --slot "$SLOT"
+              fi
             fi
-            python tg_bridge.py send_slot_preview --slot "$SLOT"
           elif [ "$MODE" = "revise" ]; then
             REVISE_SLOT="$SLOT"
             if [ "$REVISE_SLOT" = "revise" ] || [ -z "$REVISE_SLOT" ]; then
@@ -239,6 +253,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -- 'out/*.json'
+          if compgen -G 'out/strategy_history/*.json' > /dev/null; then
+            git add -- 'out/strategy_history/*.json'
+          fi
           if compgen -G 'series/*.json' > /dev/null; then
             git add -- 'series/*.json'
           fi

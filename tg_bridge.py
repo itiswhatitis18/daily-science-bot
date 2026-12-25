@@ -63,6 +63,7 @@ CRON_SERIES_RETRY = "35 13 * * *"       # 19:05 IST
 CRON_SERIES_POLL = "5 14 * * *"         # 19:35 IST
 CRON_SERIES_AUTOPUB = "35 14 * * *"     # 20:05 IST
 CRON_SERIES_FOLLOWUP = "5 15 * * *"     # 20:35 IST
+CRON_WEEKLY_ANALYSIS = "30 16 * * 0"    # 22:00 IST Sunday
 
 # Legacy crons kept for anti-deadlock compatibility
 DAILY_PREVIEW_CRONS = {
@@ -193,21 +194,29 @@ def _has_unread_tg_updates_stdlib(last_update_id: int) -> bool:
 
 def _has_due_pending_items(state: dict, now_dt: datetime.datetime | None = None, slot_filter: str = "") -> bool:
     ref = now_dt or now_utc()
+    series_manual = _flag_enabled("SERIES_REQUIRE_MANUAL_APPROVAL", True)
     pq = state.get("pending_queue") or {}
     for entry in pq.values():
         if not isinstance(entry, dict):
             continue
-        if slot_filter and str(entry.get("slot") or "") != slot_filter:
+        entry_slot = str(entry.get("slot") or "")
+        if slot_filter and entry_slot != slot_filter:
             continue
-        if entry.get("status") in {"published", "blocked", "skipped"}:
+        if entry.get("status") in {"published", "blocked", "skipped", "blocked_review"}:
+            continue
+        if entry_slot == "night_series" and (series_manual or entry.get("auto_publish_enabled") is False):
+            continue
+        if entry.get("auto_publish_enabled") is False:
             continue
         if entry.get("waiting_for_quota"):
             return True
         pub_after = parse_iso_utc(entry.get("publish_after"))
         if pub_after and ref >= pub_after:
             return True
+        if entry.get("publish_after") is None and entry_slot == "night_series":
+            continue
         sent_at = parse_iso_utc(entry.get("preview_sent_at"))
-        hrs = float(entry.get("auto_publish_hours") or _slot_auto_publish_hours(str(entry.get("slot") or "")))
+        hrs = float(entry.get("auto_publish_hours") or _slot_auto_publish_hours(entry_slot))
         if sent_at and (ref - sent_at).total_seconds() / 3600.0 >= hrs:
             return True
     return False
@@ -246,6 +255,11 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             mode = "dry_run_test"
             needs_heavy = True
             needs_render = True
+        elif chosen == "weekly_analysis":
+            slot = "weekly_analysis"
+            mode = "weekly_analysis"
+            needs_heavy = True
+            needs_render = False
         elif chosen == "week1_upgrade":
             slot = "week1_upgrade"
             mode = "week1_upgrade"
@@ -320,6 +334,11 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             slot = "night_series"
             mode = "publish_due"
             needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state, slot_filter="night_series")
+        elif schedule_cron == CRON_WEEKLY_ANALYSIS:
+            slot = "weekly_analysis"
+            mode = "weekly_analysis"
+            needs_heavy = True
+            needs_render = False
         elif schedule_cron in {
             CRON_MORNING_POLL_1, CRON_MORNING_POLL_2, CRON_MORNING_FOLLOWUP,
             CRON_AFTERNOON_POLL_1, CRON_AFTERNOON_POLL_2,
@@ -510,10 +529,13 @@ def _record_pending_item(
     use_alt: bool = False,
     run_id: str = "",
     artifact_name: str = "",
+    status: str = "pending",
 ):
     sent_dt = now_utc()
     hrs = _slot_auto_publish_hours(slot)
-    pub_after_dt = sent_dt + datetime.timedelta(hours=hrs)
+    manual_only_series = (slot == "night_series") and _flag_enabled("SERIES_REQUIRE_MANUAL_APPROVAL", True)
+    auto_enabled = not manual_only_series and status == "pending"
+    pub_after_str = None if not auto_enabled else (sent_dt + datetime.timedelta(hours=hrs)).strftime("%Y-%m-%dT%H:%M:%SZ")
     pq = state.setdefault("pending_queue", {})
     pq[item_id] = {
         "slot": slot,
@@ -522,14 +544,15 @@ def _record_pending_item(
         "day": day,
         "lang": lang,
         "preview_sent_at": sent_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "auto_publish_enabled": auto_enabled,
         "auto_publish_hours": hrs,
-        "publish_after": pub_after_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "publish_after": pub_after_str,
         "use_alt_hook": bool(use_alt),
         "quota_notified": False,
         "waiting_for_quota": False,
         "preview_run_id": run_id or pq.get(item_id, {}).get("preview_run_id", ""),
         "preview_artifact_name": artifact_name or pq.get(item_id, {}).get("preview_artifact_name", ""),
-        "status": "pending",
+        "status": status,
     }
     state["pending_day"] = day
     state["preview_sent_at"] = pq[item_id]["preview_sent_at"]
@@ -584,6 +607,67 @@ def _send_mp4_preview(video_path: Path, caption: str):
                     pass
     if not uploaded:
         send_message(f"⚠️ Video attachment error ({video_path.name}): {last_err}\n\n{caption}")
+
+
+def publish_slot_immediate(slot: str, day: int = 0) -> bool:
+    """Immediately QA-gate and publish science_morning / finance_midday without Telegram preview wait.
+
+    If QA fails or _needs_review=True, blocks auto-publish, queues item for manual override, and sends alert.
+    """
+    today_str = today_ist_str()
+    prim = (os.environ.get("PRIMARY_LANG") or "en").strip().lower()
+    state = _load_state()
+    run_id = os.environ.get("CURRENT_RUN_ID", "").strip()
+    artifact_name = os.environ.get("CURRENT_ARTIFACT_NAME", "").strip()
+
+    if slot == "finance_midday":
+        target_d = day or find_today_finance_day(OUT_DIR, today_str) or next_finance_day(OUT_DIR, today_str)
+        meta_path = OUT_DIR / f"fin_day{target_d}_{prim}.json"
+    else:
+        target_d = day or find_today_science_day(OUT_DIR, today_str) or next_science_day(OUT_DIR, today_str)
+        meta_path = OUT_DIR / f"sci_day{target_d}_{prim}.json"
+
+    if not meta_path.exists():
+        raise FileNotFoundError(f"No metadata file ready for immediate publish slot={slot}: {meta_path.name}")
+
+    data = _read_json(meta_path)
+    item_id = str(data.get("item_id") or meta_path.stem)
+    lang_code = str(data.get("lang") or prim).lower()
+    mp4 = OUT_DIR / f"{meta_path.stem}.mp4"
+    qa = data.get("qa_report") if isinstance(data.get("qa_report"), dict) else {}
+    qa_failed = (qa.get("passed") is False) or (str(data.get("qa_status") or "").upper() == "FAIL")
+
+    reasons: list[str] = []
+    if data.get("_needs_review"):
+        reasons.extend(str(r) for r in (data.get("_review_reasons") or ["_needs_review=True"]))
+    if qa_failed:
+        reasons.append(f"QA failed ({data.get('qa_status') or 'FAIL'})")
+    if not mp4.exists() or mp4.stat().st_size < MIN_VALID_MP4_BYTES:
+        reasons.append("Rendered MP4 missing or too small")
+
+    if reasons:
+        _record_pending_item(
+            state, item_id, slot, meta_path, target_d, lang_code,
+            run_id=run_id, artifact_name=artifact_name, status="blocked_review",
+        )
+        slot_tag = "fin" if slot == "finance_midday" else "sci"
+        send_message(
+            f"🛑 {slot} | {item_id} held from auto-publish:\n- "
+            + "\n- ".join(reasons[:5])
+            + f"\nReply 'ok {slot_tag}' to override or '{slot_tag}: <edit>' to revise."
+        )
+        return False
+
+    env = dict(os.environ)
+    env["COMPACT_TG_RECEIPT"] = "1"
+    subprocess.run([sys.executable, "publish_all.py", "--meta", str(meta_path)], check=True, env=env)
+    post = _read_json(meta_path)
+    _record_pending_item(
+        state, item_id, slot, meta_path, target_d, lang_code,
+        run_id=run_id, artifact_name=artifact_name,
+        status="published" if post.get("_published") else "pending",
+    )
+    return bool(post.get("_published"))
 
 
 def send_slot_preview(slot: str, day: int = 0, use_alt: bool = False):
@@ -818,7 +902,9 @@ def _publish_queue_entry(entry: dict, state: dict, ig_trial: bool = False, manua
     cmd = [sys.executable, "publish_all.py", "--meta", str(meta_path)]
     if ig_trial:
         cmd.append("--ig-trial")
-    subprocess.run(cmd, check=True)
+    env = dict(os.environ)
+    env["COMPACT_TG_RECEIPT"] = "1"
+    subprocess.run(cmd, check=True, env=env)
 
     post = _read_json(meta_path)
     if post.get("_published"):
@@ -838,12 +924,18 @@ def _publish_queue_entry(entry: dict, state: dict, ig_trial: bool = False, manua
 def publish_due(slot: str = ""):
     state = _load_state()
     ref = now_utc()
+    series_manual = _flag_enabled("SERIES_REQUIRE_MANUAL_APPROVAL", True)
     pq = state.get("pending_queue") or {}
     due = []
     for entry in pq.values():
-        if not isinstance(entry, dict) or entry.get("status") in {"published", "blocked", "skipped"}:
+        if not isinstance(entry, dict) or entry.get("status") in {"published", "blocked", "skipped", "blocked_review"}:
             continue
-        if slot and str(entry.get("slot") or "") != slot:
+        entry_slot = str(entry.get("slot") or "")
+        if slot and entry_slot != slot:
+            continue
+        if entry_slot == "night_series" and (series_manual or entry.get("auto_publish_enabled") is False):
+            continue
+        if entry.get("auto_publish_enabled") is False:
             continue
         if entry.get("waiting_for_quota"):
             due.append(entry)
@@ -982,6 +1074,7 @@ def main():
             "check_gate",
             "send_video_for_approval",
             "send_slot_preview",
+            "publish_slot_immediate",
             "publish_due",
             "poll_updates",
             "set_pending",
@@ -996,6 +1089,8 @@ def main():
         resolve_workflow()
     elif args.action == "send_slot_preview":
         send_slot_preview(args.slot or "science_morning", day=args.day or 0, use_alt=args.use_alt_hook)
+    elif args.action == "publish_slot_immediate":
+        publish_slot_immediate(args.slot or "science_morning", day=args.day or 0)
     elif args.action == "publish_due":
         publish_due(slot=args.slot)
     elif args.action == "send_video_for_approval":

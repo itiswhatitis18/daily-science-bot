@@ -809,6 +809,44 @@ def _tg(text: str):
             print(f"[TG] Warning: {exc}")
 
 
+def format_compact_publish_receipt(
+    slot: str,
+    item_id: str,
+    data: dict,
+    errs: list[str] | None = None,
+) -> str:
+    """Format an ultra-compact ID-only Telegram publish receipt."""
+    err_map: dict[str, str] = {}
+    for e in (errs or []):
+        low = str(e).lower()
+        if low.startswith("youtube:"):
+            err_map["YT"] = str(e).split(":", 1)[1].strip()[:60]
+        elif low.startswith("instagram:"):
+            err_map["IG"] = str(e).split(":", 1)[1].strip()[:60]
+        elif low.startswith("facebook:"):
+            err_map["FB"] = str(e).split(":", 1)[1].strip()[:60]
+
+    yt_id = str(data.get("yt_video_id") or "").strip()
+    ig_id = str(data.get("ig_media_id") or "").strip()
+    fb_id = str(data.get("fb_video_id") or data.get("fb_reel_id") or "").strip()
+
+    def _line(tag: str, val: str) -> str:
+        if val:
+            return f"{tag}: {val}"
+        if tag in err_map:
+            return f"{tag}: FAIL ({err_map[tag]})"
+        return f"{tag}: FAIL (unknown)"
+
+    has_fail = not (yt_id and ig_id and fb_id)
+    icon = "⚠️" if has_fail else "✅"
+    return "\n".join([
+        f"{icon} {slot} | {item_id}",
+        _line("YT", yt_id),
+        _line("IG", ig_id),
+        _line("FB", fb_id),
+    ])
+
+
 def _publish_one(
     meta_path: Path,
     mp4_path: Path,
@@ -819,6 +857,7 @@ def _publish_one(
     ig_trial_only: bool = False,
     dry_run: bool = False,
     out_dir: Path | None = None,
+    compact_receipt: bool = False,
 ):
     data = read_json(meta_path)
     is_series = str(data.get("slot") or "").startswith("night_series") or meta_path.name.startswith("series_")
@@ -962,13 +1001,23 @@ def _publish_one(
     if not done and not skipped:
         msg = f"❌ {label} failed on all platforms:\n" + "\n".join(errs)
         if not dry_run:
-            _tg(msg)
+            use_compact = compact_receipt or os.environ.get("COMPACT_TG_RECEIPT", "").strip().lower() in {"1", "true", "yes"}
+            if use_compact:
+                slot_name = str(data.get("slot") or ("night_series" if is_series else "science_morning"))
+                _tg(format_compact_publish_receipt(slot_name, meta_path.stem, data, errs=errs))
+            else:
+                _tg(msg)
         raise RuntimeError(msg)
 
-    lines = [f"✅ {label} Published ({title})", *done, *skipped]
-    if errs:
-        lines.extend(["\n⚠️ Partial warnings:", *errs])
-    report = "\n".join(lines)
+    use_compact = compact_receipt or os.environ.get("COMPACT_TG_RECEIPT", "").strip().lower() in {"1", "true", "yes"}
+    if use_compact:
+        slot_name = str(data.get("slot") or ("night_series" if is_series else "science_morning"))
+        report = format_compact_publish_receipt(slot_name, meta_path.stem, data, errs=errs)
+    else:
+        lines = [f"✅ {label} Published ({title})", *done, *skipped]
+        if errs:
+            lines.extend(["\n⚠️ Partial warnings:", *errs])
+        report = "\n".join(lines)
     if not dry_run:
         _tg(report)
     print(report)

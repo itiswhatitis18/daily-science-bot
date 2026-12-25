@@ -1391,10 +1391,345 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["auto", "status", "force"], default="auto")
+    parser.add_argument("--mode", choices=["auto", "status", "force", "weekly"], default="auto")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    if args.mode == "weekly":
+        run_weekly_analysis(dry_run=args.dry_run)
+        return
     run_week1_cycle(mode=args.mode, dry_run=args.dry_run)
+
+
+WEEKLY_STRATEGY_PATH = OUT_DIR / "strategy.json"
+STRATEGY_HISTORY_DIR = OUT_DIR / "strategy_history"
+
+_DISALLOWED_RULE_PHRASES = (
+    "buy ", "sell ", "price target", "target price", "stock tip", "guaranteed profit",
+    "multibagger", "skip disclaimer", "remove disclaimer", "ignore sebi", "financial advice",
+    "little did she know", "echoed through the shadows", "unbeknownst",
+)
+
+
+def _current_week_version() -> str:
+    iso = datetime.datetime.now(datetime.timezone.utc).isocalendar()
+    return f"{iso.year}-W{iso.week:02d}"
+
+
+def default_weekly_strategy() -> dict:
+    return {
+        "version": _current_week_version(),
+        "updated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "slots": {
+            "science_morning": {
+                "hook_weights": {},
+                "preferred_word_range": [48, 75],
+                "preferred_runtime_sec": [18, 26],
+                "preferred_manim_templates": ["stat_counter", "flow_chain", "timeline_steps"],
+                "boosted_topic_clusters": [],
+                "cooled_topic_clusters": [],
+                "winning_tag_clusters": [],
+                "script_rules": {"do_more": [], "avoid": [], "pacing_notes": ""},
+                "sample_count": 0,
+            },
+            "finance_midday": {
+                "compliance_locked": True,
+                "hook_weights": {},
+                "preferred_word_range": [48, 75],
+                "preferred_runtime_sec": [18, 26],
+                "preferred_manim_templates": ["stat_counter", "bar_compare", "growth_curve"],
+                "boosted_topic_clusters": [],
+                "cooled_topic_clusters": [],
+                "winning_tag_clusters": [],
+                "script_rules": {"do_more": [], "avoid": [], "pacing_notes": ""},
+                "sample_count": 0,
+            },
+            "night_series": {
+                "hook_weights": {},
+                "preferred_word_range": [75, 110],
+                "pacing_notes": "",
+                "cliffhanger_style": "sharp unresolved reversal",
+                "script_rules": {"do_more": [], "avoid": [], "pacing_notes": ""},
+                "sample_count": 0,
+            },
+        },
+    }
+
+
+def _safe_rule_list(items: object, max_items: int = 4) -> list[str]:
+    out: list[str] = []
+    if not isinstance(items, list):
+        return out
+    for raw in items:
+        txt = re.sub(r"\s+", " ", str(raw or "")).strip()[:120]
+        if not txt:
+            continue
+        low = txt.lower()
+        if any(bad in low for bad in _DISALLOWED_RULE_PHRASES):
+            continue
+        out.append(txt)
+        if len(out) >= max_items:
+            break
+    return out
+
+
+def sanitize_slot_strategy_rules(slot: str, raw: dict) -> dict:
+    """Validate and clamp synthesized strategy fields so rules stay safe & compliance-locked."""
+    base = default_weekly_strategy()["slots"].get(slot, {})
+    cleaned = dict(base)
+    if slot == "finance_midday":
+        cleaned["compliance_locked"] = True
+
+    lo_bound, hi_bound = (65, 130) if slot == "night_series" else (45, 95)
+    wr = raw.get("preferred_word_range")
+    if isinstance(wr, (list, tuple)) and len(wr) == 2:
+        try:
+            w_min = max(lo_bound, min(hi_bound - 5, int(wr[0])))
+            w_max = max(w_min + 5, min(hi_bound, int(wr[1])))
+            cleaned["preferred_word_range"] = [w_min, w_max]
+        except (TypeError, ValueError):
+            pass
+
+    if isinstance(raw.get("hook_weights"), dict):
+        cleaned["hook_weights"] = {
+            str(k): round(max(0.05, min(5.0, float(v))), 3)
+            for k, v in raw["hook_weights"].items()
+            if isinstance(v, (int, float))
+        }
+
+    valid_templates = {"stat_counter", "bar_compare", "growth_curve", "flow_chain", "timeline_steps", "callout_diagram"}
+    if isinstance(raw.get("preferred_manim_templates"), list) and slot != "night_series":
+        tmpls = [str(t).strip().lower() for t in raw["preferred_manim_templates"] if str(t).strip().lower() in valid_templates]
+        if tmpls:
+            cleaned["preferred_manim_templates"] = tmpls[:4]
+
+    for k in ("boosted_topic_clusters", "cooled_topic_clusters", "winning_tag_clusters"):
+        if isinstance(raw.get(k), list) and slot != "night_series":
+            cleaned[k] = [re.sub(r"\s+", "_", str(x).strip().lower())[:32] for x in raw[k] if str(x).strip()][:5]
+
+    sr = raw.get("script_rules") if isinstance(raw.get("script_rules"), dict) else {}
+    pacing = re.sub(r"\s+", " ", str(sr.get("pacing_notes") or raw.get("pacing_notes") or "")).strip()[:160]
+    if any(bad in pacing.lower() for bad in _DISALLOWED_RULE_PHRASES):
+        pacing = ""
+    cleaned["script_rules"] = {
+        "do_more": _safe_rule_list(sr.get("do_more")),
+        "avoid": _safe_rule_list(sr.get("avoid")),
+        "pacing_notes": pacing,
+    }
+    if slot == "night_series":
+        cleaned["pacing_notes"] = pacing
+        ch = re.sub(r"\s+", " ", str(raw.get("cliffhanger_style") or cleaned.get("cliffhanger_style") or "")).strip()[:100]
+        if ch and not any(bad in ch.lower() for bad in _DISALLOWED_RULE_PHRASES):
+            cleaned["cliffhanger_style"] = ch
+    return cleaned
+
+
+def compute_retention_score(rec: dict) -> float:
+    views = float(rec.get("views") or 0.0)
+    avp = float(rec.get("avg_pct_viewed") or 0.0)
+    likes_1k = float(rec.get("likes_per_1k") or 0.0)
+    comments_1k = float(rec.get("comments_per_1k") or 0.0)
+    shares_1k = float(rec.get("shares_per_1k") or 0.0)
+    return round(avp * 1.4 + shares_1k * 1.8 + comments_1k * 1.2 + likes_1k * 0.4 + min(views, 10000.0) * 0.005, 2)
+
+
+def _synthesize_slot_rules_llm(slot: str, top_recs: list[dict], bottom_recs: list[dict]) -> dict:
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        return {}
+    prompt = (
+        f"You are analyzing short-form video retention for slot '{slot}'.\n"
+        f"Top 25% videos: {json.dumps([{'title': r.get('title'), 'words': r.get('word_count'), 'hook': r.get('hook_archetype'), 'avp': r.get('avg_pct_viewed'), 'views': r.get('views')} for r in top_recs], ensure_ascii=False)}\n"
+        f"Bottom 25% videos: {json.dumps([{'title': r.get('title'), 'words': r.get('word_count'), 'hook': r.get('hook_archetype'), 'avp': r.get('avg_pct_viewed'), 'views': r.get('views')} for r in bottom_recs], ensure_ascii=False)}\n"
+        "Return ONLY JSON with keys: script_rules ({do_more: [2-3 short strings], avoid: [2-3 short strings], pacing_notes: '1 line'})."
+        " Do NOT suggest financial advice, stock tips, or removing disclaimers."
+    )
+    try:
+        raw_text, _ = call_gemini_generate(contents=prompt, response_mime_type="application/json", models=GEMINI_MODELS, max_attempts=1)
+        clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", (raw_text or "").strip(), flags=re.IGNORECASE)
+        parsed = json.loads(clean)
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def update_weekly_strategy(
+    records: list[dict],
+    existing_strategy: dict | None = None,
+    strategy_path: Path | None = None,
+    history_dir: Path | None = None,
+    dry_run: bool = False,
+    use_llm: bool = True,
+    min_samples: int = 3,
+) -> tuple[dict, list[str]]:
+    """Compute per-slot strategy updates (strictly isolated, >= min_samples required)."""
+    sp = strategy_path or WEEKLY_STRATEGY_PATH
+    hd = history_dir or STRATEGY_HISTORY_DIR
+    version = _current_week_version()
+    strat = dict(existing_strategy) if isinstance(existing_strategy, dict) and existing_strategy.get("slots") else default_weekly_strategy()
+    strat["version"] = version
+    strat["updated_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    changes: list[str] = []
+    for slot in ("science_morning", "finance_midday", "night_series"):
+        slot_recs = [dict(r) for r in records if str(r.get("slot") or "") == slot]
+        for r in slot_recs:
+            r["retention_score"] = compute_retention_score(r)
+        if len(slot_recs) < min_samples:
+            changes.append(f"{slot}: insufficient data ({len(slot_recs)}/{min_samples}) — keeping defaults")
+            strat["slots"].setdefault(slot, default_weekly_strategy()["slots"][slot])["sample_count"] = len(slot_recs)
+            continue
+
+        slot_recs.sort(key=lambda x: x["retention_score"], reverse=True)
+        q_n = max(1, len(slot_recs) // 4)
+        top_recs = slot_recs[:q_n]
+        bot_recs = slot_recs[-q_n:]
+
+        hook_scores: dict[str, list[float]] = defaultdict(list)
+        tmpl_scores: dict[str, list[float]] = defaultdict(list)
+        cluster_scores: dict[str, list[float]] = defaultdict(list)
+        tag_cluster_scores: dict[str, list[float]] = defaultdict(list)
+
+        for r in slot_recs:
+            hk = str(r.get("hook_archetype") or "").strip()
+            if hk:
+                hook_scores[hk].append(r["retention_score"])
+            for t in (r.get("manim_templates") or []):
+                tmpl_scores[str(t)].append(r["retention_score"])
+            tc = str(r.get("topic_cluster") or "").strip()
+            if tc:
+                cluster_scores[tc].append(r["retention_score"])
+            tci = str(r.get("tag_cluster_id") or "").strip()
+            if tci:
+                tag_cluster_scores[tci].append(r["retention_score"])
+
+        hook_weights = {
+            k: round(max(0.2, min(3.0, (sum(vs) / len(vs)) / 50.0)), 2)
+            for k, vs in hook_scores.items()
+        }
+        top_words = [int(r.get("word_count") or 0) for r in top_recs if int(r.get("word_count") or 0) > 0]
+        if top_words:
+            avg_w = sum(top_words) / len(top_words)
+            word_range = [int(avg_w - 10), int(avg_w + 10)]
+        else:
+            word_range = strat["slots"].get(slot, {}).get("preferred_word_range") or [48, 75]
+
+        pref_tmpls = [k for k, _ in sorted(tmpl_scores.items(), key=lambda kv: sum(kv[1]) / len(kv[1]), reverse=True)][:3]
+        sorted_clusters = sorted(cluster_scores.items(), key=lambda kv: sum(kv[1]) / len(kv[1]), reverse=True)
+        boosted = [k for k, _ in sorted_clusters[:2]]
+        cooled = [k for k, _ in sorted_clusters[-1:]] if len(sorted_clusters) >= 2 else []
+        win_tag_clusters = [k for k, _ in sorted(tag_cluster_scores.items(), key=lambda kv: sum(kv[1]) / len(kv[1]), reverse=True)][:2]
+
+        llm_rules = _synthesize_slot_rules_llm(slot, top_recs, bot_recs) if use_llm else {}
+        candidate = {
+            "hook_weights": hook_weights,
+            "preferred_word_range": word_range,
+            "preferred_manim_templates": pref_tmpls,
+            "boosted_topic_clusters": boosted,
+            "cooled_topic_clusters": cooled,
+            "winning_tag_clusters": win_tag_clusters,
+            "script_rules": llm_rules.get("script_rules") if isinstance(llm_rules.get("script_rules"), dict) else {},
+        }
+        sanitized = sanitize_slot_strategy_rules(slot, candidate)
+        sanitized["sample_count"] = len(slot_recs)
+        strat["slots"][slot] = sanitized
+        changes.append(
+            f"{slot}: n={len(slot_recs)}, words={sanitized['preferred_word_range']}, "
+            f"top_hooks={list(sanitized['hook_weights'].keys())[:2]}"
+        )
+
+    if not dry_run:
+        hd.mkdir(parents=True, exist_ok=True)
+        snap_path = hd / f"{version}.json"
+        if sp.exists() and not snap_path.exists():
+            snap_path.write_text(sp.read_text(encoding="utf-8"), encoding="utf-8")
+        else:
+            snap_path.write_text(json.dumps(strat, indent=2, ensure_ascii=False), encoding="utf-8")
+        sp.parent.mkdir(parents=True, exist_ok=True)
+        sp.write_text(json.dumps(strat, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    return strat, changes
+
+
+def format_weekly_digest(strategy: dict, changes: list[str], tag_summary: dict | None = None) -> str:
+    lines = [f"📊 Weekly Strategy Digest ({strategy.get('version', '?')})"]
+    for ch in changes:
+        lines.append(f"• {ch}")
+    if tag_summary:
+        for niche, info in tag_summary.items():
+            prom = len(info.get("promoted") or [])
+            ret = len(info.get("retired") or [])
+            lines.append(f"• Tags[{niche}]: +{prom} promoted, -{ret} retired")
+    return "\n".join(lines)
+
+
+def _collect_slot_records_for_weekly(out_dir: Path | None = None) -> list[dict]:
+    target = out_dir or OUT_DIR
+    records: list[dict] = []
+    for p, info in iter_all_item_jsons(target, include_legacy_shadowed=False):
+        d = read_json(p)
+        if not d:
+            continue
+        ids = _deep_extract_ids(d)
+        if not (ids["yt"] or ids["ig"] or ids["fb"] or d.get("_published")):
+            continue
+        slot = str(d.get("slot") or ("night_series" if info["cohort"] == "series" else ("finance_midday" if info["cohort"] == "finance" else "science_morning")))
+        w1 = d.get("week1_stats") or {}
+        yt_s = w1.get("youtube") or {}
+        ig_s = w1.get("instagram") or {}
+        fb_s = w1.get("facebook") or {}
+        views = int(yt_s.get("views", 0)) + int(ig_s.get("views", 0)) + int(fb_s.get("views", 0))
+        likes = int(yt_s.get("likes", 0)) + int(ig_s.get("likes", 0)) + int(fb_s.get("likes", 0))
+        comments = int(yt_s.get("comments", 0)) + int(ig_s.get("comments", 0)) + int(fb_s.get("comments", 0))
+        shares = int(yt_s.get("shares", 0)) + int(ig_s.get("shares", 0)) + int(fb_s.get("shares", 0))
+        manim_tmpls = [
+            str((b.get("visual_spec") or {}).get("template"))
+            for b in (d.get("beats") or [])
+            if isinstance(b, dict) and isinstance(b.get("visual_spec"), dict) and (b["visual_spec"].get("template"))
+        ]
+        records.append({
+            "slot": slot,
+            "item_id": str(d.get("item_id") or p.stem),
+            "title": str(d.get("yt_title") or d.get("title") or ""),
+            "hook_archetype": str(d.get("hook_archetype") or "legacy"),
+            "word_count": int(d.get("word_count") or 0),
+            "est_runtime_sec": float(d.get("est_runtime_sec") or d.get("actual_duration_sec") or 0.0),
+            "manim_templates": list(dict.fromkeys(manim_tmpls)),
+            "topic_cluster": str(d.get("topic_cluster") or ""),
+            "tag_cluster_id": str(d.get("tag_cluster_id") or ""),
+            "tags_used": list(d.get("yt_tags") or []),
+            "views": views,
+            "avg_view_duration": float(yt_s.get("avg_view_duration") or 0.0),
+            "avg_pct_viewed": float(yt_s.get("avg_view_percentage") or 0.0),
+            "likes_per_1k": round((likes / views) * 1000.0, 2) if views > 0 else 0.0,
+            "comments_per_1k": round((comments / views) * 1000.0, 2) if views > 0 else 0.0,
+            "shares_per_1k": round((shares / views) * 1000.0, 2) if views > 0 else 0.0,
+        })
+    return records
+
+
+def run_weekly_analysis(dry_run: bool = False) -> dict:
+    """Run weekly per-slot analytics, update out/strategy.json + history snapshot + tag_bank.json, and send TG digest."""
+    records = _collect_slot_records_for_weekly(OUT_DIR)
+    existing = read_json(WEEKLY_STRATEGY_PATH) if WEEKLY_STRATEGY_PATH.exists() else None
+    strat, changes = update_weekly_strategy(records, existing_strategy=existing, dry_run=dry_run)
+
+    tag_summary: dict[str, dict] = {}
+    if not dry_run:
+        try:
+            import tag_research
+            sci_recs = [r for r in records if r["slot"] == "science_morning"]
+            fin_recs = [r for r in records if r["slot"] == "finance_midday"]
+            tag_summary["science"] = tag_research.update_tag_bank_performance("science", sci_recs)
+            tag_summary["finance"] = tag_research.update_tag_bank_performance("finance", fin_recs)
+            tag_research.refresh_tag_bank("science")
+            tag_research.refresh_tag_bank("finance")
+        except Exception as exc:
+            print(f"[Weekly:Tags] Warning: {exc}")
+
+    digest = format_weekly_digest(strat, changes, tag_summary)
+    print(digest)
+    if not dry_run:
+        _send_telegram(digest)
+    return strat
 
 
 if __name__ == "__main__":

@@ -82,6 +82,9 @@ SUPPORTED_LANGUAGES = {
 }
 
 
+WEEKLY_STRATEGY_PATH = OUT_DIR / "strategy.json"
+
+
 def _load_strategy() -> dict:
     if STRATEGY_PATH.exists():
         try:
@@ -89,6 +92,63 @@ def _load_strategy() -> dict:
         except Exception as exc:
             print(f"[Strategy] Failed reading {STRATEGY_PATH.name}: {exc}")
     return {}
+
+
+def load_slot_strategy(slot: str, strategy_path: Path | None = None) -> tuple[str, dict]:
+    """Load per-slot weekly strategy block from out/strategy.json (safe empty defaults if missing)."""
+    p = strategy_path or WEEKLY_STRATEGY_PATH
+    if p.exists():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            ver = str(data.get("version") or "default")
+            slot_cfg = (data.get("slots") or {}).get(slot) or {}
+            if isinstance(slot_cfg, dict):
+                return ver, slot_cfg
+        except Exception as exc:
+            print(f"[Strategy] Failed reading {p.name}: {exc}")
+    return "default", {}
+
+
+def _format_strategy_rules_block(slot_cfg: dict) -> str:
+    sr = slot_cfg.get("script_rules") if isinstance(slot_cfg.get("script_rules"), dict) else {}
+    lines: list[str] = []
+    if sr.get("do_more"):
+        lines.append("DO MORE: " + "; ".join(str(x) for x in sr["do_more"][:3]))
+    if sr.get("avoid"):
+        lines.append("AVOID: " + "; ".join(str(x) for x in sr["avoid"][:3]))
+    if sr.get("pacing_notes"):
+        lines.append(f"PACING: {sr['pacing_notes']}")
+    if slot_cfg.get("preferred_manim_templates"):
+        lines.append("PREFERRED VISUAL TEMPLATES: " + ", ".join(str(t) for t in slot_cfg["preferred_manim_templates"][:3]))
+    if not lines:
+        return ""
+    return "\nWEEKLY RETENTION STRATEGY RULES:\n- " + "\n- ".join(lines) + "\n"
+
+
+def _apply_tag_bank(payload: dict, niche: str, slot_cfg: dict | None = None, refresh_if_stale: bool = False) -> dict:
+    """Apply researched tag bank & strict <=490-char YT packing to a script payload."""
+    try:
+        import tag_research
+        tb = tag_research.load_or_init_tag_bank()
+        if refresh_if_stale and tag_research.is_tag_bank_stale(tb):
+            tb = tag_research.refresh_tag_bank(niche, topic_hints=[str(payload.get("topic") or "")], bank=tb)
+        beats_txt = " ".join(str(b.get("narration") or "") for b in (payload.get("beats") or []))
+        packed = tag_research.select_platform_tags(
+            niche=niche,
+            topic=str(payload.get("topic") or ""),
+            title=str(payload.get("yt_title") or payload.get("title") or ""),
+            script_text=beats_txt,
+            tag_bank=tb,
+            winning_clusters=(slot_cfg or {}).get("winning_tag_clusters") or [],
+        )
+        payload["yt_tags"] = packed["yt_tags"]
+        payload["yt_hashtags"] = packed["yt_hashtags"]
+        payload["ig_hashtags"] = packed["ig_hashtags"]
+        payload["fb_hashtags"] = packed["fb_hashtags"]
+        payload["tag_cluster_id"] = packed["tag_cluster_id"]
+    except Exception as exc:
+        print(f"[Tags] Tag bank warning ({niche}): {exc}")
+    return payload
 
 
 def count_narration_units(text: str, lang_code: str) -> int:
@@ -1140,6 +1200,8 @@ def generate_language_script(
         if feedback
         else ""
     )
+    _, slot_cfg = load_slot_strategy(slot)
+    strategy_rules_block = _format_strategy_rules_block(slot_cfg)
 
     pov_ban = (
         ""
@@ -1153,7 +1215,7 @@ SUBJECT: {topic} (Cluster: {topic_cluster or 'everyday_invention'})
 ANGLE: {angle}
 TARGET LANGUAGE: {lang_name} ({lang_code}) — Region: {peak_region}
 {lang_instruction}
-{feedback_block}
+{feedback_block}{strategy_rules_block}
 HOOK ARCHETYPE (MANDATORY FOR THIS VIDEO):
 - Archetype: {archetype['label']} ({archetype['id']})
 - Rule: {archetype['rule']}{pov_ban}
@@ -1461,6 +1523,9 @@ def main():
                 "_needs_review": False,
                 "_ai_generated": False,
             }
+            strat_ver, slot_cfg = load_slot_strategy("finance_midday")
+            fin_payload["_strategy_version"] = strat_ver
+            fin_payload = _apply_tag_bank(fin_payload, "finance", slot_cfg=slot_cfg, refresh_if_stale=False)
             fin_payload = validate_finance_compliance(fin_payload)
             if args.revise:
                 fin_payload["_revised"] = True
@@ -1515,6 +1580,9 @@ def main():
             "_strategy_applied_at": strategy.get("updated_at", "default"),
             "_ai_generated": False,
         }
+        strat_ver, slot_cfg = load_slot_strategy("finance_midday")
+        fin_payload["_strategy_version"] = strat_ver
+        fin_payload = _apply_tag_bank(fin_payload, "finance", slot_cfg=slot_cfg, refresh_if_stale=True)
         fin_payload = validate_finance_compliance(fin_payload)
         if args.revise:
             fin_payload["_revised"] = True
@@ -1713,6 +1781,9 @@ def main():
         "_generated_date": existing_en.get("_generated_date") or today_ist,
         "_strategy_applied_at": strategy.get("updated_at", "default"),
     }
+    strat_ver, slot_cfg = load_slot_strategy(slot or "science_morning")
+    primary_payload["_strategy_version"] = strat_ver
+    primary_payload = _apply_tag_bank(primary_payload, "science", slot_cfg=slot_cfg, refresh_if_stale=not args.dry_run)
     if args.revise:
         primary_payload["_revised"] = True
 
