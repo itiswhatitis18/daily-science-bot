@@ -375,6 +375,16 @@ class TestMrBotV3(unittest.TestCase):
             gate_w = tg_bridge.resolve_workflow_dict()
             self.assertEqual(gate_w["needs_heavy"], "GO")
             self.assertEqual(gate_w["needs_render"], "SKIP")
+        with patch.dict(os.environ, {"EVENT_NAME": "workflow_dispatch", "MANUAL_SLOT": "dry_run_test"}):
+            gate_d = tg_bridge.resolve_workflow_dict()
+            self.assertEqual(gate_d["needs_heavy"], "GO")
+            self.assertEqual(gate_d["needs_render"], "GO")
+
+        apt_pos = wf.find("libpango1.0-dev")
+        manim_pos = wf.find("pip install --upgrade manim")
+        self.assertGreater(apt_pos, 0)
+        self.assertGreater(manim_pos, apt_pos, msg="libpango1.0-dev apt step must run strictly before pip install manim")
+        self.assertIn("pkg-config --modversion pangocairo", wf)
 
         import re as _re
         crons = _re.findall(r"cron:\s*'([^']+)'", wf)

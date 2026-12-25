@@ -126,13 +126,18 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow manim
+        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow
 
       - name: Install FFmpeg, Pango/Cairo & Multilingual Unicode Fonts (render jobs only, no LaTeX)
         if: needs.check.outputs.needs_render == 'GO' || needs.check.outputs.mode == 'poll_tg'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk libcairo2-dev libpango1.0-dev pkg-config build-essential
+          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk libcairo2-dev libpango1.0-dev pkg-config build-essential libglib2.0-dev
+          pkg-config --modversion pangocairo
+
+      - name: Install ManimCE (render/poll_tg jobs only)
+        if: needs.check.outputs.needs_render == 'GO' || needs.check.outputs.mode == 'poll_tg'
+        run: pip install --upgrade manim
 
       - name: Run Mr.bot v3 Slot Pipeline
         env:
