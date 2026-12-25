@@ -13,8 +13,10 @@ from mrbot_utils import (
     IST,
     call_gemini_generate,
     extract_all_used_topics,
+    find_today_finance_day,
     find_today_science_day,
     iter_all_item_jsons,
+    next_finance_day,
     next_science_day,
     read_json,
     today_ist_str,
@@ -950,10 +952,122 @@ def validate_script(
     return errors
 
 
-def _normalize_beats(raw_beats: list[dict], topic: str) -> list[dict]:
-    """Enforce no static photos in the first 6 seconds and clean query/overlay metadata."""
+FINANCE_DISCLAIMER = "Educational content only — not financial advice."
+
+FINANCE_TOPIC_POOL = [
+    {"topic": "Compound interest", "angle": "How starting 10 years earlier beats doubling your monthly contribution"},
+    {"topic": "Inflation", "angle": "Why the same grocery basket cost 10x less a few decades ago"},
+    {"topic": "Decoy effect", "angle": "Why medium popcorn exists only to make you buy large"},
+    {"topic": "Rule of 72", "angle": "The 5-second mental math trick to estimate when money doubles"},
+    {"topic": "Loss aversion", "angle": "Why losing 100 hurts twice as much as winning 100 feels good"},
+    {"topic": "Sunk cost fallacy", "angle": "Why people keep paying for bad subscriptions and failing projects"},
+    {"topic": "Opportunity cost", "angle": "The invisible price tag behind every free upgrade or cheap deal"},
+    {"topic": "Fractional-reserve banking", "angle": "How one bank deposit creates multiple waves of credit"},
+    {"topic": "Price anchoring", "angle": "Why stores cross out a fake high price right next to the sale tag"},
+    {"topic": "Tulip mania", "angle": "How a single flower bulb briefly traded for the price of a house"},
+    {"topic": "Bretton Woods system", "angle": "How the world tied paper money to gold—and then cut the cord"},
+    {"topic": "Hyperinflation in the Weimar Republic", "angle": "Why workers carried wages in wheelbarrows before noon"},
+    {"topic": "Subscription business model", "angle": "Why companies stopped selling you software once"},
+    {"topic": "Gillette razor-and-blades model", "angle": "Why printers and handles are cheap while ink and blades cost a fortune"},
+    {"topic": "Index fund", "angle": "Why beating the market gets harder once fees pile up over 30 years"},
+    {"topic": "Diversification (finance)", "angle": "Why putting eggs in separate baskets reduces shock without erasing risk"},
+    {"topic": "Supply and demand", "angle": "Why concert tickets and umbrella prices jump in minutes"},
+    {"topic": "Shrinkflation", "angle": "How packages quietly shrink so you miss the real price hike"},
+    {"topic": "Monetary policy", "angle": "How central banks slow an overheating economy using interest rates"},
+    {"topic": "Credit card", "angle": "How minimum payments turn a small purchase into years of interest"},
+]
+
+_FINANCE_ADVICE_PATTERNS = (
+    "buy ", "sell ", "hold ", "strong buy", "price target", "target price",
+    "multibagger", "guaranteed return", "guaranteed profit", "sure shot",
+    "risk-free return", "financial advice", "invest now", "which stock",
+    "best stock", "penny stock", "call option", "put option", "crypto pump", "100x",
+)
+
+_FINANCE_RECENCY_PATTERNS = (
+    "today's share price", "todays share price", "closed at", "trading at",
+    "yesterday's price", "yesterdays price", "this week's rally", "this weeks rally",
+    "last week", "current stock price", "nse:", "bse:",
+)
+
+
+def _sanitize_beat_visual_spec(beat: dict, slot: str) -> dict:
+    try:
+        from animator.manim_templates import sanitize_visual_spec
+        return sanitize_visual_spec(beat.get("visual_spec"), slot=slot, beat=beat)
+    except Exception:
+        fallback_tmpl = "stat_counter" if (slot or "").startswith("finance") else "flow_chain"
+        return {
+            "template": fallback_tmpl,
+            "title": str(beat.get("overlay_pill") or beat.get("beat_role") or "KEY FACT")[:36],
+        }
+
+
+def validate_finance_compliance(payload: dict) -> dict:
+    """Validate educational-only finance compliance (SEBI circular May 8, 2026 / eff. July 1, 2026).
+
+    - Flags investment advice / stock tip phrases -> _needs_review=True
+    - Flags recent/current market price or ticker claims -> _needs_review=True
+    - Auto-appends short educational disclaimer line to yt_description/ig_caption/fb_caption if absent.
+    """
+    reasons: list[str] = list(payload.get("_review_reasons") or [])
+    beats_text = " ".join(str(b.get("narration") or "") for b in (payload.get("beats") or []))
+    # Strip the disclaimer itself before scanning for "financial advice"
+    raw_blob = " ".join([
+        str(payload.get("yt_title") or payload.get("title") or ""),
+        str(payload.get("yt_description") or ""),
+        str(payload.get("ig_caption") or ""),
+        str(payload.get("fb_caption") or ""),
+        beats_text,
+    ]).lower().replace(FINANCE_DISCLAIMER.lower(), "")
+    raw_blob = re.sub(r"educational content only[^.]*not financial advice\.?", "", raw_blob)
+
+    for phrase in _FINANCE_ADVICE_PATTERNS:
+        if phrase in raw_blob:
+            reasons.append(f"Blocked investment advice/tip phrase: '{phrase.strip()}'")
+
+    for phrase in _FINANCE_RECENCY_PATTERNS:
+        if phrase in raw_blob:
+            reasons.append(f"Recent market price/ticker reference flagged: '{phrase}'")
+
+    if re.search(r"(?:₹|\$|rs\.?\s*)\s*\d+(?:\.\d+)?\s*/\s*share", raw_blob):
+        if any(k in raw_blob for k in ("today", "yesterday", "current", "now", "this week", "last week", "closed", "trading")):
+            reasons.append("Per-share price near recent date reference flagged.")
+
+    # Auto-append disclaimer if missing in any platform caption/description
+    for field in ("yt_description", "ig_caption", "fb_caption"):
+        txt = str(payload.get(field) or "").strip()
+        if FINANCE_DISCLAIMER.lower() not in txt.lower():
+            payload[field] = f"{txt}\n\n{FINANCE_DISCLAIMER}".strip() if txt else FINANCE_DISCLAIMER
+
+    # Verify disclaimer presence
+    for field in ("yt_description", "ig_caption", "fb_caption"):
+        if FINANCE_DISCLAIMER.lower() not in str(payload.get(field) or "").lower():
+            reasons.append(f"Missing educational disclaimer in {field}.")
+
+    dedup_reasons = list(dict.fromkeys(reasons))
+    payload["_review_reasons"] = dedup_reasons
+    if dedup_reasons:
+        payload["_needs_review"] = True
+    return payload
+
+
+def discover_finance_topic(day: int, out_dir: Path | None = None) -> dict:
+    """Pick a non-repeating historical/educational finance topic from the curated pool."""
+    used = extract_all_used_topics(out_dir or OUT_DIR)
+    for item in FINANCE_TOPIC_POOL:
+        if item["topic"].strip().lower() not in used:
+            return dict(item, topic_cluster="financial_literacy")
+    idx = (max(1, day) - 1) % len(FINANCE_TOPIC_POOL)
+    return dict(FINANCE_TOPIC_POOL[idx], topic_cluster="financial_literacy")
+
+
+def _normalize_beats(raw_beats: list[dict], topic: str, slot: str = "science_morning") -> list[dict]:
+    """Enforce no static photos in the first 6 seconds and clean query/overlay/visual_spec metadata."""
     cleaned = []
     for idx, b in enumerate(raw_beats or []):
+        if not isinstance(b, dict):
+            b = {"narration": str(b)}
         narr = re.sub(r"\s+", " ", str(b.get("narration") or "")).strip()
         if not narr:
             continue
@@ -962,14 +1076,16 @@ def _normalize_beats(raw_beats: list[dict], topic: str) -> list[dict]:
         pill = re.sub(r"\s+", " ", str(b.get("overlay_pill") or "")).strip()[:22]
         # No static wiki photos in beats 0 or 1 (~first 6s of video)
         use_wiki = False if idx <= 1 else bool(b.get("use_wiki_photo", False))
-        cleaned.append({
+        entry = {
             "narration": narr,
             "use_wiki_photo": use_wiki,
             "stock_query": sq or "science laboratory",
             "alt_stock_query": alt_sq,
             "overlay_pill": pill,
             "beat_role": str(b.get("beat_role") or ("hook" if idx == 0 else ("loop" if idx == len(raw_beats) - 1 else "story"))),
-        })
+        }
+        entry["visual_spec"] = _sanitize_beat_visual_spec({**b, **entry}, slot=slot)
+        cleaned.append(entry)
     return cleaned
 
 
@@ -986,6 +1102,7 @@ def generate_language_script(
     runtime_profile: dict,
     topic_cluster: str = "",
     feedback: str = "",
+    slot: str = "science_morning",
 ) -> dict:
     source_text = wiki.get("source_text", "")
     if not source_text:
@@ -1061,7 +1178,13 @@ MANDATORY CRAFT & POLICY RULES:
 2. HOOK (0-2s): Start mid-conflict, contradiction, or consequence. BANNED OPENERS: "Did you know", "Welcome", "Today", "Yesterday we saw", "Ever wonder", any recap.
 3. ORIGINAL CREATOR PERSPECTIVE: Include ONE crisp creator takeaway/perspective line (beat_role: "takeaway").
 4. SEAMLESS LOOP & COMPLETE SENTENCE: The final beat (beat_role: "loop") MUST end with terminal punctuation (., !, ?) — NEVER end mid-sentence — and grammatically bridge back into Beat 0's idea when replayed. New fact/reversal every 2.5-4s; no beat over 4s.
-5. MOTION-FIRST VISUALS: Set "use_wiki_photo": false on Beat 0 and Beat 1. Give every beat a concrete 2–3 noun English "stock_query" AND an "alt_stock_query" backup.
+5. MOTION-FIRST VISUALS: Set "use_wiki_photo": false on Beat 0 and Beat 1. Give every beat a concrete 2–3 noun English "stock_query", an "alt_stock_query" backup, AND a "visual_spec" JSON object for our ManimCE animation engine using one of these 6 templates ONLY:
+   - stat_counter: {{"template": "stat_counter", "title": "...", "start": 0, "value": 42, "unit": "%", "label": "..."}}
+   - bar_compare: {{"template": "bar_compare", "title": "...", "unit": "%", "bars": [{{"label": "A", "value": 10}}, {{"label": "B", "value": 45, "highlight": true}}]}}
+   - growth_curve: {{"template": "growth_curve", "title": "...", "points": [[0, 10], [1, 25], [2, 55]], "x_label": "TIME", "y_label": "VALUE", "milestone_label": "..."}}
+   - flow_chain: {{"template": "flow_chain", "title": "...", "nodes": ["CAUSE", "PROCESS", "EFFECT"]}}
+   - timeline_steps: {{"template": "timeline_steps", "title": "...", "events": [{{"marker": "1945", "label": "..."}}, {{"marker": "1947", "label": "..."}}]}}
+   - callout_diagram: {{"template": "callout_diagram", "title": "...", "center_label": "CORE", "labels": ["PART A", "PART B", "PART C"]}}
 6. SHARE-TRIGGER & DEBATE CAPTIONS:
    - "ig_hook_body": 1 hook + 1 punchy takeaway + ONE "send this to someone who..." line.
    - "fb_hook_body": 2-sentence story setup + ONE opinion-splitting debate question.
@@ -1109,7 +1232,7 @@ Return ONLY valid JSON:
 }}"""
 
     def _assemble(raw_obj: dict) -> dict:
-        beats_norm = _normalize_beats(raw_obj.get("beats") or [], topic)
+        beats_norm = _normalize_beats(raw_obj.get("beats") or [], topic, slot=slot)
         total_u = sum(count_narration_units(b["narration"], lang_code) for b in beats_norm)
         fmt = format_platform_captions(raw_obj, lang_code, lang_name)
         ha_raw = raw_obj.get("hook_a") if isinstance(raw_obj.get("hook_a"), dict) else {}
@@ -1232,7 +1355,7 @@ def _resolve_channel_languages(day: int, topic: str, angle: str, wiki: dict, exi
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--day", type=int, default=0, help="Day number (auto-resolved for v3 slots)")
-    parser.add_argument("--slot", type=str, default="", choices=["", "science_morning", "science_midday", "night_series"])
+    parser.add_argument("--slot", type=str, default="", choices=["", "science_morning", "science_midday", "finance_midday", "night_series"])
     parser.add_argument("--lang", type=str, default="", help="Optional language override")
     parser.add_argument("--season-month", type=str, default="", help="Optional YYYY-MM for night_series")
     parser.add_argument("--episode", type=int, default=0, help="Optional episode number for night_series")
@@ -1272,6 +1395,136 @@ def main():
             return
         write_json(out_p, payload)
         print(f"[Script:Series] Saved {out_p.name} (role={payload['episode_role']}, {payload['word_count']}w)")
+        return
+
+    if slot == "finance_midday":
+        day = args.day if args.day > 0 else next_finance_day(out_dir, today_ist, reuse_today=True)
+        fin_lang = (args.lang or os.environ.get("PRIMARY_LANG") or "en").strip().lower()
+        fin_path = out_dir / f"fin_day{day}_{fin_lang}.json"
+        existing_fin = read_json(fin_path) if (args.revise and fin_path.exists()) else {}
+        feedback = str(existing_fin.get("_feedback") or "") if args.revise else ""
+        topic_info = (
+            {
+                "topic": existing_fin["topic"],
+                "angle": existing_fin.get("angle", ""),
+                "topic_cluster": existing_fin.get("topic_cluster", "financial_literacy"),
+            }
+            if existing_fin.get("topic")
+            else discover_finance_topic(day, out_dir=out_dir)
+        )
+        topic = topic_info["topic"]
+        angle = topic_info.get("angle", "")
+        topic_cluster = topic_info.get("topic_cluster", "financial_literacy")
+
+        if args.dry_run:
+            beats_dry = _normalize_beats(
+                [
+                    {
+                        "beat_role": "hook",
+                        "narration": f"Here is the hidden math behind {topic.lower()}.",
+                        "overlay_pill": "MIDDAY MONEY",
+                        "visual_spec": {"template": "stat_counter", "title": topic, "start": 0, "value": 72, "unit": "%", "label": "KEY RATIO"},
+                    },
+                    {
+                        "beat_role": "mechanism",
+                        "narration": "Time and repetition quietly multiply small differences into massive outcomes.",
+                        "visual_spec": {"template": "growth_curve", "title": "COMPOUNDING", "points": [[0, 10], [1, 20], [2, 42], [3, 88]], "x_label": "YEARS", "y_label": "SCALE", "milestone_label": "INFLECTION"},
+                    },
+                    {
+                        "beat_role": "takeaway",
+                        "narration": "Understanding the mechanism helps you spot pricing traps before you spend.",
+                        "visual_spec": {"template": "flow_chain", "title": "HOW IT WORKS", "nodes": ["MECHANISM", "DECISION", "OUTCOME"]},
+                    },
+                ],
+                topic,
+                slot="finance_midday",
+            )
+            fin_payload = {
+                **existing_fin,
+                "slot": "finance_midday",
+                "item_id": f"fin_day{day}_{fin_lang}",
+                "day": day,
+                "lang": fin_lang,
+                "lang_name": "English" if fin_lang == "en" else fin_lang.upper(),
+                "topic": topic,
+                "topic_cluster": topic_cluster,
+                "angle": angle,
+                "series_badge": "MIDDAY MONEY",
+                "yt_title": f"How {topic} Really Works"[:100],
+                "yt_description": f"Educational breakdown of {topic}.\n\n#Shorts #PersonalFinance #MoneyMechanics",
+                "ig_caption": f"Educational breakdown of {topic}.\n\n#personalfinance #money #economics #financialliteracy #mrbot",
+                "ig_hashtags": ["#personalfinance", "#money", "#economics", "#financialliteracy", "#mrbot"],
+                "fb_caption": f"How {topic} works in everyday life.\n\n#money #economics #financialliteracy",
+                "beats": beats_dry,
+                "word_count": sum(count_narration_units(b["narration"], fin_lang) for b in beats_dry),
+                "_generated_date": today_ist,
+                "_needs_review": False,
+                "_ai_generated": False,
+            }
+            fin_payload = validate_finance_compliance(fin_payload)
+            if args.revise:
+                fin_payload["_revised"] = True
+                if feedback:
+                    fin_payload["_feedback"] = feedback
+            if args.out_dir:
+                write_json(fin_path, fin_payload)
+            print(f"[DryRun:Finance] {fin_path.name} | topic='{topic}' | needs_review={fin_payload['_needs_review']}")
+            return
+
+        archetype = select_hook_archetype(day, strategy, override=args.archetype)
+        runtime_profile = select_runtime_profile(archetype["id"], strategy, slot="science_morning")
+        wiki = fetch_wikipedia_context(topic, extra_query=angle)
+        fin_feedback = (
+            "EDUCATIONAL ONLY — NEVER give buy/sell/hold advice, price targets, stock tips, or recent market prices. "
+            + (feedback or "")
+        ).strip()
+        fin_info = SUPPORTED_LANGUAGES.get(fin_lang, {"name": "English", "region": "Global English Audience", "voice": "en-US-AndrewNeural"})
+        fin_script = generate_language_script(
+            topic=topic,
+            angle=angle,
+            wiki=wiki,
+            native_wiki_text="",
+            strategy=strategy,
+            lang_code=fin_lang,
+            lang_name=fin_info["name"] if fin_lang != "en" else "English",
+            peak_region=fin_info["region"] if fin_lang != "en" else "Global English Audience",
+            archetype=archetype,
+            runtime_profile=runtime_profile,
+            topic_cluster=topic_cluster,
+            feedback=fin_feedback,
+            slot="finance_midday",
+        )
+        fin_payload = {
+            **existing_fin,
+            "slot": "finance_midday",
+            "item_id": f"fin_day{day}_{fin_lang}",
+            "day": day,
+            "lang": fin_lang,
+            "lang_name": fin_info["name"] if fin_lang != "en" else "English",
+            "channel_mode": (os.environ.get("CHANNEL_MODE") or "single_channel_hybrid").strip().lower(),
+            "tts_voice": fin_info["voice"],
+            "topic": topic,
+            "topic_cluster": topic_cluster,
+            "angle": angle,
+            "series_badge": "MIDDAY MONEY",
+            "wiki_title": wiki["wiki_title"],
+            "wiki_url": wiki["wiki_url"],
+            "_wiki_extract": wiki["source_text"][:3600],
+            **fin_script,
+            "_generated_date": existing_fin.get("_generated_date") or today_ist,
+            "_strategy_applied_at": strategy.get("updated_at", "default"),
+            "_ai_generated": False,
+        }
+        fin_payload = validate_finance_compliance(fin_payload)
+        if args.revise:
+            fin_payload["_revised"] = True
+            if feedback:
+                fin_payload["_feedback"] = feedback
+        write_json(fin_path, fin_payload)
+        print(
+            f"[Script:Finance] Saved {fin_path.name} ({fin_payload['word_count']}w, "
+            f"needs_review={fin_payload['_needs_review']})"
+        )
         return
 
     # Resolve science day D cleanly across legacy day*.json AND sci_day*.json.

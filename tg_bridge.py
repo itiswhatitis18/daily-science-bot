@@ -16,8 +16,10 @@ from pathlib import Path
 from mrbot_utils import (
     IST,
     extract_canonical_scorecard,
+    find_today_finance_day,
     find_today_science_day,
     iter_all_item_jsons,
+    next_finance_day,
     next_science_day,
     now_ist,
     now_utc,
@@ -46,7 +48,7 @@ MAX_TG_MSG = 4000
 MAX_TG_VIDEO_BYTES = 42_000_000
 MIN_VALID_MP4_BYTES = 10_000
 
-# Exact 12 peak-hour UTC crons for 3 videos/day
+# Exact 14 peak-hour UTC crons for 3 videos/day + afternoon TG polls
 CRON_MORNING_PREVIEW = "5 3 * * *"      # 08:35 IST
 CRON_MORNING_POLL_1 = "25 3 * * *"      # 08:55 IST
 CRON_MORNING_POLL_2 = "40 3 * * *"      # 09:10 IST
@@ -54,6 +56,8 @@ CRON_MORNING_AUTOPUB = "50 3 * * *"     # 09:20 IST
 CRON_MORNING_FOLLOWUP = "20 4 * * *"    # 09:50 IST
 CRON_MIDDAY_PREVIEW = "5 7 * * *"       # 12:35 IST
 CRON_MIDDAY_AUTOPUB = "50 7 * * *"      # 13:20 IST
+CRON_AFTERNOON_POLL_1 = "35 8 * * *"    # 14:05 IST
+CRON_AFTERNOON_POLL_2 = "5 10 * * *"    # 15:35 IST
 CRON_SERIES_PREVIEW = "5 13 * * *"      # 18:35 IST
 CRON_SERIES_RETRY = "35 13 * * *"       # 19:05 IST
 CRON_SERIES_POLL = "5 14 * * *"         # 19:35 IST
@@ -84,7 +88,10 @@ def _is_variant_settled(data: dict) -> bool:
 
 
 def _slot_auto_publish_hours(slot: str) -> float:
-    if slot in {"science_morning", "science_midday"}:
+    if slot == "finance_midday":
+        raw = os.environ.get("FINANCE_AUTO_PUBLISH_HOURS", "0.75")
+        fallback = 0.75
+    elif slot in {"science_morning", "science_midday"}:
         raw = os.environ.get("SCIENCE_AUTO_PUBLISH_HOURS", "0.75")
         fallback = 0.75
     else:
@@ -228,7 +235,7 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
 
     if event_name == "workflow_dispatch":
         chosen = manual_slot or manual_mode or "science_morning"
-        if chosen in {"science_morning", "science_midday", "night_series"}:
+        if chosen in {"science_morning", "science_midday", "finance_midday", "night_series"}:
             slot = chosen
             mode = "preview"
             needs_heavy = True
@@ -245,12 +252,12 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             needs_heavy = True
             needs_render = False
         elif chosen == "publish":
-            slot = manual_slot if manual_slot in {"science_morning", "science_midday", "night_series"} else "science_morning"
+            slot = manual_slot if manual_slot in {"science_morning", "science_midday", "finance_midday", "night_series"} else "science_morning"
             mode = "publish"
             needs_heavy = True
             needs_render = False
         elif chosen == "revise":
-            slot = manual_slot if manual_slot in {"science_morning", "science_midday", "night_series"} else "science_morning"
+            slot = manual_slot if manual_slot in {"science_morning", "science_midday", "finance_midday", "night_series"} else "science_morning"
             mode = "revise"
             needs_heavy = True
             needs_render = True
@@ -260,6 +267,8 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state)
             needs_render = False
     else:
+        fin_enabled = str(e.get("DAILY_FINANCE_MIDDAY") if "DAILY_FINANCE_MIDDAY" in e else os.environ.get("DAILY_FINANCE_MIDDAY", "true")).strip().lower() not in {"0", "false", "no", "off"}
+        sci_mid_enabled = str(e.get("DAILY_SCIENCE_MIDDAY") if "DAILY_SCIENCE_MIDDAY" in e else os.environ.get("DAILY_SCIENCE_MIDDAY", "true")).strip().lower() not in {"0", "false", "no", "off"}
         if schedule_cron == CRON_MORNING_PREVIEW:
             slot = "science_morning"
             if _flag_enabled("DAILY_SCIENCE_MORNING", True):
@@ -269,12 +278,18 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             else:
                 mode = "skip"
         elif schedule_cron == CRON_MIDDAY_PREVIEW:
-            slot = "science_midday"
-            if _flag_enabled("DAILY_SCIENCE_MIDDAY", True):
+            if fin_enabled:
+                slot = "finance_midday"
+                mode = "preview"
+                needs_heavy = True
+                needs_render = True
+            elif sci_mid_enabled:
+                slot = "science_midday"
                 mode = "preview"
                 needs_heavy = True
                 needs_render = True
             else:
+                slot = "finance_midday"
                 mode = "skip"
         elif schedule_cron == CRON_SERIES_PREVIEW:
             slot = "night_series"
@@ -298,14 +313,18 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             mode = "publish_due"
             needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state, slot_filter="science_morning")
         elif schedule_cron == CRON_MIDDAY_AUTOPUB:
-            slot = "science_midday"
+            slot = "finance_midday" if fin_enabled else "science_midday"
             mode = "publish_due"
-            needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state, slot_filter="science_midday")
+            needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state, slot_filter=slot)
         elif schedule_cron == CRON_SERIES_AUTOPUB:
             slot = "night_series"
             mode = "publish_due"
             needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state, slot_filter="night_series")
-        elif schedule_cron in {CRON_MORNING_POLL_1, CRON_MORNING_POLL_2, CRON_MORNING_FOLLOWUP, CRON_SERIES_POLL, CRON_SERIES_FOLLOWUP}:
+        elif schedule_cron in {
+            CRON_MORNING_POLL_1, CRON_MORNING_POLL_2, CRON_MORNING_FOLLOWUP,
+            CRON_AFTERNOON_POLL_1, CRON_AFTERNOON_POLL_2,
+            CRON_SERIES_POLL, CRON_SERIES_FOLLOWUP,
+        }:
             slot = "poll_tg"
             mode = "poll_tg"
             needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state)
@@ -316,6 +335,8 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
 
     if manual_day:
         day = int(manual_day)
+    elif slot == "finance_midday":
+        day = find_today_finance_day(OUT_DIR, today_str) or next_finance_day(OUT_DIR, today_str, reuse_today=True)
     elif slot == "science_midday":
         day = find_today_science_day(OUT_DIR, today_str) or next_science_day(OUT_DIR, today_str, reuse_today=True)
     else:
@@ -461,7 +482,8 @@ def _build_scorecard_caption(
     ig_tags_line = " ".join(str(t) for t in ig_tags[:5])
 
     label = f"{total_variants} video" if total_variants == 1 else f"{total_variants} videos"
-    slot_tag = "ep" if str(data.get("slot") or "") == "night_series" else "sci"
+    slot_name = str(data.get("slot") or "")
+    slot_tag = "ep" if slot_name == "night_series" else ("fin" if slot_name == "finance_midday" else "sci")
     footer = (
         f"\n\nReply ok (or ok {slot_tag}) to publish {label} (auto in {mins_limit}m), "
         f"alt (Hook B), ab (IG Trial), stats, comments, or edit text."
@@ -578,6 +600,12 @@ def send_slot_preview(slot: str, day: int = 0, use_alt: bool = False):
                 d = _read_json(p)
                 if d.get("_generated_date") == today_str and not d.get("_published"):
                     metas.append(p)
+    elif slot == "finance_midday":
+        target_d = day or find_today_finance_day(OUT_DIR, today_str) or next_finance_day(OUT_DIR, today_str)
+        prim = (os.environ.get("PRIMARY_LANG") or "en").strip().lower()
+        cand = OUT_DIR / f"fin_day{target_d}_{prim}.json"
+        if cand.exists():
+            metas.append(cand)
     else:
         target_d = day or find_today_science_day(OUT_DIR, today_str) or next_science_day(OUT_DIR, today_str)
         if slot == "science_morning":
@@ -677,10 +705,12 @@ def _infer_target_from_reply(reply_msg: dict | None) -> str | None:
     ref = f"{reply_msg.get('caption') or ''}\n{reply_msg.get('text') or ''}"
     if not ref.strip():
         return None
-    m_id = re.search(r"\b((?:series_\d{4}-\d{2}_ep\d+|sci_day\d+|day\d+)(?:_[a-z]{2})?)\b", ref, re.IGNORECASE)
+    m_id = re.search(r"\b((?:series_\d{4}-\d{2}_ep\d+|sci_day\d+|fin_day\d+|day\d+)(?:_[a-z]{2})?)\b", ref, re.IGNORECASE)
     if m_id:
         return m_id.group(1).lower()
-    if re.search(r"\bS\d+\s*[??|-]\s*EP\s*\d+/\d+", ref, re.IGNORECASE) or "[Ep " in ref:
+    if "MIDDAY MONEY" in ref.upper():
+        return "fin"
+    if re.search(r"\bS\d+\s*[•·|?-]\s*EP\s*\d+/\d+", ref, re.IGNORECASE) or "[Ep " in ref:
         return "ep"
     m_day = re.search(r"\bDay\s+(\d+)\s*\[", ref, re.IGNORECASE)
     if m_day:
@@ -689,7 +719,7 @@ def _infer_target_from_reply(reply_msg: dict | None) -> str | None:
 
 
 def parse_tg_command(raw_text: str) -> tuple[str, str | None]:
-    """Parse bare commands ('ok', 'alt', 'ab') and explicit prefixes ('ok sci', 'ok ep', 'alt ep', 'ab ep')."""
+    """Parse bare commands ('ok', 'alt', 'ab') and explicit prefixes ('ok sci', 'ok fin', 'ok ep', 'fin: ...')."""
     txt = (raw_text or "").strip()
     low = txt.lower().strip(".,!?/ ")
     if low in STATS_WORDS:
@@ -700,19 +730,32 @@ def parse_tg_command(raw_text: str) -> tuple[str, str | None]:
         return "comments", None
 
     import re
-    m_pref = re.match(r"^(ep|episode|series|sci|science)\s*[:\-]\s+(.+)$", txt, re.IGNORECASE | re.DOTALL)
+    m_pref = re.match(r"^(ep|episode|series|sci|science|fin|finance|money)\s*[:\-]\s+(.+)$", txt, re.IGNORECASE | re.DOTALL)
     if m_pref:
         raw_t = m_pref.group(1).lower()
-        target = "ep" if raw_t in {"ep", "episode", "series"} else "sci"
+        if raw_t in {"ep", "episode", "series"}:
+            target = "ep"
+        elif raw_t in {"fin", "finance", "money"}:
+            target = "fin"
+        else:
+            target = "sci"
         return "revise", target
 
     parts = low.split()
-    if len(parts) == 2 and parts[1] in {"sci", "science", "ep", "episode", "series"} or (len(parts) == 2 and (parts[1].startswith("sci_") or parts[1].startswith("series_"))):
+    valid_targets = {"sci", "science", "ep", "episode", "series", "fin", "finance", "money"}
+    if len(parts) == 2 and (
+        parts[1] in valid_targets
+        or parts[1].startswith("sci_")
+        or parts[1].startswith("fin_")
+        or parts[1].startswith("series_")
+    ):
         verb, target = parts[0], parts[1]
-        if target in {"science"}:
+        if target == "science":
             target = "sci"
         elif target in {"episode", "series"}:
             target = "ep"
+        elif target in {"finance", "money"}:
+            target = "fin"
         if verb in APPROVE_WORDS:
             return "ok", target
         if verb in ALT_WORDS:
@@ -741,6 +784,8 @@ def select_pending_entry(state: dict, target_hint: str | None = None) -> dict | 
     if target_hint:
         if target_hint == "sci":
             active = [e for e in active if str(e.get("slot") or "").startswith("science_")]
+        elif target_hint == "fin":
+            active = [e for e in active if str(e.get("slot") or "") == "finance_midday"]
         elif target_hint == "ep":
             active = [e for e in active if str(e.get("slot") or "") == "night_series"]
         else:
@@ -810,6 +855,38 @@ def publish_due(slot: str = ""):
         _publish_queue_entry(entry, state)
 
 
+def select_batch_command(updates: list[dict], expected_chat: str, offset: int) -> tuple[str | None, dict | None, int]:
+    """Select the command to execute from a getUpdates batch without letting trailing chatter clobber an explicit command."""
+    new_last_id = offset - 1
+    latest_explicit = None
+    latest_explicit_reply = None
+    latest_any = None
+    latest_any_reply = None
+
+    for upd in updates:
+        uid = int(upd.get("update_id", 0))
+        if uid >= offset and uid > new_last_id:
+            new_last_id = uid
+        msg = upd.get("message") or {}
+        if str((msg.get("chat") or {}).get("id", "")) != expected_chat:
+            continue
+        text = (msg.get("text") or "").strip()
+        if not text:
+            continue
+        reply_msg = msg.get("reply_to_message")
+        latest_any = text
+        latest_any_reply = reply_msg
+        act, tgt = parse_tg_command(text)
+        is_explicit = act != "revise" or tgt in {"ep", "sci", "fin"}
+        if is_explicit:
+            latest_explicit = text
+            latest_explicit_reply = reply_msg
+
+    if latest_explicit is not None:
+        return latest_explicit, latest_explicit_reply, new_last_id
+    return latest_any, latest_any_reply, new_last_id
+
+
 def poll_updates():
     import requests
     state = _load_state()
@@ -828,19 +905,9 @@ def poll_updates():
     except Exception as e:
         print(f"[TG] getUpdates error: {e}")
 
-    latest_cmd = None
-    latest_reply_msg = None
-    for upd in updates:
-        uid = int(upd.get("update_id", 0))
-        if uid >= offset:
-            state["last_update_id"] = uid
-        msg = upd.get("message") or {}
-        if str((msg.get("chat") or {}).get("id", "")) != expected_chat:
-            continue
-        text = (msg.get("text") or "").strip()
-        if text:
-            latest_cmd = text
-            latest_reply_msg = msg.get("reply_to_message")
+    latest_cmd, latest_reply_msg, new_last_id = select_batch_command(updates, expected_chat, offset)
+    if new_last_id >= offset:
+        state["last_update_id"] = new_last_id
     _save_state(state)
 
     if not latest_cmd:
@@ -858,9 +925,9 @@ def poll_updates():
         send_message("💬 Use the latest analytics report for comment status.")
         return
 
-    if action == "revise" and target_hint in {"ep", "sci"}:
+    if action == "revise" and target_hint in {"ep", "sci", "fin"}:
         import re
-        stripped = re.sub(r"^(?:ep|episode|series|sci|science)\s*[:\-]\s+", "", latest_cmd, count=1, flags=re.IGNORECASE).strip()
+        stripped = re.sub(r"^(?:ep|episode|series|sci|science|fin|finance|money)\s*[:\-]\s+", "", latest_cmd, count=1, flags=re.IGNORECASE).strip()
         if stripped:
             latest_cmd = stripped
     if not target_hint and latest_reply_msg:

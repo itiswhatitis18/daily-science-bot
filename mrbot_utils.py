@@ -29,9 +29,10 @@ GEMINI_35_DISALLOWED_PARAMS = (
     "top_k",
 )
 
-# Filename patterns for legacy day*, sci_day*, and series_* JSON items.
+# Filename patterns for legacy day*, sci_day*, fin_day*, and series_* JSON items.
 LEGACY_DAY_RE = re.compile(r"^day(\d+)(?:_([a-z]{2,3}(?:-[a-z]{2,4})?))?\.json$", re.IGNORECASE)
 SCI_DAY_RE = re.compile(r"^sci_day(\d+)(?:_([a-z]{2,3}(?:-[a-z]{2,4})?))?\.json$", re.IGNORECASE)
+FIN_DAY_RE = re.compile(r"^fin_day(\d+)(?:_([a-z]{2,3}(?:-[a-z]{2,4})?))?\.json$", re.IGNORECASE)
 SERIES_JSON_RE = re.compile(
     r"^series_(\d{4}-\d{2})_ep(\d{2,3})(?:_([a-z]{2,3}(?:-[a-z]{2,4})?))?\.json$",
     re.IGNORECASE,
@@ -119,6 +120,17 @@ def parse_item_filename(name: str) -> dict | None:
         return {
             "cohort": "science",
             "kind": "sci_day",
+            "day": int(m.group(1)),
+            "lang": (m.group(2) or "en").lower(),
+            "has_lang_suffix": bool(m.group(2)),
+            "stem": Path(name).stem,
+        }
+
+    m = FIN_DAY_RE.match(name)
+    if m:
+        return {
+            "cohort": "finance",
+            "kind": "fin_day",
             "day": int(m.group(1)),
             "lang": (m.group(2) or "en").lower(),
             "has_lang_suffix": bool(m.group(2)),
@@ -216,6 +228,45 @@ def find_today_science_day(out_dir: Path | None = None, today_str: str | None = 
     matches: list[int] = []
     for p, info in iter_all_item_jsons(target, include_legacy_shadowed=True):
         if info["kind"] != "sci_day":
+            continue
+        data = read_json(p)
+        if str(data.get("_generated_date") or "") == today or str(data.get("_published_at") or "").startswith(today):
+            matches.append(int(info["day"]))
+    return max(matches) if matches else None
+
+
+def next_finance_day(out_dir: Path | None = None, today_str: str | None = None, reuse_today: bool = True) -> int:
+    """Compute next finance day number across fin_day*.json (reuses today's if reuse_today=True)."""
+    target = out_dir or OUT_DIR
+    today = today_str or today_ist_str()
+    max_day = 0
+    today_fin_days: list[int] = []
+
+    for p, info in iter_all_item_jsons(target, include_legacy_shadowed=True):
+        if info["cohort"] != "finance":
+            continue
+        d_num = int(info["day"])
+        if d_num > max_day:
+            max_day = d_num
+        if reuse_today and info["kind"] == "fin_day":
+            data = read_json(p)
+            gen_date = str(data.get("_generated_date") or "")
+            pub_at = str(data.get("_published_at") or "")
+            if gen_date == today or pub_at.startswith(today):
+                today_fin_days.append(d_num)
+
+    if reuse_today and today_fin_days:
+        return max(today_fin_days)
+    return max_day + 1 if max_day > 0 else 1
+
+
+def find_today_finance_day(out_dir: Path | None = None, today_str: str | None = None) -> int | None:
+    """Find today's existing fin_day number."""
+    target = out_dir or OUT_DIR
+    today = today_str or today_ist_str()
+    matches: list[int] = []
+    for p, info in iter_all_item_jsons(target, include_legacy_shadowed=True):
+        if info["kind"] != "fin_day":
             continue
         data = read_json(p)
         if str(data.get("_generated_date") or "") == today or str(data.get("_published_at") or "").startswith(today):

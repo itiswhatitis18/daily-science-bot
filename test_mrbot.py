@@ -360,11 +360,14 @@ class TestMrBotV3(unittest.TestCase):
         self.assertIn("compgen -G 'series/*.json'", wf)
         self.assertNotIn("*/15", wf)
         self.assertNotIn("*/30", wf)
-        self.assertIn("DRY_SLOT=", wf)
+        self.assertIn("make_script.py --slot finance_midday --dry-run", wf)
+        self.assertIn("REVISE_SLOT=", wf)
 
         import re as _re
         crons = _re.findall(r"cron:\s*'([^']+)'", wf)
-        self.assertEqual(len(crons), 12)
+        self.assertEqual(len(crons), 14)
+        self.assertIn("35 8 * * *", crons)
+        self.assertIn("5 10 * * *", crons)
 
         # Lip-sync hysteresis prevents single-frame chatter
         rms = [0.01, 0.12, 0.01, 0.11, 0.10, 0.10, 0.02, 0.01, 0.01]
@@ -373,6 +376,219 @@ class TestMrBotV3(unittest.TestCase):
         # After opening at index 1, must hold open at least 2 steps (160ms >= 130ms) even if rms dips at index 2
         self.assertTrue(states[1])
         self.assertTrue(states[2])
+
+    # 15. series_manager normalization, feedback injection, ig_hashtags, _ai_generated, cliché ban
+    def test_15_series_manager_normalization_and_ai_flag(self):
+        fake_raw = {
+            "yt_title": "Signal Beneath Ice",
+            "yt_hook_body": None,
+            "ig_hook_body": "Polar night just broke.",
+            "fb_hook_body": None,
+            "hook_a": "Plain string hook A",
+            "hook_b": "Plain string hook B",
+            "beats": ["Beat zero text", {"narration": "Beat one text", "camera": "zoom_in"}],
+            "summary_delta": "Clue found.",
+            "new_clue": "Tomorrow's log.",
+        }
+        captured = {}
+
+        def _fake_gemini(contents, **kwargs):
+            captured["prompt"] = contents
+            return json.dumps(fake_raw), "gemini-3.5-flash-lite"
+
+        with patch.object(series_manager, "call_gemini_generate", side_effect=_fake_gemini):
+            ep = series_manager.build_series_episode_payload(
+                "2027-01", 2, dry_run=False, feedback="Make the opening punchier"
+            )
+        self.assertIn("Make the opening punchier", captured["prompt"])
+        self.assertIn("little did she know", captured["prompt"].lower())
+        self.assertIn("echoed through the shadows", captured["prompt"].lower())
+        self.assertIn("unbeknownst", captured["prompt"].lower())
+        self.assertIsInstance(ep["hook_a"], dict)
+        self.assertEqual(ep["hook_a"]["narration"], "Plain string hook A")
+        self.assertIsInstance(ep["hook_b"], dict)
+        self.assertEqual(ep["hook_b"]["narration"], "Plain string hook B")
+        self.assertIsInstance(ep["beats"][0], dict)
+        self.assertEqual(len(ep["ig_hashtags"]), 5)
+        self.assertTrue(ep["_ai_generated"])
+        self.assertNotIn("None", ep["yt_description"])
+
+    # 16. tg_bridge fin/sci/ep prefixes, reply inference, batch priority, manual_override
+    def test_16_tg_bridge_fin_routing_and_batch_priority(self):
+        self.assertEqual(tg_bridge.parse_tg_command("ok sci"), ("ok", "sci"))
+        self.assertEqual(tg_bridge.parse_tg_command("ok fin"), ("ok", "fin"))
+        self.assertEqual(tg_bridge.parse_tg_command("ok ep"), ("ok", "ep"))
+        self.assertEqual(tg_bridge.parse_tg_command("alt fin"), ("alt", "fin"))
+        self.assertEqual(tg_bridge.parse_tg_command("ab fin"), ("ab", "fin"))
+        self.assertEqual(tg_bridge.parse_tg_command("fin: shorten hook"), ("revise", "fin"))
+        self.assertEqual(tg_bridge.parse_tg_command("ep: add cliffhanger"), ("revise", "ep"))
+        self.assertEqual(tg_bridge._infer_target_from_reply({"caption": "MIDDAY MONEY — Rule of 72"}), "fin")
+        self.assertEqual(tg_bridge._infer_target_from_reply({"caption": "fin_day3_en ready"}), "fin_day3_en")
+
+        state = {
+            "last_update_id": 10,
+            "pending_queue": {
+                "fin_day1_en": {"slot": "finance_midday", "item_id": "fin_day1_en", "preview_sent_at": "2027-01-01T07:05:00Z", "status": "pending"},
+                "sci_day1_en": {"slot": "science_morning", "item_id": "sci_day1_en", "preview_sent_at": "2027-01-01T03:05:00Z", "status": "pending"},
+            },
+        }
+        self.assertEqual(tg_bridge.select_pending_entry(state, "fin")["item_id"], "fin_day1_en")
+
+        updates = [
+            {"update_id": 11, "message": {"chat": {"id": 123}, "text": "ok fin"}},
+            {"update_id": 12, "message": {"chat": {"id": 123}, "text": "still video isn't posted"}},
+        ]
+        cmd, _, new_id = tg_bridge.select_batch_command(updates, "123", 11)
+        self.assertEqual(cmd, "ok fin")
+        self.assertEqual(new_id, 12)
+
+        with tempfile.TemporaryDirectory() as td:
+            od = Path(td)
+            meta = od / "fin_day1_en.json"
+            mp4 = od / "fin_day1_en.mp4"
+            mp4.write_bytes(b"0" * 20_000)
+            meta.write_text(json.dumps({"_needs_review": True, "_published": False}), encoding="utf-8")
+            entry = {"item_id": "fin_day1_en", "meta_file": "fin_day1_en.json", "status": "pending"}
+            with (
+                patch.object(tg_bridge, "OUT_DIR", od),
+                patch.object(tg_bridge, "send_message"),
+                patch.object(tg_bridge, "_save_state"),
+                patch.object(tg_bridge, "_download_reviewed_artifact", return_value=True),
+                patch.object(tg_bridge.subprocess, "run") as mock_run,
+            ):
+                # Auto-publish MUST be blocked on _needs_review
+                self.assertFalse(tg_bridge._publish_queue_entry(entry, state, manual_override=False))
+                mock_run.assert_not_called()
+                # Manual ok override MUST proceed
+                self.assertTrue(tg_bridge._publish_queue_entry(entry, state, manual_override=True))
+                mock_run.assert_called_once()
+
+    # 17. finance_midday compliance validator
+    def test_17_finance_compliance_validator(self):
+        advice_payload = {
+            "yt_title": "Best Stock to Buy Now",
+            "yt_description": "Strong buy with a target price of 500.",
+            "ig_caption": "Guaranteed profit tip.",
+            "fb_caption": "Check NSE:XYZ closed at 120 today's share price.",
+            "beats": [{"narration": "This penny stock is a 100x multibagger."}],
+        }
+        res_bad = make_script.validate_finance_compliance(dict(advice_payload))
+        self.assertTrue(res_bad["_needs_review"])
+        self.assertGreaterEqual(len(res_bad["_review_reasons"]), 3)
+        self.assertIn(make_script.FINANCE_DISCLAIMER, res_bad["yt_description"])
+
+        clean_payload = {
+            "yt_title": "How Compound Interest Works",
+            "yt_description": "A simple historical math lesson on compounding over 30 years.",
+            "ig_caption": "Time multiplies growth.",
+            "fb_caption": "Learn the Rule of 72.",
+            "beats": [{"narration": "Starting early beats doubling deposits later."}],
+        }
+        res_ok = make_script.validate_finance_compliance(dict(clean_payload))
+        self.assertFalse(res_ok.get("_needs_review", False))
+        for field in ("yt_description", "ig_caption", "fb_caption"):
+            self.assertIn(make_script.FINANCE_DISCLAIMER, res_ok[field])
+
+    # 18. animator/manim_templates JSON sanitization for all 6 templates + optional render smoke test
+    def test_18_animator_manim_sanitization_and_smoke(self):
+        from animator import manim_templates
+
+        cases = [
+            {"template": "stat_counter", "value": "NaN", "start": float("inf"), "title": "X" * 80},
+            {"template": "bar_compare", "bars": [{"label": "A", "value": 10}, {"label": "B", "value": 50}]},
+            {"template": "growth_curve", "points": [[0, 1], [1, 4], [2, 9]]},
+            {"template": "flow_chain", "nodes": ["INPUT", "PROCESS", "OUTPUT"]},
+            {"template": "timeline_steps", "events": [{"marker": "1945", "label": "Start"}, {"marker": "1947", "label": "Shift"}]},
+            {"template": "callout_diagram", "center_label": "CORE", "labels": ["A", "B", "C"]},
+        ]
+        for case in cases:
+            san = manim_templates.sanitize_visual_spec(case, slot="finance_midday")
+            self.assertEqual(san["template"], case["template"])
+            self.assertLessEqual(len(san["title"]), 38)
+
+        # Invalid template falls back safely
+        fb = manim_templates.sanitize_visual_spec({"template": "bogus"}, slot="finance_midday")
+        self.assertEqual(fb["template"], "stat_counter")
+        fb_sci = manim_templates.sanitize_visual_spec({"template": "bogus"}, slot="science_morning")
+        self.assertEqual(fb_sci["template"], "flow_chain")
+
+        # Never uses MathTex/Tex
+        src_txt = Path(manim_templates.__file__).read_text(encoding="utf-8")
+        self.assertNotIn("MathTex(", src_txt)
+        self.assertNotIn("Tex(", src_txt)
+
+        if shutil.which("manim") is None:
+            print("[Skip] manim CLI not installed locally — validated JSON sanitization only.")
+        else:
+            with tempfile.TemporaryDirectory() as td:
+                out_mp4 = Path(td) / "smoke.mp4"
+                res = manim_templates.render_manim_beat("finance_midday", {"visual_spec": cases[0]}, 2.0, out_mp4)
+                self.assertTrue(res["ok"], msg=res.get("error"))
+                self.assertTrue(out_mp4.exists())
+
+    # 19. animator/story_cf_flux mocked API -> base64 PNG -> FFmpeg 1080x1920 clip
+    def test_19_story_cf_flux_mocked(self):
+        import base64
+        from animator import story_cf_flux
+
+        # Missing creds fails gracefully
+        with patch.dict(os.environ, {"CF_ACCOUNT_ID": "", "CF_API_TOKEN": ""}):
+            res_missing = story_cf_flux.render_cf_flux_beat({"narration": "Test"}, 2.5, Path("unused.mp4"))
+            self.assertFalse(res_missing["ok"])
+
+        fake_b64 = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 1024).decode("ascii")
+        fake_resp = MagicMock()
+        fake_resp.ok = True
+        fake_resp.json.return_value = {"result": {"image": fake_b64}}
+
+        with (
+            tempfile.TemporaryDirectory() as td,
+            patch.dict(os.environ, {"CF_ACCOUNT_ID": "acct_123", "CF_API_TOKEN": "tok_xyz"}),
+            patch.object(story_cf_flux.requests, "post", return_value=fake_resp) as mock_post,
+            patch.object(story_cf_flux, "_animate_png_to_mp4", return_value=True) as mock_anim,
+        ):
+            out_mp4 = Path(td) / "flux_beat.mp4"
+            res_ok = story_cf_flux.render_cf_flux_beat(
+                {"scene": "station_zero", "character": "vance", "camera": "shake_hit", "fx": "flash"},
+                3.2,
+                out_mp4,
+            )
+            self.assertTrue(res_ok["ok"])
+            self.assertEqual(res_ok["engine"], "cf_flux_storyboard")
+            called_prompt = mock_post.call_args.kwargs["json"]["prompt"]
+            self.assertIn("cel-shaded graphic-novel noir", called_prompt)
+            self.assertIn("Dr. Vance", called_prompt)
+            mock_anim.assert_called_once()
+
+    # 20. publish_all AI disclosures, playlist auto-routing, and YAML safety check
+    def test_20_publish_ai_disclosure_and_playlists(self):
+        yt_ai = publish_all._build_yt_payload({"_ai_generated": True, "yt_title": "Story Ep 1"}, "en", is_series=True)
+        self.assertTrue(yt_ai["status"].get("containsSyntheticMedia"))
+        yt_fact = publish_all._build_yt_payload({"_ai_generated": False, "yt_title": "Science Fact"}, "en", is_series=False)
+        self.assertNotIn("containsSyntheticMedia", yt_fact["status"])
+
+        ig_ai = publish_all._build_ig_container_params({"_ai_generated": True}, "Cap", "tok")
+        self.assertTrue(ig_ai.get("is_ai_generated"))
+        ig_fact = publish_all._build_ig_container_params({"_ai_generated": False}, "Cap", "tok")
+        self.assertNotIn("is_ai_generated", ig_fact)
+
+        # Playlist insert skipped cleanly when env var is empty
+        with patch.dict(os.environ, {"YT_PLAYLIST_FINANCE": ""}), patch.object(publish_all.requests, "post") as mock_post:
+            self.assertIsNone(publish_all._assign_slot_playlist("vid123", {"slot": "finance_midday"}, "tok"))
+            mock_post.assert_not_called()
+
+        # YAML parse check + failure() never inside env: + zero vars.* references
+        import yaml
+        wf_path = Path(__file__).resolve().parent / ".github" / "workflows" / "daily_pipeline.yml"
+        wf_text = wf_path.read_text(encoding="utf-8")
+        self.assertNotIn("vars.", wf_text, msg="Found disallowed vars.* reference in daily_pipeline.yml")
+        wf_obj = yaml.safe_load(wf_text)
+        self.assertIsInstance(wf_obj, dict)
+        for job_name, job in (wf_obj.get("jobs") or {}).items():
+            for step in (job.get("steps") or []):
+                env_block = step.get("env") or {}
+                for k, v in env_block.items():
+                    self.assertNotIn("failure()", str(v), msg=f"failure() found in env.{k} of job {job_name}")
 
 
 if __name__ == "__main__":

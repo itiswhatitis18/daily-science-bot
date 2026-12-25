@@ -7,8 +7,10 @@ on:
     - cron: '40 3 * * *'    # 09:10 IST: Morning TG poll (light check)
     - cron: '50 3 * * *'    # 09:20 IST: Morning auto-publish (45m window)
     - cron: '20 4 * * *'    # 09:50 IST: Morning follow-up / quota retry
-    - cron: '5 7 * * *'     # 12:35 IST: science_midday preview (regional)
+    - cron: '5 7 * * *'     # 12:35 IST: finance_midday preview (EN)
     - cron: '50 7 * * *'    # 13:20 IST: Midday auto-publish (45m window)
+    - cron: '35 8 * * *'    # 14:05 IST: Afternoon TG poll (light check)
+    - cron: '5 10 * * *'    # 15:35 IST: Afternoon TG poll (light check)
     - cron: '5 13 * * *'    # 18:35 IST: night_series preview (Ep X/N)
     - cron: '35 13 * * *'   # 19:05 IST: Evening retry (only if no preview_sent_at) / TG poll
     - cron: '5 14 * * *'    # 19:35 IST: Evening TG poll (light check)
@@ -23,6 +25,7 @@ on:
         type: choice
         options:
           - science_morning
+          - finance_midday
           - science_midday
           - night_series
           - poll_tg
@@ -79,11 +82,13 @@ jobs:
           MANUAL_DAY: ${{ github.event.inputs.day }}
           SEASON_MONTH_OVERRIDE: ${{ github.event.inputs.season_month_override }}
           EPISODE_OVERRIDE: ${{ github.event.inputs.episode_override }}
-          DAILY_SCIENCE_MORNING: ${{ vars.DAILY_SCIENCE_MORNING || 'true' }}
-          DAILY_SCIENCE_MIDDAY: ${{ vars.DAILY_SCIENCE_MIDDAY || 'true' }}
-          SERIES_MODE: ${{ vars.SERIES_MODE || 'true' }}
-          SCIENCE_AUTO_PUBLISH_HOURS: ${{ vars.SCIENCE_AUTO_PUBLISH_HOURS || '0.75' }}
-          AUTO_PUBLISH_HOURS: ${{ vars.AUTO_PUBLISH_HOURS || '1.5' }}
+          DAILY_SCIENCE_MORNING: ${{ secrets.DAILY_SCIENCE_MORNING || 'true' }}
+          DAILY_FINANCE_MIDDAY: ${{ secrets.DAILY_FINANCE_MIDDAY || 'true' }}
+          DAILY_SCIENCE_MIDDAY: ${{ secrets.DAILY_SCIENCE_MIDDAY || 'true' }}
+          SERIES_MODE: ${{ secrets.SERIES_MODE || 'true' }}
+          SCIENCE_AUTO_PUBLISH_HOURS: ${{ secrets.SCIENCE_AUTO_PUBLISH_HOURS || '0.75' }}
+          FINANCE_AUTO_PUBLISH_HOURS: ${{ secrets.FINANCE_AUTO_PUBLISH_HOURS || '0.75' }}
+          AUTO_PUBLISH_HOURS: ${{ secrets.AUTO_PUBLISH_HOURS || '1.5' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python tg_bridge.py check_gate >> "$GITHUB_OUTPUT"
@@ -117,13 +122,13 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow
+        run: pip install --upgrade edge-tts gTTS google-genai requests python-dotenv pytrends Pillow manim
 
-      - name: Install FFmpeg & Multilingual Unicode Fonts (render jobs only)
+      - name: Install FFmpeg, Pango/Cairo & Multilingual Unicode Fonts (render jobs only, no LaTeX)
         if: needs.check.outputs.needs_render == 'true' || needs.check.outputs.mode == 'poll_tg'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk
+          sudo apt-get install -y ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-cjk libcairo2-dev libpango1.0-dev pkg-config build-essential
 
       - name: Run Mr.bot v3 Slot Pipeline
         env:
@@ -135,20 +140,29 @@ jobs:
           CURRENT_RUN_ID: ${{ github.run_id }}
           CURRENT_ARTIFACT_NAME: mrbot-${{ needs.check.outputs.slot }}-${{ github.run_id }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCIENCE_AUTO_PUBLISH_HOURS: ${{ vars.SCIENCE_AUTO_PUBLISH_HOURS || '0.75' }}
-          AUTO_PUBLISH_HOURS: ${{ vars.AUTO_PUBLISH_HOURS || '1.5' }}
-          CHANNEL_MODE: ${{ vars.CHANNEL_MODE || 'single_channel_hybrid' }}
-          PRIMARY_LANG: ${{ vars.PRIMARY_LANG || 'en' }}
-          SERIES_LANG: ${{ vars.SERIES_LANG || 'en' }}
-          SERIES_MODE: ${{ vars.SERIES_MODE || 'true' }}
-          SERIES_ANIMATED: ${{ vars.SERIES_ANIMATED || 'true' }}
-          SERIES_ENGINE: ${{ vars.SERIES_ENGINE || 'hybrid_25d' }}
-          SERIES_REQUIRE_ZERO_GLITCH: ${{ vars.SERIES_REQUIRE_ZERO_GLITCH || 'true' }}
-          SERIES_LENGTH: ${{ vars.SERIES_LENGTH }}
-          SERIES_ACCOUNT_PREFIX: ${{ vars.SERIES_ACCOUNT_PREFIX }}
-          DAILY_SCIENCE_MORNING: ${{ vars.DAILY_SCIENCE_MORNING || 'true' }}
-          DAILY_SCIENCE_MIDDAY: ${{ vars.DAILY_SCIENCE_MIDDAY || 'true' }}
-          TTS_ENGINE: ${{ vars.TTS_ENGINE || 'edge' }}
+          SCIENCE_AUTO_PUBLISH_HOURS: ${{ secrets.SCIENCE_AUTO_PUBLISH_HOURS || '0.75' }}
+          FINANCE_AUTO_PUBLISH_HOURS: ${{ secrets.FINANCE_AUTO_PUBLISH_HOURS || '0.75' }}
+          AUTO_PUBLISH_HOURS: ${{ secrets.AUTO_PUBLISH_HOURS || '1.5' }}
+          CHANNEL_MODE: ${{ secrets.CHANNEL_MODE || 'single_channel_hybrid' }}
+          CHANNEL_BRAND_NAME: ${{ secrets.CHANNEL_BRAND_NAME || 'Mr.bot' }}
+          PRIMARY_LANG: ${{ secrets.PRIMARY_LANG || 'en' }}
+          SERIES_LANG: ${{ secrets.SERIES_LANG || 'en' }}
+          SERIES_MODE: ${{ secrets.SERIES_MODE || 'true' }}
+          SERIES_ANIMATED: ${{ secrets.SERIES_ANIMATED || 'true' }}
+          SERIES_ENGINE: ${{ secrets.SERIES_ENGINE || 'cf_flux_storyboard' }}
+          OMNI_RESOLUTION: ${{ secrets.OMNI_RESOLUTION || '720p' }}
+          SERIES_REQUIRE_ZERO_GLITCH: ${{ secrets.SERIES_REQUIRE_ZERO_GLITCH || 'true' }}
+          SERIES_LENGTH: ${{ secrets.SERIES_LENGTH }}
+          SERIES_ACCOUNT_PREFIX: ${{ secrets.SERIES_ACCOUNT_PREFIX }}
+          DAILY_SCIENCE_MORNING: ${{ secrets.DAILY_SCIENCE_MORNING || 'true' }}
+          DAILY_FINANCE_MIDDAY: ${{ secrets.DAILY_FINANCE_MIDDAY || 'true' }}
+          DAILY_SCIENCE_MIDDAY: ${{ secrets.DAILY_SCIENCE_MIDDAY || 'true' }}
+          TTS_ENGINE: ${{ secrets.TTS_ENGINE || 'edge' }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          YT_PLAYLIST_SCIENCE: ${{ secrets.YT_PLAYLIST_SCIENCE }}
+          YT_PLAYLIST_FINANCE: ${{ secrets.YT_PLAYLIST_FINANCE }}
+          YT_PLAYLIST_SERIES: ${{ secrets.YT_PLAYLIST_SERIES }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -158,7 +172,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
+          YT_PRIVACY: ${{ secrets.YT_PRIVACY || 'public' }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
@@ -176,18 +190,18 @@ jobs:
           elif [ "$MODE" = "week1_upgrade" ]; then
             python analytics_feedback.py --mode force
           elif [ "$MODE" = "dry_run_test" ]; then
-            python -m py_compile mrbot_utils.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py
+            python -m py_compile mrbot_utils.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py animator/*.py
             python test_mrbot.py
-            DRY_SLOT="${SLOT:-science_morning}"
             if [ -n "$SEASON_MONTH_OVERRIDE" ]; then
-              DRY_SLOT="night_series"
-            fi
-            if [ "$DRY_SLOT" = "night_series" ]; then
-              python make_script.py --slot night_series --season-month "${SEASON_MONTH_OVERRIDE:-2027-01}" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
-              python make_video.py --slot night_series --season-month "${SEASON_MONTH_OVERRIDE:-2027-01}" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
+              python make_script.py --slot night_series --season-month "$SEASON_MONTH_OVERRIDE" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
+              python make_video.py --slot night_series --season-month "$SEASON_MONTH_OVERRIDE" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
             else
-              python make_script.py --slot "$DRY_SLOT" --day "$DAY" --dry-run
-              python make_video.py --slot "$DRY_SLOT" --day "$DAY" --dry-run
+              python make_script.py --slot science_morning --day "$DAY" --dry-run
+              python make_video.py --slot science_morning --day "$DAY" --dry-run
+              python make_script.py --slot finance_midday --dry-run
+              python make_video.py --slot finance_midday --dry-run
+              python make_script.py --slot night_series --season-month "2027-01" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
+              python make_video.py --slot night_series --season-month "2027-01" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
             fi
           elif [ "$MODE" = "preview" ]; then
             if [ "$SLOT" = "night_series" ]; then
@@ -199,9 +213,13 @@ jobs:
             fi
             python tg_bridge.py send_slot_preview --slot "$SLOT"
           elif [ "$MODE" = "revise" ]; then
-            python make_script.py --slot "$SLOT" --revise
-            python make_video.py --slot "$SLOT"
-            python tg_bridge.py send_slot_preview --slot "$SLOT"
+            REVISE_SLOT="$SLOT"
+            if [ "$REVISE_SLOT" = "revise" ] || [ -z "$REVISE_SLOT" ]; then
+              REVISE_SLOT="science_morning"
+            fi
+            python make_script.py --slot "$REVISE_SLOT" --revise
+            python make_video.py --slot "$REVISE_SLOT"
+            python tg_bridge.py send_slot_preview --slot "$REVISE_SLOT"
           fi
 
       - name: Upload reviewed MP4 & cover artifacts (exact reuse on publish)

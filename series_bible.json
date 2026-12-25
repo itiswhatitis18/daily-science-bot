@@ -1,0 +1,39 @@
+{
+  "series_title": "The Glass Meridian",
+  "style_lock": "cel-shaded graphic-novel noir, bold ink linework, crisp atmospheric lighting, deep navy (#0B132B), ice cyan (#19E6FF), emergency amber (#FFB703), non-photorealistic stylized 2D animation, 9:16 vertical composition, no text overlays, no watermarks",
+  "negative_constraints": [
+    "photorealistic",
+    "live action",
+    "text",
+    "subtitle",
+    "watermark",
+    "logo",
+    "deformed hands",
+    "blurry"
+  ],
+  "characters": {
+    "narrator": {
+      "name": "Dr. Maya Sato",
+      "description": "Japanese-American lead physicist in her early 30s, sleek dark bob hair, insulated navy Arctic parka with cyan mission patch, sharp determined expression, subtle amber rim lighting."
+    },
+    "vance": {
+      "name": "Dr. Vance",
+      "description": "Senior chief scientist in his late 50s, silver-streaked hair, rectangular titanium glasses, charcoal turtleneck under weathered expedition vest, calm enigmatic posture."
+    },
+    "hale": {
+      "name": "Commander Hale",
+      "description": "Rugged station commander in his 40s, short beard, heavy tactical slate coat with emergency amber shoulder stripe, guarded intense gaze."
+    },
+    "chen": {
+      "name": "Tech Lead Chen",
+      "description": "Systems engineer in late 20s, dark hoodie beneath diagnostic harness, glowing cyan wrist terminal, alert focused expression."
+    }
+  },
+  "locations": {
+    "observatory_main": "Station Zero main Arctic observatory dome during polar night, sweeping curved glass windows revealing faint cyan aurora, glowing atomic clock pedestal at center.",
+    "station_zero": "Station Zero subterranean research hub, brushed steel ribs, frosted observation glass, ice-cyan floor strips, emergency amber status beacons.",
+    "vault_corridor": "Narrow pressurized corridor beneath Station Zero leading to the sealed vault, condensation on dark steel walls, pulsing amber bulkhead lights.",
+    "glass_chamber": "The Glass Meridian chamber, tall cylindrical transparent vault suspended over dark Arctic ice shaft, ethereal cyan refraction lines, frosted digital console.",
+    "observatory_exterior": "Exterior wide shot of Station Zero perched on a jagged Arctic ridge in swirling snow under pitch-black polar night sky and cyan horizon glow."
+  }
+}

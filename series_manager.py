@@ -21,6 +21,42 @@ ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 CATALOG_PATH = SERIES_DIR / "series_catalog.json"
 STATE_PATH = SERIES_DIR / "series_state.json"
+BIBLE_PATH = ROOT / "series_bible.json"
+
+DEFAULT_STYLE_LOCK = (
+    "cel-shaded graphic-novel noir, bold ink linework, crisp atmospheric lighting, "
+    "deep navy (#0B132B), ice cyan (#19E6FF), emergency amber (#FFB703), "
+    "non-photorealistic stylized 2D animation, 9:16 vertical composition, no text overlays"
+)
+
+BANNED_CLICHES = (
+    "little did she know",
+    "little did he know",
+    "echoed through the shadows",
+    "unbeknownst",
+)
+
+
+def load_series_bible(bible_path: Path | None = None) -> dict:
+    """Load locked visual style, character, and location descriptors from series_bible.json."""
+    p = bible_path or BIBLE_PATH
+    if p.exists():
+        data = read_json(p)
+        if isinstance(data, dict) and data:
+            return data
+    return {
+        "series_title": DEFAULT_SEASON_1["title"],
+        "style_lock": DEFAULT_STYLE_LOCK,
+        "characters": {
+            "vance": {
+                "name": "Dr. Vance",
+                "description": "Senior chief scientist in his late 50s, silver-streaked hair, titanium glasses, charcoal turtleneck under weathered expedition vest.",
+            }
+        },
+        "locations": {
+            "station_zero": "Station Zero subterranean Arctic research hub, brushed steel ribs, ice-cyan floor strips, emergency amber beacons."
+        },
+    }
 
 GENRE_POOL = [
     "psychological thriller",
@@ -308,6 +344,7 @@ def build_series_episode_payload(
             "yt_title": yt_title,
             "yt_description": f"{season['central_mystery']}\n\nWho do you think sent the signal?\n\n#Shorts #Mystery #AnimatedSeries #SciFi",
             "ig_caption": f"{badge['pill']} — {season['central_mystery']} Send this to someone who loves midnight thrillers.\n\n#mystery #animatedseries #scifi #storytime #mrbot",
+            "ig_hashtags": ["#mystery", "#animatedseries", "#storytime", "#scifi", "#mrbot"],
             "fb_caption": f"{badge['pill']} — Who is behind the 17-second gap?\n\n#mystery #storytime #scifi",
             "cta_type": "prediction_cta" if require_prediction_cta else "opinion_split_debate",
             "debate_question": "Who do you think sent tomorrow's distress call?",
@@ -319,6 +356,7 @@ def build_series_episode_payload(
             "beats": beats,
             "word_count": sum(len(b["narration"].split()) for b in beats),
             "_generated_date": today_ist_str(),
+            "_ai_generated": True,
             "_pending_continuity": {
                 "season_number": season_num,
                 "month_key": month_key,
@@ -333,13 +371,17 @@ def build_series_episode_payload(
         }
 
     # Live Gemini generation
+    bible = load_series_bible()
+    style_lock = str(bible.get("style_lock") or DEFAULT_STYLE_LOCK).strip()
+    char_lock = json.dumps(bible.get("characters") or {}, ensure_ascii=False)
+    loc_lock = json.dumps(bible.get("locations") or {}, ensure_ascii=False)
     loop_rule = (
         f"FINALE EXCEPTION: End on the season resolution + '{badge['end_card']}' + teaser: {season.get('next_season_teaser', '')} (NO forced loop)."
         if is_finale
         else "End with a crisp complete sentence that loops naturally into Beat 0's tension."
     )
     feedback_block = (
-        f"\nProducer Edit Request (MANDATORY ? incorporate directly):\n- {feedback.strip()}\n"
+        f"\nProducer Edit Request (MANDATORY — incorporate directly):\n- {feedback.strip()}\n"
         if (feedback or "").strip()
         else ""
     )
@@ -352,12 +394,17 @@ Story so far: {st.get('story_so_far', 'Series premiere.')}
 Open clues: {json.dumps(st.get('open_clues', []))}
 Last ending line: {st.get('last_ending_line', '')}
 
+LOCKED VISUAL STYLE (non-photorealistic — keep scenes consistent): {style_lock}
+LOCKED CHARACTERS: {char_lock}
+LOCKED LOCATIONS: {loc_lock}
+
 {feedback_block}Rules:
 - Start mid-action. ZERO recap. NEVER open with "Previously on", "Yesterday we saw", "Welcome", or "Did you know".
+- BANNED CLICHES: NEVER use "little did she know", "little did he know", "echoed through the shadows", or "unbeknownst".
 - 26-40s target (75-110 words). Advance the plot every beat.
 - {loop_rule}
 - {'Include a viewer-prediction question CTA.' if require_prediction_cta else 'End with a sharp cliffhanger or debate question.'}
-- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a (object with narration, pov_badge, stock_query), hook_b (object with narration, pov_badge, stock_query), beats (each with narration, scene, character, pose, camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query), summary_delta, new_clue."""
+- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a (object with narration, pov_badge, stock_query), hook_b (object with narration, pov_badge, stock_query), beats (each with narration, scene, character, pose, camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query, visual_prompt), summary_delta, new_clue."""
 
     raw_text, _ = call_gemini_generate(contents=prompt, response_mime_type="application/json", models=GEMINI_MODELS)
     raw = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.IGNORECASE))
@@ -422,6 +469,7 @@ Last ending line: {st.get('last_ending_line', '')}
         "beats": beats,
         "word_count": sum(len(str(b.get("narration") or "").split()) for b in beats),
         "_generated_date": today_ist_str(),
+        "_ai_generated": True,
         "_pending_continuity": {
             "season_number": season_num,
             "month_key": month_key,

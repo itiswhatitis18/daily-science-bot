@@ -275,7 +275,7 @@ def _build_yt_payload(data: dict, lang: str, is_series: bool = False, include_pa
         "privacyStatus": privacy,
         "selfDeclaredMadeForKids": False,
     }
-    if data.get("_contains_synthetic_media") is True:
+    if data.get("_ai_generated") or data.get("_contains_synthetic_media") is True:
         status_obj["containsSyntheticMedia"] = True
     elif "_contains_synthetic_media" in data:
         status_obj["containsSyntheticMedia"] = bool(data["_contains_synthetic_media"])
@@ -368,6 +368,43 @@ def _try_set_yt_thumbnail(vid: str, cover_path: Path, tok: str) -> str:
     except Exception as exc:
         print(f"[YouTube] Thumbnail warning: {exc}")
         return "error"
+
+
+SLOT_PLAYLIST_ENV = {
+    "science_morning": "YT_PLAYLIST_SCIENCE",
+    "science_midday": "YT_PLAYLIST_SCIENCE",
+    "finance_midday": "YT_PLAYLIST_FINANCE",
+    "night_series": "YT_PLAYLIST_SERIES",
+}
+
+
+def _assign_slot_playlist(vid: str, data: dict, tok: str, is_series: bool = False) -> str | None:
+    """Assign uploaded YouTube video to slot-specific playlist env var if configured."""
+    slot = str(data.get("slot") or ("night_series" if is_series else "science_morning")).strip().lower()
+    env_name = SLOT_PLAYLIST_ENV.get(slot, "")
+    pl_id = (os.environ.get(env_name) or "").strip() if env_name else ""
+    if not pl_id:
+        return None
+    try:
+        ins = requests.post(
+            "https://www.googleapis.com/youtube/v3/playlistItems",
+            params={"part": "snippet"},
+            headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
+            json={
+                "snippet": {
+                    "playlistId": pl_id,
+                    "resourceId": {"kind": "youtube#video", "videoId": vid},
+                }
+            },
+            timeout=20,
+        )
+        if ins.ok:
+            print(f"[YouTube] Added {vid} to slot playlist {env_name} ({pl_id})")
+            return pl_id
+        print(f"[YouTube] Slot playlist warning ({ins.status_code}): {ins.text[:160]}")
+    except Exception as exc:
+        print(f"[YouTube] Slot playlist integration warning: {exc}")
+    return None
 
 
 def _assign_series_playlist(vid: str, data: dict, tok: str) -> str | None:
@@ -489,8 +526,9 @@ def publish_youtube(mp4_path: Path, data: dict, lang: str = "", dry_run: bool = 
         posted = _post_yt_first_comment(vid, debate_q, tok)
         data["_first_comment_posted"] = posted
 
-    # Series playlist auto-assignment (never fail upload on missing scope)
-    if is_series:
+    # Slot playlist auto-assignment (science / finance / series env vars; never fail upload)
+    assigned_pl = _assign_slot_playlist(vid, data, tok, is_series=is_series)
+    if is_series and not assigned_pl:
         _assign_series_playlist(vid, data, tok)
 
     return vid, f"https://youtube.com/shorts/{vid}"
@@ -569,6 +607,34 @@ def _normalize_ig_trial_strategy(raw: str) -> str:
     return "MANUAL"
 
 
+def _build_ig_container_params(
+    data: dict,
+    caption: str,
+    token: str,
+    cover_url: str = "",
+    active_trial: bool = False,
+    trial_strategy: str = "MANUAL",
+) -> dict:
+    """Build Instagram Reels container payload (sets is_ai_generated=true when _ai_generated is truthy)."""
+    params = {
+        "media_type": "REELS",
+        "upload_type": "resumable",
+        "caption": caption,
+        "access_token": token,
+    }
+    if cover_url:
+        params["cover_url"] = cover_url
+    else:
+        params["thumb_offset"] = "500"
+    if data.get("_ai_generated"):
+        params["is_ai_generated"] = True
+    if active_trial:
+        params["trial_params"] = json.dumps({"graduation_strategy": trial_strategy})
+    else:
+        params["share_to_feed"] = "true"
+    return params
+
+
 def publish_instagram_reel(
     mp4_path: Path,
     data: dict,
@@ -612,21 +678,14 @@ def publish_instagram_reel(
 
     for attempt in range(1, 4):
         cap = raw_cap if attempt == 1 else re.sub(r"[^\w\s.,!?#:;()\-/\n]", "", raw_cap)[:1000]
-        params = {
-            "media_type": "REELS",
-            "upload_type": "resumable",
-            "caption": cap,
-            "access_token": tok,
-        }
-        if cover_url:
-            params["cover_url"] = cover_url
-        else:
-            params["thumb_offset"] = "500"
-
-        if active_trial:
-            params["trial_params"] = json.dumps({"graduation_strategy": trial_strategy})
-        else:
-            params["share_to_feed"] = "true"
+        params = _build_ig_container_params(
+            data,
+            caption=cap,
+            token=tok,
+            cover_url=cover_url,
+            active_trial=active_trial,
+            trial_strategy=trial_strategy,
+        )
 
         init = requests.post(f"{GRAPH_BASE}/{ig_id}/media", params=params, timeout=30)
         if not init.ok:

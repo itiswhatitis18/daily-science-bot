@@ -1665,14 +1665,18 @@ def _render_beat_visual_with_interrupts(
 def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_hook: bool = False):
     data = read_json(meta_path)
     is_series = str(data.get("slot") or "").startswith("night_series") or meta_path.name.startswith("series_")
+    slot_name = str(data.get("slot") or ("night_series" if is_series else ("finance_midday" if meta_path.name.startswith("fin_") else "science_morning"))).strip().lower()
     day = int(data.get("day") or data.get("episode") or 0)
     lang_code = str(data.get("lang") or "en").strip().lower()
-    lufs_target = -16.0 if is_series else -14.0
+    # Unified single-channel loudness target (-16 to -19 dB)
+    lufs_target = -17.0 if is_series else -16.0
     beats = [dict(b) for b in (data.get("beats") or [])]
     if not beats:
         raise RuntimeError(f"No script beats found in {meta_path}.")
 
-    pov_badge = str(data.get("series_badge") or data.get("pov_badge") or "")
+    from animator.brand_theme import get_slot_theme
+    slot_theme = get_slot_theme(slot_name)
+    pov_badge = str(data.get("series_badge") or data.get("pov_badge") or slot_theme["pill"])
     suffix = "_hookB" if use_alt_hook else ""
     if use_alt_hook:
         alt = data.get("hook_b") or data.get("alt_hook") or {}
@@ -1700,12 +1704,39 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     wiki_idx_ref = [0]
     used_stock_ids: set[str] = set()
     visual_segments = []
+    visual_sources: list[str] = []
     broll_scores: list[float] = []
     zoom_speed = float(vq.get("zoom_speed", 0.0020))
 
+    from animator import render_beat_visual as _anim_render_beat
+    series_ctx = {
+        "month_key": str(data.get("month_key") or ""),
+        "season_number": int(data.get("season_number") or 1),
+        "episode": int(data.get("episode") or 1),
+    } if is_series else None
+
     for i, beat in enumerate(timed_beats):
         seg_mp4 = None
-        if is_series and os.environ.get("SERIES_ANIMATED", "true").strip().lower() in {"1", "true", "yes"}:
+        anim_out = lang_work / f"seg_{i}.mp4"
+        use_animator = (
+            slot_name in {"science_morning", "finance_midday"}
+            or (is_series and os.environ.get("SERIES_ANIMATED", "true").strip().lower() in {"1", "true", "yes"})
+        )
+        if use_animator:
+            try:
+                anim_res = _anim_render_beat(slot_name, beat, beat["duration"], anim_out, series_ctx=series_ctx)
+            except Exception as exc:
+                anim_res = {"ok": False, "engine": "animator_error", "path": "", "error": str(exc)[:200]}
+            if anim_res.get("ok") and anim_out.exists():
+                seg_mp4 = _ensure_non_black_segment(
+                    anim_out, beat["duration"], i, None, "standard", 0.0,
+                    wiki_photos, zoom_speed, alt_query=str(beat.get("stock_query") or ""),
+                    shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=str(beat.get("narration") or ""),
+                )
+                visual_sources.append(str(anim_res.get("engine") or "animator"))
+            else:
+                print(f"  [Animator] Beat {i} fallback ({anim_res.get('engine')}): {anim_res.get('error')}")
+        if seg_mp4 is None and is_series and os.environ.get("SERIES_ANIMATED", "true").strip().lower() in {"1", "true", "yes"}:
             month_key = str(data.get("month_key") or "")
             if month_key:
                 pack_out = lang_work / f"seg_{i}.mp4"
@@ -1716,6 +1747,7 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
                         wiki_photos, zoom_speed, alt_query=str(beat.get("stock_query") or ""),
                         shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=str(beat.get("narration") or ""),
                     )
+                    visual_sources.append("hybrid_25d")
         if seg_mp4 is None:
             seg_mp4 = _render_beat_visual_with_interrupts(
                 beat_idx=i,
@@ -1730,6 +1762,7 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
                 zoom_speed=zoom_speed,
                 broll_scores=broll_scores,
             )
+            visual_sources.append("stock_broll")
         visual_segments.append(seg_mp4)
 
     seg_list = lang_work / "video_list.txt"
@@ -1788,7 +1821,8 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
         sfx_idx = None
 
     # Video graph: top progress bar + PNG pill overlays + loop-flash tail + ASS word-synced captions
-    cmd.extend(["-f", "lavfi", "-i", f"color=c=0x19E6FF:s=1080x8:d={total_dur:.3f}"])
+    bar_hex = "0x" + slot_theme["accent"].lstrip("#")
+    cmd.extend(["-f", "lavfi", "-i", f"color=c={bar_hex}:s=1080x8:d={total_dur:.3f}"])
     bar_idx = next_in
     next_in += 1
 
@@ -1873,12 +1907,14 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
         "sfx_cues": sfx_count,
         "broll_match_score": avg_broll,
         "word_sync_mode": sync_mode,
+        "visual_sources": visual_sources,
         "cover_path": cover_path.name if cover_path.exists() else "",
     })
     if not use_alt_hook:
         data["scorecard"] = scorecard
         data.update(scorecard)
         data["qa_report"] = qa_report
+        data["visual_sources"] = visual_sources
         data["actual_duration_sec"] = qa_report["duration_sec"]
         write_json(meta_path, data)
 
@@ -1928,6 +1964,21 @@ def main():
             return
         if not meta_path.exists():
             raise FileNotFoundError(f"Missing series metadata: {meta_path}")
+        shared_dir = WORK_DIR / meta_path.stem
+        shared_dir.mkdir(parents=True, exist_ok=True)
+        render_single_variant(meta_path, shared_dir, vq, use_alt_hook=args.use_alt_hook)
+        return
+
+    if args.slot == "finance_midday":
+        from mrbot_utils import find_today_finance_day, next_finance_day
+        prim = (args.lang if args.lang and args.lang != "all" else os.environ.get("PRIMARY_LANG") or "en").strip().lower()
+        d = args.day or find_today_finance_day(OUT_DIR) or next_finance_day(OUT_DIR)
+        meta_path = OUT_DIR / f"fin_day{d}_{prim}.json"
+        if args.dry_run:
+            print(f"[DryRun:Video] Slot finance_midday -> {meta_path.name} (exists={meta_path.exists()})")
+            return
+        if not meta_path.exists():
+            raise FileNotFoundError(f"Missing finance metadata: {meta_path}")
         shared_dir = WORK_DIR / meta_path.stem
         shared_dir.mkdir(parents=True, exist_ok=True)
         render_single_variant(meta_path, shared_dir, vq, use_alt_hook=args.use_alt_hook)
