@@ -1709,6 +1709,7 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     zoom_speed = float(vq.get("zoom_speed", 0.0020))
 
     from animator import render_beat_visual as _anim_render_beat
+    anim_beat_indices: set[int] = set()
     series_ctx = {
         "month_key": str(data.get("month_key") or ""),
         "season_number": int(data.get("season_number") or 1),
@@ -1748,6 +1749,8 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
                         shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=str(beat.get("narration") or ""),
                     )
                     visual_sources.append("hybrid_25d")
+        if seg_mp4 is not None:
+            anim_beat_indices.add(i)
         if seg_mp4 is None:
             seg_mp4 = _render_beat_visual_with_interrupts(
                 beat_idx=i,
@@ -1779,6 +1782,8 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     pillow_used = False
     for idx, b in enumerate(timed_beats):
         pill_txt = str(b.get("overlay_pill") or "").strip()
+        if idx in anim_beat_indices:
+            continue
         if not pill_txt:
             continue
         pill_png = lang_work / f"pill_{idx}.png"
@@ -1791,10 +1796,10 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
         timed_beats,
         ass_path,
         lang_code=lang_code,
-        pov_badge=pov_badge,
+        pov_badge="" if anim_beat_indices else pov_badge,
         words_per_chunk=int(vq.get("words_per_caption", 2)),
         font_size=int(vq.get("caption_font_size", 68)),
-        include_ass_pills=not pillow_used,
+        include_ass_pills=(not pillow_used) and (not anim_beat_indices),
     )
 
     music_path = get_background_music(shared_dir)

@@ -1051,6 +1051,40 @@ _FINANCE_RECENCY_PATTERNS = (
 )
 
 
+def _build_diverse_fallback_spec(beat: dict, slot: str, idx: int, avoid_template: str = "") -> dict:
+    """Pick a varied Manim template (no consecutive repeats, no fake value=100 loop)."""
+    import re as _re
+    text = str(beat.get("narration") or "").strip()
+    pill = str(beat.get("overlay_pill") or "").strip()
+    stop = {"THE", "AND", "FOR", "WITH", "THAT", "THIS", "FROM", "INTO", "YOUR", "HAVE", "WILL", "OVER", "THAN", "WHEN", "WHAT", "HOW", "WHY", "BUT", "NOT", "ARE", "WAS", "WERE", "THEY", "THEM", "THEIR", "ITS", "OUT", "ALL", "ONE", "MORE", "ABOUT", "EVEN", "JUST", "HERE", "LIKE", "MAKE", "MADE"}
+    words = [w.upper() for w in _re.findall(r"[A-Za-z][A-Za-z'-]{2,11}", text) if w.upper() not in stop]
+    title = (pill or (" ".join(words[:2]) if words else "KEY IDEA"))[:24]
+
+    m = _re.search(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*(%|x|?|dB|kg|km|?C|hrs?|days?|mins?|sec)\b", text, _re.I)
+    is_fin = (slot or "").startswith("finance")
+    pool = ["growth_curve", "flow_chain", "bar_compare"] if is_fin else ["flow_chain", "bar_compare", "growth_curve"]
+    if m and avoid_template != "stat_counter":
+        val = float(m.group(1))
+        if 0 < val <= 999:
+            return {"template": "stat_counter", "title": title, "start": 0, "value": val, "unit": m.group(2), "label": title}
+
+    choices = [t for t in pool if t != avoid_template] or pool
+    tmpl = choices[idx % len(choices)]
+    if tmpl == "growth_curve":
+        return {"template": "growth_curve", "title": title, "points": [[0, 10], [1, 22], [2, 48], [3, 92]], "x_label": "TIME", "y_label": "SCALE", "milestone_label": "SHIFT"}
+    if tmpl == "bar_compare":
+        return {"template": "bar_compare", "title": title, "unit": "", "bars": [{"label": "START" if is_fin else "BASELINE", "value": 28}, {"label": "LATER" if is_fin else "PEAK", "value": 86, "highlight": True}]}
+    nodes = []
+    for w in words:
+        if w not in nodes and len(w) <= 12:
+            nodes.append(w)
+        if len(nodes) == 3:
+            break
+    while len(nodes) < 3:
+        nodes.append(["CAUSE", "PROCESS", "OUTCOME"][len(nodes)])
+    return {"template": "flow_chain", "title": title, "nodes": nodes}
+
+
 def _sanitize_beat_visual_spec(beat: dict, slot: str) -> dict:
     try:
         from animator.manim_templates import sanitize_visual_spec
@@ -1144,7 +1178,20 @@ def _normalize_beats(raw_beats: list[dict], topic: str, slot: str = "science_mor
             "overlay_pill": pill,
             "beat_role": str(b.get("beat_role") or ("hook" if idx == 0 else ("loop" if idx == len(raw_beats) - 1 else "story"))),
         }
-        entry["visual_spec"] = _sanitize_beat_visual_spec({**b, **entry}, slot=slot)
+        _raw_vs = b.get("visual_spec")
+        _vs = _sanitize_beat_visual_spec({**b, **entry}, slot=slot)
+        _prev_tmpl = cleaned[-1]["visual_spec"].get("template") if cleaned else ""
+        _raw_has_val = isinstance(_raw_vs, dict) and _raw_vs.get("value") not in (None, "", 0)
+        _is_default_100 = (
+            _vs.get("template") == "stat_counter"
+            and abs(float(_vs.get("value", 0) or 0) - 100.0) < 1e-6
+            and not str(_vs.get("unit") or "").strip()
+            and not _raw_has_val
+        )
+        if _is_default_100 or (_prev_tmpl and _vs.get("template") == _prev_tmpl):
+            _fb = _build_diverse_fallback_spec(entry, slot=slot, idx=idx, avoid_template=_prev_tmpl)
+            _vs = _sanitize_beat_visual_spec({**b, **entry, "visual_spec": _fb}, slot=slot)
+        entry["visual_spec"] = _vs
         cleaned.append(entry)
     return cleaned
 
