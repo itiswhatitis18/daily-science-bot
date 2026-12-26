@@ -1,7 +1,7 @@
 {
   "last_update_id": 302815813,
-  "pending_day": 21,
-  "preview_sent_at": "2026-12-26T03:44:00Z",
+  "pending_day": 2,
+  "preview_sent_at": "2026-12-26T13:49:11Z",
   "seen_comment_ids": [
     "yt:Ugz_zs4tWzgSNYFjpop4AaABAg"
   ],
@@ -73,6 +73,23 @@
       "preview_run_id": "51891719164",
       "preview_artifact_name": "mrbot-science_morning-51891719164",
       "status": "published"
+    },
+    "series_2027-01_ep02_en": {
+      "slot": "night_series",
+      "item_id": "series_2027-01_ep02_en",
+      "meta_file": "series_2027-01_ep02_en.json",
+      "day": 2,
+      "lang": "en",
+      "preview_sent_at": "2026-12-26T13:49:11Z",
+      "auto_publish_enabled": false,
+      "auto_publish_hours": 1.5,
+      "publish_after": null,
+      "use_alt_hook": false,
+      "quota_notified": false,
+      "waiting_for_quota": false,
+      "preview_run_id": "51956278034",
+      "preview_artifact_name": "mrbot-night_series-51956278034",
+      "status": "pending"
     }
   }
 }

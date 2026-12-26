@@ -1,0 +1,160 @@
+{
+  "slot": "night_series",
+  "item_id": "series_2027-01_ep02_en",
+  "season_number": 1,
+  "month_key": "2027-01",
+  "episode": 2,
+  "total_episodes": 31,
+  "episode_role": "EPISODE",
+  "series_badge": "S1 • EP 2/31",
+  "badge": {
+    "pill": "S1 • EP 2/31",
+    "frame1": "S1 • EP 2/31",
+    "end_card": "EP 3/31 TOMORROW",
+    "accent": "cyan"
+  },
+  "lang": "en",
+  "lang_name": "English",
+  "tts_voice": "en-US-AvaNeural",
+  "topic": "The Glass Meridian",
+  "title": "[Ep 2/31] The 17-Second Chronology | The Glass Meridian S1E2",
+  "yt_title": "[Ep 2/31] The 17-Second Chronology | The Glass Meridian S1E2",
+  "yt_description": "Chen's terminal pulses with tomorrow's date while the atomic clock bleeds seconds into the Arctic void.\n\n#Shorts #AnimatedSeries #Mystery",
+  "ig_caption": "Seventeen missing seconds. A transmission from tomorrow. What is Station Zero hiding?\n\n#mystery #animatedseries #storytime #scifi #mrbot",
+  "ig_hashtags": [
+    "#mystery",
+    "#animatedseries",
+    "#storytime",
+    "#scifi",
+    "#mrbot"
+  ],
+  "fb_caption": "The atomic clock loses 17 seconds every midnight, and tomorrow's date just appeared on Chen's terminal.\n\n#mystery #storytime",
+  "debate_question": "Is Station Zero receiving data from the future, or are they trapped in a looped simulation?",
+  "cta_type": "opinion_split_debate",
+  "hook_a": {
+    "narration": "Seventeen seconds wiped clean from the atomic ledger.",
+    "pov_badge": "S1 • EP 2/31",
+    "stock_query": "cel-shaded dark navy arctic observatory interior atomic clock cyan glow"
+  },
+  "hook_b": {
+    "narration": "And Chen's wrist terminal reads tomorrow's timestamp.",
+    "pov_badge": "S1 • EP 2/31",
+    "stock_query": "cel-shaded systems engineer glowing cyan wrist terminal dark hoodie"
+  },
+  "alt_hook": {
+    "narration": "And Chen's wrist terminal reads tomorrow's timestamp.",
+    "pov_badge": "S1 • EP 2/31",
+    "stock_query": "cel-shaded systems engineer glowing cyan wrist terminal dark hoodie"
+  },
+  "alt_hook_narration": "And Chen's wrist terminal reads tomorrow's timestamp.",
+  "no_loop": false,
+  "beats": [
+    {
+      "narration": "Chen grips his glowing wrist terminal, eyes wide as the amber timestamp ticks backward.",
+      "scene": "observatory_main",
+      "character": "chen",
+      "pose": "Staring down at his glowing wrist terminal with absolute disbelief, body tense.",
+      "camera": "zoom_in",
+      "fx": "vignette_pulse",
+      "sfx": "tick",
+      "stock_query": "cel-shaded tech lead staring at glowing cyan wrist terminal in dark room",
+      "visual_prompt": "Cel-shaded graphic-novel noir, bold ink linework, Tech Lead Chen staring at glowing cyan wrist terminal, deep navy and ice cyan lighting, emergency amber rim light, 9:16 vertical composition."
+    },
+    {
+      "narration": "Maya steps past the atomic pedestal, her parka brushing against the frost-rimmed glass.",
+      "scene": "observatory_main",
+      "character": "narrator",
+      "pose": "Leaning forward over the central console, sharp determined expression.",
+      "camera": "pan_right",
+      "fx": "none",
+      "sfx": "whoosh",
+      "stock_query": "cel-shaded female physicist dark bob hair insulated navy parka cyan patch",
+      "visual_prompt": "Cel-shaded graphic-novel noir, bold ink linework, Dr. Maya Sato leaning over glowing console, navy Arctic parka with cyan patch, crisp atmospheric lighting, 9:16 vertical composition."
+    },
+    {
+      "narration": "Vance steps from the shadows, his titanium glasses catching the amber bulkhead glow.",
+      "scene": "station_zero",
+      "character": "vance",
+      "pose": "Standing calmly with hands folded inside expedition vest, enigmatic smirk.",
+      "camera": "zoom_out",
+      "fx": "none",
+      "sfx": "boom_low",
+      "stock_query": "cel-shaded senior scientist silver hair titanium glasses charcoal turtleneck",
+      "visual_prompt": "Cel-shaded graphic-novel noir, bold ink linework, Dr. Vance standing in brushed steel subterranean corridor, charcoal turtleneck, ice cyan floor strips, emergency amber beacons, 9:16 vertical composition."
+    },
+    {
+      "narration": "Commander Hale blocks the descent hatch, his heavy tactical coat flashing emergency amber.",
+      "scene": "vault_corridor",
+      "character": "hale",
+      "pose": "Arms crossed over heavy tactical slate coat, guarded intense gaze.",
+      "camera": "shake_hit",
+      "fx": "flash",
+      "sfx": "riser",
+      "stock_query": "cel-shaded rugged station commander tactical slate coat amber shoulder stripe",
+      "visual_prompt": "Cel-shaded graphic-novel noir, bold ink linework, Commander Hale blocking bulkhead hatch, tactical slate coat with amber shoulder stripe, dark steel walls with condensation, 9:16 vertical composition."
+    }
+  ],
+  "word_count": 53,
+  "_generated_date": "2026-12-26",
+  "_ai_generated": true,
+  "_strategy_version": "default",
+  "_pending_continuity": {
+    "season_number": 1,
+    "month_key": "2027-01",
+    "episode": 2,
+    "total_episodes": 31,
+    "summary_delta": "Chen confirms the terminal timestamp originates directly from the subterranean vault, while Hale physically blocks access to the descent hatch.",
+    "new_clue": "The unauthorized transmission bypasses all station relays and originates directly inside the sealed glass chamber.",
+    "last_ending_line": "Commander Hale blocks the descent hatch, his heavy tactical coat flashing emergency amber.",
+    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
+  },
+  "_needs_review": false,
+  "scorecard": {
+    "runtime_s": 20.43,
+    "qa_status": "PASS",
+    "mean_db": -19.8,
+    "sfx_cues": 4,
+    "broll_score": 6.4,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -17.0
+  },
+  "runtime_s": 20.43,
+  "qa_status": "PASS",
+  "mean_db": -19.8,
+  "sfx_cues": 4,
+  "broll_score": 6.4,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -17.0,
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 20.43,
+    "size_mb": 8.94,
+    "mean_volume_db": -19.8,
+    "lufs_target": -17.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 4,
+    "broll_match_score": 6.4,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "series_2027-01_ep02_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 20.43,
+  "preview_run_id": "51956278034",
+  "preview_artifact_name": "mrbot-night_series-51956278034"
+}
