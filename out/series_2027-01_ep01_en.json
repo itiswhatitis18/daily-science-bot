@@ -99,16 +99,6 @@
   "_generated_date": "2026-12-25",
   "_ai_generated": true,
   "_strategy_version": "default",
-  "_pending_continuity": {
-    "season_number": 1,
-    "month_key": "2027-01",
-    "episode": 1,
-    "total_episodes": 31,
-    "summary_delta": "Maya discovers the atomic clock has lost seventeen seconds at midnight, coinciding with an unauthorized data transmission from the subterranean vault bearing tomorrow's date.",
-    "new_clue": "The atomic clock loses 17 seconds every midnight.",
-    "last_ending_line": "Tech Lead Chen stares at his glowing wrist terminal as a timestamp blinks into existence: tomorrow's date.",
-    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
-  },
   "_needs_review": false,
   "scorecard": {
     "runtime_s": 26.85,
@@ -157,5 +147,16 @@
   ],
   "actual_duration_sec": 26.85,
   "preview_run_id": "51795500495",
-  "preview_artifact_name": "mrbot-night_series-51795500495"
+  "preview_artifact_name": "mrbot-night_series-51795500495",
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "Xc3_eI_Q4C4",
+  "yt_url": "https://youtube.com/shorts/Xc3_eI_Q4C4",
+  "waiting_for_quota": false,
+  "_published_at": "2026-12-26T09:14:49Z",
+  "fb_reel_id": "2233550867519177",
+  "fb_video_id": "2233550867519177",
+  "ig_media_id": "18013054665006733",
+  "_published": true
 }

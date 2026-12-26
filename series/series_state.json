@@ -2,12 +2,12 @@
   "season_number": 1,
   "month_key": "2027-01",
   "total_episodes": 31,
-  "current_episode": 1,
-  "last_published_episode": 0,
-  "story_so_far": "",
+  "current_episode": 2,
+  "last_published_episode": 1,
+  "story_so_far": "Maya discovers the atomic clock has lost seventeen seconds at midnight, coinciding with an unauthorized data transmission from the subterranean vault bearing tomorrow's date.",
   "open_clues": [
     "The atomic clock loses 17 seconds every midnight."
   ],
-  "last_ending_line": "",
+  "last_ending_line": "Tech Lead Chen stares at his glowing wrist terminal as a timestamp blinks into existence: tomorrow's date.",
   "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
 }
