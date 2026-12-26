@@ -1,0 +1,389 @@
+{
+  "slot": "science_morning",
+  "item_id": "sci_day21_en",
+  "day": 21,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "regional_target": null,
+  "topic": "Zipper",
+  "topic_cluster": "everyday_invention",
+  "angle": "Why a clumsy shoe fastener became the go‑to for clothes",
+  "wiki_title": "Zipper",
+  "wiki_url": "https://en.wikipedia.org/wiki/Zipper",
+  "_wiki_extract": "=== Zipper ===\nA zipper (N. America), zip, zip fastener (UK), formerly known as a clasp locker, is a commonly used device for binding together two edges of fabric or other flexible material. Used in clothing (e.g., jackets and jeans), luggage and other bags, camping gear (e.g., tents and sleeping bags), and many other items, zippers come in a wide range of sizes, shapes, and colors. In 1892, Whitcomb L. Judson, an American inventor from Chicago, patented the original design from which the modern device evolved.\nThe zipper gets its name from a brand of rubber boots (or galoshes) it was used on in 1923. The galoshes could be fastened with a single zip of the hand, and soon the hookless fasteners came to be called \"Zippers\".\n\n\nDescription\nA zipper consists of a slider mounted on two rows of metal or plastic teeth that are designed to interlock, and thereby join the material to which the rows are attached. The slider, usually operated by hand, contains a Y-shaped channel that, by moving along the rows of teeth, meshes or separates them, depending on the direction of the slider's movement. The teeth may be individually discrete or shaped from a continuous coil, and are also referred to as elements. The word zipper is onomatopoetic, as the device makes a high-pitched zip when used.\n\nIn many jackets and similar garments, the opening is closed completely when the slider is at the top end.  \nSome jackets have double-separating zippers with two sliders on the tape. When the sliders are on opposite ends of the tape, the jacket is closed. If the lower slider is raised then the bottom part of the jacket may be opened to allow more comfortable sitting or bicycling. When both sliders are lowered then the zipper may be totally separated. \nBags, suitcases and other pieces of luggage also often feature two sliders on the tape: the part of the zipper between them is unfastened. When the two sliders are located next to each other, which can be at any point along the tape, the zipper is fully closed.\n\nZippers may:\n\nincrease or decrease the size of an opening to allow or restrict the passage of objects, as in the fly of trousers or in a pocket;\njoin or separate two ends or sides of a single garment, as in the front of a jacket, or on the front, back or side of a dress or skirt to facilitate dressing;\nattach or detach a separable part of the garment to or from another, as in the conversion between trousers and shorts or the connection or disconnection of a hood and a coat;\nattach or detach a small pouch or bag to or from a larger one. One example of this is military rucksacks, which have smaller pouches or bags attached to the sides using one or two zippers;\nbe used to decorate an item.\nThese variations are achieved by sewing one end of the zipper together, sewing both ends together, or allowing both ends of the zipper to fall completely apart.\nA zipper is relatively inexpensive, but if one fails, the garment may be unusable until the zipper is repaired or replaced—which can be difficult or expensive. Problems often lie with the zipper slider; when it becomes worn it does not properly align and join the alternating teeth. With separating zippers, the insertion pin may tear loose from the tape; the tape may even disintegrate from use. If a zipper fails, it can either jam (i.e. get stuck) or partially break off.\n\n\nHistory\nIn 1851, Elias Howe received a patent for an \"Improvement in Fastenings for Garments\". He did not try seriously to market it, thus missing the recognition that he might otherwise have received. Howe's device was more like an elaborate drawst",
+  "_wiki_langlinks": {
+    "ar": "زمام منزلق",
+    "de": "Reißverschluss",
+    "es": "Cremallera (indumentaria)",
+    "fr": "Fermeture éclair",
+    "hi": "ज़िपर",
+    "ja": "線ファスナー",
+    "ko": "지퍼",
+    "pt": "Zíper",
+    "ta": "பல்லிணைவுப் பட்டிகை"
+  },
+  "hook_archetype": "micro_mystery",
+  "hook_archetype_label": "Micro-Mystery Open Loop",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 32.8,
+  "word_count": 87,
+  "cta_type": "fashion history buff",
+  "debate_question": "Would you trade zippers back for traditional buttons and drawstrings?",
+  "pov_badge": "THE RUBBER BOOT MYSTERY",
+  "verified_facts": [
+    "In 1892, Whitcomb L. Judson patented the original zipper design.",
+    "The zipper gets its name from a brand of rubber boots or galoshes in 1923.",
+    "A zipper consists of a slider mounted on two rows of interlocking teeth."
+  ],
+  "yt_title": "How a Clumsy Boot Fastener Became the Modern Zipper",
+  "yt_tags": [
+    "zipper",
+    "zipper clumsy",
+    "clumsy boot",
+    "clumsy",
+    "boot fastener",
+    "science facts",
+    "science shorts",
+    "everyday science",
+    "science explained",
+    "science history",
+    "how things work",
+    "physics facts",
+    "chemistry facts",
+    "biology facts",
+    "scientific discovery",
+    "stem education",
+    "science trivia",
+    "curious minds",
+    "mind blowing science",
+    "amazing science",
+    "science story",
+    "boot",
+    "fastener became",
+    "fastener",
+    "became modern",
+    "became",
+    "modern"
+  ],
+  "researched_hashtags": [
+    "#zipper",
+    "#inventionhistory",
+    "#everydayobjects",
+    "#engineeringhistory",
+    "#designhistory",
+    "#sciencehistory",
+    "#didyouknow",
+    "#engineering"
+  ],
+  "ig_hashtags": [
+    "#Zipper",
+    "#ZipperClumsy",
+    "#ClumsyBoot",
+    "#Clumsy",
+    "#BootFastener"
+  ],
+  "fb_hashtags": [
+    "#Zipper",
+    "#ZipperClumsy",
+    "#ClumsyBoot",
+    "#Clumsy",
+    "#BootFastener"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#Zipper",
+    "#ZipperClumsy",
+    "#ClumsyBoot",
+    "#Clumsy"
+  ],
+  "yt_autocomplete_signals": [
+    "zipper ride",
+    "zipper pouch tutorial",
+    "zipper",
+    "zipperbomb fnf",
+    "zipper bomb",
+    "zipper repair",
+    "zipper carnival ride",
+    "zipper sound effect",
+    "zipper story",
+    "zipper tag"
+  ],
+  "title": "How a Clumsy Boot Fastener Became the Modern Zipper",
+  "description": "Why did a clumsy fastening device for rubber boots become the world's go-to clothes closure? Would you trade modern zippers back for traditional buttons?\n\n#Shorts #zipper #inventionhistory #everydayobjects #engineeringhistory #designhistory #sciencehistory #didyouknow #engineering",
+  "yt_description": "Why did a clumsy fastening device for rubber boots become the world's go-to clothes closure? Would you trade modern zippers back for traditional buttons?\n\n#Shorts #zipper #inventionhistory #everydayobjects #engineeringhistory #designhistory #sciencehistory #didyouknow #engineering",
+  "ig_caption": "Why did a clumsy rubber boot fastener take over every jacket and pair of jeans? Modern convenience is built on unexpected origins. Send this to someone who loves cool design history!\n\n#zipper #inventionhistory #everydayobjects #engineeringhistory #designhistory",
+  "fb_caption": "The famous fastener we use on jackets and jeans every single day actually started out on a pair of rubber galoshes. Would you trade your zippers back for traditional buttons?\n\n#zipper #inventionhistory #everydayobjects #engineeringhistory #designhistory",
+  "hook_a": {
+    "hook_archetype": "micro_mystery",
+    "narration": "Why did a clumsy fastener for rubber boots become the go-to closure for all clothing?",
+    "pov_badge": "THE RUBBER BOOT MYSTERY",
+    "stock_query": "rubber galoshes boots"
+  },
+  "hook_b": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "This everyday clothing essential started out as a complete failure on rubber boots.",
+    "pov_badge": "BOOT FASTENER SHOCK",
+    "stock_query": "vintage rubber boots"
+  },
+  "alt_hook": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "This everyday clothing essential started out as a complete failure on rubber boots.",
+    "pov_badge": "BOOT FASTENER SHOCK",
+    "stock_query": "vintage rubber boots"
+  },
+  "alt_hook_narration": "This everyday clothing essential started out as a complete failure on rubber boots.",
+  "alt_pov_badge": "BOOT FASTENER SHOCK",
+  "alt_stock_query": "vintage rubber boots",
+  "beats": [
+    {
+      "narration": "Why did a clumsy fastener for rubber boots become the ultimate go-to closure for clothes?",
+      "use_wiki_photo": false,
+      "stock_query": "rubber galoshes boots",
+      "alt_stock_query": "vintage winter boots",
+      "overlay_pill": "THE BOOT FASTENER",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "Boot Fastener Origin",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 1892.0,
+        "value": 1923.0,
+        "prefix": "",
+        "unit": "AD",
+        "label": "Name Adopted",
+        "decimals": 0
+      }
+    },
+    {
+      "narration": "In 1892, Whitcomb Judson patented the original design known as a clasp locker.",
+      "use_wiki_photo": false,
+      "stock_query": "patent document paper",
+      "alt_stock_query": "historical blueprint",
+      "overlay_pill": "1892 PATENT",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "timeline_steps",
+        "title": "Invention Timeline",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "events": [
+          {
+            "marker": "1892",
+            "label": "Original Patent"
+          },
+          {
+            "marker": "1923",
+            "label": "Name Adopted"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "A slider moves along a Y-shaped channel, meshing two rows of metal or plastic teeth.",
+      "use_wiki_photo": false,
+      "stock_query": "metal zipper teeth",
+      "alt_stock_query": "slider mechanism",
+      "overlay_pill": "INTERLOCKING TEETH",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "callout_diagram",
+        "title": "Zipper Anatomy",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "center_label": "SLIDER",
+        "labels": [
+          "Y-CHANNEL",
+          "METAL TEETH",
+          "FABRIC TAPE"
+        ]
+      }
+    },
+    {
+      "narration": "By 1923, it was used on rubber boots that fastened with a single zip of the hand.",
+      "use_wiki_photo": false,
+      "stock_query": "rubber boots fastening",
+      "alt_stock_query": "vintage galoshes",
+      "overlay_pill": "THE 1923 NAME",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "Application Shift",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "Boots",
+            "value": 80.0,
+            "highlight": true
+          },
+          {
+            "label": "Clothes",
+            "value": 20.0,
+            "highlight": false
+          }
+        ],
+        "unit": "%"
+      }
+    },
+    {
+      "narration": "People loved the fast sound effect, officially giving birth to the famous onomatopoeic name.",
+      "use_wiki_photo": false,
+      "stock_query": "zipper sound effect",
+      "alt_stock_query": "audio waveform",
+      "overlay_pill": "ONOMATOPOEIA",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "Adoption Curve",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            45.0
+          ],
+          [
+            2.0,
+            90.0
+          ]
+        ],
+        "x_label": "YEAR",
+        "y_label": "USAGE",
+        "milestone_label": "Global Standard"
+      }
+    },
+    {
+      "narration": "That is exactly why a clumsy shoe fastener took over your wardrobe today.",
+      "use_wiki_photo": false,
+      "stock_query": "jeans zipper fly",
+      "alt_stock_query": "jacket zipper closed",
+      "overlay_pill": "MODERN ZIPPER",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "Evolution Loop",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "BOOTS",
+          "SLIDER",
+          "WARDROBE"
+        ]
+      }
+    }
+  ],
+  "_needs_review": true,
+  "_validation_errors": [
+    "Word count 87 outside target bucket [48, 75]."
+  ],
+  "_fact_checked": false,
+  "_generated_date": "2026-12-26",
+  "_strategy_applied_at": "2026-12-24T06:09:22Z",
+  "_strategy_version": "default",
+  "tag_cluster_id": "science_a74ad8df",
+  "scorecard": {
+    "runtime_s": 27.3,
+    "qa_status": "PASS",
+    "mean_db": -19.0,
+    "sfx_cues": 7,
+    "broll_score": null,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0
+  },
+  "runtime_s": 27.3,
+  "qa_status": "PASS",
+  "mean_db": -19.0,
+  "sfx_cues": 7,
+  "broll_score": null,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 27.3,
+    "size_mb": 1.6,
+    "mean_volume_db": -19.0,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": null,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "manim:stat_counter",
+      "manim:timeline_steps",
+      "manim:callout_diagram",
+      "manim:bar_compare",
+      "manim:growth_curve",
+      "manim:flow_chain"
+    ],
+    "cover_path": "sci_day21_en_cover.jpg"
+  },
+  "visual_sources": [
+    "manim:stat_counter",
+    "manim:timeline_steps",
+    "manim:callout_diagram",
+    "manim:bar_compare",
+    "manim:growth_curve",
+    "manim:flow_chain"
+  ],
+  "actual_duration_sec": 27.3
+}
