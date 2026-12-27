@@ -1060,7 +1060,7 @@ def _build_diverse_fallback_spec(beat: dict, slot: str, idx: int, avoid_template
     words = [w.upper() for w in _re.findall(r"[A-Za-z][A-Za-z'-]{2,11}", text) if w.upper() not in stop]
     title = (pill or (" ".join(words[:2]) if words else "KEY IDEA"))[:24]
 
-    m = _re.search(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*(%|x|?|dB|kg|km|?C|hrs?|days?|mins?|sec)\b", text, _re.I)
+    m = _re.search(r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*(%|x|\xd7|dB|kg|km|\xb0C|hrs?|days?|mins?|sec)(?![A-Za-z])", text, _re.I)
     is_fin = (slot or "").startswith("finance")
     pool = ["growth_curve", "flow_chain", "bar_compare"] if is_fin else ["flow_chain", "bar_compare", "growth_curve"]
     if m and avoid_template != "stat_counter":
