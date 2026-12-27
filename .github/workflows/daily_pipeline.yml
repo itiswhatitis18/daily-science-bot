@@ -16,7 +16,7 @@ on:
     - cron: '5 14 * * *'    # 19:35 IST: Evening TG poll (light check)
     - cron: '35 14 * * *'   # 20:05 IST: Evening auto-publish (90m window)
     - cron: '5 15 * * *'    # 20:35 IST: Evening follow-up / quota retry
-    - cron: '30 16 * * 0'   # 22:00 IST Sunday: weekly_analysis & tag refresh
+    - cron: '30 16 * * *'   # 22:00 IST Daily: AI analysis (+ Sunday tag refresh)
   workflow_dispatch:
     inputs:
       slot:
@@ -200,7 +200,7 @@ jobs:
           elif [ "$MODE" = "publish_due" ] || [ "$MODE" = "publish" ]; then
             python tg_bridge.py publish_due --slot "$SLOT"
           elif [ "$MODE" = "weekly_analysis" ]; then
-            python analytics_feedback.py --mode weekly
+            python analytics_feedback.py --mode daily
           elif [ "$MODE" = "week1_upgrade" ]; then
             python analytics_feedback.py --mode force
           elif [ "$MODE" = "dry_run_test" ]; then
@@ -260,6 +260,9 @@ jobs:
           git add -- 'out/*.json'
           if compgen -G 'out/strategy_history/*.json' > /dev/null; then
             git add -- 'out/strategy_history/*.json'
+          fi
+          if compgen -G 'out/metrics_history/*.json' > /dev/null; then
+            git add -- 'out/metrics_history/*.json'
           fi
           if compgen -G 'series/*.json' > /dev/null; then
             git add -- 'series/*.json'

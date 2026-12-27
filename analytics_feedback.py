@@ -1391,9 +1391,14 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["auto", "status", "force", "weekly"], default="auto")
+    parser.add_argument("--mode", choices=["auto", "status", "force", "weekly", "daily"], default="auto")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--skip-refresh", action="store_true")
     args = parser.parse_args()
+    if args.mode == "daily":
+        import ai_analyst
+        ai_analyst.run_daily_analysis(dry_run=args.dry_run, refresh_stats=not args.skip_refresh)
+        return
     if args.mode == "weekly":
         run_weekly_analysis(dry_run=args.dry_run)
         return

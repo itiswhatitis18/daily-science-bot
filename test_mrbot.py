@@ -399,7 +399,7 @@ class TestMrBotV3(unittest.TestCase):
         self.assertEqual(len(crons), 15)
         self.assertIn("35 8 * * *", crons)
         self.assertIn("5 10 * * *", crons)
-        self.assertIn("30 16 * * 0", crons)
+        self.assertIn("30 16 * * *", crons)
 
         # Lip-sync hysteresis prevents single-frame chatter
         rms = [0.01, 0.12, 0.01, 0.11, 0.10, 0.10, 0.02, 0.01, 0.01]

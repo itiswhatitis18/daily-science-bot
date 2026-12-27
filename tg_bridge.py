@@ -63,7 +63,7 @@ CRON_SERIES_RETRY = "35 13 * * *"       # 19:05 IST
 CRON_SERIES_POLL = "5 14 * * *"         # 19:35 IST
 CRON_SERIES_AUTOPUB = "35 14 * * *"     # 20:05 IST
 CRON_SERIES_FOLLOWUP = "5 15 * * *"     # 20:35 IST
-CRON_WEEKLY_ANALYSIS = "30 16 * * 0"    # 22:00 IST Sunday
+CRON_WEEKLY_ANALYSIS = "30 16 * * *"    # 22:00 IST Daily (+ Sunday tags)
 
 # Legacy crons kept for anti-deadlock compatibility
 DAILY_PREVIEW_CRONS = {
@@ -334,7 +334,7 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             slot = "night_series"
             mode = "publish_due"
             needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state, slot_filter="night_series")
-        elif schedule_cron == CRON_WEEKLY_ANALYSIS:
+        elif schedule_cron in {CRON_WEEKLY_ANALYSIS, "30 16 * * 0"}:
             slot = "weekly_analysis"
             mode = "weekly_analysis"
             needs_heavy = True
@@ -1009,6 +1009,13 @@ def poll_updates():
         publish_due()
         return
 
+    _cmd_low = latest_cmd.strip().lower()
+    if _cmd_low == "ai" or _cmd_low.startswith("ai "):
+        import ai_analyst
+        _reply = ai_analyst.handle_tg_ai_command(latest_cmd.strip())
+        if _reply:
+            send_message(_reply)
+        return
     action, target_hint = parse_tg_command(latest_cmd)
     if action == "stats":
         subprocess.run([sys.executable, "analytics_feedback.py", "--mode", "status"], check=True)
