@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-27T14:09:08Z",
+  "last_daily_run_date": "",
+  "hypotheses": [],
+  "experiments": [],
+  "patch_history": [],
+  "locked_rules": [],
+  "human_notes": [
+    {
+      "at": "2026-12-27T14:09:08Z",
+      "text": "WIeAPAARMJ0 had broken visuals (stat_counter loop/double headers); judge finance from fin_day2_en (tGsCAy4cBT0) onward"
+    }
+  ],
+  "pending_proposals": [],
+  "daily_log": []
+}
