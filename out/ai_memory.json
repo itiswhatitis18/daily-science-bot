@@ -1,11 +1,13 @@
 {
   "version": 1,
-  "updated_at": "2026-12-27T14:09:08Z",
+  "updated_at": "2026-12-27T14:29:51Z",
   "last_daily_run_date": "",
   "hypotheses": [],
   "experiments": [],
   "patch_history": [],
-  "locked_rules": [],
+  "locked_rules": [
+    "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+  ],
   "human_notes": [
     {
       "at": "2026-12-27T14:09:08Z",
