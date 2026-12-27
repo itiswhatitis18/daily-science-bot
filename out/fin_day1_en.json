@@ -362,5 +362,40 @@
   "yt_url": "https://youtube.com/shorts/WIeAPAARMJ0",
   "waiting_for_quota": false,
   "_published_at": "2026-12-26T04:24:53Z",
-  "_published": true
+  "_published": true,
+  "week1_stats": {
+    "locked_at": "2026-12-27T16:58:50Z",
+    "age_days": 19.92,
+    "youtube": {
+      "views": 33,
+      "likes": 1,
+      "comments": 0,
+      "published_at": "2026-12-26T04:25:18Z"
+    },
+    "instagram": {
+      "views": 10,
+      "reach": 8,
+      "shares": 0,
+      "saved": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 8.64,
+      "sends_per_reach_pct": 0.0,
+      "saves_per_reach_pct": 0.0,
+      "share_tier": "baseline",
+      "published_at": "2026-12-25T12:38:37+0000"
+    },
+    "facebook": {
+      "views": 0,
+      "blue_plays": 0,
+      "total_plays": 0,
+      "replays": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 0.0,
+      "published_at": "2026-12-25T12:37:53+0000"
+    }
+  },
+  "_week1_locked": true
 }
