@@ -889,7 +889,10 @@ def _publish_queue_entry(entry: dict, state: dict, ig_trial: bool = False, manua
 
     data = _read_json(meta_path)
     if data.get("_needs_review") and not ig_trial and not manual_override:
-        send_message(f"⚠️ {meta_path.stem} is flagged _needs_review=true — skipping auto-publish. Send 'ok' manually or edit text.")
+        if not entry.get("review_notified"):
+            send_message(f"⚠️ {meta_path.stem} is flagged _needs_review=true — skipping auto-publish. Send 'ok' manually or edit text.")
+            entry["review_notified"] = True
+            _save_state(state)
         return False
 
     reused = _download_reviewed_artifact(entry, meta_path)

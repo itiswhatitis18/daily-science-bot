@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 GRAPH_VER = os.environ.get("META_GRAPH_VER", "v22.0").strip() or "v22.0"
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VER}"
-YT_DAILY_CAP = 3
+YT_DAILY_CAP = 4
 QUOTA_DEFER_OLDEST_HOURS = 22.0
 
 
@@ -898,7 +898,7 @@ def _publish_one(
                 data["waiting_for_quota"] = True
                 if not data.get("quota_notified"):
                     msg = (
-                        f"⏳ {label} deferred (rolling 24h YT cap: {cap_res['count']}/3, "
+                        f"⏳ {label} deferred (rolling 24h YT cap: {cap_res['count']}/{YT_DAILY_CAP}, "
                         f"oldest upload is {cap_res['oldest_age_hours']}h old >= 22h). "
                         f"Will auto-retry on next poll once it crosses 24h."
                     )
@@ -910,7 +910,7 @@ def _publish_one(
                 return
             else:
                 msg = (
-                    f"🛑 {label} HARD-BLOCKED by rolling 24h YT cap ({cap_res['count']}/3, "
+                    f"🛑 {label} HARD-BLOCKED by rolling 24h YT cap ({cap_res['count']}/{YT_DAILY_CAP}, "
                     f"oldest upload is {cap_res['oldest_age_hours']}h old < 22h — manual burst guard). No retry."
                 )
                 data["waiting_for_quota"] = False
@@ -918,7 +918,8 @@ def _publish_one(
                 _save()
                 if not dry_run:
                     _tg(msg)
-                raise RuntimeError(msg)
+                print(msg)
+                return
 
     if not dry_run:
         if not is_series and day > 0:

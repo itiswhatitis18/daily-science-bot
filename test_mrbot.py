@@ -90,7 +90,7 @@ class TestMrBotV3(unittest.TestCase):
         now_dt = datetime.datetime(2027, 1, 10, 12, 0, 0, tzinfo=datetime.timezone.utc)
         with tempfile.TemporaryDirectory() as td:
             od = Path(td)
-            # 3 uploads: oldest 23h ago (>=22h -> defer), plus IG-only ab test (must be ignored)
+            # 3 uploads: allowed under YT_DAILY_CAP=4; 4th triggers defer/block (IG-only ignored)
             (od / "day15_en.json").write_text(json.dumps({
                 "yt_video_id": "y1", "_published_at": (now_dt - datetime.timedelta(hours=23)).strftime("%Y-%m-%dT%H:%M:%SZ"),
             }), encoding="utf-8")
@@ -105,8 +105,16 @@ class TestMrBotV3(unittest.TestCase):
                 "ig_trial_media_id": "ig_trial_1", "_published_at": (now_dt - datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
             }), encoding="utf-8")
 
+            res_under = publish_all.check_rolling_24h_yt_cap(od, account_scope="primary", now_dt=now_dt)
+            self.assertEqual(res_under["count"], 3)
+            self.assertTrue(res_under["allowed"])
+
+            # Add 4th upload to hit YT_DAILY_CAP=4 (oldest 23h ago >=22h -> defer)
+            (od / "fin_day16_en.json").write_text(json.dumps({
+                "yt_video_id": "y4", "_published_at": (now_dt - datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }), encoding="utf-8")
             res_defer = publish_all.check_rolling_24h_yt_cap(od, account_scope="primary", now_dt=now_dt)
-            self.assertEqual(res_defer["count"], 3)
+            self.assertEqual(res_defer["count"], 4)
             self.assertFalse(res_defer["allowed"])
             self.assertEqual(res_defer["status"], "defer")
 
