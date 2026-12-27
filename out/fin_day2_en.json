@@ -1,0 +1,390 @@
+{
+  "slot": "finance_midday",
+  "item_id": "fin_day2_en",
+  "day": 2,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "tts_voice": "en-US-AndrewNeural",
+  "topic": "Inflation",
+  "topic_cluster": "financial_literacy",
+  "angle": "Why the same grocery basket cost 10x less a few decades ago",
+  "series_badge": "MIDDAY MONEY",
+  "wiki_title": "Inflation",
+  "wiki_url": "https://en.wikipedia.org/wiki/Inflation",
+  "_wiki_extract": "=== Inflation ===\nIn economics, inflation is an increase in the average price of goods and services in terms of money, though it originally referred to the increase of the money supply (monetary inflation) that can cause such a universal shift. This increase is measured using a price index, typically a consumer price index (CPI). When the general price level rises, each unit of currency buys fewer goods and services; consequently, inflation corresponds to a reduction in the purchasing power of money. The opposite of inflation is deflation, a decrease in the general price level of goods and services. The common measure of inflation is the inflation rate, the annualized percentage change in a general price index.\nChanges in inflation are widely attributed to increases in the money supply, fluctuations in real demand for goods and services (also known as demand shocks, including changes in fiscal or monetary policy), changes in available supplies such as during energy crises (also known as supply shocks), significant decreases in interest rates set by the central bank, or changes in inflation expectations, which may be self-fulfilling. \nModerate inflation affects economies in both positive and negative ways. The negative effects would include an increase in the opportunity cost of holding money; incentivizing workers to switch jobs unnecessarily, making labor markets appear tight while average real wages fall; forcing workers into risky wage negotiations to keep pace, as purchasing power erodes between contracts; uncertainty over future inflation, which may discourage investment and savings; and, if inflation were rapid enough, shortages of goods as consumers begin hoarding out of concern that prices will increase in the future. Positive effects include reducing unemployment due to nominal wage rigidity, allowing the central bank greater freedom in carrying out monetary policy, encouraging loans and investment instead of money hoarding, and avoiding the inefficiencies associated with deflation.\nToday, most economists favour a low and steady rate of inflation. Low (as opposed to zero or negative) inflation reduces the likelihood of economic recessions by enabling the labor market to adjust more quickly and reduces the risk that a liquidity trap prevents monetary policy from stabilizing the economy, while also avoiding the costs associated with high inflation. The task of keeping the rate of inflation low and stable is usually given to central banks that control monetary policy, normally through the setting of interest rates and by carrying out open market operations.\n\n\nTerminology\nThe term originates from the Latin inflare (to blow into or inflate). Conceptually, inflation refers to the general trend of prices, not changes in any specific price. For example, if people choose to buy more cucumbers than tomatoes, cucumbers consequently become more expensive and tomatoes less expensive. These changes are not related to inflation; they reflect a shift in tastes. Inflation is related to the value of currency itself. When currency was linked with gold, if new gold deposits were found, the price of gold and the value of currency would fall, and consequently, the prices of all other goods would become higher.\n\n\nClassical economics\nBy the nineteenth century, economists categorised three separate factors that cause a rise or fall in the price of goods: a change in the value or production costs of the good, a change in the price of money which then was usually a fluctuation in the commodity price of the metallic content in the currency, and currency",
+  "hook_archetype": "myth_buster",
+  "hook_archetype_label": "Counterintuitive Myth-Buster",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 24.9,
+  "word_count": 66,
+  "cta_type": "economy student",
+  "debate_question": "Does increasing the money supply always destroy the purchasing power of your savings?",
+  "pov_badge": "NOT AN ACCIDENT",
+  "verified_facts": [
+    "Inflation is an increase in the average price of goods and services in terms of money.",
+    "Changes in inflation are widely attributed to increases in the money supply or shifts in real demand.",
+    "When the general price level rises, each unit of currency buys fewer goods and services, reducing purchasing power."
+  ],
+  "yt_title": "Why Your Grocery Basket Costs More: The Truth About Inflation",
+  "yt_tags": [
+    "inflation",
+    "inflation your",
+    "your grocery",
+    "your",
+    "grocery basket",
+    "financial literacy",
+    "money mechanics",
+    "economics explained",
+    "finance shorts",
+    "personal finance education",
+    "how money works",
+    "money psychology",
+    "animated finance",
+    "business history",
+    "economic history",
+    "finance basics",
+    "macroeconomics",
+    "microeconomics",
+    "wealth education",
+    "smart money habits",
+    "money myths",
+    "grocery",
+    "basket costs",
+    "basket",
+    "costs more",
+    "costs",
+    "more"
+  ],
+  "researched_hashtags": [
+    "#inflation",
+    "#economics",
+    "#finance",
+    "#money",
+    "#history",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#Inflation",
+    "#InflationYour",
+    "#YourGrocery",
+    "#Your",
+    "#GroceryBasket"
+  ],
+  "fb_hashtags": [
+    "#Inflation",
+    "#InflationYour",
+    "#YourGrocery",
+    "#Your",
+    "#GroceryBasket"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#Inflation",
+    "#InflationYour",
+    "#YourGrocery",
+    "#Your"
+  ],
+  "yt_autocomplete_signals": [
+    "inflation animation",
+    "inflation fat",
+    "inflation",
+    "inflation roblox",
+    "inflation animations fat",
+    "inflation pop",
+    "inflation animation roblox",
+    "inflation subliminal",
+    "inflation theories",
+    "inflation history"
+  ],
+  "title": "Why Your Grocery Basket Costs More: The Truth About Inflation",
+  "description": "Higher prices do not happen by accident. Watch how changes in the money supply destroy your purchasing power. Does increasing the money supply always destroy the purchasing power of your savings?\n\n#Shorts #inflation #economics #finance #money #history #sciencehistory #everydayobjects #didyouknow",
+  "yt_description": "Higher prices do not happen by accident. Watch how changes in the money supply destroy your purchasing power. Does increasing the money supply always destroy the purchasing power of your savings?\n\n#Shorts #inflation #economics #finance #money #history #sciencehistory #everydayobjects #didyouknow\n\nEducational content only — not financial advice.",
+  "ig_caption": "Higher prices do not happen by accident. Changes in the money supply reduce your purchasing power over time. Send this to someone who needs to understand economics.\n\n#inflation #economics #finance #money #history\n\nEducational content only — not financial advice.",
+  "fb_caption": "Higher prices do not happen by accident. When the general price level rises, each unit of currency buys fewer goods and services. Does increasing the money supply always destroy the purchasing power of your savings?\n\n#inflation #economics #finance #money #history\n\nEducational content only — not financial advice.",
+  "hook_a": {
+    "hook_archetype": "myth_buster",
+    "narration": "Higher prices do not happen by accident.",
+    "pov_badge": "NOT AN ACCIDENT",
+    "stock_query": "rising prices grocery"
+  },
+  "hook_b": {
+    "hook_archetype": "myth_buster",
+    "narration": "Your grocery basket is not more expensive because of bad luck.",
+    "pov_badge": "NOT BAD LUCK",
+    "stock_query": "supermarket grocery aisle"
+  },
+  "alt_hook": {
+    "hook_archetype": "myth_buster",
+    "narration": "Your grocery basket is not more expensive because of bad luck.",
+    "pov_badge": "NOT BAD LUCK",
+    "stock_query": "supermarket grocery aisle"
+  },
+  "alt_hook_narration": "Your grocery basket is not more expensive because of bad luck.",
+  "alt_pov_badge": "NOT BAD LUCK",
+  "alt_stock_query": "supermarket grocery aisle",
+  "beats": [
+    {
+      "narration": "Higher prices do not happen by accident.",
+      "use_wiki_photo": false,
+      "stock_query": "rising grocery prices",
+      "alt_stock_query": "shopping basket items",
+      "overlay_pill": "NOT AN ACCIDENT",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "PRICE INCREASE",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 1.0,
+        "value": 10.0,
+        "prefix": "",
+        "unit": "x",
+        "label": "Cost Factor",
+        "decimals": 0
+      }
+    },
+    {
+      "narration": "Inflation is an increase in the average price of goods and services.",
+      "use_wiki_photo": false,
+      "stock_query": "consumer price index",
+      "alt_stock_query": "market shopping goods",
+      "overlay_pill": "AVERAGE PRICES",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "PURCHASING POWER",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "Past",
+            "value": 100.0,
+            "highlight": false
+          },
+          {
+            "label": "Present",
+            "value": 25.0,
+            "highlight": true
+          }
+        ],
+        "unit": "%"
+      }
+    },
+    {
+      "narration": "When the general price level rises, each unit of currency buys fewer goods.",
+      "use_wiki_photo": true,
+      "stock_query": "paper currency money",
+      "alt_stock_query": "coins and bills",
+      "overlay_pill": "CURRENCY VALUE",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "MONEY SUPPLY",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            30.0
+          ],
+          [
+            2.0,
+            80.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "SUPPLY",
+        "milestone_label": "Expansion"
+      }
+    },
+    {
+      "narration": "This reduction in purchasing power stems directly from increases in the money supply.",
+      "use_wiki_photo": true,
+      "stock_query": "central bank vault",
+      "alt_stock_query": "financial district city",
+      "overlay_pill": "MONEY SUPPLY",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "INFLATION ENGINE",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "MONEY SUPPLY",
+          "PRICE LEVEL",
+          "LESS PURCHASING"
+        ]
+      }
+    },
+    {
+      "narration": "Central banks keep rates low to manage this exact economic shift.",
+      "use_wiki_photo": false,
+      "stock_query": "central bank building",
+      "alt_stock_query": "financial graph screen",
+      "overlay_pill": "CENTRAL BANKS",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "callout_diagram",
+        "title": "MONETARY POLICY",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "center_label": "CENTRAL BANK",
+        "labels": [
+          "RATES",
+          "MARKET",
+          "STABILITY"
+        ]
+      }
+    },
+    {
+      "narration": "That is why higher prices do not happen by accident.",
+      "use_wiki_photo": false,
+      "stock_query": "grocery store checkout",
+      "alt_stock_query": "shopping cart store",
+      "overlay_pill": "ENDLESS CYCLE",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "timeline_steps",
+        "title": "PRICE CYCLE",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "events": [
+          {
+            "marker": "PAST",
+            "label": "Lower Prices"
+          },
+          {
+            "marker": "NOW",
+            "label": "Higher Prices"
+          }
+        ]
+      }
+    }
+  ],
+  "_needs_review": false,
+  "_validation_errors": [],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-27",
+  "_strategy_applied_at": "2026-12-24T06:09:22Z",
+  "_ai_generated": false,
+  "_strategy_version": "default",
+  "tag_cluster_id": "finance_a74ad8df",
+  "_review_reasons": [],
+  "scorecard": {
+    "runtime_s": 20.77,
+    "qa_status": "PASS",
+    "mean_db": -19.2,
+    "sfx_cues": 6,
+    "broll_score": null,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0
+  },
+  "runtime_s": 20.77,
+  "qa_status": "PASS",
+  "mean_db": -19.2,
+  "sfx_cues": 6,
+  "broll_score": null,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 20.77,
+    "size_mb": 1.26,
+    "mean_volume_db": -19.2,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": null,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "manim:stat_counter",
+      "manim:bar_compare",
+      "manim:growth_curve",
+      "manim:flow_chain",
+      "manim:callout_diagram",
+      "manim:timeline_steps"
+    ],
+    "cover_path": "fin_day2_en_cover.jpg"
+  },
+  "visual_sources": [
+    "manim:stat_counter",
+    "manim:bar_compare",
+    "manim:growth_curve",
+    "manim:flow_chain",
+    "manim:callout_diagram",
+    "manim:timeline_steps"
+  ],
+  "actual_duration_sec": 20.77,
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "tGsCAy4cBT0",
+  "yt_url": "https://youtube.com/shorts/tGsCAy4cBT0",
+  "waiting_for_quota": false,
+  "_published_at": "2026-12-27T07:56:04Z",
+  "fb_reel_id": "1189156943878559",
+  "fb_video_id": "1189156943878559",
+  "ig_media_id": "18095393480261735",
+  "_published": true
+}
