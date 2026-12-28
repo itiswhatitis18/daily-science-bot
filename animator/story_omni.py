@@ -65,7 +65,8 @@ def render_omni_beat(
     clip_sec = int(max(3, min(15, round(float(duration_sec)))))
     month_key = str((series_ctx or {}).get("month_key") or "")
     refs = _load_reference_images(month_key)
-    prompt = str(beat.get("visual_prompt") or beat.get("narration") or "Atmospheric animated scene").strip()
+    from animator.story_cf_flux import build_flux_prompt
+    prompt = build_flux_prompt(beat, series_ctx=series_ctx).strip() or str(beat.get("visual_prompt") or beat.get("narration") or "Atmospheric animated scene").strip()
 
     try:
         from google import genai

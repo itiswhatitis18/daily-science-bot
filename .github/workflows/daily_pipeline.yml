@@ -162,6 +162,8 @@ jobs:
           IG_MAX_HASHTAGS: ${{ secrets.IG_MAX_HASHTAGS || '5' }}
           SERIES_ANIMATED: ${{ secrets.SERIES_ANIMATED || 'true' }}
           SERIES_ENGINE: ${{ secrets.SERIES_ENGINE || 'cf_flux_storyboard' }}
+          SERIES_REQUIRE_REAL_ANIMATION: ${{ secrets.SERIES_REQUIRE_REAL_ANIMATION || 'false' }}
+          SCIENCE_FINANCE_USE_MANIM: ${{ secrets.SCIENCE_FINANCE_USE_MANIM || 'false' }}
           OMNI_RESOLUTION: ${{ secrets.OMNI_RESOLUTION || '720p' }}
           SERIES_REQUIRE_ZERO_GLITCH: ${{ secrets.SERIES_REQUIRE_ZERO_GLITCH || 'true' }}
           SERIES_LENGTH: ${{ secrets.SERIES_LENGTH }}
@@ -263,6 +265,9 @@ jobs:
           fi
           if compgen -G 'out/metrics_history/*.json' > /dev/null; then
             git add -- 'out/metrics_history/*.json'
+          fi
+          if compgen -G 'out/i2v_queue/*/manifest.json' > /dev/null; then
+            git add -- 'out/i2v_queue/*/manifest.json'
           fi
           if compgen -G 'series/*.json' > /dev/null; then
             git add -- 'series/*.json'

@@ -1714,18 +1714,25 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
         "month_key": str(data.get("month_key") or ""),
         "season_number": int(data.get("season_number") or 1),
         "episode": int(data.get("episode") or 1),
+        "item_id": str(data.get("item_id") or meta_path.stem),
     } if is_series else None
+    use_manim_sf = os.environ.get("SCIENCE_FINANCE_USE_MANIM", "false").strip().lower() in {"1", "true", "yes"}
+    require_real_i2v = is_series and os.environ.get("SERIES_REQUIRE_REAL_ANIMATION", "false").strip().lower() in {"1", "true", "yes"}
+    awaiting_i2v_manifests: list[str] = []
+    if slot_name in {"science_morning", "finance_midday"} and not use_manim_sf:
+        print(f"  [VisualMode] {slot_name}: real stock video mode (Manim disabled; SCIENCE_FINANCE_USE_MANIM=false)")
 
     for i, beat in enumerate(timed_beats):
         seg_mp4 = None
         anim_out = lang_work / f"seg_{i}.mp4"
         use_animator = (
-            slot_name in {"science_morning", "finance_midday"}
+            (slot_name in {"science_morning", "finance_midday"} and use_manim_sf)
             or (is_series and os.environ.get("SERIES_ANIMATED", "true").strip().lower() in {"1", "true", "yes"})
         )
         if use_animator:
+            beat_ctx = {**series_ctx, "beat_index": i} if series_ctx is not None else None
             try:
-                anim_res = _anim_render_beat(slot_name, beat, beat["duration"], anim_out, series_ctx=series_ctx)
+                anim_res = _anim_render_beat(slot_name, beat, beat["duration"], anim_out, series_ctx=beat_ctx)
             except Exception as exc:
                 anim_res = {"ok": False, "engine": "animator_error", "path": "", "error": str(exc)[:200]}
             if anim_res.get("ok") and anim_out.exists():
@@ -1735,6 +1742,12 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
                     shared_dir=shared_dir, used_stock_ids=used_stock_ids, narration=str(beat.get("narration") or ""),
                 )
                 visual_sources.append(str(anim_res.get("engine") or "animator"))
+            elif anim_res.get("awaiting_i2v") and require_real_i2v:
+                mf = str(anim_res.get("manifest") or "")
+                if mf and mf not in awaiting_i2v_manifests:
+                    awaiting_i2v_manifests.append(mf)
+                print(f"  [I2V] Beat {i} queued for external GPU animation: {anim_res.get('error')}")
+                continue
             else:
                 print(f"  [Animator] Beat {i} fallback ({anim_res.get('engine')}): {anim_res.get('error')}")
         if seg_mp4 is None and is_series and os.environ.get("SERIES_ANIMATED", "true").strip().lower() in {"1", "true", "yes"}:
@@ -1767,6 +1780,16 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
             )
             visual_sources.append("stock_broll")
         visual_segments.append(seg_mp4)
+
+    if awaiting_i2v_manifests:
+        try:
+            meta_upd = json.loads(meta_path.read_text(encoding="utf-8"))
+            meta_upd["_awaiting_i2v"] = True
+            meta_upd["_i2v_manifest"] = awaiting_i2v_manifests[0]
+            meta_path.write_text(json.dumps(meta_upd, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+        raise RuntimeError(f"Awaiting real GPU character animation clips; manifest ready at {awaiting_i2v_manifests[0]}")
 
     seg_list = lang_work / "video_list.txt"
     with open(seg_list, "w", encoding="utf-8") as f:

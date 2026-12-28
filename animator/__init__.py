@@ -36,6 +36,16 @@ def render_beat_visual(
                 return res
             print(f"[Animator] omni_12_flash failed ({res.get('error')}); trying cf_flux_storyboard fallback...")
             return render_cf_flux_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
+        if engine == "gpu_i2v_queue":
+            from animator.story_gpu_i2v import render_gpu_i2v_beat
+            res = render_gpu_i2v_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
+            if res.get("ok"):
+                return res
+            require_real = os.environ.get("SERIES_REQUIRE_REAL_ANIMATION", "false").strip().lower() in {"1", "true", "yes"}
+            if require_real:
+                return res
+            print(f"[Animator] gpu_i2v_queue clip missing ({res.get('error')}); trying cf_flux_storyboard fallback...")
+            return render_cf_flux_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
         if engine == "cf_flux_storyboard":
             return render_cf_flux_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
         return {"ok": False, "engine": engine, "path": "", "error": f"delegate to {engine}"}

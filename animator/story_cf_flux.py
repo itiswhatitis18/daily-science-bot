@@ -61,15 +61,26 @@ def build_flux_prompt(beat: dict, series_ctx: dict | None = None) -> str:
         elif ch:
             parts.append(f"Character: {ch}")
 
-    pose = str(beat.get("pose") or "").strip()
+    subj_type = str(beat.get("subject_type") or "").strip().lower()
+    char_desc = str(beat.get("character_desc") or "").strip()
+    if subj_type and subj_type not in {"none", "environment"}:
+        parts.append(f"Subject type: {subj_type}")
+    if char_desc and (not char_key or char_key not in chars):
+        parts.append(f"Character appearance: {char_desc[:200]}")
+
+    pose = str(beat.get("expression") or beat.get("pose") or "").strip()
     if pose:
-        parts.append(f"Pose/mood: {pose}")
+        parts.append(f"Expression/pose: {pose}")
+
+    action_motion = str(beat.get("action_motion") or "").strip()
+    if action_motion:
+        parts.append(f"Action: {action_motion[:180]}")
 
     action = str(beat.get("visual_prompt") or beat.get("stock_query") or beat.get("narration") or "").strip()
     if action:
         parts.append(action[:220])
 
-    return " | ".join(parts)[:900]
+    return " | ".join(parts)[:1100]
 
 
 def _animate_png_to_mp4(img_path: Path, out_mp4: Path, duration_sec: float, camera: str, fx: str) -> bool:

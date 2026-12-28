@@ -27,6 +27,16 @@
     "chen": {
       "name": "Tech Lead Chen",
       "description": "Systems engineer in late 20s, dark hoodie beneath diagnostic harness, glowing cyan wrist terminal, alert focused expression."
+    },
+    "maya": {
+      "name": "Dr. Maya Sato",
+      "subject_type": "woman",
+      "description": "Japanese-American astrophysicist woman in her late 30s, dark shoulder-length bob hair, sharp observant eyes, insulated deep-navy Arctic expedition parka with glowing cyan chest patch, thin amber communications earpiece, charcoal gloves."
+    },
+    "koda": {
+      "name": "Koda",
+      "subject_type": "animal",
+      "description": "Alaskan malamute station sled dog, thick grey-and-white double fur coat, pale ice-blue eyes, alert pointed ears, curled bushy tail, fitted amber canvas rescue harness with reflective cyan trim. Optional companion: use only when outdoors or scripted."
     }
   },
   "locations": {
@@ -34,6 +44,15 @@
     "station_zero": "Station Zero subterranean research hub, brushed steel ribs, frosted observation glass, ice-cyan floor strips, emergency amber status beacons.",
     "vault_corridor": "Narrow pressurized corridor beneath Station Zero leading to the sealed vault, condensation on dark steel walls, pulsing amber bulkhead lights.",
     "glass_chamber": "The Glass Meridian chamber, tall cylindrical transparent vault suspended over dark Arctic ice shaft, ethereal cyan refraction lines, frosted digital console.",
-    "observatory_exterior": "Exterior wide shot of Station Zero perched on a jagged Arctic ridge in swirling snow under pitch-black polar night sky and cyan horizon glow."
+    "observatory_exterior": "Exterior wide shot of Station Zero perched on a jagged Arctic ridge in swirling snow under pitch-black polar night sky and cyan horizon glow.",
+    "glass_vault": "Sealed circular glass chamber deep beneath Station Zero, floating holographic clock rings, condensation on thick panes, cold cyan up-lighting with pulsing amber warning strips.",
+    "arctic_ridge": "Isolated Arctic observatory ridge during polar night, blowing snow haze, steel walkway lamps glowing amber against deep navy sky and distant aurora cyan.",
+    "comms_bay": "Compact Arctic radio and telemetry bay, dual curved CRT/OLED consoles, coiled cables, frost creeping along window corners, glowing waveform readouts."
+  },
+  "animation_rules": {
+    "human_woman": "natural eye blinks, subtle breathing, hair movement, clear facial expressions and hand gestures",
+    "human_man": "natural eye blinks, posture shifts, firm jaw movement, decisive head turns and hand gestures",
+    "animal": "fluid quadruped gait, ear twitches, tail motion, natural head tilts, wind ruffling fur, clear species anatomy",
+    "group": "distinct silhouettes, staggered natural timing, believable eye lines between characters"
   }
 }

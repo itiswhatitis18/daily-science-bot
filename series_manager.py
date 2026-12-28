@@ -437,7 +437,8 @@ LOCKED LOCATIONS: {loc_lock}
 - 26-40s target (75-110 words). Advance the plot every beat.
 - {loop_rule}
 - {'Include a viewer-prediction question CTA.' if require_prediction_cta else 'End with a sharp cliffhanger or debate question.'}
-- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a (object with narration, pov_badge, stock_query), hook_b (object with narration, pov_badge, stock_query), beats (each with narration, scene, character, pose, camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query, visual_prompt), summary_delta, new_clue."""
+- CHARACTER ANIMATION: Every beat must describe animated characters (men, women, animals, or group scenes) with clear physical motion suitable for character animation.
+- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a (object with narration, pov_badge, stock_query), hook_b (object with narration, pov_badge, stock_query), beats (each with narration, scene, character, subject_type [woman|man|animal|group|environment], character_desc, expression, pose, action_motion, camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query, visual_prompt), summary_delta, new_clue."""
 
     raw_text, _ = call_gemini_generate(contents=prompt, response_mime_type="application/json", models=GEMINI_MODELS)
     raw = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.IGNORECASE))
