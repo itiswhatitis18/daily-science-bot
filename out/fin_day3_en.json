@@ -1,0 +1,422 @@
+{
+  "slot": "finance_midday",
+  "item_id": "fin_day3_en",
+  "day": 3,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "tts_voice": "en-US-AndrewNeural",
+  "topic": "Decoy effect",
+  "topic_cluster": "financial_literacy",
+  "angle": "Why medium popcorn exists only to make you buy large",
+  "series_badge": "MIDDAY MONEY",
+  "wiki_title": "Decoy effect",
+  "wiki_url": "https://en.wikipedia.org/wiki/Decoy_effect",
+  "_wiki_extract": "=== Decoy effect ===\nIn marketing, the decoy effect (or attraction effect or asymmetric dominance effect) is a phenomenon in consumer decision-making in which the inclusion of unattractive third option can change the perceived preference between the other two. This third option is asymmetrically dominated when it is inferior in all respects to one option; but, in comparison to the other option, it is inferior in some respects and superior in others. In other words, in terms of specific attributes determining preferences, it is completely dominated by (i.e., inferior to) one option and only partially dominated by the other. When the asymmetrically dominated option is present, a higher percentage of consumers will prefer the dominating option than when the asymmetrically dominated option is absent. The asymmetrically dominated option is therefore a decoy serving to increase preference for the dominating option. The decoy effect is also an example of the violation of the independence of irrelevant alternatives axiom of decision theory.\nThe decoy effect is considered particularly important in choice theory because it is a violation of the assumption of \"regularity\" present in all axiomatic choice models, for example in a Luce model of choice. Regularity means that it should not be possible for the market share of any alternative to increase when another alternative is added to the choice set. The new alternative should reduce, or at best leave unchanged, the choice share of existing alternatives. Regularity is violated in the example shown below where a new alternative C not only changes the relative shares of A and B but actually increases the share of A in absolute terms.  Similarly, the introduction of a new alternative D increases the share of B in absolute terms.\n\n\nExamples\nSuppose there is a consideration set (options to choose from in a menu) that involves smartphones. Consumers will generally see higher storage capacity (number of GB) and lower price as positive attributes; while some consumers may want a device that can store more photos, music, etc., other consumers will want a device that costs less. In Consideration Set 1, two devices are available:\n\nIn this case, some consumers will prefer A for its greater storage capacity, while others will prefer B for its lower price.\nNow suppose that a new player, C, the \"decoy\", is added to the market; it is more expensive than both A, the \"target\", and B, the \"competitor\", and has more storage than B but less than A:\n\nThe addition of decoy C – which consumers would presumably avoid, given that a lower price can be paid for a model with more storage—causes A, the dominating option, to be chosen more often than if only the two choices in Consideration Set 1 existed; C affects consumer preferences by acting as a basis of comparison for A and B. Because A is better than C in both respects, while B is only partially better than C, more consumers will prefer A now than did before. C is therefore a decoy whose sole purpose is to increase sales of A.\nConversely, suppose that instead of C, a player D is introduced that has less storage than both A and B, and that is more expensive than B but not as expensive as A:\n\nThe result here is similar: consumers will not prefer D, because it is not as good as B in any respect. However, whereas C increased preference for A, D has the opposite effect, increasing preference for B.\nAnother example shown in Dan Ariely's book Predictably Irrational was a true case used by The Economist magazine. The subscription screen presented three options:\n\nEconomist.com s",
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 18.9,
+  "word_count": 50,
+  "cta_type": "specific_recipient_identity",
+  "debate_question": "Is the decoy effect a fair marketing tactic or a manipulation of free will?",
+  "pov_badge": "HIDDEN IN MENU",
+  "verified_facts": [
+    "The decoy effect occurs when an unattractive third option changes preference between two others.",
+    "The decoy is asymmetrically dominated, meaning it is inferior to one option in all respects but only partially inferior to the other.",
+    "The presence of the decoy increases the percentage of consumers preferring the dominating option."
+  ],
+  "yt_title": "Decoy Effect: Why Medium Popcorn Exists To Trick You",
+  "yt_tags": [
+    "decoy effect",
+    "decoy",
+    "effect decoy",
+    "effect",
+    "finance animation",
+    "visual economics",
+    "daily finance",
+    "everyday economics",
+    "financial concepts",
+    "money lessons",
+    "money math",
+    "economic principles",
+    "market history",
+    "currency history",
+    "banking basics",
+    "central banking",
+    "rule of 72",
+    "time value of money",
+    "exponential growth",
+    "inflation explained",
+    "effect medium",
+    "medium popcorn",
+    "medium",
+    "popcorn"
+  ],
+  "researched_hashtags": [
+    "#decoyeffect",
+    "#marketingpsychology",
+    "#financialliteracy",
+    "#consumerbehavior",
+    "#pricingstrategy",
+    "#psychologyfacts",
+    "#economics101",
+    "#smartshopping"
+  ],
+  "ig_hashtags": [
+    "#DecoyEffect",
+    "#Decoy",
+    "#EffectDecoy",
+    "#Effect",
+    "#FinanceAnimation"
+  ],
+  "fb_hashtags": [
+    "#DecoyEffect",
+    "#Decoy",
+    "#EffectDecoy",
+    "#Effect",
+    "#FinanceAnimation"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#DecoyEffect",
+    "#Decoy",
+    "#EffectDecoy",
+    "#Effect"
+  ],
+  "yt_autocomplete_signals": [
+    "decoy effect",
+    "decoy effect examples",
+    "decoy effect in marketing",
+    "decoy effect explained",
+    "decoy effect popcorn",
+    "decoy effect pricing psychology explained",
+    "decoy effect brain games",
+    "decoy effect in relationship",
+    "decoy effect marketing"
+  ],
+  "title": "Decoy Effect: Why Medium Popcorn Exists To Trick You",
+  "description": "That medium popcorn bucket is a trap. It exists solely to make the large look like a bargain. Is this ethical marketing or brainwashing?\n\n#Shorts #decoyeffect #marketingpsychology #financialliteracy #consumerbehavior #pricingstrategy #psychologyfacts #economics101 #smartshopping",
+  "yt_description": "That medium popcorn bucket is a trap. It exists solely to make the large look like a bargain. Is this ethical marketing or brainwashing?\n\n#Shorts #decoyeffect #marketingpsychology #financialliteracy #consumerbehavior #pricingstrategy #psychologyfacts #economics101 #smartshopping\n\nEducational content only — not financial advice.",
+  "ig_caption": "The medium popcorn bucket is a decoy. It’s inferior to the large in every way, forcing you to buy big. Send this to someone who always buys the large.\n\n#decoyeffect #marketingpsychology #financialliteracy #consumerbehavior #mrbot\n\nEducational content only — not financial advice.",
+  "fb_caption": "You think you chose the large popcorn because you wanted more. Actually, the medium bucket was designed to make the large look like a steal. Do you think companies should be allowed to use psychological tricks like this?\n\n#decoyeffect #marketingpsychology #financialliteracy #consumerbehavior #mrbot\n\nEducational content only — not financial advice.",
+  "hook_a": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "That medium popcorn bucket is a trap.",
+    "pov_badge": "HIDDEN IN MENU",
+    "stock_query": "popcorn bucket menu"
+  },
+  "hook_b": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "Medium popcorn exists only to force you to buy large.",
+    "pov_badge": "PRICING TRAP",
+    "stock_query": "cinema ticket counter"
+  },
+  "alt_hook": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "Medium popcorn exists only to force you to buy large.",
+    "pov_badge": "PRICING TRAP",
+    "stock_query": "cinema ticket counter"
+  },
+  "alt_hook_narration": "Medium popcorn exists only to force you to buy large.",
+  "alt_pov_badge": "PRICING TRAP",
+  "alt_stock_query": "cinema ticket counter",
+  "beats": [
+    {
+      "narration": "That medium popcorn bucket is a trap.",
+      "use_wiki_photo": false,
+      "stock_query": "popcorn bucket menu",
+      "alt_stock_query": "cinema snack bar",
+      "overlay_pill": "TRAP",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "TRAP",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            22.0
+          ],
+          [
+            2.0,
+            48.0
+          ],
+          [
+            3.0,
+            92.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "SCALE",
+        "milestone_label": "SHIFT"
+      }
+    },
+    {
+      "narration": "It is inferior to large in every respect.",
+      "use_wiki_photo": false,
+      "stock_query": "popcorn size comparison",
+      "alt_stock_query": "snack sizes",
+      "overlay_pill": "INFERIOR",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "INFERIOR",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "START",
+            "value": 28.0,
+            "highlight": false
+          },
+          {
+            "label": "LATER",
+            "value": 86.0,
+            "highlight": true
+          }
+        ],
+        "unit": ""
+      }
+    },
+    {
+      "narration": "This asymmetric dominance makes large look like a bargain.",
+      "use_wiki_photo": false,
+      "stock_query": "price tag comparison",
+      "alt_stock_query": "discount sign",
+      "overlay_pill": "ASSET",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "ASSET",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            22.0
+          ],
+          [
+            2.0,
+            48.0
+          ],
+          [
+            3.0,
+            92.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "SCALE",
+        "milestone_label": "SHIFT"
+      }
+    },
+    {
+      "narration": "The decoy effect shifts your preference to the dominating option.",
+      "use_wiki_photo": false,
+      "stock_query": "brain decision process",
+      "alt_stock_query": "neural network",
+      "overlay_pill": "SHIFT",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "SHIFT",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "START",
+            "value": 28.0,
+            "highlight": false
+          },
+          {
+            "label": "LATER",
+            "value": 86.0,
+            "highlight": true
+          }
+        ],
+        "unit": ""
+      }
+    },
+    {
+      "narration": "You are not choosing; you are being guided.",
+      "use_wiki_photo": false,
+      "stock_query": "consumer shopping cart",
+      "alt_stock_query": "marketplace crowd",
+      "overlay_pill": "GUIDED",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "GUIDED",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            22.0
+          ],
+          [
+            2.0,
+            48.0
+          ],
+          [
+            3.0,
+            92.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "SCALE",
+        "milestone_label": "SHIFT"
+      }
+    },
+    {
+      "narration": "So that medium popcorn bucket is a trap.",
+      "use_wiki_photo": false,
+      "stock_query": "popcorn bucket closeup",
+      "alt_stock_query": "snack container",
+      "overlay_pill": "LOOP",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "LOOP",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "START",
+            "value": 28.0,
+            "highlight": false
+          },
+          {
+            "label": "LATER",
+            "value": 86.0,
+            "highlight": true
+          }
+        ],
+        "unit": ""
+      }
+    }
+  ],
+  "_needs_review": true,
+  "_validation_errors": [],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-28",
+  "_strategy_applied_at": "2026-12-27T17:01:22Z",
+  "_ai_generated": false,
+  "_strategy_version": "2026-W52",
+  "tag_cluster_id": "finance_a74ad8df",
+  "_review_reasons": [
+    "Blocked investment advice/tip phrase: 'buy'"
+  ],
+  "scorecard": {
+    "runtime_s": 14.84,
+    "qa_status": "PASS",
+    "mean_db": -19.1,
+    "sfx_cues": 6,
+    "broll_score": 7.6,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0
+  },
+  "runtime_s": 14.84,
+  "qa_status": "PASS",
+  "mean_db": -19.1,
+  "sfx_cues": 6,
+  "broll_score": 7.6,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 14.84,
+    "size_mb": 6.91,
+    "mean_volume_db": -19.1,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 6,
+    "broll_match_score": 7.6,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "fin_day3_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 14.84
+}

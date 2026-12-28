@@ -1,7 +1,7 @@
 {
   "last_update_id": 302815819,
-  "pending_day": 23,
-  "preview_sent_at": "2026-12-28T03:56:33Z",
+  "pending_day": 3,
+  "preview_sent_at": "2026-12-28T08:32:44Z",
   "seen_comment_ids": [
     "yt:Ugz_zs4tWzgSNYFjpop4AaABAg"
   ],
@@ -125,6 +125,23 @@
       "preview_run_id": "52220116815",
       "preview_artifact_name": "mrbot-science_morning-52220116815",
       "status": "published"
+    },
+    "fin_day3_en": {
+      "slot": "finance_midday",
+      "item_id": "fin_day3_en",
+      "meta_file": "fin_day3_en.json",
+      "day": 3,
+      "lang": "en",
+      "preview_sent_at": "2026-12-28T08:32:44Z",
+      "auto_publish_enabled": false,
+      "auto_publish_hours": 0.75,
+      "publish_after": null,
+      "use_alt_hook": false,
+      "quota_notified": false,
+      "waiting_for_quota": false,
+      "preview_run_id": "52256893984",
+      "preview_artifact_name": "mrbot-finance_midday-52256893984",
+      "status": "blocked_review"
     }
   }
 }
