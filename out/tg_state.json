@@ -1,7 +1,7 @@
 {
   "last_update_id": 302815820,
-  "pending_day": 3,
-  "preview_sent_at": "2026-12-28T08:32:44Z",
+  "pending_day": 2,
+  "preview_sent_at": "2026-12-28T14:12:20Z",
   "seen_comment_ids": [
     "yt:Ugz_zs4tWzgSNYFjpop4AaABAg"
   ],
@@ -64,15 +64,15 @@
       "meta_file": "series_2027-01_ep02_en.json",
       "day": 2,
       "lang": "en",
-      "preview_sent_at": "2026-12-27T13:54:08Z",
+      "preview_sent_at": "2026-12-28T14:12:20Z",
       "auto_publish_enabled": false,
       "auto_publish_hours": 1.5,
       "publish_after": null,
       "use_alt_hook": false,
       "quota_notified": false,
       "waiting_for_quota": false,
-      "preview_run_id": "52117800955",
-      "preview_artifact_name": "mrbot-night_series-52117800955",
+      "preview_run_id": "52311590424",
+      "preview_artifact_name": "mrbot-night_series-52311590424",
       "status": "pending"
     },
     "sci_day22_en": {
