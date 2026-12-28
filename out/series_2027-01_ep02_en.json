@@ -99,16 +99,6 @@
   "_generated_date": "2026-12-28",
   "_ai_generated": true,
   "_strategy_version": "2026-W52",
-  "_pending_continuity": {
-    "season_number": 1,
-    "month_key": "2027-01",
-    "episode": 2,
-    "total_episodes": 31,
-    "summary_delta": "Maya and Chen discover the data from the vault is not just a glitch but a direct transmission from the future, while the vault door begins to open prematurely.",
-    "new_clue": "The atomic clock is now counting backward.",
-    "last_ending_line": "The vault door below them groans. A hiss of pressurized gas escapes the seal, and the atomic clock on the wall resets to zero, then begins counting backward.",
-    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
-  },
   "_needs_review": false,
   "scorecard": {
     "runtime_s": 27.97,
@@ -155,5 +145,16 @@
   ],
   "actual_duration_sec": 27.97,
   "preview_run_id": "52311590424",
-  "preview_artifact_name": "mrbot-night_series-52311590424"
+  "preview_artifact_name": "mrbot-night_series-52311590424",
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "0PHMvyeNXTs",
+  "yt_url": "https://youtube.com/shorts/0PHMvyeNXTs",
+  "waiting_for_quota": false,
+  "_published_at": "2026-12-28T15:44:59Z",
+  "fb_reel_id": "28991144013894644",
+  "fb_video_id": "28991144013894644",
+  "ig_media_id": "18358226398271038",
+  "_published": true
 }
