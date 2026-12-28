@@ -1,12 +1,12 @@
 {
-  "version": "2026-W52",
-  "updated_at": "2026-12-27T16:58:50Z",
+  "version": "2026-W53",
+  "updated_at": "2026-12-28T17:15:56Z",
   "slots": {
     "science_morning": {
       "hook_weights": {},
       "preferred_word_range": [
-        48,
-        75
+        60,
+        95
       ],
       "preferred_runtime_sec": [
         18,
@@ -27,7 +27,7 @@
         "avoid": [],
         "pacing_notes": ""
       },
-      "sample_count": 33
+      "sample_count": 34
     },
     "finance_midday": {
       "compliance_locked": true,
@@ -55,7 +55,7 @@
         "avoid": [],
         "pacing_notes": ""
       },
-      "sample_count": 2
+      "sample_count": 3
     },
     "night_series": {
       "hook_weights": {},
@@ -72,8 +72,8 @@
         "avoid": [],
         "pacing_notes": ""
       },
-      "sample_count": 1
+      "sample_count": 2
     }
   },
-  "daily_date": "2026-12-27"
+  "daily_date": "2026-12-28"
 }

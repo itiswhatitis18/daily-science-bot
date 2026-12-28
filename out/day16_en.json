@@ -202,5 +202,46 @@
   "_published": true,
   "_published_at": "2026-12-21T09:48:45Z",
   "_48h_checked": true,
-  "_48h_algo_score": 139.2
+  "_48h_algo_score": 139.2,
+  "week1_stats": {
+    "locked_at": "2026-12-28T17:15:56Z",
+    "age_days": 7.31,
+    "youtube": {
+      "views": 150,
+      "likes": 2,
+      "comments": 0,
+      "published_at": "2026-12-21T09:47:37Z",
+      "analytics_views": 150,
+      "engaged_views": 65,
+      "avg_view_duration": 10.0,
+      "avg_view_percentage": 30.37,
+      "shares": 0,
+      "engaged_ratio": 43.3
+    },
+    "instagram": {
+      "views": 9,
+      "reach": 9,
+      "shares": 0,
+      "saved": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 4.77,
+      "sends_per_reach_pct": 0.0,
+      "saves_per_reach_pct": 0.0,
+      "share_tier": "baseline",
+      "published_at": "2026-12-21T09:48:40+0000"
+    },
+    "facebook": {
+      "views": 0,
+      "blue_plays": 0,
+      "total_plays": 0,
+      "replays": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 0.0,
+      "published_at": "2026-12-21T09:48:03+0000"
+    }
+  },
+  "_week1_locked": true
 }

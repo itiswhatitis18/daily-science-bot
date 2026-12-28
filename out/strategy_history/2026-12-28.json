@@ -1,0 +1,79 @@
+{
+  "version": "2026-W53",
+  "updated_at": "2026-12-28T17:15:56Z",
+  "slots": {
+    "science_morning": {
+      "hook_weights": {},
+      "preferred_word_range": [
+        60,
+        95
+      ],
+      "preferred_runtime_sec": [
+        18,
+        26
+      ],
+      "preferred_manim_templates": [
+        "stat_counter",
+        "flow_chain",
+        "timeline_steps"
+      ],
+      "boosted_topic_clusters": [],
+      "cooled_topic_clusters": [],
+      "winning_tag_clusters": [],
+      "script_rules": {
+        "do_more": [
+          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+        ],
+        "avoid": [],
+        "pacing_notes": ""
+      },
+      "sample_count": 34
+    },
+    "finance_midday": {
+      "compliance_locked": true,
+      "hook_weights": {},
+      "preferred_word_range": [
+        48,
+        75
+      ],
+      "preferred_runtime_sec": [
+        18,
+        26
+      ],
+      "preferred_manim_templates": [
+        "stat_counter",
+        "bar_compare",
+        "growth_curve"
+      ],
+      "boosted_topic_clusters": [],
+      "cooled_topic_clusters": [],
+      "winning_tag_clusters": [],
+      "script_rules": {
+        "do_more": [
+          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+        ],
+        "avoid": [],
+        "pacing_notes": ""
+      },
+      "sample_count": 3
+    },
+    "night_series": {
+      "hook_weights": {},
+      "preferred_word_range": [
+        75,
+        110
+      ],
+      "pacing_notes": "",
+      "cliffhanger_style": "sharp unresolved reversal",
+      "script_rules": {
+        "do_more": [
+          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+        ],
+        "avoid": [],
+        "pacing_notes": ""
+      },
+      "sample_count": 2
+    }
+  },
+  "daily_date": "2026-12-28"
+}
