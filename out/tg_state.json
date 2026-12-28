@@ -1,5 +1,5 @@
 {
-  "last_update_id": 302815817,
+  "last_update_id": 302815819,
   "pending_day": 23,
   "preview_sent_at": "2026-12-28T03:56:33Z",
   "seen_comment_ids": [
@@ -124,7 +124,7 @@
       "waiting_for_quota": false,
       "preview_run_id": "52220116815",
       "preview_artifact_name": "mrbot-science_morning-52220116815",
-      "status": "blocked_review"
+      "status": "published"
     }
   }
 }
