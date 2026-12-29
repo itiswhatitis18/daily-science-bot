@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T05:25:19Z",
-  "last_daily_run_date": "2026-12-28",
+  "updated_at": "2026-12-29T17:16:55Z",
+  "last_daily_run_date": "2026-12-29",
   "hypotheses": [
     {
       "id": "h1",
       "claim": "Template loops negatively impact initial delivery metrics",
       "status": "ACTIVE",
-      "evidence": "Multiple items across slots show template_loop QA flags and missing or suppressed stats.",
+      "evidence": "Observed template_loop flags in fin_day3_en and sci_day22_en alongside missing/suppressed platform stats.",
       "created_at": "2026-12-27T16:58:50Z",
-      "updated_at": "2026-12-28T17:15:56Z"
+      "updated_at": "2026-12-29T17:13:08Z"
     }
   ],
   "experiments": [
@@ -21,6 +21,15 @@
       "test_videos": 2,
       "status": "ACTIVE",
       "created_at": "2026-12-28T17:15:56Z"
+    },
+    {
+      "id": "EXP-20261229",
+      "slot": "science_morning",
+      "variable": "preferred_word_range",
+      "hypothesis": "Restricting word count to the tighter 60-95 preferred range stabilizes delivery and retention across English cohorts.",
+      "test_videos": 2,
+      "status": "ACTIVE",
+      "created_at": "2026-12-29T17:13:08Z"
     }
   ],
   "patch_history": [
@@ -103,6 +112,47 @@
       "baseline_median_views": 141.5,
       "baseline_median_avp": 46.95,
       "status": "applied"
+    },
+    {
+      "id": "P-20261229-sci",
+      "date": "2026-12-29",
+      "applied_at": "2026-12-29T17:13:08Z",
+      "slot": "science_morning",
+      "knob": "preferred_word_range",
+      "new_value": [
+        60,
+        95
+      ],
+      "prev_slot_cfg": {
+        "hook_weights": {},
+        "preferred_word_range": [
+          60,
+          95
+        ],
+        "preferred_runtime_sec": [
+          18,
+          26
+        ],
+        "preferred_manim_templates": [
+          "stat_counter",
+          "flow_chain",
+          "timeline_steps"
+        ],
+        "boosted_topic_clusters": [],
+        "cooled_topic_clusters": [],
+        "winning_tag_clusters": [],
+        "script_rules": {
+          "do_more": [
+            "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+          ],
+          "avoid": [],
+          "pacing_notes": ""
+        },
+        "sample_count": 34
+      },
+      "baseline_median_views": 141.5,
+      "baseline_median_avp": 46.95,
+      "status": "applied"
     }
   ],
   "locked_rules": [
@@ -131,6 +181,14 @@
       "action": "Inspect Manim rendering engine and template inheritance rules for loop glitches.",
       "status": "approved",
       "created_at": "2026-12-28T17:15:56Z"
+    },
+    {
+      "id": "PROP-3",
+      "title": "Recurring Template Loop Pipeline Review",
+      "reason": "Multiple videos (fin_day3_en, sci_day22_en) contain template_loop QA flags indicating rendering engine issues.",
+      "action": "Inspect Manim rendering engine and template inheritance rules for loop glitches.",
+      "status": "pending",
+      "created_at": "2026-12-29T17:13:08Z"
     }
   ],
   "daily_log": [
@@ -153,6 +211,16 @@
       "rollbacks": [],
       "refresh_err": "",
       "brief": "Nightly autonomous run completed: 34 science morning, 3 finance midday, and 2 night series videos processed. Template loop flags detected requiring rendering pipeline review."
+    },
+    {
+      "date": "2026-12-29",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "applied": [
+        "science_morning: updated preferred_word_range (P-20261229-sci)"
+      ],
+      "rollbacks": [],
+      "refresh_err": "",
+      "brief": "Processed daily retention metrics: identified repeating template loops in finance and science slots requiring pipeline debugging while top compound items continue strong delivery."
     }
   ]
 }

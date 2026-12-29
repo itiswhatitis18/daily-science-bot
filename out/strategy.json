@@ -1,6 +1,6 @@
 {
   "version": "2026-W53",
-  "updated_at": "2026-12-28T17:15:56Z",
+  "updated_at": "2026-12-29T17:13:08Z",
   "slots": {
     "science_morning": {
       "hook_weights": {},
@@ -22,7 +22,8 @@
       "winning_tag_clusters": [],
       "script_rules": {
         "do_more": [
-          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles",
+          "Inspect Manim rendering engine and template inheritance rules for loop glitches."
         ],
         "avoid": [],
         "pacing_notes": ""
@@ -50,12 +51,13 @@
       "winning_tag_clusters": [],
       "script_rules": {
         "do_more": [
-          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles",
+          "Inspect Manim rendering engine and template inheritance rules for loop glitches."
         ],
         "avoid": [],
         "pacing_notes": ""
       },
-      "sample_count": 3
+      "sample_count": 4
     },
     "night_series": {
       "hook_weights": {},
@@ -67,13 +69,14 @@
       "cliffhanger_style": "sharp unresolved reversal",
       "script_rules": {
         "do_more": [
-          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+          "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles",
+          "Inspect Manim rendering engine and template inheritance rules for loop glitches."
         ],
         "avoid": [],
         "pacing_notes": ""
       },
-      "sample_count": 2
+      "sample_count": 3
     }
   },
-  "daily_date": "2026-12-28"
+  "daily_date": "2026-12-29"
 }
