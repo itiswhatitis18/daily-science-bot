@@ -35,6 +35,7 @@ on:
           - dry_run_test
           - revise
           - publish
+          - smoke
       day:
         description: 'Optional science day override'
         required: false
@@ -164,6 +165,11 @@ jobs:
           SERIES_ENGINE: ${{ secrets.SERIES_ENGINE || 'cf_flux_storyboard' }}
           SERIES_REQUIRE_REAL_ANIMATION: ${{ secrets.SERIES_REQUIRE_REAL_ANIMATION || 'false' }}
           SCIENCE_FINANCE_USE_MANIM: ${{ secrets.SCIENCE_FINANCE_USE_MANIM || 'false' }}
+          I2V_RELEASE_ENABLED: ${{ secrets.I2V_RELEASE_ENABLED || 'true' }}
+          HOOK_MULTITAKE_COUNT: ${{ secrets.HOOK_MULTITAKE_COUNT || '1' }}
+          EDIT_POLISH: ${{ secrets.EDIT_POLISH || 'true' }}
+          CRITIC_MIN_SCORE: ${{ secrets.CRITIC_MIN_SCORE || '7.0' }}
+          GITHUB_TOKEN: ${{ github.token }}
           OMNI_RESOLUTION: ${{ secrets.OMNI_RESOLUTION || '720p' }}
           SERIES_REQUIRE_ZERO_GLITCH: ${{ secrets.SERIES_REQUIRE_ZERO_GLITCH || 'true' }}
           SERIES_LENGTH: ${{ secrets.SERIES_LENGTH }}
@@ -197,8 +203,18 @@ jobs:
           SERIES_META_ACCESS_TOKEN: ${{ secrets.SERIES_META_ACCESS_TOKEN }}
         run: |
           mkdir -p out series
+          if [ "$MODE" != "poll_tg" ] && [ "$MODE" != "token_health" ] && [ "$MODE" != "digest" ] && [ -f out/kill_switch.json ]; then
+            if python -c "import json,sys; sys.exit(0 if json.load(open('out/kill_switch.json')).get('active') else 1)"; then
+              echo "[KillSwitch] Active — halting rendering/publishing slot ($SLOT/$MODE)."
+              exit 0
+            fi
+          fi
           if [ "$MODE" = "poll_tg" ]; then
             python tg_bridge.py poll_updates
+          elif [ "$MODE" = "metrics_snapshot" ]; then
+            python -c "import analytics_feedback as af; af.check_token_health(); print('metrics_snapshot+token_health OK')"
+          elif [ "$MODE" = "token_health" ]; then
+            python -c "import analytics_feedback as af; print(af.check_token_health())"
           elif [ "$MODE" = "publish_due" ] || [ "$MODE" = "publish" ]; then
             python tg_bridge.py publish_due --slot "$SLOT"
           elif [ "$MODE" = "weekly_analysis" ]; then
@@ -254,6 +270,35 @@ jobs:
             out/*.mp4
             out/*_cover.jpg
 
+      - name: Upload I2V queue manifests and keyframes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: i2v-queue-${{ needs.check.outputs.slot }}-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: out/i2v_queue/**
+
+      - name: Persist I2V queue manifests and style preset (even on AWAITING_I2V)
+        if: always() && needs.check.outputs.mode != 'dry_run_test'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if compgen -G 'out/i2v_queue/*/manifest.json' > /dev/null; then
+            git add -- 'out/i2v_queue/*/manifest.json'
+          fi
+          if compgen -G 'out/i2v_queue/*/AWAITING_I2V.flag' > /dev/null; then
+            git add -- 'out/i2v_queue/*/AWAITING_I2V.flag'
+          fi
+          if [ -f series_bible.json ] && ! git diff --quiet -- series_bible.json; then
+            git add -- series_bible.json
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: persist i2v queue/style (${GITHUB_RUN_ID})"
+            git pull --rebase origin main
+            git push || true
+          fi
+
       - name: Commit JSON state (out/*.json + conditional series/*.json)
         if: success() && needs.check.outputs.mode != 'dry_run_test'
         run: |
@@ -265,6 +310,12 @@ jobs:
           fi
           if compgen -G 'out/metrics_history/*.json' > /dev/null; then
             git add -- 'out/metrics_history/*.json'
+          fi
+          if [ -f out/metrics_report.json ]; then
+            git add -- out/metrics_report.json
+          fi
+          if [ -f out/token_health.json ]; then
+            git add -- out/token_health.json
           fi
           if compgen -G 'out/i2v_queue/*/manifest.json' > /dev/null; then
             git add -- 'out/i2v_queue/*/manifest.json'
@@ -301,7 +352,72 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            if compgen -G 'out/i2v_queue/*/AWAITING_I2V.flag' > /dev/null; then
+              FLAG_FILE=$(ls -t out/i2v_queue/*/AWAITING_I2V.flag | head -n 1)
+              MSG="Mr.bot AWAITING_I2V (${FAILED_SLOT:-night_series}): run the Kaggle I2V notebook for ${FLAG_FILE}. Logs: ${RUN_URL}"
+            else
+              MSG="Mr.bot FAILED (slot=${FAILED_SLOT:-?}, mode=${FAILED_MODE:-?}). Logs: ${RUN_URL}"
+            fi
             curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-              --data-urlencode "text=Mr.bot FAILED (slot=${FAILED_SLOT:-?}, mode=${FAILED_MODE:-?}). Logs: ${RUN_URL}" >/dev/null || true
+              --data-urlencode "text=${MSG}" >/dev/null || true
           fi
+
+  ffmpeg_smoke:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.slot == 'smoke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg and Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install Pillow
+      - name: Run FFmpeg smoke test (animate_png + edit_polish)
+        run: |
+          python -c "
+          from pathlib import Path
+          import subprocess
+          from PIL import Image
+          from tools.ffmpeg_cmds import build_animate_png_cmd, build_edit_polish_cmd, build_blackdetect_cmd, build_freezedetect_cmd
+          d = Path('_smoke'); d.mkdir(exist_ok=True)
+          png = d / 'test.png'
+          Image.new('RGB', (512, 896), (18, 45, 88)).save(png)
+          for hold in (0, 120):
+              out = d / f'smoke_hold{hold}.mp4'
+              cmd = build_animate_png_cmd(png, out, 2.0, camera='zoom_in', fx='flash', impact_hold_ms=hold)
+              r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+              if r.returncode != 0:
+                  print(r.stderr[-1500:])
+                  raise SystemExit(1)
+              probe = subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=codec_name,pix_fmt,r_frame_rate,width,height','-of','default=nw=1',str(out)], text=True, capture_output=True)
+              print(f'=== hold={hold} ===\n{probe.stdout}')
+              subprocess.run(build_blackdetect_cmd(out), check=True)
+              subprocess.run(build_freezedetect_cmd(out), check=True)
+          src_mp4 = d / 'smoke_hold0.mp4'
+          for bidx in (0, 1):
+              pout = d / f'smoke_polish_{bidx}.mp4'
+              pcmd = build_edit_polish_cmd(src_mp4, pout, 2.0, beat_idx=bidx, slot='science_morning')
+              pr = subprocess.run(pcmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+              if pr.returncode != 0:
+                  print(pr.stderr[-1500:])
+                  raise SystemExit(1)
+              probe = subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=codec_name,pix_fmt,r_frame_rate,width,height','-of','default=nw=1',str(pout)], text=True, capture_output=True)
+              print(f'=== polish beat_idx={bidx} ===\n{probe.stdout}')
+              subprocess.run(build_blackdetect_cmd(pout), check=True)
+              subprocess.run(build_freezedetect_cmd(pout), check=True)
+          "
+      - name: Upload smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-smoke-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: _smoke/*.mp4

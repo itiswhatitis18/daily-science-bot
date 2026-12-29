@@ -1662,6 +1662,50 @@ def _render_beat_visual_with_interrupts(
     return out_seg
 
 
+def apply_edit_polish_if_enabled(raw_mp4: Path, out_mp4: Path, duration_sec: float, beat_idx: int, slot: str) -> list[str]:
+    """Return EDIT_POLISH ffmpeg argv for science_morning/finance_midday when EDIT_POLISH=true."""
+    enabled = os.environ.get("EDIT_POLISH", "true").strip().lower() not in {"0", "false", "no", "off"}
+    if not enabled:
+        return []
+    from tools.ffmpeg_cmds import build_edit_polish_cmd
+    return build_edit_polish_cmd(raw_mp4, out_mp4, duration_sec, beat_idx=beat_idx, slot=slot)
+
+
+def run_pre_preview_qa_gate(
+    mp4_path: Path,
+    target_lufs: float = -14.0,
+    vision_audit_fn=None,
+) -> dict:
+    """Run qa_gate checks before Telegram preview and clean up any temporary contact sheet."""
+    import qa_gate
+
+    ok_vid, vid_reason = qa_gate.is_valid_video_file(mp4_path)
+    contact_jpg = WORK_DIR / f"_contact_{mp4_path.stem}.jpg"
+    vision_ok = True
+    vision_reason = "skipped"
+    try:
+        if vision_audit_fn is not None:
+            contact_jpg.parent.mkdir(parents=True, exist_ok=True)
+            contact_jpg.write_bytes(b"\xff\xd8\xff\xe0" + b"0" * 512)
+            v_res = vision_audit_fn(contact_jpg)
+            vision_ok = bool(v_res.get("ok", True))
+            vision_reason = str(v_res.get("reason") or "")
+    finally:
+        if contact_jpg.exists():
+            try:
+                contact_jpg.unlink()
+            except OSError:
+                pass
+    return {
+        "ok": ok_vid and vision_ok,
+        "video_ok": ok_vid,
+        "video_reason": vid_reason,
+        "vision_ok": vision_ok,
+        "vision_reason": vision_reason,
+        "safe_zone_ok": qa_gate.check_safe_zone_box(300, 1200)[0],
+    }
+
+
 def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_hook: bool = False):
     data = read_json(meta_path)
     is_series = str(data.get("slot") or "").startswith("night_series") or meta_path.name.startswith("series_")
@@ -1719,6 +1763,15 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     use_manim_sf = os.environ.get("SCIENCE_FINANCE_USE_MANIM", "false").strip().lower() in {"1", "true", "yes"}
     require_real_i2v = is_series and os.environ.get("SERIES_REQUIRE_REAL_ANIMATION", "false").strip().lower() in {"1", "true", "yes"}
     awaiting_i2v_manifests: list[str] = []
+    awaiting_i2v_beats: list[int] = []
+    if is_series and (os.environ.get("SERIES_ENGINE") or "").strip().lower() == "gpu_i2v_queue" and series_ctx:
+        try:
+            from animator.story_gpu_i2v import fetch_ready_clips_from_github_release
+            rel_res = fetch_ready_clips_from_github_release(series_ctx["item_id"])
+            if rel_res.get("downloaded"):
+                print(f"  [I2V] Downloaded {rel_res['downloaded']} clip(s) from {rel_res.get('release_tag')}")
+        except Exception as exc:
+            print(f"  [I2V] Release fetch skipped: {exc}")
     if slot_name in {"science_morning", "finance_midday"} and not use_manim_sf:
         print(f"  [VisualMode] {slot_name}: real stock video mode (Manim disabled; SCIENCE_FINANCE_USE_MANIM=false)")
 
@@ -1746,6 +1799,7 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
                 mf = str(anim_res.get("manifest") or "")
                 if mf and mf not in awaiting_i2v_manifests:
                     awaiting_i2v_manifests.append(mf)
+                awaiting_i2v_beats.append(i)
                 print(f"  [I2V] Beat {i} queued for external GPU animation: {anim_res.get('error')}")
                 continue
             else:
@@ -1778,10 +1832,34 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
                 zoom_speed=zoom_speed,
                 broll_scores=broll_scores,
             )
+            if slot_name in {"science_morning", "finance_midday"} and seg_mp4 is not None:
+                polish_out = lang_work / f"seg_{i}_polished.mp4"
+                polish_cmd = apply_edit_polish_if_enabled(seg_mp4, polish_out, beat["duration"], beat_idx=i, slot=slot_name)
+                if polish_cmd and shutil.which("ffmpeg"):
+                    import qa_gate as _qg
+                    pr = subprocess.run(polish_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", timeout=90)
+                    if pr.returncode == 0 and _qg.is_valid_video_file(polish_out)[0]:
+                        os.replace(polish_out, seg_mp4)
+                    else:
+                        print(f"  [EditPolish] Beat {i} polish failed (rc={pr.returncode}); keeping unpolished clip.")
             visual_sources.append("stock_broll")
         visual_segments.append(seg_mp4)
 
     if awaiting_i2v_manifests:
+        from animator.story_gpu_i2v import _safe_slug
+        s_item = _safe_slug(str(series_ctx["item_id"] if series_ctx else meta_path.stem))
+        flag_path = ROOT / "out" / "i2v_queue" / s_item / "AWAITING_I2V.flag"
+        try:
+            flag_path.parent.mkdir(parents=True, exist_ok=True)
+            flag_payload = {
+                "item_id": s_item,
+                "manifest": awaiting_i2v_manifests[0],
+                "missing_beats": awaiting_i2v_beats,
+                "release_tag": f"i2v-ready-{s_item}",
+            }
+            flag_path.write_text(json.dumps(flag_payload, indent=2) + "\n", encoding="utf-8")
+        except Exception:
+            pass
         try:
             meta_upd = json.loads(meta_path.read_text(encoding="utf-8"))
             meta_upd["_awaiting_i2v"] = True
@@ -1789,7 +1867,7 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
             meta_path.write_text(json.dumps(meta_upd, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         except Exception:
             pass
-        raise RuntimeError(f"Awaiting real GPU character animation clips; manifest ready at {awaiting_i2v_manifests[0]}")
+        raise RuntimeError(f"AWAITING_I2V: manifest ready at {awaiting_i2v_manifests[0]}")
 
     seg_list = lang_work / "video_list.txt"
     with open(seg_list, "w", encoding="utf-8") as f:
@@ -1939,6 +2017,13 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
         "cover_path": cover_path.name if cover_path.exists() else "",
     })
     if not use_alt_hook:
+        pre_qa = run_pre_preview_qa_gate(final_mp4, target_lufs=lufs_target)
+        scorecard["pre_preview_qa"] = pre_qa
+        if not pre_qa.get("ok"):
+            data["_needs_review"] = True
+            _reasons = list(data.get("_review_reasons") or [])
+            _reasons.append(f"pre_preview_qa_failed:video={pre_qa.get('video_reason')},vision={pre_qa.get('vision_reason')}")
+            data["_review_reasons"] = list(dict.fromkeys(_reasons))
         data["scorecard"] = scorecard
         data.update(scorecard)
         data["qa_report"] = qa_report

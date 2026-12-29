@@ -249,6 +249,11 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             mode = "preview"
             needs_heavy = True
             needs_render = True
+        elif chosen in {"metrics_snapshot", "token_health"}:
+            slot = chosen
+            mode = chosen
+            needs_heavy = True
+            needs_render = True
         elif chosen == "dry_run_test":
             # Never pass empty --slot: default to science_morning unless season_month_override is set.
             slot = "night_series" if season_override else "science_morning"
@@ -982,6 +987,95 @@ def select_batch_command(updates: list[dict], expected_chat: str, offset: int) -
     return latest_any, latest_any_reply, new_last_id
 
 
+KILL_SWITCH_PATH = OUT_DIR / "kill_switch.json"
+
+
+def is_kill_switch_active(path: Path | None = None) -> bool:
+    p = path or KILL_SWITCH_PATH
+    if not p.exists():
+        return False
+    try:
+        return bool((json.loads(p.read_text(encoding="utf-8")) or {}).get("active", False))
+    except Exception:
+        return False
+
+
+def set_kill_switch(active: bool, reason: str = "", path: Path | None = None) -> dict:
+    p = path or KILL_SWITCH_PATH
+    p.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"active": bool(active), "reason": str(reason or ""), "updated_at": now_utc().isoformat()}
+    tmp = p.with_suffix(".json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(payload, indent=2) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, p)
+    return payload
+
+
+def chunk_tg_message(text: str, limit: int = MAX_TG_MSG) -> list[str]:
+    """Split long plain-text messages safely under Telegram's 4096-character limit."""
+    s = str(text or "")
+    if len(s) <= limit:
+        return [s]
+    chunks: list[str] = []
+    while s:
+        chunks.append(s[:limit])
+        s = s[limit:]
+    return chunks
+
+
+VALID_STYLE_PRESETS = ("modern_sharp", "retro_90s_cel", "painterly_warm")
+
+
+def handle_ai_style_command(preset: str, bible_path: Path | None = None) -> tuple[bool, str]:
+    """Validate and update active_style_preset in series_bible.json atomically."""
+    p_name = (preset or "").strip().lower()
+    if p_name not in VALID_STYLE_PRESETS:
+        return False, f"Unknown style preset '{preset}'. Choose one of: {', '.join(VALID_STYLE_PRESETS)}"
+    bp = bible_path or (ROOT / "series_bible.json")
+    try:
+        data = json.loads(bp.read_text(encoding="utf-8")) if bp.exists() else {}
+        if not isinstance(data, dict):
+            data = {}
+        data["active_style_preset"] = p_name
+        tmp = bp.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(bp)
+        return True, f"Active night_series style preset set to '{p_name}'."
+    except Exception as exc:
+        return False, f"Failed to update series_bible.json: {exc}"
+
+
+def handle_i2v_status_command(queue_root: Path | None = None, bible_path: Path | None = None) -> str:
+    """List pending I2V queue manifests and active drawing style preset."""
+    bp = bible_path or (ROOT / "series_bible.json")
+    active_preset = "modern_sharp"
+    if bp.exists():
+        try:
+            active_preset = str((json.loads(bp.read_text(encoding="utf-8")) or {}).get("active_style_preset") or "modern_sharp")
+        except Exception:
+            pass
+    qr = queue_root or (OUT_DIR / "i2v_queue")
+    manifests = sorted(qr.glob("*/manifest.json")) if qr.exists() else []
+    lines = [f"Active style preset: {active_preset}"]
+    if not manifests:
+        lines.append("I2V queue: empty.")
+        return "\n".join(lines)
+    lines.append(f"I2V queue ({len(manifests)}):")
+    for mf in manifests[:10]:
+        try:
+            d = json.loads(mf.read_text(encoding="utf-8"))
+            iid = str(d.get("item_id") or mf.parent.name)
+            ep = d.get("episode", "?")
+            nb = len(d.get("beats") or [])
+            awaiting = (mf.parent / "AWAITING_I2V.flag").exists()
+            lines.append(f"- {iid} (ep={ep}, beats={nb}, awaiting={awaiting})")
+        except Exception:
+            lines.append(f"- {mf.parent.name} (unreadable)")
+    return "\n".join(lines)
+
+
 def poll_updates():
     import requests
     state = _load_state()
@@ -1010,6 +1104,22 @@ def poll_updates():
         return
 
     _cmd_low = latest_cmd.strip().lower()
+    if _cmd_low == "kill":
+        set_kill_switch(True, reason="telegram_kill")
+        send_message("Kill switch ENABLED. Rendering/publishing slots paused. Control commands remain active.")
+        return
+    if _cmd_low == "resume":
+        set_kill_switch(False, reason="telegram_resume")
+        send_message("Kill switch DISABLED. Slots resumed.")
+        return
+    if _cmd_low == "i2v status":
+        send_message(handle_i2v_status_command())
+        return
+    if _cmd_low.startswith("ai style "):
+        _preset = latest_cmd.strip().split(None, 2)[2]
+        _ok, _msg = handle_ai_style_command(_preset)
+        send_message(_msg)
+        return
     if _cmd_low == "ai" or _cmd_low.startswith("ai "):
         import ai_analyst
         _reply = ai_analyst.handle_tg_ai_command(latest_cmd.strip())

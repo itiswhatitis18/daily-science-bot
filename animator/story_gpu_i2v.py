@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import datetime
 import json
 import os
 import re
@@ -11,7 +12,7 @@ from typing import Any
 import requests
 
 from animator.brand_theme import CANVAS_FPS, CANVAS_HEIGHT, CANVAS_WIDTH
-from animator.story_cf_flux import CF_FLUX_MODEL, CF_STEPS, build_flux_prompt
+from animator.story_cf_flux import CF_FLUX_MODEL, CF_STEPS, _get_style_and_negative, _load_bible, build_flux_prompt
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE_ROOT = ROOT / "out" / "i2v_queue"
@@ -95,8 +96,77 @@ def _generate_anchor_png(prompt: str, out_png: Path) -> bool:
         return False
 
 
-def _upsert_manifest_entry(manifest_path: Path, item_id: str, entry: dict) -> None:
-    data: dict[str, Any] = {"item_id": item_id, "beats": []}
+def fetch_ready_clips_from_github_release(
+    item_id: str,
+    ready_root: Path | None = None,
+    repo: str | None = None,
+    token: str | None = None,
+) -> dict[str, Any]:
+    """Download pre-rendered beat_*.mp4 / seg_*.mp4 assets from GitHub Release i2v-ready-{slug}."""
+    enabled = os.environ.get("I2V_RELEASE_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
+    if not enabled:
+        return {"ok": False, "downloaded": 0, "reason": "disabled"}
+
+    gh_repo = (repo or os.environ.get("GITHUB_REPOSITORY") or "").strip()
+    gh_token = (token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
+    if not gh_repo or not gh_token:
+        return {"ok": False, "downloaded": 0, "reason": "missing_credentials"}
+
+    slug = _safe_slug(item_id)
+    tag = f"i2v-ready-{slug}"
+    url = f"https://api.github.com/repos/{gh_repo}/releases/tags/{tag}"
+    headers = {
+        "Authorization": f"Bearer {gh_token}",
+        "Accept": "application/vnd.github+json",
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=30)
+        if resp.status_code == 404:
+            return {"ok": False, "downloaded": 0, "reason": "not_found", "release_tag": tag}
+        if not resp.ok:
+            return {"ok": False, "downloaded": 0, "reason": f"http_{resp.status_code}", "release_tag": tag}
+        data = resp.json()
+        assets = data.get("assets") or []
+    except Exception as exc:
+        return {"ok": False, "downloaded": 0, "reason": str(exc)[:160], "release_tag": tag}
+
+    target_dir = (Path(ready_root) if ready_root else READY_ROOT) / slug
+    target_dir.mkdir(parents=True, exist_ok=True)
+    downloaded = 0
+    for asset in assets:
+        name = str(asset.get("name") or "").strip()
+        if not re.match(r"^(beat|seg)_\d+\.mp4$", name):
+            continue
+        dest = target_dir / name
+        if dest.exists() and dest.stat().st_size > 10_000:
+            continue
+        dl_url = str(asset.get("url") or asset.get("browser_download_url") or "").strip()
+        if not dl_url:
+            continue
+        dl_headers = {
+            "Authorization": f"Bearer {gh_token}",
+            "Accept": "application/octet-stream",
+        }
+        try:
+            r_bin = requests.get(dl_url, headers=dl_headers, timeout=120)
+            if not r_bin.ok or not r_bin.content:
+                continue
+            part = target_dir / f"{name}.part"
+            part.write_bytes(r_bin.content)
+            part.replace(dest)
+            downloaded += 1
+        except Exception:
+            continue
+    return {"ok": True, "downloaded": downloaded, "release_tag": tag, "target_dir": str(target_dir)}
+
+
+def _upsert_manifest_entry(
+    manifest_path: Path,
+    item_id: str,
+    entry: dict,
+    meta: dict | None = None,
+) -> None:
+    data: dict[str, Any] = {"schema_version": 2, "item_id": item_id, "beats": []}
     if manifest_path.exists():
         try:
             loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -107,7 +177,14 @@ def _upsert_manifest_entry(manifest_path: Path, item_id: str, entry: dict) -> No
     beats = [b for b in data["beats"] if isinstance(b, dict) and b.get("beat_index") != entry["beat_index"]]
     beats.append(entry)
     beats.sort(key=lambda x: int(x.get("beat_index") or 0))
+    data["schema_version"] = 2
     data["item_id"] = item_id
+    data["release_tag"] = f"i2v-ready-{_safe_slug(item_id)}"
+    data["updated_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    if meta:
+        for k in ("month_key", "season_number", "episode", "style_preset", "negative_prompt"):
+            if k in meta:
+                data[k] = meta[k]
     data["beats"] = beats
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -137,6 +214,7 @@ def render_gpu_i2v_beat(
 
     prompt = build_flux_prompt(beat, series_ctx=ctx)
     motion_prompt = _build_motion_prompt(beat)
+    preset_name, _style_txt, neg_prompt = _get_style_and_negative(_load_bible())
     q_dir = q_root / item_id
     keyframe_png = q_dir / f"beat_{beat_idx}.png"
     has_png = _generate_anchor_png(prompt, keyframe_png)
@@ -147,7 +225,12 @@ def render_gpu_i2v_beat(
         {
             "beat_index": beat_idx,
             "duration_sec": round(float(duration_sec), 3),
+            "style_preset": preset_name,
+            "negative_prompt": neg_prompt,
+            "shot_type": str(beat.get("shot_type") or ""),
+            "impact_hold_ms": max(0, min(220, int(beat.get("impact_hold_ms") or 0))),
             "subject_type": str(beat.get("subject_type") or ""),
+            "character_desc": str(beat.get("character_desc") or ""),
             "character": str(beat.get("character") or ""),
             "scene": str(beat.get("scene") or ""),
             "expression": str(beat.get("expression") or beat.get("pose") or ""),
@@ -157,6 +240,13 @@ def render_gpu_i2v_beat(
             "motion_prompt": motion_prompt,
             "keyframe_png": str(keyframe_png) if has_png else "",
             "expected_output_mp4": f"out/i2v_ready/{item_id}/beat_{beat_idx}.mp4",
+        },
+        meta={
+            "month_key": str(ctx.get("month_key") or ""),
+            "season_number": int(ctx.get("season_number") or 1),
+            "episode": int(ctx.get("episode") or 1),
+            "style_preset": preset_name,
+            "negative_prompt": neg_prompt,
         },
     )
     return {

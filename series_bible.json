@@ -1,5 +1,12 @@
 {
   "series_title": "The Glass Meridian",
+  "active_style_preset": "modern_sharp",
+  "negative_prompt": "3D render, CGI sheen, plastic skin, photorealistic lighting, smooth airbrushed 3D gradients, blurry face, extra limbs, distorted anatomy, text, watermark, logo, subtitles",
+  "style_presets": {
+    "modern_sharp": "crisp variable ink linework, hard two-tone cel shadows, sharp high-contrast rim light, deep navy (#0B132B) shadows, ice cyan (#19E6FF) highlights, emergency amber (#FFB703) accents, expressive animated character proportions, ZERO 3D gradients, ZERO photorealistic shading, no text",
+    "retro_90s_cel": "1990s hand-painted cel animation, bold brush ink outlines, subtle 35mm film grain, gritty muted shadows, atmospheric fog, VHS pan framing, navy/cyan/amber color grading, ZERO modern digital 3D gloss, no text",
+    "painterly_warm": "warm painterly animated feature style, soft gouache-textured backgrounds, clean expressive hand-drawn line art, gentle bounce lighting, storybook depth while preserving deep navy/cyan/amber mood cues, ZERO harsh 3D render textures, no text"
+  },
   "style_lock": "cel-shaded graphic-novel noir, bold ink linework, crisp atmospheric lighting, deep navy (#0B132B), ice cyan (#19E6FF), emergency amber (#FFB703), non-photorealistic stylized 2D animation, 9:16 vertical composition, no text overlays, no watermarks",
   "negative_constraints": [
     "photorealistic",

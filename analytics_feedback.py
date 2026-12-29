@@ -1155,6 +1155,39 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
         page_token = _resolve_fb_page_token(meta_token, fb_page_id)
         yt_token = _refresh_yt_token(diag)
         yt_posts, ig_posts, fb_posts = _discover_recent_platform_posts(yt_token, meta_token, page_token, diag)
+        try:
+            check_token_health()
+        except Exception as exc:
+            print(f"[TokenHealth] Warning: {exc}")
+        try:
+            rec = backfill_missing_ids(OUT_DIR, yt_posts=yt_posts, ig_posts=ig_posts, fb_posts=fb_posts)
+            if rec:
+                print(f"[Metrics] Backfilled {rec} missing platform ID(s).")
+        except Exception as exc:
+            print(f"[Metrics] Backfill warning: {exc}")
+        if meta_token and ig_posts:
+            try:
+                _ig_sample_id = str(ig_posts[0].get("id") or "")
+                if _ig_sample_id:
+                    _ig_iso = fetch_ig_metrics_isolated(_ig_sample_id, meta_token)
+                    diag["ig_isolated"] = str(_ig_iso.get("reason") or "ok")
+                    diag["ig_isolated_views"] = str(_ig_iso.get("views"))
+            except Exception as exc:
+                print(f"[Metrics] IG isolated probe warning: {exc}")
+        try:
+            _hist_dir = OUT_DIR / "metrics_history"
+            _real_snaps = []
+            if _hist_dir.exists():
+                for _sp in sorted(_hist_dir.glob("*.json")):
+                    try:
+                        _sd = json.loads(_sp.read_text(encoding="utf-8"))
+                        if isinstance(_sd, dict) and _sd.get("schema") == 2:
+                            _real_snaps.append(_sd)
+                    except Exception:
+                        continue
+            build_metrics_report_v2(_real_snaps)
+        except Exception as exc:
+            print(f"[Metrics] Report v2 warning: {exc}")
 
     ig_by_id = {str(x.get("id")): x for x in ig_posts if x.get("id")}
     fb_by_id = {str(x.get("id")): x for x in fb_posts if x.get("id")}
@@ -1735,6 +1768,178 @@ def run_weekly_analysis(dry_run: bool = False) -> dict:
     if not dry_run:
         _send_telegram(digest)
     return strat
+
+
+def fetch_ig_metrics_isolated(
+    media_id: str,
+    access_token: str,
+    metrics: tuple[str, ...] = ("reach", "views", "likes", "comments", "shares", "saved"),
+    get_fn=None,
+) -> dict[str, int | float | None]:
+    """Fetch Instagram insights one metric at a time so one invalid metric never zeros the rest."""
+    out: dict[str, Any] = {m: None for m in metrics}
+    reasons: dict[str, str] = {}
+    if not media_id or not access_token:
+        out["reason"] = "no_id" if not media_id else "scope_missing"
+        return out
+    caller = get_fn or requests.get
+    for m in metrics:
+        try:
+            r = caller(
+                f"{GRAPH_BASE}/{media_id}/insights",
+                params={"metric": m, "access_token": access_token},
+                timeout=15,
+            )
+            if r.status_code == 429:
+                reasons[m] = "rate_limited"
+                continue
+            if not r.ok:
+                reasons[m] = f"api_error:{r.status_code}"
+                continue
+            data = (r.json().get("data") or [])
+            if data and isinstance(data[0], dict):
+                vals = data[0].get("values") or []
+                if vals and isinstance(vals[0], dict) and vals[0].get("value") is not None:
+                    out[m] = vals[0]["value"]
+                    continue
+            reasons[m] = "not_ready"
+        except Exception as exc:
+            reasons[m] = f"api_error:{str(exc)[:60]}"
+    out["reason"] = ",".join(f"{k}={v}" for k, v in reasons.items()) if reasons else ""
+    return out
+
+
+def build_metrics_report_v2(
+    snapshots: list[dict[str, Any]],
+    out_path: Path | None = None,
+) -> dict[str, Any]:
+    """Group schema-v2 snapshots by (slot, lang, snap), excluding null metrics."""
+    grouped: dict[str, dict[str, Any]] = {}
+    for s in snapshots:
+        slot = str(s.get("slot") or "science_morning")
+        lang = str(s.get("lang") or "en")
+        snap = str(s.get("snap") or "24h")
+        key = f"{slot}:{lang}:{snap}"
+        grp = grouped.setdefault(key, {"slot": slot, "lang": lang, "snap": snap, "yt_views": [], "ig_views": [], "fb_plays": []})
+        plat = s.get("platform") or {}
+        yv = (plat.get("yt") or {}).get("views")
+        iv = (plat.get("ig") or {}).get("views")
+        fv = (plat.get("fb") or {}).get("plays")
+        if yv is not None:
+            grp["yt_views"].append(float(yv))
+        if iv is not None:
+            grp["ig_views"].append(float(iv))
+        if fv is not None:
+            grp["fb_plays"].append(float(fv))
+    summary = {}
+    for k, g in grouped.items():
+        summary[k] = {
+            "slot": g["slot"],
+            "lang": g["lang"],
+            "snap": g["snap"],
+            "n_yt": len(g["yt_views"]),
+            "n_ig": len(g["ig_views"]),
+            "n_fb": len(g["fb_plays"]),
+            "avg_yt_views": round(sum(g["yt_views"]) / len(g["yt_views"]), 2) if g["yt_views"] else None,
+            "avg_ig_views": round(sum(g["ig_views"]) / len(g["ig_views"]), 2) if g["ig_views"] else None,
+            "avg_fb_plays": round(sum(g["fb_plays"]) / len(g["fb_plays"]), 2) if g["fb_plays"] else None,
+        }
+    report = {"schema": 2, "groups": summary}
+    target = out_path or (OUT_DIR / "metrics_report.json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, target)
+    return report
+
+
+def backfill_missing_ids(
+    out_dir: Path | None = None,
+    yt_posts: list[dict] | None = None,
+    ig_posts: list[dict] | None = None,
+    fb_posts: list[dict] | None = None,
+) -> int:
+    """Recover missing platform IDs on published items atomically."""
+    target = out_dir or OUT_DIR
+    recovered = 0
+    for p, _info in iter_all_item_jsons(target, include_legacy_shadowed=False):
+        d = read_json(p)
+        if not isinstance(d, dict) or not d.get("_published"):
+            continue
+        ids = _deep_extract_ids(d)
+        changed = False
+        title_low = str(d.get("yt_title") or d.get("title") or "").strip().lower()
+        if not ids.get("yt") and yt_posts and title_low:
+            for post in yt_posts:
+                if title_low in str(post.get("title") or "").strip().lower() and post.get("id"):
+                    d["yt_video_id"] = str(post["id"])
+                    changed = True
+                    recovered += 1
+                    break
+        if not ids.get("ig") and ig_posts and title_low:
+            for post in ig_posts:
+                if title_low in str(post.get("caption") or "").strip().lower() and post.get("id"):
+                    d["ig_media_id"] = str(post["id"])
+                    changed = True
+                    recovered += 1
+                    break
+        if not ids.get("fb") and fb_posts and title_low:
+            for post in fb_posts:
+                txt = str(post.get("title") or post.get("description") or "").strip().lower()
+                if title_low in txt and post.get("id"):
+                    d["fb_video_id"] = str(post["id"])
+                    changed = True
+                    recovered += 1
+                    break
+        if changed:
+            tmp = p.with_suffix(".json.tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, p)
+    return recovered
+
+
+def check_token_health(out_path: Path | None = None) -> dict[str, Any]:
+    """Check YT refresh availability and Meta token presence, writing out/token_health.json atomically."""
+    diag: dict[str, str] = {}
+    yt_tok = _refresh_yt_token(diag)
+    meta_tok = (os.environ.get("META_ACCESS_TOKEN") or "").strip()
+    report = {
+        "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "yt_ok": bool(yt_tok),
+        "yt_reason": "" if yt_tok else str(diag.get("yt") or "refresh_failed"),
+        "meta_ok": bool(meta_tok),
+        "meta_reason": "" if meta_tok else "missing_meta_token",
+    }
+    target = out_path or (OUT_DIR / "token_health.json")
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    prev_alert_date = ""
+    if target.exists():
+        try:
+            prev_alert_date = str((json.loads(target.read_text(encoding="utf-8")) or {}).get("last_alert_date") or "")
+        except Exception:
+            prev_alert_date = ""
+    report["last_alert_date"] = prev_alert_date
+    if (not report["yt_ok"] or not report["meta_ok"]) and prev_alert_date != today_str:
+        msg = f"Mr.bot Token Alert: yt_ok={report['yt_ok']} ({report['yt_reason'] or 'ok'}), meta_ok={report['meta_ok']} ({report['meta_reason'] or 'ok'})."
+        try:
+            _send_telegram(msg)
+            report["last_alert_date"] = today_str
+        except Exception as exc:
+            print(f"[TokenHealth] Telegram alert warning: {exc}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, target)
+    return report
 
 
 if __name__ == "__main__":

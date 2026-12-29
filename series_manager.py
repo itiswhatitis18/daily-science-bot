@@ -37,6 +37,55 @@ BANNED_CLICHES = (
 )
 
 
+VALID_SHOT_TYPES = ("wide", "medium", "close_up", "over_shoulder")
+VALID_CAMERAS = ("zoom_in", "zoom_out", "pan_left", "pan_right", "shake_hit")
+
+
+def get_active_style_lock(bible: dict | None = None) -> tuple[str, str]:
+    """Return (active_preset_name, style_lock_text) from series_bible.json."""
+    b = bible if isinstance(bible, dict) else load_series_bible()
+    presets = b.get("style_presets") if isinstance(b.get("style_presets"), dict) else {}
+    preset_name = str(b.get("active_style_preset") or "modern_sharp").strip().lower()
+    if preset_name in presets and str(presets[preset_name]).strip():
+        return preset_name, str(presets[preset_name]).strip()
+    fallback = str(b.get("style_lock") or DEFAULT_STYLE_LOCK).strip()
+    return preset_name, fallback
+
+
+def _enforce_animation_direction(beats: list[dict]) -> list[dict]:
+    """Clamp impact_hold_ms and prevent consecutive duplicate camera/shot_type framing."""
+    prev_cam = ""
+    prev_shot = ""
+    out: list[dict] = []
+    for idx, raw_b in enumerate(beats):
+        b = dict(raw_b) if isinstance(raw_b, dict) else {"narration": str(raw_b)}
+        try:
+            hold = int(float(b.get("impact_hold_ms") or 0))
+        except (TypeError, ValueError):
+            hold = 0
+        b["impact_hold_ms"] = max(0, min(220, hold))
+
+        shot = str(b.get("shot_type") or "").strip().lower()
+        if shot not in VALID_SHOT_TYPES:
+            shot = VALID_SHOT_TYPES[idx % len(VALID_SHOT_TYPES)]
+        if shot == prev_shot:
+            s_i = VALID_SHOT_TYPES.index(shot)
+            shot = VALID_SHOT_TYPES[(s_i + 1) % len(VALID_SHOT_TYPES)]
+        b["shot_type"] = shot
+        prev_shot = shot
+
+        cam = str(b.get("camera") or "").strip().lower()
+        if cam not in VALID_CAMERAS:
+            cam = VALID_CAMERAS[idx % len(VALID_CAMERAS)]
+        if cam == prev_cam:
+            c_i = VALID_CAMERAS.index(cam)
+            cam = VALID_CAMERAS[(c_i + 1) % len(VALID_CAMERAS)]
+        b["camera"] = cam
+        prev_cam = cam
+        out.append(b)
+    return out
+
+
 def load_series_bible(bible_path: Path | None = None) -> dict:
     """Load locked visual style, character, and location descriptors from series_bible.json."""
     p = bible_path or BIBLE_PATH
@@ -353,12 +402,15 @@ def build_series_episode_payload(
                 "stock_query": "arctic snowstorm night sky",
             },
         ]
+        beats = _enforce_animation_direction(beats)
+        _preset_name, _ = get_active_style_lock(load_series_bible())
         hook_a = {"narration": beats[0]["narration"], "pov_badge": badge["frame1"], "stock_query": beats[0]["stock_query"]}
         hook_b = {"narration": "Nobody noticed the clock ran backward—until the vault spoke.", "pov_badge": badge["frame1"], "stock_query": "retro digital clock glitch"}
         yt_title = format_episode_title(ep, total, role, base_title)
         return {
             "slot": "night_series",
             "item_id": f"series_{month_key}_ep{ep:02d}_{lang}",
+            "_style_preset": _preset_name,
             "season_number": season_num,
             "month_key": month_key,
             "episode": ep,
@@ -405,7 +457,9 @@ def build_series_episode_payload(
     strat_ver, strat_cfg = _load_night_series_strategy()
     strategy_block = _format_series_strategy_block(strat_cfg)
     bible = load_series_bible()
-    style_lock = str(bible.get("style_lock") or DEFAULT_STYLE_LOCK).strip()
+    preset_name, style_lock = get_active_style_lock(bible)
+    negative_prompt = str(bible.get("negative_prompt") or "3D render, CGI sheen, plastic skin, photorealistic lighting, text, watermark, logo, subtitles").strip()
+    anim_rules = json.dumps(bible.get("animation_rules") or {}, ensure_ascii=False)
     char_lock = json.dumps(bible.get("characters") or {}, ensure_ascii=False)
     loc_lock = json.dumps(bible.get("locations") or {}, ensure_ascii=False)
     loop_rule = (
@@ -427,7 +481,9 @@ Story so far: {st.get('story_so_far', 'Series premiere.')}
 Open clues: {json.dumps(st.get('open_clues', []))}
 Last ending line: {st.get('last_ending_line', '')}
 
-LOCKED VISUAL STYLE (non-photorealistic — keep scenes consistent): {style_lock}
+LOCKED VISUAL STYLE ({preset_name}): {style_lock}
+NEGATIVE STYLE BANS (NEVER USE): {negative_prompt}
+ANIMATION RULES: {anim_rules}
 LOCKED CHARACTERS: {char_lock}
 LOCKED LOCATIONS: {loc_lock}
 
@@ -438,7 +494,7 @@ LOCKED LOCATIONS: {loc_lock}
 - {loop_rule}
 - {'Include a viewer-prediction question CTA.' if require_prediction_cta else 'End with a sharp cliffhanger or debate question.'}
 - CHARACTER ANIMATION: Every beat must describe animated characters (men, women, animals, or group scenes) with clear physical motion suitable for character animation.
-- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a (object with narration, pov_badge, stock_query), hook_b (object with narration, pov_badge, stock_query), beats (each with narration, scene, character, subject_type [woman|man|animal|group|environment], character_desc, expression, pose, action_motion, camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query, visual_prompt), summary_delta, new_clue."""
+- Return JSON with keys: yt_title, yt_hook_body, ig_hook_body, fb_hook_body, debate_question, hook_a (object with narration, pov_badge, stock_query), hook_b (object with narration, pov_badge, stock_query), beats (each with narration, scene, character, subject_type [woman|man|animal|group|environment], character_desc, expression, pose, action_motion, shot_type [wide|medium|close_up|over_shoulder], camera [zoom_in|zoom_out|pan_left|pan_right|shake_hit], impact_hold_ms [integer 0..220], fx [none|flash|rain|vignette_pulse], sfx [whoosh|boom_low|tick|riser|none], stock_query, visual_prompt), summary_delta, new_clue."""
 
     raw_text, _ = call_gemini_generate(contents=prompt, response_mime_type="application/json", models=GEMINI_MODELS)
     raw = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.IGNORECASE))
@@ -452,6 +508,7 @@ LOCKED LOCATIONS: {loc_lock}
         for b in (raw_beats if isinstance(raw_beats, list) else [])
         if b
     ]
+    beats = _enforce_animation_direction(beats)
     yt_title = format_episode_title(ep, total, role, str(raw.get("yt_title") or season["title"]))
     first_narration = str(beats[0].get("narration") or "") if beats else ""
     first_query = str(beats[0].get("stock_query") or "") if beats else ""
@@ -476,6 +533,7 @@ LOCKED LOCATIONS: {loc_lock}
     return {
         "slot": "night_series",
         "item_id": f"series_{month_key}_ep{ep:02d}_{lang}",
+        "_style_preset": preset_name,
         "season_number": season_num,
         "month_key": month_key,
         "episode": ep,

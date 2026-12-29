@@ -46,6 +46,13 @@ def render_beat_visual(
                 return res
             print(f"[Animator] gpu_i2v_queue clip missing ({res.get('error')}); trying cf_flux_storyboard fallback...")
             return render_cf_flux_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
+        if engine == "hyperframes":
+            from animator.story_hyperframes import render_hyperframes_beat
+            res = render_hyperframes_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
+            if res.get("ok"):
+                return res
+            print(f"[Animator] hyperframes failed ({res.get('error')}); trying cf_flux_storyboard fallback...")
+            return render_cf_flux_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
         if engine == "cf_flux_storyboard":
             return render_cf_flux_beat(beat, duration_sec, out_path, series_ctx=series_ctx)
         return {"ok": False, "engine": engine, "path": "", "error": f"delegate to {engine}"}

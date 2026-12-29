@@ -148,6 +148,12 @@ def _apply_tag_bank(payload: dict, niche: str, slot_cfg: dict | None = None, ref
         payload["tag_cluster_id"] = packed["tag_cluster_id"]
     except Exception as exc:
         print(f"[Tags] Tag bank warning ({niche}): {exc}")
+    if os.environ.get("GEMINI_API_KEY", "").strip() and os.environ.get("CRITIC_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}:
+        if not payload.get("critic_score"):
+            try:
+                payload = apply_creative_critic_gate(payload)
+            except Exception as exc:
+                print(f"[Critic] Skipped on error: {exc}")
     return payload
 
 
@@ -1143,6 +1149,12 @@ def validate_finance_compliance(payload: dict) -> dict:
     payload["_review_reasons"] = dedup_reasons
     if dedup_reasons:
         payload["_needs_review"] = True
+    if os.environ.get("GEMINI_API_KEY", "").strip() and os.environ.get("CRITIC_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}:
+        if not payload.get("critic_score"):
+            try:
+                payload = apply_creative_critic_gate(payload)
+            except Exception as exc:
+                print(f"[Critic] Skipped on error: {exc}")
     return payload
 
 
@@ -1154,6 +1166,45 @@ def discover_finance_topic(day: int, out_dir: Path | None = None) -> dict:
             return dict(item, topic_cluster="financial_literacy")
     idx = (max(1, day) - 1) % len(FINANCE_TOPIC_POOL)
     return dict(FINANCE_TOPIC_POOL[idx], topic_cluster="financial_literacy")
+
+
+def apply_creative_critic_gate(
+    payload: dict,
+    rewrite_fn=None,
+    min_score: float | None = None,
+    llm_fn=None,
+) -> dict:
+    """Run creative_critic on science_morning/finance_midday scripts with at most 1 auto-rewrite."""
+    import creative_critic
+
+    if not payload.get("originality_elements"):
+        first_beat = ((payload.get("beats") or [{}])[0] or {})
+        payload["originality_elements"] = [
+            f"grounded_claim:{str(first_beat.get('narration') or payload.get('topic') or 'fact')[:80]}"
+        ]
+    wiki_url = str(payload.get("wiki_url") or payload.get("source_url") or "").strip()
+    if wiki_url and wiki_url not in str(payload.get("yt_description") or ""):
+        desc = str(payload.get("yt_description") or "").strip()
+        payload["yt_description"] = f"{desc}\nSource: {wiki_url}".strip()
+
+    res = creative_critic.evaluate_script(payload, min_score=min_score, llm_fn=llm_fn)
+    payload["critic_score"] = res
+    if res.get("passed"):
+        return payload
+
+    if rewrite_fn is not None:
+        payload = rewrite_fn(payload, res.get("notes") or "")
+        res2 = creative_critic.evaluate_script(payload, min_score=min_score, llm_fn=llm_fn)
+        payload["critic_score"] = res2
+        payload["_critic_rewritten"] = True
+        if res2.get("passed"):
+            return payload
+
+    payload["_needs_review"] = True
+    reasons = list(payload.get("_review_reasons") or [])
+    reasons.append(f"critic_failed:{payload['critic_score'].get('total_score')}")
+    payload["_review_reasons"] = list(dict.fromkeys(reasons))
+    return payload
 
 
 def _normalize_beats(raw_beats: list[dict], topic: str, slot: str = "science_morning") -> list[dict]:
