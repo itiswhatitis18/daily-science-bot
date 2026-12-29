@@ -1,7 +1,7 @@
 {
   "last_update_id": 302815824,
-  "pending_day": 4,
-  "preview_sent_at": "2026-12-29T08:31:03Z",
+  "pending_day": 3,
+  "preview_sent_at": "2026-12-29T14:06:21Z",
   "seen_comment_ids": [
     "yt:Ugz_zs4tWzgSNYFjpop4AaABAg"
   ],
@@ -159,6 +159,23 @@
       "preview_run_id": "52479284556",
       "preview_artifact_name": "mrbot-finance_midday-52479284556",
       "status": "published"
+    },
+    "series_2027-01_ep03_en": {
+      "slot": "night_series",
+      "item_id": "series_2027-01_ep03_en",
+      "meta_file": "series_2027-01_ep03_en.json",
+      "day": 3,
+      "lang": "en",
+      "preview_sent_at": "2026-12-29T14:06:21Z",
+      "auto_publish_enabled": false,
+      "auto_publish_hours": 1.5,
+      "publish_after": null,
+      "use_alt_hook": false,
+      "quota_notified": false,
+      "waiting_for_quota": false,
+      "preview_run_id": "52536084782",
+      "preview_artifact_name": "mrbot-night_series-52536084782",
+      "status": "pending"
     }
   }
 }

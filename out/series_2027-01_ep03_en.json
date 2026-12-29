@@ -1,0 +1,182 @@
+{
+  "slot": "night_series",
+  "item_id": "series_2027-01_ep03_en",
+  "_style_preset": "modern_sharp",
+  "season_number": 1,
+  "month_key": "2027-01",
+  "episode": 3,
+  "total_episodes": 31,
+  "episode_role": "EPISODE",
+  "series_badge": "S1 • EP 3/31",
+  "badge": {
+    "pill": "S1 • EP 3/31",
+    "frame1": "S1 • EP 3/31",
+    "end_card": "EP 4/31 TOMORROW",
+    "accent": "cyan"
+  },
+  "lang": "en",
+  "lang_name": "English",
+  "tts_voice": "en-US-AvaNeural",
+  "topic": "The Glass Meridian",
+  "title": "[Ep 3/31] The Glass Meridian: 17 Seconds to Nowhere",
+  "yt_title": "[Ep 3/31] The Glass Meridian: 17 Seconds to Nowhere",
+  "yt_description": "The atomic clock is running backward, and the vault door is opening. What happens when tomorrow arrives before today ends?\n\n#Shorts #AnimatedSeries #Mystery",
+  "ig_caption": "The clock is in reverse. The vault is open. The future is leaking into Station Zero. #TheGlassMeridian #SciFiThriller #PolarNight\n\n#mystery #animatedseries #storytime #scifi #mrbot",
+  "ig_hashtags": [
+    "#mystery",
+    "#animatedseries",
+    "#storytime",
+    "#scifi",
+    "#mrbot"
+  ],
+  "fb_caption": "The atomic clock at Station Zero has begun counting backward. As the vault door hisses open, Maya and Chen realize the transmission isn't a glitch—it's a warning from tomorrow.\n\n#mystery #storytime",
+  "debate_question": "If you could receive a message from your future self, would you want to know the exact time of your death?",
+  "cta_type": "opinion_split_debate",
+  "hook_a": {
+    "narration": "Seventeen seconds lost. Now, the clock counts backward into the void.",
+    "pov_badge": "S1 • EP 3/31",
+    "stock_query": "arctic observatory interior, dark, high contrast, cyan and amber lighting"
+  },
+  "hook_b": {
+    "narration": "The seal is broken. Something from tomorrow is stepping into our present.",
+    "pov_badge": "S1 • EP 3/31",
+    "stock_query": "vault door opening, pressurized gas, sci-fi industrial, cinematic lighting"
+  },
+  "alt_hook": {
+    "narration": "The seal is broken. Something from tomorrow is stepping into our present.",
+    "pov_badge": "S1 • EP 3/31",
+    "stock_query": "vault door opening, pressurized gas, sci-fi industrial, cinematic lighting"
+  },
+  "alt_hook_narration": "The seal is broken. Something from tomorrow is stepping into our present.",
+  "no_loop": false,
+  "beats": [
+    {
+      "narration": "Maya stumbles back as the heavy steel seal of the vault groans, releasing a freezing mist that clings to the floor.",
+      "scene": "vault_corridor",
+      "character": "Dr. Maya Sato",
+      "subject_type": "woman",
+      "character_desc": "Japanese-American astrophysicist in deep-navy Arctic parka, amber earpiece, sharp observant eyes.",
+      "expression": "shocked, wide-eyed",
+      "pose": "stumbling backward, hands raised",
+      "action_motion": "natural recoil, hair swaying with movement",
+      "shot_type": "medium",
+      "camera": "shake_hit",
+      "impact_hold_ms": 220,
+      "fx": "vignette_pulse",
+      "sfx": "boom_low",
+      "stock_query": "woman scientist recoiling in fear, industrial corridor, cinematic lighting",
+      "visual_prompt": "modern_sharp style, Dr. Maya Sato recoiling from a heavy steel vault door, freezing mist, deep navy shadows, ice cyan highlights, amber emergency lights"
+    },
+    {
+      "narration": "Chen stares at his wrist terminal; the numbers are bleeding red, counting down from 00:00:17.",
+      "scene": "vault_corridor",
+      "character": "Tech Lead Chen",
+      "subject_type": "man",
+      "character_desc": "Systems engineer in dark hoodie, diagnostic harness, glowing cyan wrist terminal.",
+      "expression": "intense, panicked",
+      "pose": "crouched, staring at wrist",
+      "action_motion": "fingers tapping rapidly on holographic interface",
+      "shot_type": "close_up",
+      "camera": "zoom_in",
+      "impact_hold_ms": 220,
+      "fx": "none",
+      "sfx": "tick",
+      "stock_query": "man looking at glowing futuristic wrist computer, dark room, high contrast",
+      "visual_prompt": "modern_sharp style, Tech Lead Chen staring at a glowing cyan wrist terminal, numbers counting backward, intense expression, emergency amber lighting"
+    },
+    {
+      "narration": "The vault door swings wide, revealing only a blinding, ethereal cyan light that defies the laws of physics.",
+      "scene": "glass_vault",
+      "character": "none",
+      "subject_type": "environment",
+      "character_desc": "none",
+      "expression": "none",
+      "pose": "none",
+      "action_motion": "slow, heavy door swing",
+      "shot_type": "wide",
+      "camera": "pan_right",
+      "impact_hold_ms": 220,
+      "fx": "flash",
+      "sfx": "riser",
+      "stock_query": "sci-fi vault door opening, blinding light, industrial architecture",
+      "visual_prompt": "modern_sharp style, massive circular vault door opening, blinding ethereal cyan light spilling out, deep navy shadows, sharp rim lighting"
+    }
+  ],
+  "word_count": 54,
+  "_generated_date": "2026-12-29",
+  "_ai_generated": true,
+  "_strategy_version": "2026-W53",
+  "_pending_continuity": {
+    "season_number": 1,
+    "month_key": "2027-01",
+    "episode": 3,
+    "total_episodes": 31,
+    "summary_delta": "The vault door has opened, revealing a light source that suggests the transmission was not a glitch, but a physical breach of the timeline.",
+    "new_clue": "The light inside the vault is not electricity; it is a localized temporal distortion.",
+    "last_ending_line": "The vault door swings wide, revealing only a blinding, ethereal cyan light that defies the laws of physics.",
+    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
+  },
+  "_needs_review": false,
+  "scorecard": {
+    "runtime_s": 18.97,
+    "qa_status": "PASS",
+    "mean_db": -19.7,
+    "sfx_cues": 3,
+    "broll_score": 5.8,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -17.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 18.97,
+  "qa_status": "PASS",
+  "mean_db": -19.7,
+  "sfx_cues": 3,
+  "broll_score": 5.8,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -17.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 18.97,
+    "size_mb": 12.6,
+    "mean_volume_db": -19.7,
+    "lufs_target": -17.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 3,
+    "broll_match_score": 5.8,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "series_2027-01_ep03_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 18.97,
+  "preview_run_id": "52536084782",
+  "preview_artifact_name": "mrbot-night_series-52536084782"
+}
