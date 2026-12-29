@@ -1,7 +1,7 @@
 {
   "last_update_id": 302815823,
-  "pending_day": 2,
-  "preview_sent_at": "2026-12-28T14:12:20Z",
+  "pending_day": 4,
+  "preview_sent_at": "2026-12-29T08:31:03Z",
   "seen_comment_ids": [
     "yt:Ugz_zs4tWzgSNYFjpop4AaABAg"
   ],
@@ -142,6 +142,23 @@
       "preview_run_id": "52256893984",
       "preview_artifact_name": "mrbot-finance_midday-52256893984",
       "status": "published"
+    },
+    "fin_day4_en": {
+      "slot": "finance_midday",
+      "item_id": "fin_day4_en",
+      "meta_file": "fin_day4_en.json",
+      "day": 4,
+      "lang": "en",
+      "preview_sent_at": "2026-12-29T08:31:03Z",
+      "auto_publish_enabled": false,
+      "auto_publish_hours": 0.75,
+      "publish_after": null,
+      "use_alt_hook": false,
+      "quota_notified": false,
+      "waiting_for_quota": false,
+      "preview_run_id": "52479284556",
+      "preview_artifact_name": "mrbot-finance_midday-52479284556",
+      "status": "blocked_review"
     }
   }
 }

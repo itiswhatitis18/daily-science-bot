@@ -1,0 +1,387 @@
+{
+  "slot": "finance_midday",
+  "item_id": "fin_day4_en",
+  "day": 4,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "tts_voice": "en-US-AndrewNeural",
+  "topic": "Rule of 72",
+  "topic_cluster": "financial_literacy",
+  "angle": "The 5-second mental math trick to estimate when money doubles",
+  "series_badge": "MIDDAY MONEY",
+  "wiki_title": "Rule of 72",
+  "wiki_url": "https://en.wikipedia.org/wiki/Rule_of_72",
+  "_wiki_extract": "=== Rule of 72 ===\nIn finance, the rule of 72, the rule of 70 and the rule of 69.3 are methods for estimating an investment's doubling time. The rule number (e.g., 72) is divided by the interest percentage per period (usually years) to obtain the approximate number of periods required for doubling. Although scientific calculators and spreadsheet programs have functions to find the accurate doubling time, the rules are useful for mental calculations or when only a basic calculator is available.\nThese rules apply to exponential growth and are therefore used for compound interest as opposed to simple interest calculations. They can also be used for decay to obtain a halving time. The choice of number is mostly a matter of preference: 69 is more accurate for continuous compounding, while 72 works well in common interest situations and is more easily divisible.\nThere are a number of variations to the rules that improve accuracy. For periodic compounding, the exact doubling time for an interest rate of r percent per period is\n\nt=ln⁡(2)ln⁡(1+r/100)≈72r,\nwhere t is the number of periods required. The formula above can be used for more than calculating the doubling time. If one wants to know the tripling time, for example, replace the constant 2 in the numerator with 3. As another example, if one wants to know the number of periods it takes for the initial value to rise by 35%, replace the constant 2 with 1.35.\n\n\nUsing the rule to estimate compounding periods\nTo estimate the number of periods required for an original investment to double, divide the most convenient rule-quantity by the expected growth rate, expressed as a percentage.\nFor instance, if you invest $100 at an annual compound interest rate of 9%, the rule of 72 gives 72/9 = 8 years for the investment to reach $200; an exact calculation gives ln(2)/ln(1+0.09) = 8.0432 years.\nSimilarly, to estimate the time it takes for the value of money to halve at a given rate, divide the rule quantity by that rate.\nTo estimate the time required for money's purchasing power to halve, financiers divide the rule quantity by the inflation rate. Thus, at an inflation rate of 3.5%, the rule of 70 gives an estimated 70/3.5 = 20 years for the purchasing power of a unit of currency to halve.\nTo estimate the impact of additional fees on financial policies (e.g., loading and expense charges on variable universal life insurance investment portfolios), divide 72 by the fee rate. For example, if a universal life insurance policy charges an annual fee of 3% in addition to the cost of the underlying investment fund, the account value will be reduced to 50% of what it would otherwise have been after 72/3 = 4 years, and to 25% after 48 years, compared with holding the same investment outside the policy.\n\n\nChoice of rule\nThe value 72 is a convenient choice of numerator, since it has many small divisors: 1, 2, 3, 4, 6, 8, 9, and 12. It provides a good approximation for annual compounding, and for compounding at typical rates (from 6% to 10%); the approximations are less accurate at higher interest rates.\nFor continuous compounding, 69 gives accurate results for any rate, since ln(2) is about 69.3%; see derivation below. Since daily compounding is close enough to continuous compounding, for most purposes 69, 69.3 or 70 are better than 72 for daily compounding. For lower annual rates than those above, 69.3 would also be more accurate than 72. For higher annual rates, 78 is more accurate.\n\nNote: The most accurate value on each row is in bold.\n\n\nHistory\nAn early reference to the rule is in the Summa de arithmetica (Veni",
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 29.1,
+  "word_count": 77,
+  "cta_type": "finance curious friend",
+  "debate_question": "Do you use mental math or rely on calculators for estimates?",
+  "pov_badge": "HIDDEN IN YOUR CALCULATOR",
+  "verified_facts": [
+    "The rule of 72 divides the rule number by interest percentage to estimate doubling time.",
+    "At a 9% annual rate, the rule of 72 estimates 8 years to double.",
+    "Financial rules apply to exponential growth and compound interest."
+  ],
+  "yt_title": "Rule of 72: The 5-Second Mental Math Trick",
+  "yt_tags": [
+    "rule of 72",
+    "rule rule",
+    "rule",
+    "rule second",
+    "second mental",
+    "finance animation",
+    "visual economics",
+    "daily finance",
+    "everyday economics",
+    "financial concepts",
+    "money lessons",
+    "money math",
+    "economic principles",
+    "market history",
+    "currency history",
+    "banking basics",
+    "central banking",
+    "time value of money",
+    "exponential growth",
+    "inflation explained",
+    "second",
+    "mental math",
+    "mental",
+    "math trick",
+    "math",
+    "trick"
+  ],
+  "researched_hashtags": [
+    "#ruleof72",
+    "#financialliteracy",
+    "#mathhacks",
+    "#compoundinterest",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow",
+    "#engineering"
+  ],
+  "ig_hashtags": [
+    "#RuleOf72",
+    "#RuleRule",
+    "#Rule",
+    "#RuleSecond",
+    "#SecondMental"
+  ],
+  "fb_hashtags": [
+    "#RuleOf72",
+    "#RuleRule",
+    "#Rule",
+    "#RuleSecond",
+    "#SecondMental"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#RuleOf72",
+    "#RuleRule",
+    "#Rule",
+    "#RuleSecond"
+  ],
+  "yt_autocomplete_signals": [
+    "rule of 72",
+    "rule of 72 explained",
+    "rule of 72 series 66",
+    "rule of 72 investing",
+    "rule of 72 compound interest",
+    "rule of 72 in financial management",
+    "rule of 72 formula",
+    "rule of 72 compounding",
+    "rule of 72 primerica"
+  ],
+  "title": "Rule of 72: The 5-Second Mental Math Trick",
+  "description": "Discover how a simple division trick estimates growth instantly. Do you use mental math or rely on calculators for estimates?\n\n#Shorts #ruleof72 #financialliteracy #mathhacks #compoundinterest #sciencehistory #everydayobjects #didyouknow #engineering",
+  "yt_description": "Discover how a simple division trick estimates growth instantly. Do you use mental math or rely on calculators for estimates?\n\n#Shorts #ruleof72 #financialliteracy #mathhacks #compoundinterest #sciencehistory #everydayobjects #didyouknow #engineering\n\nEducational content only — not financial advice.",
+  "ig_caption": "Unlock the 5-second mental math trick to estimate doubling time. Master exponential growth instantly. Send this to someone who loves quick math hacks!\n\n#ruleof72 #financialliteracy #mathhacks #compoundinterest #sciencehistory\n\nEducational content only — not financial advice.",
+  "fb_caption": "Most people need a spreadsheet to figure out doubling time. But a basic mental trick gives the answer in seconds.\n\n#ruleof72 #financialliteracy #mathhacks #compoundinterest #sciencehistory\n\nEducational content only — not financial advice.",
+  "hook_a": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "Pick up any basic calculator and divide seventy two by your interest rate right now.",
+    "pov_badge": "HIDDEN IN YOUR CALCULATOR",
+    "stock_query": "basic pocket calculator"
+  },
+  "hook_b": {
+    "hook_archetype": "alternate archetype id",
+    "narration": "You can calculate exact investment doubling times in five seconds flat without a computer.",
+    "pov_badge": "INSTANT MATH TRICK",
+    "stock_query": "digital number screen"
+  },
+  "alt_hook": {
+    "hook_archetype": "alternate archetype id",
+    "narration": "You can calculate exact investment doubling times in five seconds flat without a computer.",
+    "pov_badge": "INSTANT MATH TRICK",
+    "stock_query": "digital number screen"
+  },
+  "alt_hook_narration": "You can calculate exact investment doubling times in five seconds flat without a computer.",
+  "alt_pov_badge": "INSTANT MATH TRICK",
+  "alt_stock_query": "digital number screen",
+  "beats": [
+    {
+      "narration": "Pick up any basic calculator and divide seventy two by your interest rate right now.",
+      "use_wiki_photo": false,
+      "stock_query": "basic pocket calculator",
+      "alt_stock_query": "scientific calculator keypad",
+      "overlay_pill": "HIDDEN IN YOUR CALCULA",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "Rule of 72",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 0.0,
+        "value": 72.0,
+        "prefix": "",
+        "unit": "",
+        "label": "Base Constant",
+        "decimals": 0
+      }
+    },
+    {
+      "narration": "This method estimates your exact financial doubling time using simple mental math.",
+      "use_wiki_photo": false,
+      "stock_query": "financial notes paper",
+      "alt_stock_query": "budget planning sheet",
+      "overlay_pill": "DOUBLING TIME",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "Estimation Methods",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "Rule",
+            "value": 8.0,
+            "highlight": false
+          },
+          {
+            "label": "Exact",
+            "value": 8.0,
+            "highlight": true
+          }
+        ],
+        "unit": "Yrs"
+      }
+    },
+    {
+      "narration": "Divide the rule number by the expected growth rate percentage per period.",
+      "use_wiki_photo": false,
+      "stock_query": "division math formula",
+      "alt_stock_query": "calculator number buttons",
+      "overlay_pill": "GROWTH RATE",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "Exponential Growth",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            100.0
+          ],
+          [
+            1.0,
+            140.0
+          ],
+          [
+            2.0,
+            200.0
+          ]
+        ],
+        "x_label": "YEARS",
+        "y_label": "VALUE",
+        "milestone_label": "DOUBLE"
+      }
+    },
+    {
+      "narration": "At a nine percent annual rate, seventy two divided by nine gives eight years.",
+      "use_wiki_photo": false,
+      "stock_query": "financial growth chart",
+      "alt_stock_query": "investment data board",
+      "overlay_pill": "9 PERCENT RATE",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "Investment Horizon",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 0.0,
+        "value": 8.0,
+        "prefix": "",
+        "unit": "YRS",
+        "label": "Time to Double",
+        "decimals": 1
+      }
+    },
+    {
+      "narration": "These rules apply strictly to exponential growth for compound interest calculations.",
+      "use_wiki_photo": false,
+      "stock_query": "compound interest graph",
+      "alt_stock_query": "exponential curve chart",
+      "overlay_pill": "COMPOUND INTEREST",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "Compound vs Simple",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            50.0
+          ],
+          [
+            1.0,
+            100.0
+          ],
+          [
+            2.0,
+            200.0
+          ]
+        ],
+        "x_label": "PERIOD",
+        "y_label": "GROWTH",
+        "milestone_label": "EXPONENTIAL"
+      }
+    },
+    {
+      "narration": "So when you pick up any basic calculator, you unlock instant financial estimates.",
+      "use_wiki_photo": false,
+      "stock_query": "basic pocket calculator",
+      "alt_stock_query": "digital number screen",
+      "overlay_pill": "INSTANT MATH",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "Quick Estimate",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 0.0,
+        "value": 5.0,
+        "prefix": "",
+        "unit": "SEC",
+        "label": "Mental Math",
+        "decimals": 1
+      }
+    }
+  ],
+  "_needs_review": true,
+  "_validation_errors": [
+    "Word count 77 outside target bucket [48, 75]."
+  ],
+  "_fact_checked": false,
+  "_generated_date": "2026-12-29",
+  "_strategy_applied_at": "2026-12-28T17:19:07Z",
+  "_ai_generated": false,
+  "_strategy_version": "2026-W53",
+  "tag_cluster_id": "finance_a74ad8df",
+  "_review_reasons": [],
+  "scorecard": {
+    "runtime_s": 25.61,
+    "qa_status": "PASS",
+    "mean_db": -19.0,
+    "sfx_cues": 7,
+    "broll_score": 7.6,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0
+  },
+  "runtime_s": 25.61,
+  "qa_status": "PASS",
+  "mean_db": -19.0,
+  "sfx_cues": 7,
+  "broll_score": 7.6,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 25.61,
+    "size_mb": 14.45,
+    "mean_volume_db": -19.0,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 7.6,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "fin_day4_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 25.61
+}
