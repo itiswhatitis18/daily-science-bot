@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-28T17:19:15Z",
+  "updated_at": "2026-12-29T05:25:19Z",
   "last_daily_run_date": "2026-12-28",
   "hypotheses": [
     {
@@ -106,7 +106,8 @@
     }
   ],
   "locked_rules": [
-    "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles"
+    "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles",
+    "Inspect Manim rendering engine and template inheritance rules for loop glitches."
   ],
   "human_notes": [
     {
@@ -128,7 +129,7 @@
       "title": "Manim Template Loop Pipeline Debugging",
       "reason": "Multiple recent uploads in science_morning and finance_midday contain template_loop QA flags affecting rendering.",
       "action": "Inspect Manim rendering engine and template inheritance rules for loop glitches.",
-      "status": "pending",
+      "status": "approved",
       "created_at": "2026-12-28T17:15:56Z"
     }
   ],
