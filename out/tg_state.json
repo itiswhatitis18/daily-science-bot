@@ -1,5 +1,5 @@
 {
-  "last_update_id": 302815823,
+  "last_update_id": 302815824,
   "pending_day": 4,
   "preview_sent_at": "2026-12-29T08:31:03Z",
   "seen_comment_ids": [
@@ -158,7 +158,7 @@
       "waiting_for_quota": false,
       "preview_run_id": "52479284556",
       "preview_artifact_name": "mrbot-finance_midday-52479284556",
-      "status": "blocked_review"
+      "status": "published"
     }
   }
 }
