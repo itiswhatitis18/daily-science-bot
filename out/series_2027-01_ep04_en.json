@@ -123,16 +123,6 @@
   "_generated_date": "2026-12-30",
   "_ai_generated": true,
   "_strategy_version": "2026-W53",
-  "_pending_continuity": {
-    "season_number": 1,
-    "month_key": "2027-01",
-    "episode": 4,
-    "total_episodes": 31,
-    "summary_delta": "Maya and Chen witness a figure wearing identical expedition gear emerge from the cyan temporal vault, proving the breach is physical.",
-    "new_clue": "The entity emerging from the temporal vault is wearing identical Station Zero expedition gear.",
-    "last_ending_line": "Maya catches her breath as the figure emerges entirely from the temporal distortion—wearing identical Station Zero gear.",
-    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
-  },
   "_needs_review": false,
   "scorecard": {
     "runtime_s": 25.36,
@@ -197,5 +187,16 @@
   ],
   "actual_duration_sec": 25.36,
   "preview_run_id": "52765011178",
-  "preview_artifact_name": "mrbot-night_series-52765011178"
+  "preview_artifact_name": "mrbot-night_series-52765011178",
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "IqJQdEseYfA",
+  "yt_url": "https://youtube.com/shorts/IqJQdEseYfA",
+  "waiting_for_quota": false,
+  "_published_at": "2026-12-30T15:44:27Z",
+  "fb_reel_id": "888704214337308",
+  "fb_video_id": "888704214337308",
+  "ig_media_id": "18660409816060913",
+  "_published": true
 }
