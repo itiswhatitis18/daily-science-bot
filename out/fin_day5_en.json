@@ -1,0 +1,427 @@
+{
+  "slot": "finance_midday",
+  "item_id": "fin_day5_en",
+  "day": 5,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "tts_voice": "en-US-AndrewNeural",
+  "topic": "Loss aversion",
+  "topic_cluster": "financial_literacy",
+  "angle": "Why losing 100 hurts twice as much as winning 100 feels good",
+  "series_badge": "MIDDAY MONEY",
+  "wiki_title": "Loss aversion",
+  "wiki_url": "https://en.wikipedia.org/wiki/Loss_aversion",
+  "_wiki_extract": "=== Loss aversion ===\nIn cognitive science and behavioral economics, loss aversion is a cognitive bias in which the same situation is perceived as worse if it is framed as a loss, rather than a gain. It should not be confused with risk aversion, which describes the rational behavior of valuing an uncertain outcome at less than its expected value.\nWhen defined in terms of the pseudo-utility function as in cumulative prospect theory (CPT), the left-hand of the function increases much more steeply than gains, thus being more \"painful\" than the satisfaction from a comparable gain. Empirically, losses tend to be treated as if they were twice as large as an equivalent gain. Loss aversion was first proposed by Amos Tversky and Daniel Kahneman as an important component of prospect theory.\n\n\nHistory\nIn 1979, Daniel Kahneman and his associate Amos Tversky originally coined the term \"loss aversion\" in their initial proposal of prospect theory as an alternative descriptive model of decision making under risk. \"The response to losses is stronger than the response to corresponding gains\" is Kahneman's definition of loss aversion.\nAfter the first 1979 proposal in the prospect theory framework paper, Tversky and Kahneman used loss aversion for a paper in 1991 about a consumer choice theory that incorporates reference dependence, loss aversion, and diminishing sensitivity. Compared to the original paper above that discusses loss aversion in risky choices, Tversky and Kahneman (1991) discuss loss aversion in riskless choices, for instance, not wanting to trade or even sell something that is already in our possession. Here, \"losses loom larger than gains\" correspondingly reflects how outcomes below the reference level (e.g. what we do not own) loom larger than those above the reference level (e.g. what we own), showing people's tendency to value losses more than gains relative to a reference point. Additionally, the paper supported loss aversion with the endowment effect theory and status quo bias theory. Loss aversion was popular in explaining many phenomena in traditional choice theory. In 1980, loss aversion was used in Thaler (1980) regarding endowment effect. Loss aversion was also used to support the status quo bias in 1988, and the equity premium puzzle in 1995. In the 2000s, behavioural finance was an area with frequent application of this theory, including on asset prices and individual stock returns.\n\n\nApplication\nIn marketing, the use of trial periods and rebates tries to take advantage of the buyer's tendency to value the good more after the buyer incorporates it in the status quo. In past behavioral economics studies, users participate up until the threat of loss equals any incurred gains. Methods established by Botond Kőszegi and Matthew Rabin in experimental economics illustrates the role of expectation, wherein an individual's belief about an outcome can create an instance of loss aversion, whether or not a tangible change of state has occurred.\nWhether a transaction is framed as a loss or as a gain is important to this calculation. The same change in price framed differently, for example as a $5 discount or as a $5 surcharge avoided, has a significant effect on consumer behavior. Although traditional economists consider this \"endowment effect\", and all other effects of loss aversion, to be completely irrational, it is important to the fields of marketing and behavioral finance. Users in behavioral and experimental economics studies decided to cease participation in iterative money-making games when the threat of loss was close to the ex",
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 24.9,
+  "word_count": 66,
+  "cta_type": "everyone who hates losing money",
+  "debate_question": "Does the fear of losing money control every choice you make?",
+  "pov_badge": "HIDDEN IN YOUR BRAIN",
+  "verified_facts": [
+    "In 1979, Daniel Kahneman and Amos Tversky coined the term loss aversion in their proposal of prospect theory.",
+    "Empirically, losses tend to be treated as if they were twice as large as an equivalent gain.",
+    "Tversky and Kahneman discussed loss aversion in riskless choices in 1991, supported by the endowment effect and status quo bias."
+  ],
+  "yt_title": "Why Losing 100 Hurts Twice As Much",
+  "yt_tags": [
+    "loss aversion",
+    "why losing 100 hurts twice as much",
+    "loss",
+    "aversion losing",
+    "aversion",
+    "finance animation",
+    "visual economics",
+    "daily finance",
+    "everyday economics",
+    "financial concepts",
+    "money lessons",
+    "money math",
+    "economic principles",
+    "market history",
+    "currency history",
+    "banking basics",
+    "central banking",
+    "rule of 72",
+    "time value of money",
+    "exponential growth",
+    "inflation explained",
+    "losing hurts",
+    "losing",
+    "hurts twice",
+    "hurts",
+    "twice much",
+    "twice",
+    "much"
+  ],
+  "researched_hashtags": [
+    "#lossaversion",
+    "#psychology",
+    "#behavioraleconomics",
+    "#cognitivebias",
+    "#economics",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#LossAversion",
+    "#WhyLosing100HurtsTwiceAsMuch",
+    "#Loss",
+    "#AversionLosing",
+    "#Aversion"
+  ],
+  "fb_hashtags": [
+    "#LossAversion",
+    "#WhyLosing100HurtsTwiceAsMuch",
+    "#Loss",
+    "#AversionLosing",
+    "#Aversion"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#LossAversion",
+    "#WhyLosing100HurtsTwiceAsMuch",
+    "#Loss",
+    "#AversionLosing"
+  ],
+  "yt_autocomplete_signals": [
+    "loss aversion",
+    "loss aversion psychology",
+    "loss aversion bias",
+    "loss aversion explained",
+    "loss aversion in sales",
+    "loss aversion trading",
+    "loss aversion carbon based lifeforms",
+    "loss aversion relationship",
+    "loss aversion theory",
+    "loss aversion sales"
+  ],
+  "title": "Why Losing 100 Hurts Twice As Much",
+  "description": "Losing 100 hurts twice as much as winning 100 feels good. Daniel Kahneman and Amos Tversky revealed why this happens. Does the fear of losing money control every choice you make?\n\n#Shorts #lossaversion #psychology #behavioraleconomics #cognitivebias #economics #sciencehistory #everydayobjects #didyouknow",
+  "yt_description": "Losing 100 hurts twice as much as winning 100 feels good. Daniel Kahneman and Amos Tversky revealed why this happens. Does the fear of losing money control every choice you make?\n\n#Shorts #lossaversion #psychology #behavioraleconomics #cognitivebias #economics #sciencehistory #everydayobjects #didyouknow\nSource: https://en.wikipedia.org/wiki/Loss_aversion\n\nEducational content only — not financial advice.",
+  "ig_caption": "Losing 100 hurts twice as much as winning 100 feels good. Your brain treats negative outcomes with extreme prejudice because of a deep cognitive bias. Send this to someone who needs to rethink their financial decisions.\n\n#lossaversion #psychology #behavioraleconomics #cognitivebias #economics\n\nEducational content only — not financial advice.",
+  "fb_caption": "In 1979, researchers discovered that human beings react much more strongly to losses than to equivalent gains. This fundamental quirk shapes how we make decisions every single day. Does the fear of losing money control every choice you make?\n\n#lossaversion #psychology #behavioraleconomics #cognitivebias #economics\n\nEducational content only — not financial advice.",
+  "hook_a": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "Losing 100 hurts twice as much as winning 100 feels good.",
+    "pov_badge": "HIDDEN IN YOUR BRAIN",
+    "stock_query": "brain thinking scale"
+  },
+  "hook_b": {
+    "hook_archetype": "alternate_archetype",
+    "narration": "Your brain hates losing money twice as much as it loves winning.",
+    "pov_badge": "PSYCHOLOGY TRICK",
+    "stock_query": "financial graph crash"
+  },
+  "alt_hook": {
+    "hook_archetype": "alternate_archetype",
+    "narration": "Your brain hates losing money twice as much as it loves winning.",
+    "pov_badge": "PSYCHOLOGY TRICK",
+    "stock_query": "financial graph crash"
+  },
+  "alt_hook_narration": "Your brain hates losing money twice as much as it loves winning.",
+  "alt_pov_badge": "PSYCHOLOGY TRICK",
+  "alt_stock_query": "financial graph crash",
+  "beats": [
+    {
+      "narration": "Losing 100 hurts twice as much as winning 100 feels good.",
+      "use_wiki_photo": false,
+      "stock_query": "brain thinking scale",
+      "alt_stock_query": "scales balance money",
+      "overlay_pill": "LOSS AVERSION",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "Loss Impact",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 1.0,
+        "value": 2.0,
+        "prefix": "",
+        "unit": "x",
+        "label": "Pain vs Gain",
+        "decimals": 1
+      }
+    },
+    {
+      "narration": "In 1979, Daniel Kahneman and Amos Tversky coined this exact tendency.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage research paper",
+      "alt_stock_query": "economics textbook",
+      "overlay_pill": "1979 PROSPECT THEORY",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "timeline_steps",
+        "title": "Theory Origin",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "events": [
+          {
+            "marker": "1979",
+            "label": "Kahneman & Tversky"
+          },
+          {
+            "marker": "1991",
+            "label": "Riskless Choices"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "The left side of the prospect theory function increases much more steeply.",
+      "use_wiki_photo": false,
+      "stock_query": "growth curve chart",
+      "alt_stock_query": "economics graph line",
+      "overlay_pill": "UTILITY FUNCTION",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "Prospect Theory",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            30.0
+          ],
+          [
+            2.0,
+            90.0
+          ]
+        ],
+        "x_label": "CHANGE",
+        "y_label": "PAIN",
+        "milestone_label": "Steep Loss Curve"
+      }
+    },
+    {
+      "narration": "This creates the endowment effect where we refuse to trade what we own.",
+      "use_wiki_photo": false,
+      "stock_query": "person holding wallet",
+      "alt_stock_query": "consumer hand items",
+      "overlay_pill": "ENDOWMENT EFFECT",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "Valuation Shift",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "Gain",
+            "value": 50.0,
+            "highlight": false
+          },
+          {
+            "label": "Loss",
+            "value": 100.0,
+            "highlight": true
+          }
+        ],
+        "unit": "%"
+      }
+    },
+    {
+      "narration": "Behavioral economics shows losses loom larger than any equivalent gains.",
+      "use_wiki_photo": false,
+      "stock_query": "balance scale coins",
+      "alt_stock_query": "financial data chart",
+      "overlay_pill": "BEHAVIORAL ECONOMICS",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "callout_diagram",
+        "title": "Core Bias",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "center_label": "REFERENCE POINT",
+        "labels": [
+          "Status Quo",
+          "Losses Loom Larger",
+          "Reference Dependence"
+        ]
+      }
+    },
+    {
+      "narration": "Which explains why losing 100 hurts twice as much.",
+      "use_wiki_photo": false,
+      "stock_query": "infinity loop sign",
+      "alt_stock_query": "repeating cycle graph",
+      "overlay_pill": "INFINITE LOOP",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "Continuous Loop",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "Perceive Loss",
+          "Double Pain",
+          "Loss Aversion"
+        ]
+      }
+    }
+  ],
+  "_needs_review": false,
+  "_validation_errors": [],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-30",
+  "_strategy_applied_at": "2026-12-29T17:16:50Z",
+  "_ai_generated": false,
+  "_strategy_version": "2026-W53",
+  "tag_cluster_id": "finance_a74ad8df",
+  "originality_elements": [
+    "grounded_claim:Losing 100 hurts twice as much as winning 100 feels good."
+  ],
+  "critic_score": {
+    "scores": {
+      "hook_punch": 7.0,
+      "curiosity_gap": 6.0,
+      "specificity": 8.0,
+      "reading_grade": 8.0,
+      "dm_shareability": 7.0,
+      "engagement_bait_risk": 2.0,
+      "originality_compliance": 9.0,
+      "ending_quality": 4.0
+    },
+    "total_score": 7.12,
+    "hard_flags": [],
+    "notes": "Strong opening hook backed by behavioral economics, but the ending repeats the premise rather than delivering a satisfying conclusion or call to action.",
+    "threshold": 7.0,
+    "passed": true
+  },
+  "_review_reasons": [],
+  "scorecard": {
+    "runtime_s": 23.25,
+    "qa_status": "PASS",
+    "mean_db": -18.9,
+    "sfx_cues": 7,
+    "broll_score": 7.7,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 23.25,
+  "qa_status": "PASS",
+  "mean_db": -18.9,
+  "sfx_cues": 7,
+  "broll_score": 7.7,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 23.25,
+    "size_mb": 10.96,
+    "mean_volume_db": -18.9,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 7.7,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "fin_day5_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 23.25,
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "qOgefLcvKEI",
+  "yt_url": "https://youtube.com/shorts/qOgefLcvKEI",
+  "waiting_for_quota": false,
+  "_published_at": "2026-12-30T08:10:54Z",
+  "fb_reel_id": "1730633668716399",
+  "fb_video_id": "1730633668716399",
+  "ig_media_id": "18125754043970802",
+  "_published": true
+}
