@@ -1,0 +1,432 @@
+{
+  "slot": "science_morning",
+  "item_id": "sci_day24_en",
+  "day": 24,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "regional_target": null,
+  "topic": "Disposable Diaper",
+  "topic_cluster": "everyday_invention",
+  "angle": "From a mother’s frustration to a diaper that throws itself away",
+  "wiki_title": "Diaper",
+  "wiki_url": "https://en.wikipedia.org/wiki/Diaper",
+  "_wiki_extract": "=== Diaper ===\nA diaper (, North American English) or a nappy (Australian English, British English, Hiberno-English, New Zealand English) is a type of underwear that allows the wearer to urinate or defecate without using a toilet, by absorbing or containing waste products to prevent soiling of outer clothing or the external environment. When diapers become wet or soiled, they need to be changed by the wearer or often by a second person, such as a parent or caregiver. Failure to change a diaper regularly can result in skin problems around the area covered by the diaper.\nDiapers are made of cloth or synthetic disposable materials. Cloth diapers are composed of layers of fabric such as cotton, hemp, bamboo, microfiber, or even plastic fibers such as PLA or PU, and can be washed and reused multiple times. Disposable diapers contain absorbent chemicals and are thrown away after use.\nDiapers are primarily worn by babies, toddlers who are not yet toilet trained, and by children who experience bedwetting. They are also used by adults under certain circumstances or with various conditions, such as incontinence. Adult users can include those of advanced age, patients bed-bound in a hospital, individuals with certain types of physical or mental disability, and people working in extreme conditions, such as astronauts. It is not uncommon for people to wear diapers under dry suits.\n\n\nHistory\n\n\nEtymology\n\nThe Middle English word diaper originally referred to a type of cloth rather than the use thereof; \"diaper\" was the term for a pattern of repeated, rhombic shapes, and later came to describe white cotton or linen fabric with this pattern. According to the Oxford Dictionary, it is a piece of soft cloth or other thick material folded around a baby's bottom and between its legs to absorb and hold its bodily waste. The first cloth diapers consisted of a specific type of soft tissue sheet, cut into geometric shapes. The pattern visible in linen and other woven fabrics was called \"diaper\". This meaning of the word has been in use in England since the 1590s. By the 19th century, baby diapers were being sewn from linen, giving us the modern-day reading of the word \"diaper\". This usage stuck in the United States and Canada following the British colonization of North America, but in the United Kingdom, the word \"nappy\" took its place. Most sources believe nappy is a diminutive form of the word napkin, which itself was originally a diminutive.\n\n\nDevelopment\n\nIn the 19th century, the modern diaper began to take shape, and mothers in many parts of the world used cotton material, held in place with a fastening—eventually the safety pin. Cloth diapers in the United States were first mass-produced in 1887 by Maria Allen. In the UK, diapers were made out of terry towelling, often with an inner lining of soft muslin.\nHere is an extract from 'The Modern Home Doctor' written by physicians in the UK in 1935.\n\nNice old, soft bits of good Turkish towelling, properly washed, will make the softest of diaper coverings, inside which specially absorbent napkins (diapers), see below at 1A, soft, light, and easily washed, are contained. These should rarely be soiled once regular habits have been inculcated, especially during the night period in which it is most important to prevent habit formation\n1A -(squares of butter muslin or Harrington's packed rolls of \"mutton cloth\" in packets, sold for polishing motor-cars, would do equally well and are very cheap and soft)\nWool pants, or, once available, rubber pants, were sometimes used over the cloth diaper to prevent leakage. Doctor",
+  "_wiki_langlinks": {
+    "ar": "حفاظة",
+    "bn": "ডায়াপার",
+    "de": "Windel",
+    "es": "Pañal",
+    "fr": "Couche-culotte",
+    "hi": "डायपर",
+    "ja": "おむつ",
+    "ko": "기저귀",
+    "pt": "Fralda",
+    "ta": "அணையாடை"
+  },
+  "hook_archetype": "micro_mystery",
+  "hook_archetype_label": "Micro-Mystery Open Loop",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 23.0,
+  "word_count": 61,
+  "cta_type": "parents and history buffs",
+  "debate_question": "Would you ever go back to cloth diapers after knowing their history?",
+  "pov_badge": "THE DIAPER PUZZLE",
+  "verified_facts": [
+    "The word diaper originally referred to a fabric pattern of repeated rhombic shapes.",
+    "Cloth diapers were mass-produced in the US starting in 1887.",
+    "Disposable diapers contain absorbent chemicals and are thrown away after use.",
+    "The term nappy is a diminutive of napkin."
+  ],
+  "yt_title": "The Hidden History of Disposable Diapers",
+  "yt_tags": [
+    "disposable diaper",
+    "the hidden history of disposable diapers",
+    "disposable",
+    "diaper hidden",
+    "diaper",
+    "everyday objects",
+    "accidental inventions",
+    "real science",
+    "learn science",
+    "science in 60 seconds",
+    "science animation",
+    "animated science",
+    "vector science",
+    "visual science",
+    "quick science",
+    "daily science",
+    "modern science",
+    "applied science",
+    "weird science",
+    "hidden design",
+    "engineering marvels",
+    "hidden history",
+    "hidden",
+    "history disposable",
+    "history",
+    "disposable diapers",
+    "diapers"
+  ],
+  "researched_hashtags": [
+    "#diaperhistory",
+    "#everydayinventions",
+    "#parentingfacts",
+    "#sciencehistory",
+    "#engineering",
+    "#everydayobjects",
+    "#didyouknow",
+    "#mrbot"
+  ],
+  "ig_hashtags": [
+    "#DisposableDiaper",
+    "#TheHiddenHistoryOfDisposableDiapers",
+    "#Disposable",
+    "#DiaperHidden",
+    "#Diaper"
+  ],
+  "fb_hashtags": [
+    "#DisposableDiaper",
+    "#TheHiddenHistoryOfDisposableDiapers",
+    "#Disposable",
+    "#DiaperHidden",
+    "#Diaper"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#DisposableDiaper",
+    "#TheHiddenHistoryOfDisposableDiapers",
+    "#Disposable",
+    "#DiaperHidden"
+  ],
+  "yt_autocomplete_signals": [
+    "disposable diapers",
+    "disposable diapers for dogs",
+    "disposable diaper liners",
+    "disposable diaper bags",
+    "disposable diaper review",
+    "disposable diaper liners for cloth diapers",
+    "disposable diaper changing mat",
+    "disposable diapers vs cloth diapers",
+    "disposable diaper reuse",
+    "disposable baby diapers"
+  ],
+  "title": "The Hidden History of Disposable Diapers",
+  "description": "Before they were disposable, diapers were just a geometric fabric pattern. Would you ever go back to cloth diapers after knowing their history?\n\n#Shorts #diaperhistory #everydayinventions #parentingfacts #sciencehistory #engineering #everydayobjects #didyouknow #mrbot",
+  "yt_description": "Before they were disposable, diapers were just a geometric fabric pattern. Would you ever go back to cloth diapers after knowing their history?\n\n#Shorts #diaperhistory #everydayinventions #parentingfacts #sciencehistory #engineering #everydayobjects #didyouknow #mrbot\nSource: https://en.wikipedia.org/wiki/Diaper",
+  "ig_caption": "Before they were disposable, diapers were just a geometric fabric pattern. It is wild how far we have come. Send this to someone who needs a parenting history lesson.\n\n#diaperhistory #everydayinventions #parentingfacts #mrbot #sciencehistory",
+  "fb_caption": "Before they were disposable, diapers were just a geometric fabric pattern. It is wild how far we have come. Would you ever go back to cloth diapers after knowing their history?\n\n#diaperhistory #everydayinventions #parentingfacts #mrbot #sciencehistory",
+  "hook_a": {
+    "hook_archetype": "micro_mystery",
+    "narration": "Before they were disposable, diapers were just a geometric fabric pattern.",
+    "pov_badge": "THE DIAPER PUZZLE",
+    "stock_query": "vintage fabric pattern"
+  },
+  "hook_b": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "Your baby's diaper was originally named after a specific rhombic fabric pattern.",
+    "pov_badge": "THE NAME ORIGIN",
+    "stock_query": "baby diaper closeup"
+  },
+  "alt_hook": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "Your baby's diaper was originally named after a specific rhombic fabric pattern.",
+    "pov_badge": "THE NAME ORIGIN",
+    "stock_query": "baby diaper closeup"
+  },
+  "alt_hook_narration": "Your baby's diaper was originally named after a specific rhombic fabric pattern.",
+  "alt_pov_badge": "THE NAME ORIGIN",
+  "alt_stock_query": "baby diaper closeup",
+  "beats": [
+    {
+      "narration": "Before they were disposable, diapers were just a geometric fabric pattern.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage fabric pattern",
+      "alt_stock_query": "geometric linen cloth",
+      "overlay_pill": "1590s ORIGIN",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "DIAPER ORIGIN",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 1590.0,
+        "value": 1590.0,
+        "prefix": "",
+        "unit": "AD",
+        "label": "First usage",
+        "decimals": 0
+      }
+    },
+    {
+      "narration": "In the 19th century, mothers used cotton held by safety pins.",
+      "use_wiki_photo": false,
+      "stock_query": "safety pin cotton",
+      "alt_stock_query": "vintage baby clothes",
+      "overlay_pill": "1800s METHOD",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "timeline_steps",
+        "title": "EVOLUTION",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "events": [
+          {
+            "marker": "STEP 1",
+            "label": "Initial discovery"
+          },
+          {
+            "marker": "STEP 2",
+            "label": "Hidden complication"
+          },
+          {
+            "marker": "STEP 3",
+            "label": "Unexpected payoff"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "Then came the shift to absorbent chemicals for easy disposal.",
+      "use_wiki_photo": false,
+      "stock_query": "absorbent chemical gel",
+      "alt_stock_query": "disposable diaper stack",
+      "overlay_pill": "MODERN SHIFT",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "THE SHIFT",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "Cloth",
+          "Chemicals",
+          "Disposal"
+        ]
+      }
+    },
+    {
+      "narration": "While Americans say diaper, the British call them nappies.",
+      "use_wiki_photo": false,
+      "stock_query": "baby nappy label",
+      "alt_stock_query": "british flag baby",
+      "overlay_pill": "REGIONAL TERMS",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "TERMINOLOGY",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "US",
+            "value": 50.0,
+            "highlight": false
+          },
+          {
+            "label": "UK",
+            "value": 50.0,
+            "highlight": true
+          }
+        ],
+        "unit": "Usage"
+      }
+    },
+    {
+      "narration": "It is fascinating how a simple napkin diminutive changed global parenting.",
+      "use_wiki_photo": false,
+      "stock_query": "modern baby diaper",
+      "alt_stock_query": "parent changing baby",
+      "overlay_pill": "GLOBAL IMPACT",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "callout_diagram",
+        "title": "THE IMPACT",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "center_label": "DIAPER",
+        "labels": [
+          "Convenience",
+          "Hygiene",
+          "History"
+        ]
+      }
+    },
+    {
+      "narration": "But it all started with that original fabric pattern.",
+      "use_wiki_photo": false,
+      "stock_query": "rhombic fabric pattern",
+      "alt_stock_query": "woven linen texture",
+      "overlay_pill": "THE LOOP",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "THE CYCLE",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            50.0
+          ],
+          [
+            2.0,
+            100.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "EVOLUTION",
+        "milestone_label": "LOOP"
+      }
+    }
+  ],
+  "_needs_review": true,
+  "_validation_errors": [],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-30",
+  "_strategy_applied_at": "2026-12-29T17:16:50Z",
+  "_strategy_version": "2026-W53",
+  "tag_cluster_id": "science_3396c2e3",
+  "originality_elements": [
+    "grounded_claim:Before they were disposable, diapers were just a geometric fabric pattern."
+  ],
+  "critic_score": {
+    "scores": {
+      "hook_punch": 3.0,
+      "curiosity_gap": 3.0,
+      "specificity": 4.0,
+      "reading_grade": 8.0,
+      "dm_shareability": 2.0,
+      "engagement_bait_risk": 1.0,
+      "originality_compliance": 5.0,
+      "ending_quality": 2.0
+    },
+    "total_score": 4.5,
+    "hard_flags": [],
+    "notes": "The script is a bit dry and reads more like an encyclopedia entry than a compelling short-form video. The hook lacks a strong punchy question or surprising statement, and the ending is weak and repetitive.",
+    "threshold": 7.0,
+    "passed": false
+  },
+  "_review_reasons": [
+    "critic_failed:4.5"
+  ],
+  "scorecard": {
+    "runtime_s": 20.29,
+    "qa_status": "PASS",
+    "mean_db": -19.0,
+    "sfx_cues": 7,
+    "broll_score": 5.9,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 20.29,
+  "qa_status": "PASS",
+  "mean_db": -19.0,
+  "sfx_cues": 7,
+  "broll_score": 5.9,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 20.29,
+    "size_mb": 10.62,
+    "mean_volume_db": -19.0,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 5.9,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "sci_day24_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 20.29
+}
