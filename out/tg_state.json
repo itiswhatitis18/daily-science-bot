@@ -1,5 +1,5 @@
 {
-  "last_update_id": 302815825,
+  "last_update_id": 302815826,
   "pending_day": 5,
   "preview_sent_at": "2026-12-30T08:11:49Z",
   "seen_comment_ids": [
@@ -192,7 +192,7 @@
       "waiting_for_quota": false,
       "preview_run_id": "52674029967",
       "preview_artifact_name": "mrbot-science_morning-52674029967",
-      "status": "blocked_review"
+      "status": "published"
     },
     "fin_day5_en": {
       "slot": "finance_midday",
