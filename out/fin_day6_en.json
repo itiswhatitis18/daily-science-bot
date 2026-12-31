@@ -1,0 +1,418 @@
+{
+  "slot": "finance_midday",
+  "item_id": "fin_day6_en",
+  "day": 6,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "tts_voice": "en-US-AndrewNeural",
+  "topic": "Sunk cost fallacy",
+  "topic_cluster": "financial_literacy",
+  "angle": "Why people keep paying for bad subscriptions and failing projects",
+  "series_badge": "MIDDAY MONEY",
+  "wiki_title": "Sunk cost",
+  "wiki_url": "https://en.wikipedia.org/wiki/Sunk_cost",
+  "_wiki_extract": "=== Sunk cost ===\nIn economics and business decision-making, a sunk cost (also known as retrospective cost) is a cost that has already been incurred and cannot be recovered. Sunk costs are contrasted with prospective costs, which are future costs that may be avoided if action is taken. In other words, a sunk cost is a sum paid in the past that should no longer be relevant to decisions about the future. Even though economists argue that sunk costs are no longer relevant to future rational decision-making, people in everyday life often take previous expenditures in situations, such as repairing a car or house, into their future decisions regarding those properties.\n\n\nBygones principle\nAccording to classical economics and standard microeconomic theory, only prospective (future) costs are relevant to a rational decision. At any moment in time, the best thing to do depends only on current alternatives. The only things that matter are the future consequences. Past mistakes are irrelevant. Any costs incurred prior to making the decision have already been incurred no matter what decision is made. They may be described as \"water under the bridge\", and making decisions on their basis may be described as \"crying over spilt milk\". In other words, people should not let sunk costs influence their decisions; sunk costs are irrelevant to rational decisions. Thus, if a new factory was originally projected to cost $100 million, and yield $120 million in value, and after $30 million is spent on it the value projection falls to $65 million, the company should abandon the project rather than spending an additional $70 million to complete it. Conversely, if the value projection falls to $75 million, the company, as a rational actor, should continue the project.  This is known as the bygones principle or the marginal principle.\nThe bygones principle is grounded in the branch of normative decision theory known as rational choice theory, particularly in expected utility hypothesis. Expected utility theory relies on a property known as cancellation, which says that it is rational in decision-making to disregard (cancel) any state of the world that yields the same outcome regardless of one's choice. Past decisions—including sunk costs—meet that criterion.\nThe bygones principle can also be formalised as the notion of \"separability\". Separability requires agents to take decisions by comparing the available options in eventualities that can still occur, uninfluenced by how the current situation was reached or by eventualities that are precluded by that history. In the language of decision trees, it requires the agent's choice at a particular choice node to be independent of unreachable parts of the tree. This formulation makes clear how central the principle is to standard economic theory by, for example, founding the folding-back algorithm for individual sequential decisions and game-theoretical concepts such as sub-game perfection.\nUntil a decision-maker irreversibly commits resources, the prospective cost is an avoidable future cost and is properly included in any decision-making process. For instance, if someone is considering pre-ordering movie tickets, but has not actually purchased them yet, the cost remains avoidable.\nBoth retrospective and prospective costs could be either fixed costs (continuous for as long as the business is operating and unaffected by output volume) or variable costs (dependent on volume). However, many economists consider it a mistake to classify sunk costs as \"fixed\" or \"variable\". For example, if a firm sinks $400 million on an ente",
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 23.8,
+  "word_count": 63,
+  "cta_type": "finance student",
+  "debate_question": "Do you abandon a failing project or throw more money at it?",
+  "pov_badge": "IRRECOVERABLE PAST COSTS",
+  "verified_facts": [
+    "A sunk cost is a cost already incurred and cannot be recovered.",
+    "Classical economics states that only prospective future costs are relevant to rational decisions.",
+    "The bygones principle dictates that past mistakes and spent sums are water under the bridge."
+  ],
+  "yt_title": "Why You Keep Paying For Bad Subscriptions",
+  "yt_tags": [
+    "sunk cost fallacy",
+    "sunk cost",
+    "sunk",
+    "cost fallacy",
+    "cost",
+    "fallacy keep",
+    "finance animation",
+    "visual economics",
+    "daily finance",
+    "everyday economics",
+    "financial concepts",
+    "money lessons",
+    "money math",
+    "economic principles",
+    "market history",
+    "currency history",
+    "banking basics",
+    "central banking",
+    "rule of 72",
+    "time value of money",
+    "exponential growth",
+    "inflation explained",
+    "fallacy",
+    "keep paying",
+    "keep",
+    "paying subscriptions",
+    "paying",
+    "subscriptions"
+  ],
+  "researched_hashtags": [
+    "#economics",
+    "#decisionmaking",
+    "#psychology",
+    "#finance",
+    "#history",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#SunkCostFallacy",
+    "#SunkCost",
+    "#Sunk",
+    "#CostFallacy",
+    "#Cost"
+  ],
+  "fb_hashtags": [
+    "#SunkCostFallacy",
+    "#SunkCost",
+    "#Sunk",
+    "#CostFallacy",
+    "#Cost"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#SunkCostFallacy",
+    "#SunkCost",
+    "#Sunk",
+    "#CostFallacy"
+  ],
+  "yt_autocomplete_signals": [
+    "sunk cost fallacy fox stevenson",
+    "sunk cost fallacy gaming",
+    "sunk cost fallacy in relationships",
+    "sunk cost fallacy svu",
+    "sunk cost fallacy genshin",
+    "sunk cost fallacy minimalism",
+    "sunk cost fallacy trading",
+    "sunk cost fallacy roblox",
+    "sunk cost fallacy explained",
+    "sunk cost fallacy example"
+  ],
+  "title": "Why You Keep Paying For Bad Subscriptions",
+  "description": "Why do people keep paying for bad subscriptions and failing projects? Classical economics proves past spending is entirely irrelevant. Do you abandon a failing project or throw more money at it?\n\n#Shorts #economics #decisionmaking #psychology #finance #history #sciencehistory #everydayobjects #didyouknow",
+  "yt_description": "Why do people keep paying for bad subscriptions and failing projects? Classical economics proves past spending is entirely irrelevant. Do you abandon a failing project or throw more money at it?\n\n#Shorts #economics #decisionmaking #psychology #finance #history #sciencehistory #everydayobjects #didyouknow\nSource: https://en.wikipedia.org/wiki/Sunk_cost\n\nEducational content only — not financial advice.",
+  "ig_caption": "You are wasting money on lost causes because of past spending. The bygones principle says past mistakes are water under the bridge. Send this to someone who needs to drop a bad project.\n\n#economics #decisionmaking #psychology #finance #history\n\nEducational content only — not financial advice.",
+  "fb_caption": "People waste billions on doomed projects simply because they already invested cash. Economic theory argues that past expenditures should never influence future choices. Do you abandon a failing project or throw more money at it?\n\n#economics #decisionmaking #psychology #finance #history\n\nEducational content only — not financial advice.",
+  "hook_a": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "You are throwing money at bad subscriptions because of a hidden psychological trap.",
+    "pov_badge": "IRRECOVERABLE PAST COSTS",
+    "stock_query": "calculator financial bills"
+  },
+  "hook_b": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "Every dollar you spent in the past should completely vanish from your choices today.",
+    "pov_badge": "IRRECOVERABLE PAST COSTS",
+    "stock_query": "money falling coins"
+  },
+  "alt_hook": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "Every dollar you spent in the past should completely vanish from your choices today.",
+    "pov_badge": "IRRECOVERABLE PAST COSTS",
+    "stock_query": "money falling coins"
+  },
+  "alt_hook_narration": "Every dollar you spent in the past should completely vanish from your choices today.",
+  "alt_pov_badge": "IRRECOVERABLE PAST COSTS",
+  "alt_stock_query": "money falling coins",
+  "beats": [
+    {
+      "narration": "You keep paying for doomed projects because of a hidden economic trap.",
+      "use_wiki_photo": false,
+      "stock_query": "stacked coin calculator",
+      "alt_stock_query": "financial spreadsheet bills",
+      "overlay_pill": "SUNK COST",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "SPENT CAPITAL",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 0.0,
+        "value": 100.0,
+        "prefix": "",
+        "unit": "M",
+        "label": "RECOVERABLE",
+        "decimals": 0
+      }
+    },
+    {
+      "narration": "A sunk cost is money already spent that can never be recovered.",
+      "use_wiki_photo": false,
+      "stock_query": "empty wallet cash",
+      "alt_stock_query": "lost money bill",
+      "overlay_pill": "RETROSPECTIVE COST",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "COST TYPES",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "PAST",
+            "value": 100.0,
+            "highlight": false
+          },
+          {
+            "label": "FUTURE",
+            "value": 50.0,
+            "highlight": true
+          }
+        ],
+        "unit": "%"
+      }
+    },
+    {
+      "narration": "Classical economics insists that only future costs matter to rational decisions.",
+      "use_wiki_photo": false,
+      "stock_query": "economic growth chart",
+      "alt_stock_query": "financial graph trend",
+      "overlay_pill": "BYGONES PRINCIPLE",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "PROSPECTIVE COSTS",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            30.0
+          ],
+          [
+            2.0,
+            70.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "VALUE",
+        "milestone_label": "RATIONAL"
+      }
+    },
+    {
+      "narration": "Past expenses are water under the bridge and should be ignored.",
+      "use_wiki_photo": false,
+      "stock_query": "water flowing stream",
+      "alt_stock_query": "falling water drops",
+      "overlay_pill": "WATER UNDER BRIDGE",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "DECISION LOGIC",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "SPENT",
+          "IGNORE",
+          "DECIDE"
+        ]
+      }
+    },
+    {
+      "narration": "Rational actors abandon failing projects instead of wasting extra capital.",
+      "use_wiki_photo": false,
+      "stock_query": "business decision scale",
+      "alt_stock_query": "balancing financial sheets",
+      "overlay_pill": "RATIONAL CHOICE",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "timeline_steps",
+        "title": "PROJECT LIFECYCLE",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "events": [
+          {
+            "marker": "START",
+            "label": "INVEST"
+          },
+          {
+            "marker": "DROP",
+            "label": "ABANDON"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "Because you keep paying for doomed projects.",
+      "use_wiki_photo": false,
+      "stock_query": "recurrent subscription bill",
+      "alt_stock_query": "recurring payment invoice",
+      "overlay_pill": "ENDLESS CYCLE",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "callout_diagram",
+        "title": "THE TRAP",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "center_label": "LOOP",
+        "labels": [
+          "PAST",
+          "COST",
+          "ERROR"
+        ]
+      }
+    }
+  ],
+  "_needs_review": true,
+  "_validation_errors": [],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-31",
+  "_strategy_applied_at": "2026-12-30T17:13:05Z",
+  "_ai_generated": false,
+  "_strategy_version": "2026-W53",
+  "tag_cluster_id": "finance_a74ad8df",
+  "originality_elements": [
+    "grounded_claim:You keep paying for doomed projects because of a hidden economic trap."
+  ],
+  "critic_score": {
+    "scores": {
+      "hook_punch": 6.0,
+      "curiosity_gap": 7.0,
+      "specificity": 4.0,
+      "reading_grade": 9.0,
+      "dm_shareability": 3.0,
+      "engagement_bait_risk": 1.0,
+      "originality_compliance": 5.0,
+      "ending_quality": 3.0
+    },
+    "total_score": 5.75,
+    "hard_flags": [],
+    "notes": "The script starts with a strong premise about subscription fatigue, but quickly shifts into a dry economics lecture defining sunk cost fallacy. The ending is weak and repetitive rather than delivering a strong takeaway or call to action.",
+    "threshold": 7.0,
+    "passed": false
+  },
+  "_review_reasons": [
+    "critic_failed:5.75"
+  ],
+  "scorecard": {
+    "runtime_s": 21.09,
+    "qa_status": "PASS",
+    "mean_db": -19.2,
+    "sfx_cues": 7,
+    "broll_score": 7.3,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 21.09,
+  "qa_status": "PASS",
+  "mean_db": -19.2,
+  "sfx_cues": 7,
+  "broll_score": 7.3,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 21.09,
+    "size_mb": 14.39,
+    "mean_volume_db": -19.2,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 7.3,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "fin_day6_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 21.09
+}
