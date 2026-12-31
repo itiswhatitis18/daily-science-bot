@@ -186,5 +186,24 @@
   "yt_url": "https://youtube.com/shorts/I8y78gwTSso",
   "_published_at": "2026-12-24T06:39:44Z",
   "_48h_checked": true,
-  "_48h_algo_score": 283.86
+  "_48h_algo_score": 283.86,
+  "week1_stats": {
+    "locked_at": "2026-12-31T17:12:41Z",
+    "age_days": 7.44,
+    "youtube": {
+      "views": 264,
+      "likes": 1,
+      "comments": 0,
+      "published_at": "2026-12-24T06:39:44Z",
+      "analytics_views": 262,
+      "engaged_views": 73,
+      "avg_view_duration": 15.0,
+      "avg_view_percentage": 47.68,
+      "shares": 0,
+      "engaged_ratio": 27.9
+    },
+    "instagram": null,
+    "facebook": null
+  },
+  "_week1_locked": true
 }
