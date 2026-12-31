@@ -106,16 +106,6 @@
   "_generated_date": "2026-12-31",
   "_ai_generated": true,
   "_strategy_version": "2026-W53",
-  "_pending_continuity": {
-    "season_number": 1,
-    "month_key": "2027-01",
-    "episode": 5,
-    "total_episodes": 31,
-    "summary_delta": "Maya confronts her exact temporal duplicate who just emerged from the physical glass vault breach as the atomic clock counts backward into negative time.",
-    "new_clue": "The duplicate possesses identical biological telemetry and Station Zero security clearance codes.",
-    "last_ending_line": "The duplicate raises a gloved hand, pressing a identical amber transceiver as the atomic clock suddenly begins counting backward into negative time.",
-    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
-  },
   "_needs_review": false,
   "scorecard": {
     "runtime_s": 26.7,
@@ -178,5 +168,16 @@
   ],
   "actual_duration_sec": 26.7,
   "preview_run_id": "52977492009",
-  "preview_artifact_name": "mrbot-night_series-52977492009"
+  "preview_artifact_name": "mrbot-night_series-52977492009",
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "Lq8CViguBYc",
+  "yt_url": "https://youtube.com/shorts/Lq8CViguBYc",
+  "waiting_for_quota": false,
+  "_published_at": "2026-12-31T14:23:16Z",
+  "fb_reel_id": "1178639661594014",
+  "fb_video_id": "1178639661594014",
+  "ig_media_id": "17994191792882173",
+  "_published": true
 }

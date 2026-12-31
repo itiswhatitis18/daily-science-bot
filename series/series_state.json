@@ -2,15 +2,16 @@
   "season_number": 1,
   "month_key": "2027-01",
   "total_episodes": 31,
-  "current_episode": 5,
-  "last_published_episode": 4,
-  "story_so_far": "Maya discovers the atomic clock has lost seventeen seconds at midnight, coinciding with an unauthorized data transmission from the subterranean vault bearing tomorrow's date. Maya and Chen discover the data from the vault is not just a glitch but a direct transmission from the future, while the vault door begins to open prematurely. The vault door has opened, revealing a light source that suggests the transmission was not a glitch, but a physical breach of the timeline. Maya and Chen witness a figure wearing identical expedition gear emerge from the cyan temporal vault, proving the breach is physical.",
+  "current_episode": 6,
+  "last_published_episode": 5,
+  "story_so_far": "Maya discovers the atomic clock has lost seventeen seconds at midnight, coinciding with an unauthorized data transmission from the subterranean vault bearing tomorrow's date. Maya and Chen discover the data from the vault is not just a glitch but a direct transmission from the future, while the vault door begins to open prematurely. The vault door has opened, revealing a light source that suggests the transmission was not a glitch, but a physical breach of the timeline. Maya and Chen witness a figure wearing identical expedition gear emerge from the cyan temporal vault, proving the breach is physical. Maya confronts her exact temporal duplicate who just emerged from the physical glass vault breach as the atomic clock counts backward into negative time.",
   "open_clues": [
     "The atomic clock loses 17 seconds every midnight.",
     "The atomic clock is now counting backward.",
     "The light inside the vault is not electricity; it is a localized temporal distortion.",
-    "The entity emerging from the temporal vault is wearing identical Station Zero expedition gear."
+    "The entity emerging from the temporal vault is wearing identical Station Zero expedition gear.",
+    "The duplicate possesses identical biological telemetry and Station Zero security clearance codes."
   ],
-  "last_ending_line": "Maya catches her breath as the figure emerges entirely from the temporal distortion—wearing identical Station Zero gear.",
+  "last_ending_line": "The duplicate raises a gloved hand, pressing a identical amber transceiver as the atomic clock suddenly begins counting backward into negative time.",
   "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
 }
