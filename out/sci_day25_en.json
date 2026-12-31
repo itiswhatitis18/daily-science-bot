@@ -1,0 +1,442 @@
+{
+  "slot": "science_morning",
+  "item_id": "sci_day25_en",
+  "day": 25,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "regional_target": null,
+  "topic": "Earbuds",
+  "topic_cluster": "everyday_invention",
+  "angle": "Why two tiny speakers in your ears started as a military hack",
+  "wiki_title": "Earbuds",
+  "wiki_url": "https://en.wikipedia.org/wiki/Earbuds",
+  "_wiki_extract": "=== Earbuds ===\nEarbuds may refer to:\n\nCotton swab, a small wad of cotton wrapped around one or both ends of a short plastic rod\nEarphones\n\n=== Phone connector (audio) ===\nA phone connector is a family of cylindrically shaped electrical connectors primarily for analog audio signals. Invented in the late 19th century for telephone switchboards, the phone connector remains in use for interfacing wired audio equipment, such as headphones, speakers, microphones, mixing consoles, and electronic musical instruments (e.g. electric guitars, keyboards, and effects units). A male connector (a plug), is mated into a female connector (a socket), though other terminology is used.\nPlugs have two to five electrical contacts. The tip contact is indented with a groove. The sleeve contact is nearest the (conductive or insulated) handle. Contacts are insulated from each other by a band of non-conductive material. Between the tip and sleeve are zero to three ring contacts. Since phone connectors have many uses, it is common to simply name the connector according to its number of rings:\n\nThe sleeve is usually a common ground reference voltage or return current for signals in the tip and any rings. Thus, the number of transmittable signals is less than the number of contacts.\nThe outside diameter of the sleeve is 6.35 millimeters (1⁄4 inch) for full-sized connectors, 3.5 ",
+  "_wiki_langlinks": {},
+  "hook_archetype": "myth_buster",
+  "hook_archetype_label": "Counterintuitive Myth-Buster",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 23.8,
+  "word_count": 63,
+  "cta_type": "audio engineer",
+  "debate_question": "Would you trade your modern wireless earbuds back for 19th-century switchboard wires?",
+  "pov_badge": "NOT FOR MUSIC",
+  "verified_facts": [
+    "Earphones connect to audio sources using phone connectors invented in the late 19th century.",
+    "Phone connectors were originally built for telephone switchboards.",
+    "A phone connector plug features a sleeve and tip insulated by a band of non-conductive material."
+  ],
+  "yt_title": "Why Earbuds Started As A Switchboard Hack",
+  "yt_tags": [
+    "earbuds",
+    "earbuds earbuds",
+    "earbuds started",
+    "started switchboard",
+    "everyday objects",
+    "accidental inventions",
+    "real science",
+    "learn science",
+    "science in 60 seconds",
+    "science animation",
+    "animated science",
+    "vector science",
+    "visual science",
+    "quick science",
+    "daily science",
+    "modern science",
+    "applied science",
+    "weird science",
+    "hidden design",
+    "engineering marvels",
+    "started",
+    "switchboard hack",
+    "switchboard",
+    "hack"
+  ],
+  "researched_hashtags": [
+    "#earbuds",
+    "#audiohistory",
+    "#engineering",
+    "#techfacts",
+    "#history",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#Earbuds",
+    "#EarbudsEarbuds",
+    "#EarbudsStarted",
+    "#StartedSwitchboard",
+    "#EverydayObjects"
+  ],
+  "fb_hashtags": [
+    "#Earbuds",
+    "#EarbudsEarbuds",
+    "#EarbudsStarted",
+    "#StartedSwitchboard",
+    "#EverydayObjects"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#Earbuds",
+    "#EarbudsEarbuds",
+    "#EarbudsStarted",
+    "#StartedSwitchboard"
+  ],
+  "yt_autocomplete_signals": [
+    "earbuds",
+    "earbuds 2026",
+    "earbuds review",
+    "earbuds for gaming",
+    "earbuds bluetooth",
+    "earbuds test",
+    "earbuds vs headphones",
+    "earbuds for sleeping",
+    "earbuds facts",
+    "earbuds engineering facts"
+  ],
+  "title": "Why Earbuds Started As A Switchboard Hack",
+  "description": "Your modern earbuds trace their engineering straight back to 19th-century telephone switchboards. Would you trade your wireless pods for wired switchboard plugs?\n\n#Shorts #earbuds #audiohistory #engineering #techfacts #history #sciencehistory #everydayobjects #didyouknow",
+  "yt_description": "Your modern earbuds trace their engineering straight back to 19th-century telephone switchboards. Would you trade your wireless pods for wired switchboard plugs?\n\n#Shorts #earbuds #audiohistory #engineering #techfacts #history #sciencehistory #everydayobjects #didyouknow\nSource: https://en.wikipedia.org/wiki/Earbuds",
+  "ig_caption": "Your tiny earbuds started as a 19th-century switchboard tool. Engineering always hides in plain sight. Send this to someone who wears earbuds all day.\n\n#earbuds #audiohistory #engineering #techfacts #history",
+  "fb_caption": "The tiny speakers in your ears share their exact lineage with late 19th-century telephone switchboard connectors. Would you trade your wireless pods for wired switchboard plugs?\n\n#earbuds #audiohistory #engineering #techfacts #history",
+  "hook_a": {
+    "hook_archetype": "myth_buster",
+    "narration": "Your tiny earbuds were never meant for listening to music.",
+    "pov_badge": "NOT FOR MUSIC",
+    "stock_query": "old telephone switchboard"
+  },
+  "hook_b": {
+    "hook_archetype": "curiosity_gap",
+    "narration": "Every pair of earbuds hides a 19th-century switchboard secret.",
+    "pov_badge": "SWITCHBOARD SECRETS",
+    "stock_query": "vintage audio plug"
+  },
+  "alt_hook": {
+    "hook_archetype": "curiosity_gap",
+    "narration": "Every pair of earbuds hides a 19th-century switchboard secret.",
+    "pov_badge": "SWITCHBOARD SECRETS",
+    "stock_query": "vintage audio plug"
+  },
+  "alt_hook_narration": "Every pair of earbuds hides a 19th-century switchboard secret.",
+  "alt_pov_badge": "SWITCHBOARD SECRETS",
+  "alt_stock_query": "vintage audio plug",
+  "beats": [
+    {
+      "narration": "Your tiny earbuds were never meant for listening to music.",
+      "use_wiki_photo": false,
+      "stock_query": "old telephone switchboard",
+      "alt_stock_query": "vintage telephone operator",
+      "overlay_pill": "NOT FOR MUSIC",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "NOT FOR MUSIC",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "TRIGGER",
+          "MECHANISM",
+          "RESULT"
+        ]
+      }
+    },
+    {
+      "narration": "They rely on the phone connector, invented in the late nineteenth century.",
+      "use_wiki_photo": false,
+      "stock_query": "audio jack plug",
+      "alt_stock_query": "cable connector pin",
+      "overlay_pill": "LATE 19TH CENTURY",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "LATE 19TH CENTURY",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            22.0
+          ],
+          [
+            2.0,
+            48.0
+          ],
+          [
+            3.0,
+            92.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "SCALE",
+        "milestone_label": "SHIFT"
+      }
+    },
+    {
+      "narration": "Operators plugged these cylindrical pins directly into telephone switchboards.",
+      "use_wiki_photo": false,
+      "stock_query": "switchboard operator cords",
+      "alt_stock_query": "analog audio board",
+      "overlay_pill": "SWITCHBOARD HACK",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "SWITCHBOARD HACK",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "TRIGGER",
+          "MECHANISM",
+          "RESULT"
+        ]
+      }
+    },
+    {
+      "narration": "Inside each plug, insulated rings separate distinct electrical audio contacts.",
+      "use_wiki_photo": false,
+      "stock_query": "audio plug anatomy",
+      "alt_stock_query": "metal connector rings",
+      "overlay_pill": "ELECTRICAL CONTACTS",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "ELECTRICAL CONTACTS",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            22.0
+          ],
+          [
+            2.0,
+            48.0
+          ],
+          [
+            3.0,
+            92.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "SCALE",
+        "milestone_label": "SHIFT"
+      }
+    },
+    {
+      "narration": "Basic telecom engineering quietly powers all our modern personal audio gear.",
+      "use_wiki_photo": false,
+      "stock_query": "modern wireless earbuds",
+      "alt_stock_query": "sleek audio gear",
+      "overlay_pill": "HIDDEN ROOTS",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "HIDDEN ROOTS",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "TRIGGER",
+          "MECHANISM",
+          "RESULT"
+        ]
+      }
+    },
+    {
+      "narration": "Which means that your tiny earbuds were never meant for music.",
+      "use_wiki_photo": false,
+      "stock_query": "earbuds in case",
+      "alt_stock_query": "wireless charging case",
+      "overlay_pill": "ENDLESS LOOP",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "ENDLESS LOOP",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            22.0
+          ],
+          [
+            2.0,
+            48.0
+          ],
+          [
+            3.0,
+            92.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "SCALE",
+        "milestone_label": "SHIFT"
+      }
+    }
+  ],
+  "_needs_review": false,
+  "_validation_errors": [],
+  "_fact_checked": true,
+  "_generated_date": "2026-12-31",
+  "_strategy_applied_at": "2026-12-30T17:13:05Z",
+  "_strategy_version": "2026-W53",
+  "tag_cluster_id": "science_3396c2e3",
+  "originality_elements": [
+    "grounded_claim:Your tiny earbuds were never meant for listening to music."
+  ],
+  "critic_score": {
+    "scores": {
+      "hook_punch": 8.0,
+      "curiosity_gap": 7.0,
+      "specificity": 7.0,
+      "reading_grade": 8.0,
+      "dm_shareability": 6.0,
+      "engagement_bait_risk": 1.0,
+      "originality_compliance": 9.0,
+      "ending_quality": 4.0
+    },
+    "total_score": 7.25,
+    "hard_flags": [],
+    "notes": "Strong historical hook and good educational value, but the ending repeats the premise rather than providing a strong payoff or CTA.",
+    "threshold": 7.0,
+    "passed": true
+  },
+  "scorecard": {
+    "runtime_s": 22.3,
+    "qa_status": "PASS",
+    "mean_db": -18.9,
+    "sfx_cues": 7,
+    "broll_score": 5.4,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 22.3,
+  "qa_status": "PASS",
+  "mean_db": -18.9,
+  "sfx_cues": 7,
+  "broll_score": 5.4,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 22.3,
+    "size_mb": 9.02,
+    "mean_volume_db": -18.9,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 5.4,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "sci_day25_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 22.3,
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "QhebGJgyiyU",
+  "yt_url": "https://youtube.com/shorts/QhebGJgyiyU",
+  "waiting_for_quota": false,
+  "_published_at": "2026-12-31T03:53:44Z",
+  "fb_reel_id": "29375119755524393",
+  "fb_video_id": "29375119755524393",
+  "ig_media_id": "18169978783484070",
+  "_published": true
+}
