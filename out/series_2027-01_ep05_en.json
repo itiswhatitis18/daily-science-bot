@@ -1,0 +1,182 @@
+{
+  "slot": "night_series",
+  "item_id": "series_2027-01_ep05_en",
+  "_style_preset": "modern_sharp",
+  "season_number": 1,
+  "month_key": "2027-01",
+  "episode": 5,
+  "total_episodes": 31,
+  "episode_role": "EPISODE",
+  "series_badge": "S1 • EP 5/31",
+  "badge": {
+    "pill": "S1 • EP 5/31",
+    "frame1": "S1 • EP 5/31",
+    "end_card": "EP 6/31 TOMORROW",
+    "accent": "cyan"
+  },
+  "lang": "en",
+  "lang_name": "English",
+  "tts_voice": "en-US-AvaNeural",
+  "topic": "The Glass Meridian",
+  "title": "[Ep 5/31] The 17-Second Breach in Station Zero",
+  "yt_title": "[Ep 5/31] The 17-Second Breach in Station Zero",
+  "yt_description": "When a physical duplicate steps out of the temporal vault, reality splinters. Watch how Station Zero breaks.\n\n#Shorts #AnimatedSeries #Mystery",
+  "ig_caption": "A duplicate of Maya emerges from the glass vault wearing identical gear. Which one is real?\n\n#mystery #animatedseries #storytime #scifi #mrbot",
+  "ig_hashtags": [
+    "#mystery",
+    "#animatedseries",
+    "#storytime",
+    "#scifi",
+    "#mrbot"
+  ],
+  "fb_caption": "The temporal vault opens and a duplicate steps out. Who just crossed the timeline?\n\n#mystery #storytime",
+  "debate_question": "If your exact temporal duplicate emerged from the vault, would you trust them?",
+  "cta_type": "prediction_cta",
+  "hook_a": {
+    "narration": "Seventeen seconds lost.",
+    "pov_badge": "S1 • EP 5/31",
+    "stock_query": "atomic clock countdown arctic research station"
+  },
+  "hook_b": {
+    "narration": "A duplicate emerges from the future.",
+    "pov_badge": "S1 • EP 5/31",
+    "stock_query": "futuristic glass vault opening cyan light"
+  },
+  "alt_hook": {
+    "narration": "A duplicate emerges from the future.",
+    "pov_badge": "S1 • EP 5/31",
+    "stock_query": "futuristic glass vault opening cyan light"
+  },
+  "alt_hook_narration": "A duplicate emerges from the future.",
+  "no_loop": false,
+  "beats": [
+    {
+      "narration": "Dr. Maya Sato stares in absolute disbelief as the figure steps clear of the cyan temporal glare, revealing her own face beneath the expedition hood.",
+      "scene": "station_zero",
+      "character": "maya",
+      "subject_type": "woman",
+      "character_desc": "Japanese-American astrophysicist woman in her late 30s, dark shoulder-length bob hair, sharp observant eyes, insulated deep-navy Arctic expedition parka with glowing cyan chest patch, thin amber communications earpiece, charcoal gloves.",
+      "expression": "shocked wide eyes, parted lips",
+      "pose": "freezing mid-step, hands raised defensively",
+      "action_motion": "gasping sharply as her chest rises and falls with rapid, panicked breaths while her eyes lock onto the arriving figure",
+      "shot_type": "close_up",
+      "camera": "zoom_in",
+      "impact_hold_ms": 120,
+      "fx": "vignette_pulse",
+      "sfx": "boom_low",
+      "stock_query": "woman looking shocked close up dark background",
+      "visual_prompt": "modern_sharp, crisp variable ink linework, hard two-tone cel shadows, deep navy shadows, ice cyan highlights, emergency amber accents, close-up of Maya looking utterly shocked at her own reflection"
+    },
+    {
+      "narration": "Tech Lead Chen slams his glowing wrist terminal against the bulkhead, his jaw clenching as biometric alarms cascade across the emergency amber display.",
+      "scene": "station_zero",
+      "character": "chen",
+      "subject_type": "man",
+      "character_desc": "Systems engineer in late 20s, dark hoodie beneath diagnostic harness, glowing cyan wrist terminal, alert focused expression.",
+      "expression": "intense concentration, furrowed brow",
+      "pose": "lunging forward, arm extended toward the diagnostic panel",
+      "action_motion": "striking the keypad with a sharp downward motion, head turning rapidly between the terminal and the emerging duplicate",
+      "shot_type": "medium",
+      "camera": "pan_left",
+      "impact_hold_ms": 80,
+      "fx": "flash",
+      "sfx": "tick",
+      "stock_query": "man pressing emergency control panel cyberpunk",
+      "visual_prompt": "modern_sharp, crisp variable ink linework, hard two-tone cel shadows, deep navy shadows, ice cyan highlights, emergency amber accents, Chen striking a diagnostic terminal with urgent intensity"
+    },
+    {
+      "narration": "The duplicate raises a gloved hand, pressing a identical amber transceiver as the atomic clock suddenly begins counting backward into negative time.",
+      "scene": "glass_vault",
+      "character": "maya",
+      "subject_type": "woman",
+      "character_desc": "Japanese-American astrophysicist woman in her late 30s, dark shoulder-length bob hair, sharp observant eyes, insulated deep-navy Arctic expedition parka with glowing cyan chest patch, thin amber communications earpiece, charcoal gloves.",
+      "expression": "calculating, eerie calm",
+      "pose": "slowly raising one hand forward in a mirroring gesture",
+      "action_motion": "turning her head decisively to lock eyes with original Maya while hair shifts under the cold subterranean draft",
+      "shot_type": "wide",
+      "camera": "zoom_out",
+      "impact_hold_ms": 150,
+      "fx": "none",
+      "sfx": "riser",
+      "stock_query": "sci-fi character stepping out of portal wide shot",
+      "visual_prompt": "modern_sharp, crisp variable ink linework, hard two-tone cel shadows, deep navy shadows, ice cyan highlights, emergency amber accents, wide shot of the duplicate emerging inside the glowing glass vault"
+    }
+  ],
+  "word_count": 70,
+  "_generated_date": "2026-12-31",
+  "_ai_generated": true,
+  "_strategy_version": "2026-W53",
+  "_pending_continuity": {
+    "season_number": 1,
+    "month_key": "2027-01",
+    "episode": 5,
+    "total_episodes": 31,
+    "summary_delta": "Maya confronts her exact temporal duplicate who just emerged from the physical glass vault breach as the atomic clock counts backward into negative time.",
+    "new_clue": "The duplicate possesses identical biological telemetry and Station Zero security clearance codes.",
+    "last_ending_line": "The duplicate raises a gloved hand, pressing a identical amber transceiver as the atomic clock suddenly begins counting backward into negative time.",
+    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
+  },
+  "_needs_review": false,
+  "scorecard": {
+    "runtime_s": 26.7,
+    "qa_status": "PASS",
+    "mean_db": -19.9,
+    "sfx_cues": 3,
+    "broll_score": 6.8,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -17.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 26.7,
+  "qa_status": "PASS",
+  "mean_db": -19.9,
+  "sfx_cues": 3,
+  "broll_score": 6.8,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -17.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 26.7,
+    "size_mb": 13.2,
+    "mean_volume_db": -19.9,
+    "lufs_target": -17.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 3,
+    "broll_match_score": 6.8,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "series_2027-01_ep05_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 26.7,
+  "preview_run_id": "52977492009",
+  "preview_artifact_name": "mrbot-night_series-52977492009"
+}
