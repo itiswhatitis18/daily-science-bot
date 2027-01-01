@@ -29,6 +29,7 @@ on:
           - finance_midday
           - science_midday
           - night_series
+          - music_drop
           - poll_tg
           - weekly_analysis
           - week1_upgrade
@@ -45,6 +46,13 @@ on:
       episode_override:
         description: 'Optional episode number for dry_run_test (e.g. 1, 16, 31)'
         required: false
+      music_slug:
+        description: 'Optional music queue slug for music_drop (blank = auto-select best)'
+        required: false
+      music_action:
+        description: 'music_drop action (render_publish or research)'
+        required: false
+        default: 'render_publish'
 
 permissions:
   contents: write
@@ -137,8 +145,14 @@ jobs:
           pkg-config --modversion pangocairo
 
       - name: Install ManimCE (render/poll_tg jobs only)
-        if: needs.check.outputs.needs_render == 'GO' || needs.check.outputs.mode == 'poll_tg'
+        if: (needs.check.outputs.needs_render == 'GO' || needs.check.outputs.mode == 'poll_tg') && needs.check.outputs.mode != 'music_drop'
         run: pip install --upgrade manim
+
+      - name: Install Noto Fonts for music_drop only
+        if: needs.check.outputs.mode == 'music_drop'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core
 
       - name: Run Mr.bot v3 Slot Pipeline
         env:
@@ -201,9 +215,16 @@ jobs:
           SERIES_IG_USER_ID: ${{ secrets.SERIES_IG_USER_ID }}
           SERIES_META_PAGE_ID: ${{ secrets.SERIES_META_PAGE_ID }}
           SERIES_META_ACCESS_TOKEN: ${{ secrets.SERIES_META_ACCESS_TOKEN }}
+          MUSIC_YT_REFRESH_TOKEN: ${{ secrets.MUSIC_YT_REFRESH_TOKEN }}
+          MUSIC_IG_USER_ID: ${{ secrets.MUSIC_IG_USER_ID }}
+          MUSIC_META_PAGE_ID: ${{ secrets.MUSIC_META_PAGE_ID }}
+          MUSIC_META_ACCESS_TOKEN: ${{ secrets.MUSIC_META_ACCESS_TOKEN }}
+          MUSIC_YT_PLAYLIST: ${{ secrets.MUSIC_YT_PLAYLIST }}
+          MUSIC_SLUG: ${{ github.event.inputs.music_slug }}
+          MUSIC_ACTION: ${{ github.event.inputs.music_action || 'render_publish' }}
         run: |
           mkdir -p out series
-          if [ "$MODE" != "poll_tg" ] && [ "$MODE" != "token_health" ] && [ "$MODE" != "digest" ] && [ -f out/kill_switch.json ]; then
+          if [ "$MODE" != "poll_tg" ] && [ "$MODE" != "token_health" ] && [ "$MODE" != "digest" ] && ! ([ "$MODE" = "music_drop" ] && [ "${MUSIC_ACTION:-render_publish}" = "research" ]) && [ -f out/kill_switch.json ]; then
             if python -c "import json,sys; sys.exit(0 if json.load(open('out/kill_switch.json')).get('active') else 1)"; then
               echo "[KillSwitch] Active — halting rendering/publishing slot ($SLOT/$MODE)."
               exit 0
@@ -221,8 +242,14 @@ jobs:
             python analytics_feedback.py --mode daily
           elif [ "$MODE" = "week1_upgrade" ]; then
             python analytics_feedback.py --mode force
+          elif [ "$MODE" = "music_drop" ]; then
+            if [ "${MUSIC_ACTION:-render_publish}" = "research" ]; then
+              python -c "import music_trend_scout as ms; r = ms.run_music_research(); print('music_research OK:', len(r.get('opportunities', [])))"
+            else
+              python -c "import json, os, pathlib, music_video as mv, music_publish as mp, tg_bridge as tb; res = mv.render_music_drop(os.environ.get('MUSIC_SLUG','')); print('render:', res); (res.get('ok') and res.get('meta_path')) and (lambda p: (pub := mp.publish_music_track(p), print('publish:', pub), tb.send_message(mp.format_music_publish_receipt(json.loads(p.read_text(encoding='utf-8')), pub))))(pathlib.Path(res['meta_path']))"
+            fi
           elif [ "$MODE" = "dry_run_test" ]; then
-            python -m py_compile mrbot_utils.py tag_research.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py animator/*.py
+            python -m py_compile mrbot_utils.py tag_research.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py channel_config.py music_trend_scout.py music_writer.py music_video.py music_publish.py animator/*.py tools/*.py
             python test_mrbot.py
             if [ -n "$SEASON_MONTH_OVERRIDE" ]; then
               python make_script.py --slot night_series --season-month "$SEASON_MONTH_OVERRIDE" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
@@ -279,6 +306,17 @@ jobs:
           if-no-files-found: ignore
           path: out/i2v_queue/**
 
+      - name: Upload music_drop MP4 & cover artifacts
+        if: always() && needs.check.outputs.mode == 'music_drop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: music-drop-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            out/music_*.mp4
+            out/music_*_cover.jpg
+
       - name: Persist I2V queue manifests and style preset (even on AWAITING_I2V)
         if: always() && needs.check.outputs.mode != 'dry_run_test'
         run: |
@@ -322,6 +360,18 @@ jobs:
           fi
           if compgen -G 'series/*.json' > /dev/null; then
             git add -- 'series/*.json'
+          fi
+          if compgen -G 'out/music_queue/*.json' > /dev/null; then
+            git add -- 'out/music_queue/*.json'
+          fi
+          if compgen -G 'out/music_research/*.json' > /dev/null; then
+            git add -- 'out/music_research/*.json'
+          fi
+          if [ -f out/channel_overrides.json ]; then
+            git add -- out/channel_overrides.json
+          fi
+          if [ -f out/tg_change_state.json ]; then
+            git add -- out/tg_change_state.json
           fi
           git diff --cached --quiet || git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }})"
           git pull --rebase origin main

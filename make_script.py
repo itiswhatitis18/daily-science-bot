@@ -103,6 +103,13 @@ def load_slot_strategy(slot: str, strategy_path: Path | None = None) -> tuple[st
             ver = str(data.get("version") or "default")
             slot_cfg = (data.get("slots") or {}).get(slot) or {}
             if isinstance(slot_cfg, dict):
+                try:
+                    import channel_config
+                    ov = channel_config.get_effective_overrides(slot)
+                    if ov:
+                        slot_cfg = {**slot_cfg, "channel_overrides": ov}
+                except Exception as exc:
+                    print(f"[ChannelConfig] make_script hook skipped: {exc}")
                 return ver, slot_cfg
         except Exception as exc:
             print(f"[Strategy] Failed reading {p.name}: {exc}")

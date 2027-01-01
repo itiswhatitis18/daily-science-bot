@@ -249,6 +249,11 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             mode = "preview"
             needs_heavy = True
             needs_render = True
+        elif chosen == "music_drop":
+            slot = "music_drop"
+            mode = "music_drop"
+            needs_heavy = True
+            needs_render = True
         elif chosen in {"metrics_snapshot", "token_health"}:
             slot = chosen
             mode = chosen
@@ -397,22 +402,279 @@ def _chat_id() -> str:
     return cid
 
 
-def send_message(text: str):
+def send_message(text: str, reply_markup: dict | None = None):
     """Plain-text Telegram message (NO parse_mode so underscores/regional tags are always safe)."""
     import requests
     clean = (text or "").replace("*", "")
     chunks = [clean[i:i + MAX_TG_MSG] for i in range(0, len(clean), MAX_TG_MSG)] or [""]
-    for chunk in chunks:
+    for idx, chunk in enumerate(chunks):
         try:
+            data = {"chat_id": _chat_id(), "text": chunk, "disable_web_page_preview": "true"}
+            if reply_markup and idx == len(chunks) - 1:
+                data["reply_markup"] = json.dumps(reply_markup)
             r = requests.post(
                 f"{_tg_base()}/sendMessage",
-                data={"chat_id": _chat_id(), "text": chunk, "disable_web_page_preview": "true"},
+                data=data,
                 timeout=20,
             )
             if not r.ok:
                 print(f"[TG] sendMessage failed ({r.status_code}): {r.text[:250]}")
         except Exception as e:
             print(f"[TG] sendMessage warning: {e}")
+
+
+def answer_callback_query(callback_query_id: str, text: str = ""):
+    import requests
+    if not callback_query_id:
+        return
+    try:
+        payload = {"callback_query_id": callback_query_id}
+        if text:
+            payload["text"] = str(text)[:180]
+        requests.post(f"{_tg_base()}/answerCallbackQuery", data=payload, timeout=10)
+    except Exception as exc:
+        print(f"[TG] answerCallbackQuery warning: {exc}")
+
+
+def build_channel_change_keyboard() -> dict:
+    """Return InlineKeyboardMarkup for interactive channel-change selection (all callback_data <= 64 bytes)."""
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "Science (morning)", "callback_data": "chg:science"},
+                {"text": "Finance (midday)", "callback_data": "chg:finance"},
+            ],
+            [
+                {"text": "Night Series", "callback_data": "chg:night"},
+                {"text": "Music (fun_with_music)", "callback_data": "chg:music"},
+            ],
+            [
+                {"text": "All Channels", "callback_data": "chg:all"},
+                {"text": "View Overrides", "callback_data": "chg:show"},
+            ],
+            [
+                {"text": "Undo Last", "callback_data": "chg:undo:last"},
+                {"text": "Cancel", "callback_data": "chg:cancel"},
+            ],
+        ]
+    }
+
+
+def build_undo_keyboard(channel: str) -> dict:
+    ch = str(channel or "last")[:32]
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "Undo Change", "callback_data": f"chg:undo:{ch}"},
+                {"text": "Another Change", "callback_data": "chg:menu"},
+            ]
+        ]
+    }
+
+
+def handle_callback_query(cb: dict, expected_chat: str) -> tuple[bool, str]:
+    """Process an inline-keyboard callback_query with strict owner chat_id authorization."""
+    import channel_config
+
+    cb_id = str(cb.get("id") or "")
+    msg = cb.get("message") or {}
+    chat_id = str((msg.get("chat") or {}).get("id") or "")
+    data = str(cb.get("data") or "").strip()
+
+    if chat_id != str(expected_chat):
+        print(f"[TG] Rejected unauthorized callback_query from chat_id={chat_id}")
+        return False, "unauthorized"
+
+    answer_callback_query(cb_id)
+
+    if data == "chg:menu":
+        send_message("Which channel do you want to modify?", reply_markup=build_channel_change_keyboard())
+        return True, "menu"
+    if data == "chg:cancel":
+        channel_config.clear_tg_change_state()
+        send_message("Channel change cancelled.")
+        return True, "cancel"
+    if data == "chg:show":
+        store = channel_config.load_overrides_store()
+        lines = ["Active Channel Overrides:"]
+        for ch_name, ov in (store.get("channels") or {}).items():
+            lines.append(f"- {ch_name}: {json.dumps(ov)}" if ov else f"- {ch_name}: (default)")
+        send_message("\n".join(lines)[:MAX_TG_MSG])
+        return True, "show"
+    if data.startswith("chg:undo:"):
+        target = data.split(":", 2)[2]
+        _ok, msg_txt, _rev = channel_config.revert_last_change(None if target == "last" else target)
+        send_message(msg_txt)
+        return True, "undo"
+    if data.startswith("chg:pause:"):
+        target = data.split(":", 2)[2]
+        entry = channel_config.apply_validated_overrides(target, {"paused": True}, user_prompt="button pause")
+        send_message(channel_config.format_change_summary(entry), reply_markup=build_undo_keyboard(target))
+        return True, "pause"
+    if data.startswith("chg:"):
+        selected = data.split(":", 1)[1]
+        if selected in channel_config.CANONICAL_CHANNELS:
+            pending = channel_config.load_tg_change_state()
+            pending_prompt = str((pending or {}).get("pending_prompt") or "").strip()
+            if pending_prompt:
+                _entry, summary = channel_config.research_and_apply_change(selected, pending_prompt)
+                channel_config.clear_tg_change_state()
+                send_message(summary, reply_markup=build_undo_keyboard(selected))
+                return True, f"applied:{selected}"
+            channel_config.save_tg_change_state(chat_id, selected)
+            display = channel_config.CHANNEL_DISPLAY_NAMES.get(selected, selected)
+            send_message(
+                f"Got it - send your change request for {display} "
+                f"(I will research it, apply safe settings, and report the diff)."
+            )
+            return True, f"selected:{selected}"
+    return False, "unknown_callback"
+
+
+MAX_TG_MUSIC_BYTES = 20 * 1024 * 1024
+ALLOWED_MUSIC_EXTS = (".mp3", ".wav", ".m4a", ".lrc")
+
+
+def _dispatch_music_drop(slug: str, repo: str | None = None, token: str | None = None) -> bool:
+    """Trigger workflow_dispatch for slot=music_drop via GitHub API (best-effort)."""
+    import requests
+    gh_repo = (repo or os.environ.get("GITHUB_REPOSITORY") or "").strip()
+    gh_token = (token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
+    if not (gh_repo and gh_token):
+        print("[TG] Skipping music_drop auto-dispatch: missing GITHUB_REPOSITORY/GITHUB_TOKEN.")
+        return False
+    url = f"https://api.github.com/repos/{gh_repo}/actions/workflows/daily_pipeline.yml/dispatches"
+    try:
+        r = requests.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {gh_token}",
+                "Accept": "application/vnd.github+json",
+            },
+            json={"ref": "main", "inputs": {"slot": "music_drop", "music_slug": slug, "music_action": "render_publish"}},
+            timeout=15,
+        )
+        return r.status_code in (200, 204)
+    except Exception as exc:
+        print(f"[TG] music_drop dispatch warning: {exc}")
+        return False
+
+
+def _download_tg_file(file_id: str, dest_path: Path) -> bool:
+    import requests
+    r_info = requests.get(f"{_tg_base()}/getFile", params={"file_id": file_id}, timeout=20)
+    r_info.raise_for_status()
+    file_path = str((r_info.json().get("result") or {}).get("file_path") or "").strip()
+    if not file_path:
+        return False
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    dl_url = f"https://api.telegram.org/file/bot{token}/{file_path}"
+    with requests.get(dl_url, stream=True, timeout=60) as resp:
+        resp.raise_for_status()
+        with open(dest_path, "wb") as f:
+            for chunk in resp.iter_content(chunk_size=65536):
+                if chunk:
+                    f.write(chunk)
+    return dest_path.exists() and dest_path.stat().st_size > 0
+
+
+def handle_music_media_upload(
+    msg: dict,
+    expected_chat: str,
+    queue_dir: Path | None = None,
+    downloader=None,
+    uploader=None,
+    dispatcher=None,
+) -> tuple[bool, str]:
+    """Handle Telegram audio/document uploads for music_drop with 20 MB guard and Release upload."""
+    import channel_config
+    import music_writer
+    from tools import music_release
+
+    chat_id = str((msg.get("chat") or {}).get("id") or "")
+    if chat_id != str(expected_chat):
+        print(f"[TG] Rejected unauthorized media upload from chat_id={chat_id}")
+        return False, "unauthorized"
+
+    caption = str(msg.get("caption") or "").strip()
+    m_cap = re.match(r"^music\s+(?:(lrc)\s+)?([a-zA-Z0-9._-]+)$", caption, re.IGNORECASE)
+    if not m_cap:
+        return False, "not_music_caption"
+    is_lrc_hint = bool(m_cap.group(1))
+    slug = m_cap.group(2).strip()
+
+    media = msg.get("audio") or msg.get("document") or {}
+    file_id = str(media.get("file_id") or "").strip()
+    file_name = str(media.get("file_name") or ("lyrics.lrc" if is_lrc_hint else "audio.mp3")).strip()
+    file_size = int(media.get("file_size") or 0)
+    ext = Path(file_name).suffix.lower()
+    if ext not in ALLOWED_MUSIC_EXTS:
+        send_message(f"Unsupported file extension '{ext}'. Allowed: {', '.join(ALLOWED_MUSIC_EXTS)}")
+        return False, "unsupported_ext"
+
+    tag = music_release.safe_release_tag(slug)
+    if file_size > MAX_TG_MUSIC_BYTES:
+        send_message(
+            f"File exceeds Telegram Bot API 20 MB limit ({file_size // (1024 * 1024)} MB). "
+            f"Upload {file_name} manually to GitHub Release tag '{tag}'."
+        )
+        return False, "file_too_large"
+
+    qd = queue_dir or (OUT_DIR / "music_queue")
+    meta_path = qd / f"{slug}.json"
+    dl_fn = downloader or _download_tg_file
+    up_fn = uploader or music_release.upload_audio_to_release
+    disp_fn = dispatcher or _dispatch_music_drop
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp_file = Path(td) / file_name
+        if not file_id or not dl_fn(file_id, tmp_file):
+            send_message(f"Failed to download {file_name} from Telegram for '{slug}'.")
+            return False, "download_failed"
+
+        if ext == ".lrc" or is_lrc_hint:
+            lrc_text = tmp_file.read_text(encoding="utf-8", errors="replace")
+            parsed = music_writer.parse_lrc_timings(lrc_text)
+            if not parsed:
+                send_message(f"Could not parse any valid LRC timestamps for '{slug}'.")
+                return False, "invalid_lrc"
+            up_res = up_fn(slug, tmp_file)
+            if not up_res.get("ok"):
+                send_message(f"Release upload failed for '{slug}': {up_res.get('reason')}")
+                return False, "upload_failed"
+            if meta_path.exists():
+                data = _read_json(meta_path)
+                data["lrc_asset"] = file_name
+                _write_json(meta_path, data)
+            send_message(f"Attached LRC ({len(parsed)} lines) to '{slug}' ({tag}).")
+            return True, "lrc_attached"
+
+        ok_aud, reason_aud, dur_s = music_release.validate_audio_file(tmp_file)
+        if not ok_aud:
+            send_message(f"Audio validation failed for '{slug}': {reason_aud}")
+            return False, f"invalid_audio:{reason_aud}"
+
+        up_res = up_fn(slug, tmp_file)
+        if not up_res.get("ok"):
+            send_message(f"Release upload failed for '{slug}': {up_res.get('reason')}")
+            return False, "upload_failed"
+
+        data = _read_json(meta_path) if meta_path.exists() else {"schema": 2, "slug": slug, "published": {"yt": "", "ig": "", "fb": ""}}
+        data["status"] = "ready_to_render"
+        data["audio_asset"] = file_name
+        if dur_s > 0:
+            data["audio_duration_s"] = dur_s
+        _write_json(meta_path, data)
+
+    ov = channel_config.get_effective_overrides("music")
+    dispatched = False
+    if bool(ov.get("autopublish", True)) and not is_kill_switch_active():
+        dispatched = bool(disp_fn(slug))
+    send_message(
+        f"Uploaded {file_name} for '{slug}' to Release '{tag}' (status=ready_to_render"
+        + (", auto-dispatched music_drop)." if dispatched else ").")
+    )
+    return True, "ready_to_render"
 
 
 def _prepare_tg_preview_mp4(video_path: Path, force_smaller: bool = False) -> tuple[Path, bool]:
@@ -1086,7 +1348,7 @@ def poll_updates():
     try:
         r = requests.get(
             f"{_tg_base()}/getUpdates",
-            params={"offset": offset, "timeout": 5, "allowed_updates": json.dumps(["message"])},
+            params={"offset": offset, "timeout": 5, "allowed_updates": json.dumps(["message", "callback_query"])},
             timeout=20,
         )
         r.raise_for_status()
@@ -1094,8 +1356,17 @@ def poll_updates():
     except Exception as e:
         print(f"[TG] getUpdates error: {e}")
 
+    for upd in updates:
+        uid = int(upd.get("update_id", 0))
+        if uid >= offset and uid > int(state.get("last_update_id", 0)):
+            state["last_update_id"] = uid
+        if isinstance(upd.get("callback_query"), dict):
+            handle_callback_query(upd["callback_query"], expected_chat)
+        elif isinstance(upd.get("message"), dict) and (upd["message"].get("audio") or upd["message"].get("document")):
+            handle_music_media_upload(upd["message"], expected_chat)
+
     latest_cmd, latest_reply_msg, new_last_id = select_batch_command(updates, expected_chat, offset)
-    if new_last_id >= offset:
+    if new_last_id >= offset and new_last_id > int(state.get("last_update_id", 0)):
         state["last_update_id"] = new_last_id
     _save_state(state)
 
@@ -1104,6 +1375,36 @@ def poll_updates():
         return
 
     _cmd_low = latest_cmd.strip().lower()
+    if _cmd_low in {"change", "/change", "/menu", "edit"}:
+        send_message("Which channel do you want to modify?", reply_markup=build_channel_change_keyboard())
+        return
+    if _cmd_low == "music status":
+        qd = OUT_DIR / "music_queue"
+        count = len(list(qd.glob("*.json"))) if qd.exists() else 0
+        send_message(f"Music queue: {count} items.")
+        return
+    if _cmd_low.startswith("music research"):
+        import music_trend_scout
+        hint = latest_cmd.strip()[len("music research"):].strip()
+        rep = music_trend_scout.run_music_research(region_hint=hint)
+        top = (rep.get("opportunities") or [])[:5]
+        lines = ["Top Music Opportunities:"] + [
+            f"- {o.get('language')} / {o.get('mood')} / {o.get('genre')} (score={o.get('score')})"
+            for o in top
+        ]
+        send_message("\n".join(lines)[:MAX_TG_MSG])
+        return
+    if _cmd_low.startswith("music learn"):
+        import music_trend_scout
+        res = music_trend_scout.collect_music_performance()
+        send_message(f"Music learn: ok={res.get('ok')} scanned={res.get('items_scanned', 0)}")
+        return
+    if _cmd_low.startswith("music ok "):
+        import music_publish
+        slug = latest_cmd.strip()[len("music ok "):].strip()
+        res = music_publish.publish_music_track(OUT_DIR / "music_queue" / f"{slug}.json", force_manual=True)
+        send_message(f"Music publish ({slug}): {res.get('status') or res.get('reason')}")
+        return
     if _cmd_low == "kill":
         set_kill_switch(True, reason="telegram_kill")
         send_message("Kill switch ENABLED. Rendering/publishing slots paused. Control commands remain active.")

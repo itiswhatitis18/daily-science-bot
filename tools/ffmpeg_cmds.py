@@ -209,3 +209,92 @@ def build_edit_polish_cmd(
         str(out_mp4),
     ]
 
+
+_MOOD_EQ_GRADES: dict[str, str] = {
+    "warm": "eq=contrast=1.05:saturation=1.10:brightness=0.02",
+    "night_neon": "eq=contrast=1.12:saturation=1.18:brightness=-0.03",
+    "rainy_blue": "eq=contrast=1.04:saturation=0.86:brightness=-0.02",
+    "high_energy": "eq=contrast=1.10:saturation=1.15:brightness=0.01",
+    "minimal": "eq=contrast=1.03:saturation=0.92:brightness=0.00",
+}
+
+
+def build_music_audio_polish_cmd(
+    in_audio: Path,
+    out_m4a: Path,
+    duration_s: float,
+    target_lufs: float = -14.0,
+    fade_in_s: float = 0.15,
+    fade_out_s: float = 0.45,
+) -> list[str]:
+    """Build FFmpeg argv for loop-safe music audio polish (-14 LUFS, micro-fades, AAC 48kHz stereo)."""
+    dur = max(1.0, float(duration_s))
+    fade_out_start = max(0.0, round(dur - float(fade_out_s), 3))
+    af = (
+        f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11,"
+        f"afade=t=in:st=0:d={float(fade_in_s):.2f},"
+        f"afade=t=out:st={fade_out_start:.3f}:d={float(fade_out_s):.2f}"
+    )
+    return [
+        "ffmpeg", "-y", "-i", str(in_audio),
+        "-t", f"{dur:.3f}",
+        "-af", af,
+        "-ar", "48000", "-ac", "2",
+        "-c:a", "aac", "-b:a", "192k",
+        str(out_m4a),
+    ]
+
+
+def build_music_visual_clip_cmd(
+    in_video: Path,
+    out_mp4: Path,
+    duration_s: float,
+    mood: str = "warm",
+    width: int = CANVAS_WIDTH,
+    height: int = CANVAS_HEIGHT,
+    fps: int = CANVAS_FPS,
+) -> list[str]:
+    """Build FFmpeg argv for mood-graded 1080x1920 CFR 30 yuv420p silent music clip."""
+    dur = max(0.6, float(duration_s))
+    w = max(2, (int(width) // 2) * 2)
+    h = max(2, (int(height) // 2) * 2)
+    grade = _MOOD_EQ_GRADES.get((mood or "warm").strip().lower(), _MOOD_EQ_GRADES["warm"])
+    vf = (
+        f"scale={w}:{h}:force_original_aspect_ratio=increase,"
+        f"crop={w}:{h},setsar=1,fps={fps},"
+        f"{grade},vignette=angle=PI/5,noise=alls=4:allf=t+u,format=yuv420p"
+    )
+    return [
+        "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(in_video),
+        "-t", f"{dur:.3f}",
+        "-vf", vf,
+        "-fps_mode", "cfr", "-r", str(fps), "-pix_fmt", "yuv420p",
+        "-video_track_timescale", "30000",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-an",
+        str(out_mp4),
+    ]
+
+
+def build_music_final_mux_cmd(
+    video_mp4: Path,
+    audio_m4a: Path,
+    ass_path: Path | None,
+    out_mp4: Path,
+    duration_s: float,
+) -> list[str]:
+    """Build FFmpeg argv to burn optional ASS karaoke lyrics and mux polished audio."""
+    dur = max(1.0, float(duration_s))
+    cmd = ["ffmpeg", "-y", "-i", str(video_mp4), "-i", str(audio_m4a)]
+    if ass_path is not None:
+        escaped = str(ass_path).replace("\\", "/").replace(":", "\\:")
+        cmd += ["-vf", f"ass='{escaped}'"]
+    cmd += [
+        "-t", f"{dur:.3f}",
+        "-shortest",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k",
+        "-movflags", "+faststart",
+        str(out_mp4),
+    ]
+    return cmd
+

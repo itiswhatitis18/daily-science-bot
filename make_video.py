@@ -84,6 +84,14 @@ def load_video_quality_config() -> dict:
             defaults["sfx_gain"] = float(os.environ["SFX_GAIN"])
         except ValueError:
             pass
+    try:
+        import channel_config
+        slot_key = (os.environ.get("SLOT") or "science_morning").strip().lower()
+        ov = channel_config.get_effective_overrides(slot_key)
+        if ov:
+            defaults["channel_overrides"] = ov
+    except Exception as exc:
+        print(f"[ChannelConfig] make_video hook skipped: {exc}")
     return defaults
 
 

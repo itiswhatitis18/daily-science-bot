@@ -1179,6 +1179,356 @@ class TestMrBotV3(unittest.TestCase):
         src = Path(kaggle_i2v_worker.__file__).read_text(encoding="utf-8")
         self.assertIn("build_freezedetect_cmd", src)
 
+    # 47. music_trend_scout feeds, quota tracking, and atomic latest.json
+    def test_47_music_trend_scout_feeds_and_quota(self):
+        import music_trend_scout as ms
+        with tempfile.TemporaryDirectory() as td:
+            latest = Path(td) / "latest.json"
+            def fake_http(url, timeout=10, retries=1):
+                if "googleapis.com/youtube/v3/videos" in url:
+                    return json.dumps({"items": [{"statistics": {"viewCount": "2000000"}}]})
+                if "trends.google.com" in url:
+                    return "<rss><channel><item><title>Viral Beat</title></item></channel></rss>"
+                if "deezer.com" in url:
+                    raise RuntimeError("HTTP 429")
+                if "applemarketingtools.com" in url:
+                    return json.dumps({"feed": {"results": [{"id": "1"}]}})
+                return "{}"
+            with patch.object(ms, "_http_get_text", side_effect=fake_http), \
+                 patch.object(ms, "call_gemini_generate", side_effect=RuntimeError("offline")), \
+                 patch.dict(os.environ, {"YOUTUBE_API_KEY": "fake_key"}):
+                rep = ms.run_music_research(save=True, latest_path=latest, overrides={})
+            self.assertEqual(rep["yt_quota_units_used"], len(ms.DEFAULT_REGIONS))
+            self.assertIn("youtube_most_popular", rep["sources_used"])
+            self.assertTrue(any("deezer" in e for e in rep["sources_failed"]))
+            self.assertTrue(latest.exists())
+
+    # 48. music opportunity ranking, novelty penalty, feedback, and overrides
+    def test_48_music_opportunity_ranking_and_diversity(self):
+        import music_trend_scout as ms
+        sigs = [{"language": "es", "trend_velocity": 0.9}, {"language": "en", "trend_velocity": 0.8}]
+        ov = {"preferred_languages": ["es", "en"], "blocked_languages": ["fr"], "explore_ratio": 0.3}
+        pw = {"es:warm:call_and_response": 0.2}
+        recent = {("en", "night_neon", "question_loop")}
+        ranked = ms.score_and_rank_opportunities(sigs, overrides=ov, perf_weights=pw, recent_combos=recent)
+        langs = [r["language"] for r in ranked]
+        self.assertNotIn("fr", langs)
+        self.assertEqual(ranked[0]["language"], "es")
+        en_item = next(r for r in ranked if r["language"] == "en")
+        self.assertEqual(en_item["novelty_penalty"], 0.25)
+
+    # 49. music_writer multilingual validation, banned phrases, and LRC parsing
+    def test_49_music_writer_multilingual(self):
+        import music_writer as mw
+        good = {
+            "target_duration_s": 20,
+            "title": "Midnight Signal",
+            "caption": "Late night loop.",
+            "lines_romanized": [
+                "Still awake when the city goes quiet",
+                "Chasing a spark through the window light",
+                "One more turn till the skyline breaks",
+                "Still awake when the city goes quiet",
+            ],
+            "lines_native": ["a", "b", "c", "d"],
+            "english_gloss": ["a", "b", "c", "d"],
+        }
+        ok, reasons = mw.validate_music_hook(good)
+        self.assertTrue(ok, reasons)
+        bad = dict(good, caption="AI Song Day 1 - comment YES")
+        ok_b, reasons_b = mw.validate_music_hook(bad)
+        self.assertFalse(ok_b)
+        self.assertTrue(any("banned_phrase" in r for r in reasons_b))
+        lrc = "[00:00.00] Line one\n[00:04.50] Line two\n"
+        parsed = mw.parse_lrc_timings(lrc, duration_s=18.0)
+        self.assertEqual(len(parsed), 2)
+        self.assertEqual(parsed[0]["start"], 0.0)
+        self.assertEqual(parsed[1]["start"], 4.5)
+
+    # 50. 3-tier lyric sync (LRC > Whisper > weighted_fallback)
+    def test_50_lyric_sync_3tier(self):
+        import music_video as mv
+        lines = ["One two three", "Four five six", "Seven eight"]
+        t_lrc, m_lrc = mv.align_lyrics_3tier(lines, 18.0, lrc_text="[00:00.00] One\n[00:05.00] Two\n")
+        self.assertEqual(m_lrc, "lrc")
+        self.assertEqual(len(t_lrc), 2)
+        bad_whisper = [{"start": 0.0, "end": 2.0, "text": "Too short"}]
+        t_fb, m_fb = mv.align_lyrics_3tier(lines, 20.0, whisper_segments=bad_whisper)
+        self.assertEqual(m_fb, "weighted_fallback")
+        self.assertEqual(len(t_fb), 3)
+
+    # 51. universal multi-script font guard (ASCII-safe regexes + romanized fallback)
+    def test_51_multiscript_font_guard(self):
+        import music_video as mv
+        self.assertEqual(mv.detect_script("\u0B85\u0BAE\u0BCD\u0BAE\u0BBE"), "tamil")
+        self.assertEqual(mv.detect_script("\u0928\u092E\u0938\u094D\u0924\u0947"), "devanagari")
+        self.assertEqual(mv.detect_script("\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41"), "telugu")
+        self.assertEqual(mv.detect_script("\u0D2E\u0D32\u0D2F\u0D3E\u0D33\u0D02"), "malayalam")
+        self.assertEqual(mv.detect_script("\uD55C\uAE00"), "hangul")
+        self.assertEqual(mv.detect_script("\u0645\u0631\u062D\u0628\u0627"), "arabic")
+        self.assertEqual(mv.detect_script("\u4E2D\u6587"), "cjk")
+        font, chosen, mode = mv.resolve_script_font(
+            ["\u0B85\u0BAE\u0BCD\u0BAE\u0BBE"],
+            ["Amma"],
+            script_mode="auto",
+            installed_checker=lambda _f: False,
+        )
+        self.assertEqual(font, "DejaVu Sans")
+        self.assertEqual(chosen, ["Amma"])
+        self.assertEqual(mode, "romanized_fallback:tamil")
+
+    # 52. autonomous publish, QA hold, strict MUSIC_* isolation, idempotency
+    def test_52_music_autopublish_and_isolation(self):
+        import music_publish as mp
+        import music_trend_scout as ms
+        with tempfile.TemporaryDirectory() as td:
+            meta = Path(td) / "track.json"
+            base = {
+                "slug": "en_warm_1",
+                "status": "rendered",
+                "qa_score": 8.5,
+                "hard_qa_pass": True,
+                "published": {"yt": "", "ig": "", "fb": ""},
+            }
+            meta.write_text(json.dumps(base), encoding="utf-8")
+            env_iso = {
+                "YT_REFRESH_TOKEN": "DO_NOT_USE",
+                "SERIES_YT_REFRESH_TOKEN": "DO_NOT_USE",
+                "MUSIC_YT_REFRESH_TOKEN": "",
+            }
+            res_iso = mp.publish_music_track(
+                meta,
+                env=env_iso,
+                overrides={"autopublish": True, "min_qa_score": 7.0},
+                kill_switch_path=Path(td) / "no_ks.json",
+                yt_uploader=lambda _d, _c: "SHOULD_NOT_RUN",
+            )
+            self.assertEqual(res_iso["published"]["yt"], "")
+            self.assertTrue(any("manual_only" in s for s in res_iso["skipped"]))
+
+            with patch.dict(os.environ, env_iso, clear=True):
+                learn_res = ms.collect_music_performance(queue_dir=Path(td), perf_path=Path(td) / "perf.json")
+                self.assertFalse(learn_res["ok"])
+
+            env_ok = {"MUSIC_YT_REFRESH_TOKEN": "tok_music"}
+            res_pub = mp.publish_music_track(
+                meta,
+                env=env_ok,
+                overrides={"autopublish": True, "min_qa_score": 7.0},
+                kill_switch_path=Path(td) / "no_ks.json",
+                yt_uploader=lambda _d, _c: "yt_123",
+            )
+            self.assertEqual(res_pub["status"], "published")
+            self.assertEqual(res_pub["published"]["yt"], "yt_123")
+            # Idempotency: second call skips yt
+            res_idem = mp.publish_music_track(
+                meta,
+                env=env_ok,
+                overrides={"autopublish": True, "min_qa_score": 7.0},
+                kill_switch_path=Path(td) / "no_ks.json",
+                yt_uploader=lambda _d, _c: "yt_999",
+            )
+            self.assertEqual(res_idem["published"]["yt"], "yt_123")
+            self.assertIn("yt:already_published", res_idem["skipped"])
+
+            # Below threshold holds safely
+            low_meta = Path(td) / "low.json"
+            low_meta.write_text(json.dumps({**base, "qa_score": 5.5}), encoding="utf-8")
+            res_low = mp.publish_music_track(
+                low_meta,
+                env=env_ok,
+                overrides={"autopublish": True, "min_qa_score": 7.0},
+                kill_switch_path=Path(td) / "no_ks.json",
+            )
+            self.assertEqual(res_low["status"], "held_below_threshold")
+
+    # 53. best-candidate auto-selection
+    def test_53_music_auto_best_selection(self):
+        import music_video as mv
+        with tempfile.TemporaryDirectory() as td:
+            qd = Path(td)
+            self.assertEqual(mv.select_best_ready_track(queue_dir=qd), (None, None))
+            (qd / "a.json").write_text(json.dumps({"slug": "a", "status": "ready_to_render", "language": "en", "mood": "warm", "trend_score": 0.4}), encoding="utf-8")
+            (qd / "b.json").write_text(json.dumps({"slug": "b", "status": "ready_to_render", "language": "es", "mood": "warm", "trend_score": 0.9}), encoding="utf-8")
+            p, d = mv.select_best_ready_track(queue_dir=qd)
+            self.assertIsNotNone(p)
+            self.assertEqual(d["slug"], "b")
+
+    # 54. FFmpeg music builders + corrupt audio rejection
+    def test_54_ffmpeg_music_cmds(self):
+        from tools import ffmpeg_cmds, music_release
+        aud = ffmpeg_cmds.build_music_audio_polish_cmd(Path("in.mp3"), Path("out.m4a"), 20.0)
+        self.assertIn("loudnorm=I=-14.0", " ".join(aud))
+        self.assertIn("afade", " ".join(aud))
+        vis = ffmpeg_cmds.build_music_visual_clip_cmd(Path("in.mp4"), Path("out.mp4"), 20.0, mood="night_neon")
+        vis_s = " ".join(vis)
+        self.assertIn("1080:1920", vis_s)
+        self.assertIn("yuv420p", vis_s)
+        self.assertIn("-r 30", vis_s)
+        self.assertIn("30000", vis_s)
+        self.assertIn("-an", vis)
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.mp3"
+            bad.write_bytes(b"<!DOCTYPE html>" + b"x" * 12000)
+            ok, reason, _dur = music_release.validate_audio_file(bad)
+            self.assertFalse(ok)
+            self.assertEqual(reason, "not_binary_audio")
+
+    # 55. channel_config whitelist validation, history diff, and undo
+    def test_55_channel_config_whitelist_and_undo(self):
+        import channel_config as cc
+        with tempfile.TemporaryDirectory() as td:
+            ov_path = Path(td) / "channel_overrides.json"
+            self.assertEqual(cc.get_effective_overrides("music", path=ov_path), {})
+            entry = cc.apply_validated_overrides(
+                "music",
+                {
+                    "preferred_languages": ["es", "en"],
+                    "target_duration_s": 18,
+                    "exec": "rm -rf /",
+                    "YT_REFRESH_TOKEN": "bad",
+                    "cut_pace_s": 99.0,
+                },
+                user_prompt="switch music to es/en",
+                path=ov_path,
+            )
+            self.assertIn("exec", entry["rejected_keys"])
+            self.assertIn("YT_REFRESH_TOKEN", entry["rejected_keys"])
+            self.assertIn("cut_pace_s", entry["rejected_keys"])
+            eff = cc.get_effective_overrides("music", path=ov_path)
+            self.assertEqual(eff["preferred_languages"], ["es", "en"])
+            self.assertEqual(eff["target_duration_s"], 18)
+            ok, _msg, rev = cc.revert_last_change("music", path=ov_path)
+            self.assertTrue(ok)
+            self.assertTrue(len(rev) >= 1)
+            self.assertEqual(cc.get_effective_overrides("music", path=ov_path), {})
+
+    # 56. Telegram inline buttons, callback auth, direct chat detection
+    def test_56_tg_buttons_callbacks_and_direct_chat(self):
+        import channel_config as cc
+        import tg_bridge
+        kb = tg_bridge.build_channel_change_keyboard()
+        self.assertIn("inline_keyboard", kb)
+        for row in kb["inline_keyboard"]:
+            for btn in row:
+                self.assertLessEqual(len(btn["callback_data"].encode("utf-8")), 64)
+        self.assertEqual(cc.detect_channel_in_text("music: focus on Spanish hooks"), "music")
+        self.assertEqual(cc.detect_channel_in_text("science: use shorter analogies"), "science")
+        self.assertEqual(cc.detect_channel_in_text("finance pause for 1 day"), "finance")
+        self.assertEqual(cc.detect_channel_in_text("night series faster pacing"), "night")
+        with patch.object(tg_bridge, "answer_callback_query") as m_ans, \
+             patch.object(tg_bridge, "send_message") as m_send:
+            ok_unauth, reason = tg_bridge.handle_callback_query(
+                {"id": "cb1", "message": {"chat": {"id": "999"}}, "data": "chg:music"},
+                expected_chat="123",
+            )
+            self.assertFalse(ok_unauth)
+            self.assertEqual(reason, "unauthorized")
+            m_ans.assert_not_called()
+            m_send.assert_not_called()
+
+    # 57. workflow contract: 15 crons, zero vars.*, music_drop, story_omni untouched
+    def test_57_workflow_contract(self):
+        import re
+        repo_root = Path(__file__).resolve().parent
+        wf_path = repo_root / ".github" / "workflows" / "daily_pipeline.yml"
+        wf_text = wf_path.read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"^\s*-\s*cron:", wf_text, re.MULTILINE)), 15)
+        self.assertNotIn("vars.", wf_text)
+        self.assertIn("music_drop", wf_text)
+        self.assertIn("music_slug", wf_text)
+        self.assertIn("music_action", wf_text)
+        self.assertIn("fonts-noto-core", wf_text)
+        self.assertIn("out/music_queue/*.json", wf_text)
+        self.assertIn("out/music_research/*.json", wf_text)
+        self.assertIn("out/channel_overrides.json", wf_text)
+        self.assertIn("out/tg_change_state.json", wf_text)
+        self.assertTrue((repo_root / "animator" / "story_omni.py").exists())
+
+    # 58. Telegram audio/document uploads: 20 MB guard, validation, Release upload, auto-dispatch, LRC
+    def test_58_tg_music_media_upload(self):
+        import tg_bridge
+        from tools import music_release
+        with tempfile.TemporaryDirectory() as td:
+            qd = Path(td) / "music_queue"
+            qd.mkdir(parents=True, exist_ok=True)
+            (qd / "en_warm_1.json").write_text(
+                json.dumps({"slug": "en_warm_1", "status": "draft_needs_audio", "published": {"yt": "", "ig": "", "fb": ""}}),
+                encoding="utf-8",
+            )
+            dispatched: list[str] = []
+            uploaded: list[str] = []
+            messages: list[str] = []
+
+            def fake_dl(_fid, dest: Path):
+                dest.write_bytes(b"ID3" + b"\x00" * 15000)
+                return True
+
+            def fake_dl_lrc(_fid, dest: Path):
+                dest.write_text("[00:00.00] First line\n[00:04.00] Second line\n", encoding="utf-8")
+                return True
+
+            def fake_up(slug, path: Path):
+                uploaded.append(f"{slug}:{path.name}")
+                return {"ok": True, "tag": music_release.safe_release_tag(slug)}
+
+            with patch.object(tg_bridge, "send_message", side_effect=lambda m, **_kw: messages.append(m)), \
+                 patch.object(music_release, "validate_audio_file", return_value=(True, "ok", 20.0)), \
+                 patch.object(tg_bridge, "is_kill_switch_active", return_value=False):
+                # Unauthorized chat ignored
+                ok_u, r_u = tg_bridge.handle_music_media_upload(
+                    {"chat": {"id": "999"}, "caption": "music en_warm_1", "audio": {"file_id": "f1", "file_name": "a.mp3", "file_size": 1000}},
+                    expected_chat="123",
+                    queue_dir=qd,
+                    downloader=fake_dl,
+                    uploader=fake_up,
+                    dispatcher=lambda s: dispatched.append(s) or True,
+                )
+                self.assertFalse(ok_u)
+                self.assertEqual(r_u, "unauthorized")
+
+                # Over 20 MB rejected with Release tag hint
+                ok_big, r_big = tg_bridge.handle_music_media_upload(
+                    {"chat": {"id": "123"}, "caption": "music en_warm_1", "document": {"file_id": "f2", "file_name": "big.wav", "file_size": 25 * 1024 * 1024}},
+                    expected_chat="123",
+                    queue_dir=qd,
+                    downloader=fake_dl,
+                    uploader=fake_up,
+                    dispatcher=lambda s: dispatched.append(s) or True,
+                )
+                self.assertFalse(ok_big)
+                self.assertEqual(r_big, "file_too_large")
+                self.assertTrue(any("music-ready-en_warm_1" in m for m in messages))
+
+                # Valid audio -> Release upload + ready_to_render + auto-dispatch
+                ok_a, r_a = tg_bridge.handle_music_media_upload(
+                    {"chat": {"id": "123"}, "caption": "music en_warm_1", "audio": {"file_id": "f3", "file_name": "hook.mp3", "file_size": 50000}},
+                    expected_chat="123",
+                    queue_dir=qd,
+                    downloader=fake_dl,
+                    uploader=fake_up,
+                    dispatcher=lambda s: dispatched.append(s) or True,
+                )
+                self.assertTrue(ok_a)
+                self.assertEqual(r_a, "ready_to_render")
+                self.assertIn("en_warm_1:hook.mp3", uploaded)
+                self.assertEqual(dispatched, ["en_warm_1"])
+                saved = json.loads((qd / "en_warm_1.json").read_text(encoding="utf-8"))
+                self.assertEqual(saved["status"], "ready_to_render")
+
+                # LRC attachment
+                ok_l, r_l = tg_bridge.handle_music_media_upload(
+                    {"chat": {"id": "123"}, "caption": "music lrc en_warm_1", "document": {"file_id": "f4", "file_name": "hook.lrc", "file_size": 200}},
+                    expected_chat="123",
+                    queue_dir=qd,
+                    downloader=fake_dl_lrc,
+                    uploader=fake_up,
+                    dispatcher=lambda s: dispatched.append(s) or True,
+                )
+                self.assertTrue(ok_l)
+                self.assertEqual(r_l, "lrc_attached")
+                self.assertIn("en_warm_1:hook.lrc", uploaded)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
