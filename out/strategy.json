@@ -1,6 +1,6 @@
 {
   "version": "2026-W53",
-  "updated_at": "2026-12-31T17:12:41Z",
+  "updated_at": "2027-01-01T17:06:39Z",
   "slots": {
     "science_morning": {
       "hook_weights": {},
@@ -23,7 +23,8 @@
       "script_rules": {
         "do_more": [
           "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles",
-          "Inspect Manim rendering engine and template inheritance rules for loop glitches."
+          "Inspect Manim rendering engine and template inheritance rules for loop glitches.",
+          "Lock science_morning to English and move other languages to separate channels."
         ],
         "avoid": [],
         "pacing_notes": ""
@@ -52,12 +53,13 @@
       "script_rules": {
         "do_more": [
           "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles",
-          "Inspect Manim rendering engine and template inheritance rules for loop glitches."
+          "Inspect Manim rendering engine and template inheritance rules for loop glitches.",
+          "Lock science_morning to English and move other languages to separate channels."
         ],
         "avoid": [],
         "pacing_notes": ""
       },
-      "sample_count": 6
+      "sample_count": 7
     },
     "night_series": {
       "hook_weights": {},
@@ -70,13 +72,14 @@
       "script_rules": {
         "do_more": [
           "Keep runtime 18-26s with a number/transformation hook; ban Secret/Bizarre History and Explained titles",
-          "Inspect Manim rendering engine and template inheritance rules for loop glitches."
+          "Inspect Manim rendering engine and template inheritance rules for loop glitches.",
+          "Lock science_morning to English and move other languages to separate channels."
         ],
         "avoid": [],
         "pacing_notes": ""
       },
-      "sample_count": 5
+      "sample_count": 6
     }
   },
-  "daily_date": "2026-12-31"
+  "daily_date": "2027-01-01"
 }

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": "2027-01-01T04:19:37Z",
-  "last_daily_run_date": "2026-12-31",
+  "updated_at": "2027-01-01T17:11:53Z",
+  "last_daily_run_date": "2027-01-01",
   "hypotheses": [
     {
       "id": "h1",
@@ -298,6 +298,14 @@
       "rollbacks": [],
       "refresh_err": "",
       "brief": "Processed daily retention metrics with multiple missing platform stats and template loop flags. Kept science_morning strategy patch minimal while routing structural multi-language proposals to human a"
+    },
+    {
+      "date": "2027-01-01",
+      "model": "heuristic",
+      "applied": [],
+      "rollbacks": [],
+      "refresh_err": "",
+      "brief": "Heuristic scan complete (no LLM response available). No automatic rule edits applied."
     }
   ]
 }
