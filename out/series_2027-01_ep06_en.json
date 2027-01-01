@@ -106,16 +106,6 @@
   "_generated_date": "2027-01-01",
   "_ai_generated": true,
   "_strategy_version": "2026-W53",
-  "_pending_continuity": {
-    "season_number": 1,
-    "month_key": "2027-01",
-    "episode": 6,
-    "total_episodes": 31,
-    "summary_delta": "Maya confronts her exact temporal duplicate emerging from the glass vault while Chen's terminal tracks negative time.",
-    "new_clue": "The duplicate claims the negative atomic countdown is irreversible and warns against closing the vault.",
-    "last_ending_line": "The duplicate speaks with Maya's exact voice, warning that the negative clock cannot be stopped.",
-    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
-  },
   "_needs_review": false,
   "scorecard": {
     "runtime_s": 17.24,
@@ -178,5 +168,16 @@
   ],
   "actual_duration_sec": 17.24,
   "preview_run_id": "53148209742",
-  "preview_artifact_name": "mrbot-night_series-53148209742"
+  "preview_artifact_name": "mrbot-night_series-53148209742",
+  "_yt_account_scope": "primary",
+  "_thumbnail_pending": true,
+  "_first_comment_posted": false,
+  "yt_video_id": "KRWHB9uB004",
+  "yt_url": "https://youtube.com/shorts/KRWHB9uB004",
+  "waiting_for_quota": false,
+  "_published_at": "2027-01-01T15:44:24Z",
+  "fb_reel_id": "1724997412424071",
+  "fb_video_id": "1724997412424071",
+  "ig_media_id": "18607869715071481",
+  "_published": true
 }
