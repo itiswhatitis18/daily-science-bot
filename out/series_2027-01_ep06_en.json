@@ -1,0 +1,182 @@
+{
+  "slot": "night_series",
+  "item_id": "series_2027-01_ep06_en",
+  "_style_preset": "modern_sharp",
+  "season_number": 1,
+  "month_key": "2027-01",
+  "episode": 6,
+  "total_episodes": 31,
+  "episode_role": "EPISODE",
+  "series_badge": "S1 • EP 6/31",
+  "badge": {
+    "pill": "S1 • EP 6/31",
+    "frame1": "S1 • EP 6/31",
+    "end_card": "EP 7/31 TOMORROW",
+    "accent": "cyan"
+  },
+  "lang": "en",
+  "lang_name": "English",
+  "tts_voice": "en-US-AvaNeural",
+  "topic": "The Glass Meridian",
+  "title": "[Ep 6/31] The 17-Second Mirror Paradox | The Glass Meridian Ep 6",
+  "yt_title": "[Ep 6/31] The 17-Second Mirror Paradox | The Glass Meridian Ep 6",
+  "yt_description": "Maya faces her exact temporal duplicate as the atomic clock reverses into negative time.\n\n#Shorts #AnimatedSeries #Mystery",
+  "ig_caption": "When your duplicate steps out of the future, who holds the trigger?\n\n#mystery #animatedseries #storytime #scifi #mrbot",
+  "ig_hashtags": [
+    "#mystery",
+    "#animatedseries",
+    "#storytime",
+    "#scifi",
+    "#mrbot"
+  ],
+  "fb_caption": "The vault opens to reveal an impossible mirror. Watch Episode 6 now.\n\n#mystery #storytime",
+  "debate_question": "If your future self emerges from a time vault with a weapon, do you trust them or fight them?",
+  "cta_type": "opinion_split_debate",
+  "hook_a": {
+    "narration": "Seventeen seconds lost.",
+    "pov_badge": "S1 • EP 6/31",
+    "stock_query": "atomic clock counting backward neon cyan"
+  },
+  "hook_b": {
+    "narration": "A physical breach of the timeline.",
+    "pov_badge": "S1 • EP 6/31",
+    "stock_query": "arctic station glass vault door opening cyan light"
+  },
+  "alt_hook": {
+    "narration": "A physical breach of the timeline.",
+    "pov_badge": "S1 • EP 6/31",
+    "stock_query": "arctic station glass vault door opening cyan light"
+  },
+  "alt_hook_narration": "A physical breach of the timeline.",
+  "no_loop": false,
+  "beats": [
+    {
+      "narration": "Dr. Maya Sato stares in absolute disbelief as her exact duplicate raises a matching amber transceiver.",
+      "scene": "glass_vault",
+      "character": "maya",
+      "subject_type": "woman",
+      "character_desc": "Japanese-American astrophysicist woman in her late 30s, dark shoulder-length bob hair, sharp observant eyes, insulated deep-navy Arctic expedition parka with glowing cyan chest patch, thin amber communications earpiece, charcoal gloves.",
+      "expression": "shocked wide-eyed disbelief with tightened jaw",
+      "pose": "crouched defensive stance with hands raised slightly",
+      "action_motion": "natural eye blinks, chest heaving with rapid breathing, head shaking side to side in denial",
+      "shot_type": "medium",
+      "camera": "shake_hit",
+      "impact_hold_ms": 120,
+      "fx": "vignette_pulse",
+      "sfx": "boom_low",
+      "stock_query": "woman in navy parka looking shocked in cyan lit glass room",
+      "visual_prompt": "modern_sharp anime style, Dr. Maya Sato standing face to face with her identical duplicate inside a glowing cyan glass vault, deep navy shadows, sharp high-contrast rim light, emergency amber accents, cel shaded, no 3D gradients."
+    },
+    {
+      "narration": "Tech Lead Chen steps between them, his glowing wrist terminal flashing erratic negative timestamps.",
+      "scene": "station_zero",
+      "character": "chen",
+      "subject_type": "man",
+      "character_desc": "Systems engineer in late 20s, dark hoodie beneath diagnostic harness, glowing cyan wrist terminal, alert focused expression.",
+      "expression": "intense concentration mixed with sudden alarm",
+      "pose": "stepped forward with arms outstretched to separate the two Mayas",
+      "action_motion": "firm jaw movement, decisive head turn from the duplicate back to Maya, raising wrist terminal",
+      "shot_type": "close_up",
+      "camera": "zoom_in",
+      "impact_hold_ms": 100,
+      "fx": "flash",
+      "sfx": "tick",
+      "stock_query": "young man engineer looking at glowing cyan wrist computer in dark station",
+      "visual_prompt": "modern_sharp anime style, Tech Lead Chen stepping forward between two identical women in Arctic parkas, glowing cyan wrist terminal casting harsh light, deep navy shadows, high-contrast rim light, cel shaded."
+    },
+    {
+      "narration": "The duplicate speaks with Maya's exact voice, warning that the negative clock cannot be stopped.",
+      "scene": "station_zero",
+      "character": "maya",
+      "subject_type": "woman",
+      "character_desc": "Japanese-American astrophysicist woman in her late 30s, dark shoulder-length bob hair, sharp observant eyes, insulated deep-navy Arctic expedition parka with glowing cyan chest patch, thin amber communications earpiece, charcoal gloves.",
+      "expression": "grim realization and fierce determination",
+      "pose": "upright posture with hand lowered to press her own transceiver",
+      "action_motion": "subtle breathing, firm lips moving in speech, precise hand gesture toward the console",
+      "shot_type": "wide",
+      "camera": "pan_right",
+      "impact_hold_ms": 150,
+      "fx": "none",
+      "sfx": "riser",
+      "stock_query": "two identical women facing each other in futuristic arctic research base",
+      "visual_prompt": "modern_sharp anime style, wide view of two identical women in dark navy Arctic parkas facing off inside Station Zero, cyan floor strips, emergency amber status beacons, hard cel shadows, zero 3D."
+    }
+  ],
+  "word_count": 45,
+  "_generated_date": "2027-01-01",
+  "_ai_generated": true,
+  "_strategy_version": "2026-W53",
+  "_pending_continuity": {
+    "season_number": 1,
+    "month_key": "2027-01",
+    "episode": 6,
+    "total_episodes": 31,
+    "summary_delta": "Maya confronts her exact temporal duplicate emerging from the glass vault while Chen's terminal tracks negative time.",
+    "new_clue": "The duplicate claims the negative atomic countdown is irreversible and warns against closing the vault.",
+    "last_ending_line": "The duplicate speaks with Maya's exact voice, warning that the negative clock cannot be stopped.",
+    "next_season_teaser": "The recovered coordinate points straight beneath the Sahara—where a second vault just turned on."
+  },
+  "_needs_review": false,
+  "scorecard": {
+    "runtime_s": 17.24,
+    "qa_status": "PASS",
+    "mean_db": -19.9,
+    "sfx_cues": 3,
+    "broll_score": 5.7,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -17.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 17.24,
+  "qa_status": "PASS",
+  "mean_db": -19.9,
+  "sfx_cues": 3,
+  "broll_score": 5.7,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -17.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 17.24,
+    "size_mb": 11.77,
+    "mean_volume_db": -19.9,
+    "lufs_target": -17.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 3,
+    "broll_match_score": 5.7,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "series_2027-01_ep06_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 17.24,
+  "preview_run_id": "53148209742",
+  "preview_artifact_name": "mrbot-night_series-53148209742"
+}
