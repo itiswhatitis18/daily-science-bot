@@ -1,0 +1,425 @@
+{
+  "slot": "science_morning",
+  "item_id": "sci_day26_en",
+  "day": 26,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "regional_target": null,
+  "topic": "Airplane Seat Belt",
+  "topic_cluster": "everyday_invention",
+  "angle": "How a simple harness saved lives after a near‑disaster",
+  "wiki_title": "Seat belt",
+  "wiki_url": "https://en.wikipedia.org/wiki/Seat_belt",
+  "_wiki_extract": "=== Seat belt ===\nA seat belt or seatbelt, also known as a safety belt, is a vehicle safety device designed to secure the driver or a passenger of a vehicle against harmful movement that may result during a collision or a sudden stop. A seat belt reduces the likelihood of death or serious injury in a traffic collision by reducing the force of secondary impacts with interior strike hazards, by keeping occupants positioned correctly for maximum effectiveness of the airbag (if equipped), and by preventing occupants being ejected from the vehicle in a crash or if the vehicle rolls over.\nWhen in motion, the driver and passengers are traveling at the same speed as the vehicle. If the vehicle suddenly halts or crashes, the occupants continue at the same speed the vehicle was going before it stopped. A seat belt applies an opposing force to the driver and passengers to prevent them from falling out or making contact with the interior of the car (especially preventing contact with, or going through, the windshield). Seat belts are considered primary restraint systems (PRSs), because of their vital role in occupant safety.\n\n\nEffectiveness\n\nAn analysis conducted in the United States in 1984 compared a variety of seat belt types alone and in combination with air bags. The range of fatality reduction for front seat passengers was broad, from 20% to 55%, as was the range of major injury, from 25% to 60%. More recently, the Centers for Disease Control and Prevention has summarized these data by stating \"seat belts reduce serious crash-related injuries and deaths by about half.\" Most malfunctions are a result of there being too much slack in the seat belt at the time of the accident.\nIn case of vehicle rollover in a U.S. passenger car or SUV, from 1994 to 2004, wearing a seat belt reduced the risk of fatalities or incapacitating injuries and increased the probability of no injury:\n\nIn case of vehicle rollover in a U.S. passenger car, there are 0.71% fatalities in 1994 and 0.87% in 2014 when user is restrained. There are 7% fatalities in 1994 and 13% in 2014 when the user is unrestrained.\nIn case of vehicle rollover, there are 10% incapacitating injury in 1994 and 10% in 2014 when the user is restrained. There are 32% incapacitating injury in 1994 and 25% in 2014 when user is unrestrained.\nThe probability of no injury is 45% in 1994 and 44% in 2014 when the user is restrained. There were 19% no injury in 1994 and 15% in 2014 when the user is unrestrained.\nIt has been suggested that although seat belt usage reduces the probability of death in any given accident, mandatory seat belt laws have little or no effect on the overall number of traffic fatalities because seat belt usage also disincentivizes safe driving behaviors, thereby increasing the total number of accidents. This idea, known as compensating-behavior theory, is not supported by the evidence.\n\n\nHistory\nSeat belts were invented by English engineer George Cayley, to use on his glider, in the mid-19th century.\nBy 1928, all aircraft were required to have them.\nNash was the first American car manufacturer to offer seat belts as a factory option, in its 1949 models. They were installed in 40,000 cars, but buyers did not want them and requested that dealers remove them. The feature was \"met with insurmountable sales resistance\" and Nash reported that after one year \"only 1,000 had been used\" by customers.\nIn the early 1950s C. Hunter Shelden, a neurologist working at the Huntington Memorial Hospital in Pasadena, California, studied the high number of head injuries he saw due to auto accidents. Base",
+  "_wiki_langlinks": {
+    "ar": "حزام أمان",
+    "bn": "নিরাপত্তা বন্ধনী",
+    "de": "Sicherheitsgurt",
+    "es": "Cinturón de seguridad",
+    "fr": "Ceinture de sécurité",
+    "ja": "シートベルト",
+    "ko": "안전벨트",
+    "mr": "सुरक्षा पट्टा",
+    "pt": "Cinto de segurança",
+    "ta": "இருக்கைப் பட்டை"
+  },
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 30.6,
+  "word_count": 81,
+  "cta_type": "frequent flyer",
+  "debate_question": "Would you have wanted a seat belt in a 1949 car?",
+  "pov_badge": "AIRPLANE SAFETY SECRET",
+  "verified_facts": [
+    "Seat belts were invented by English engineer George Cayley for his glider in the mid-19th century.",
+    "By 1928, all aircraft were required to have seat belts.",
+    "Nash was the first American car manufacturer to offer seat belts as a factory option in its 1949 models."
+  ],
+  "yt_title": "Airplane Seat Belt: The Hidden History of How This Harness Saved Lives",
+  "yt_tags": [
+    "airplane seat belt",
+    "airplane seat",
+    "airplane",
+    "seat belt",
+    "seat",
+    "belt airplane",
+    "everyday objects",
+    "accidental inventions",
+    "real science",
+    "learn science",
+    "science in 60 seconds",
+    "science animation",
+    "animated science",
+    "vector science",
+    "visual science",
+    "quick science",
+    "daily science",
+    "modern science",
+    "applied science",
+    "weird science",
+    "hidden design",
+    "engineering marvels",
+    "belt"
+  ],
+  "researched_hashtags": [
+    "#aviation",
+    "#history",
+    "#engineering",
+    "#sciencehistory",
+    "#facts",
+    "#everydayobjects",
+    "#didyouknow",
+    "#mrbot"
+  ],
+  "ig_hashtags": [
+    "#AirplaneSeatBelt",
+    "#AirplaneSeat",
+    "#Airplane",
+    "#SeatBelt",
+    "#Seat"
+  ],
+  "fb_hashtags": [
+    "#AirplaneSeatBelt",
+    "#AirplaneSeat",
+    "#Airplane",
+    "#SeatBelt",
+    "#Seat"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#AirplaneSeatBelt",
+    "#AirplaneSeat",
+    "#Airplane",
+    "#SeatBelt"
+  ],
+  "yt_autocomplete_signals": [
+    "airplane seatbelt sound",
+    "airplane seat belt",
+    "airplane seat belt sign",
+    "airplane seat belt extender",
+    "airplane seat belt instructions",
+    "airplane seatbelt announcement",
+    "airplane seat belt tutorial",
+    "airplane seat belt struggle",
+    "airplane seat belt demonstration",
+    "airplane seat belts"
+  ],
+  "title": "Airplane Seat Belt: The Hidden History of How This Harness Saved Lives",
+  "description": "Look at the seat belt holding you in place. By 1928, all aircraft were required to have them. Would you have wanted a seat belt in a 1949 car?\n\n#Shorts #aviation #history #engineering #sciencehistory #facts #everydayobjects #didyouknow #mrbot",
+  "yt_description": "Look at the seat belt holding you in place. By 1928, all aircraft were required to have them. Would you have wanted a seat belt in a 1949 car?\n\n#Shorts #aviation #history #engineering #sciencehistory #facts #everydayobjects #didyouknow #mrbot\nSource: https://en.wikipedia.org/wiki/Seat_belt",
+  "ig_caption": "The surprising origin of the airplane seat belt will shock you. A simple harness saved lives after a near-disaster. Send this to someone who loves aviation history!\n\n#aviation #history #engineering #sciencehistory #facts",
+  "fb_caption": "Seat belts were originally invented for gliders in the mid-19th century before becoming mandatory in all aircraft by 1928. Would you have wanted a seat belt in a 1949 car?\n\n#aviation #history #engineering #sciencehistory #facts",
+  "hook_a": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "That simple airplane seat belt you buckle today has a surprising aviation origin.",
+    "pov_badge": "AIRPLANE SAFETY SECRET",
+    "stock_query": "airplane seat belt"
+  },
+  "hook_b": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "By 1928, every single aircraft was legally required to install this life-saving harness.",
+    "pov_badge": "MANDATORY AVIATION GEAR",
+    "stock_query": "vintage airplane cabin"
+  },
+  "alt_hook": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "By 1928, every single aircraft was legally required to install this life-saving harness.",
+    "pov_badge": "MANDATORY AVIATION GEAR",
+    "stock_query": "vintage airplane cabin"
+  },
+  "alt_hook_narration": "By 1928, every single aircraft was legally required to install this life-saving harness.",
+  "alt_pov_badge": "MANDATORY AVIATION GEAR",
+  "alt_stock_query": "vintage airplane cabin",
+  "beats": [
+    {
+      "narration": "That simple airplane seat belt you buckle today has a surprising aviation origin.",
+      "use_wiki_photo": false,
+      "stock_query": "airplane seat belt",
+      "alt_stock_query": "safety buckle strap",
+      "overlay_pill": "AIRPLANE SAFETY SECRET",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "callout_diagram",
+        "title": "SEAT BELT ORIGIN",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "center_label": "HARNESS",
+        "labels": [
+          "BUCKLE",
+          "STRAP",
+          "ANCHOR"
+        ]
+      }
+    },
+    {
+      "narration": "English engineer George Cayley invented early seat belts for his glider in the mid-nineteenth century.",
+      "use_wiki_photo": false,
+      "stock_query": "glider aircraft model",
+      "alt_stock_query": "historical aircraft design",
+      "overlay_pill": "19TH CENTURY",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "timeline_steps",
+        "title": "INVENTION TIMELINE",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "events": [
+          {
+            "marker": "1850",
+            "label": "GLIDER DESIGN"
+          },
+          {
+            "marker": "1928",
+            "label": "AIRCRAFT MANDATE"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "By 1928, all aircraft were required to have them installed for safety.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage airplane interior",
+      "alt_stock_query": "old cockpit seats",
+      "overlay_pill": "1928 MANDATE",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "REQUIRED AIRCRAFT",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 0.0,
+        "value": 100.0,
+        "prefix": "",
+        "unit": "%",
+        "label": "MANDATORY BY 1928",
+        "decimals": 0
+      }
+    },
+    {
+      "narration": "Nash became the first American car manufacturer to offer seat belts as a factory option in 1949.",
+      "use_wiki_photo": false,
+      "stock_query": "vintage car interior",
+      "alt_stock_query": "classic automobile seats",
+      "overlay_pill": "1949 CARS",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "CAR ADOPTION",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "INSTALLED",
+            "value": 40.0,
+            "highlight": false
+          },
+          {
+            "label": "USED",
+            "value": 1.0,
+            "highlight": true
+          }
+        ],
+        "unit": "K"
+      }
+    },
+    {
+      "narration": "Despite early resistance from car buyers, restraint systems ultimately saved countless lives.",
+      "use_wiki_photo": false,
+      "stock_query": "safety buckle close",
+      "alt_stock_query": "secure restraint strap",
+      "overlay_pill": "LIFE SAVER",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "SAFETY EVOLUTION",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "GLIDER",
+          "AIRCRAFT",
+          "AUTOMOBILE"
+        ]
+      }
+    },
+    {
+      "narration": "That simple airplane seat belt you buckle today started this engineering revolution.",
+      "use_wiki_photo": false,
+      "stock_query": "airplane seat belt",
+      "alt_stock_query": "safety buckle strap",
+      "overlay_pill": "ENGINEERING REVOLUTION",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "ADOPTION CURVE",
+        "subtitle": "",
+        "pill": "MORNING LAB",
+        "accent": "#19E6FF",
+        "accent_secondary": "#5AEBFF",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            19.0,
+            10.0
+          ],
+          [
+            49.0,
+            40.0
+          ],
+          [
+            89.0,
+            90.0
+          ]
+        ],
+        "x_label": "YEAR",
+        "y_label": "SAFETY",
+        "milestone_label": "STANDARD"
+      }
+    }
+  ],
+  "_needs_review": true,
+  "_validation_errors": [
+    "Word count 81 outside target bucket [48, 75]."
+  ],
+  "_fact_checked": false,
+  "_generated_date": "2027-01-02",
+  "_strategy_applied_at": "2027-01-01T17:11:44Z",
+  "_strategy_version": "2026-W53",
+  "tag_cluster_id": "science_3396c2e3",
+  "originality_elements": [
+    "grounded_claim:That simple airplane seat belt you buckle today has a surprising aviation origin"
+  ],
+  "critic_score": {
+    "scores": {
+      "hook_punch": 5.0,
+      "curiosity_gap": 4.0,
+      "specificity": 6.0,
+      "reading_grade": 8.0,
+      "dm_shareability": 3.0,
+      "engagement_bait_risk": 1.0,
+      "originality_compliance": 8.0,
+      "ending_quality": 3.0
+    },
+    "total_score": 5.75,
+    "hard_flags": [],
+    "notes": "The script provides interesting historical facts about seat belts, but the hook and ending are weak and repetitive, and the narrative lacks a strong emotional or viral angle for short-form video.",
+    "threshold": 7.0,
+    "passed": false
+  },
+  "_review_reasons": [
+    "critic_failed:5.75"
+  ],
+  "scorecard": {
+    "runtime_s": 29.43,
+    "qa_status": "PASS",
+    "mean_db": -19.0,
+    "sfx_cues": 7,
+    "broll_score": 6.2,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 29.43,
+  "qa_status": "PASS",
+  "mean_db": -19.0,
+  "sfx_cues": 7,
+  "broll_score": 6.2,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 29.43,
+    "size_mb": 15.09,
+    "mean_volume_db": -19.0,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 6.2,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "sci_day26_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 29.43
+}
