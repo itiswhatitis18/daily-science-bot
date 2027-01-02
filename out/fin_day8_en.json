@@ -1,0 +1,415 @@
+{
+  "slot": "finance_midday",
+  "item_id": "fin_day8_en",
+  "day": 8,
+  "lang": "en",
+  "lang_name": "English",
+  "channel_mode": "single_channel_hybrid",
+  "tts_voice": "en-US-AndrewNeural",
+  "topic": "Fractional-reserve banking",
+  "topic_cluster": "financial_literacy",
+  "angle": "How one bank deposit creates multiple waves of credit",
+  "series_badge": "MIDDAY MONEY",
+  "wiki_title": "Fractional-reserve banking",
+  "wiki_url": "https://en.wikipedia.org/wiki/Fractional-reserve_banking",
+  "_wiki_extract": "=== Fractional-reserve banking ===\nFractional-reserve banking is the system of banking under which banks that take deposits from the public keep only part of their deposit liabilities in liquid assets as a reserve, and lend a percentage to borrowers, thus increasing the money supply by the loaned amount.  Bank reserves are held as cash in the bank or as balances in the bank's account at the central bank. Fractional-reserve banking differs from the hypothetical alternative model, full-reserve banking, in which banks would keep all depositor funds on hand as reserves.\nThe country's central bank may determine a minimum amount that banks must hold in reserves, called the \"reserve requirement\" or \"reserve ratio\". Most commercial banks hold more than this minimum amount as excess reserves. Some countries, e.g. the core Anglosphere countries of the United States, the United Kingdom, Canada, Australia, and New Zealand, and the three Scandinavian countries, do not impose explicit reserve requirements at all.\nBank deposits are usually of a relatively short-term duration, and may be \"at call\" (available on demand), while loans made by banks tend to be longer-term, resulting in a risk that customers may at any time collectively wish to withdraw cash out of their accounts in excess of the bank reserves. The reserves only provide liquidity to cover withdrawals within the normal pattern. Banks and the central bank expect that in normal circumstances only a proportion of deposits will be withdrawn at the same time, and that reserves will be sufficient to meet the demand for cash. However, banks may find themselves in a shortfall situation when depositors wish to withdraw more funds than the reserves held by the bank. In that event, the bank experiencing the liquidity shortfall may borrow short-term funds in the interbank lending market from banks with a surplus. In exceptional situations, such as during an unexpected bank run, the central bank may provide funds to cover the short-term shortfall as lender of last resort.\nAs banks hold in reserve less than the amount of their deposit liabilities, and because the deposit liabilities are considered money in their own right (see commercial bank money), fractional-reserve banking permits the money supply to grow beyond the amount of the underlying base money originally created by the central bank. In most countries, the central bank (or other monetary policy authority) regulates bank-credit creation, imposing reserve requirements and capital adequacy ratios. This helps ensure that banks remain solvent and have enough funds to meet demand for withdrawals, and can be used to influence the process of money creation in the banking system. However, rather than directly controlling the money supply, contemporary central banks usually pursue an interest-rate target to control bank issuance of credit and the rate of inflation.\n\n\nHistory\n\nFractional-reserve banking predates the existence of governmental monetary authorities and originated with bankers' realization that generally not all depositors demand payment at the same time. In the past, savers looking to keep their coins and valuables in safekeeping depositories deposited gold and silver at goldsmiths, receiving in exchange a note for their deposit (see Bank of Amsterdam). These notes gained acceptance as a medium of exchange for commercial transactions and thus became an early form of circulating paper money. As the notes were used directly in trade, the goldsmiths observed that people would not usually redeem all their notes at the same time, and they saw t",
+  "hook_archetype": "hidden_object_secret",
+  "hook_archetype_label": "Hidden Everyday Object Secret",
+  "runtime_profile": "punchy_shocker",
+  "target_duration_sec": 22,
+  "est_runtime_sec": 32.5,
+  "word_count": 86,
+  "cta_type": "economy enthusiast",
+  "debate_question": "Does creating credit through fractional reserves strengthen or destabilize modern economies?",
+  "pov_badge": "HIDDEN IN YOUR WALLET",
+  "verified_facts": [
+    "Banks keep only part of deposit liabilities in liquid assets as reserves and lend a percentage to borrowers.",
+    "Fractional-reserve banking permits the money supply to grow beyond underlying base money.",
+    "Historical goldsmith deposit notes circulated as early paper money while coins remained safely stored."
+  ],
+  "yt_title": "How Fractional Reserve Banking Multiplies Money",
+  "yt_tags": [
+    "fractional-reserve banking",
+    "fractional reserve",
+    "fractional",
+    "reserve banking",
+    "reserve",
+    "banking fractional",
+    "finance animation",
+    "visual economics",
+    "daily finance",
+    "everyday economics",
+    "financial concepts",
+    "money lessons",
+    "money math",
+    "economic principles",
+    "market history",
+    "currency history",
+    "banking basics",
+    "central banking",
+    "rule of 72",
+    "time value of money",
+    "exponential growth",
+    "inflation explained",
+    "banking"
+  ],
+  "researched_hashtags": [
+    "#banking",
+    "#economics",
+    "#finance",
+    "#money",
+    "#history",
+    "#sciencehistory",
+    "#everydayobjects",
+    "#didyouknow"
+  ],
+  "ig_hashtags": [
+    "#FractionalReserveBanking",
+    "#FractionalReserve",
+    "#Fractional",
+    "#ReserveBanking",
+    "#Reserve"
+  ],
+  "fb_hashtags": [
+    "#FractionalReserveBanking",
+    "#FractionalReserve",
+    "#Fractional",
+    "#ReserveBanking",
+    "#Reserve"
+  ],
+  "yt_hashtags": [
+    "#Shorts",
+    "#FractionalReserveBanking",
+    "#FractionalReserve",
+    "#Fractional",
+    "#ReserveBanking"
+  ],
+  "yt_autocomplete_signals": [
+    "fractional-reserve banking",
+    "fractional reserve banking indonesia",
+    "fractional reserve banking explained in one minute",
+    "fractional reserve banking islam",
+    "fractional reserve banking luke belmar",
+    "fractional reserve banking macroeconomics",
+    "fractional reserve banking and money creation",
+    "history of fractional reserve banking",
+    "fractional reserve banking system",
+    "fractional reserve banking explained"
+  ],
+  "title": "How Fractional Reserve Banking Multiplies Money",
+  "description": "Look at the cash in your wallet and realize most of it exists only as credit. Does creating credit through fractional reserves strengthen or destabilize modern economies?\n\n#Shorts #banking #economics #finance #money #history #sciencehistory #everydayobjects #didyouknow",
+  "yt_description": "Look at the cash in your wallet and realize most of it exists only as credit. Does creating credit through fractional reserves strengthen or destabilize modern economies?\n\n#Shorts #banking #economics #finance #money #history #sciencehistory #everydayobjects #didyouknow\nSource: https://en.wikipedia.org/wiki/Fractional-reserve_banking\n\nEducational content only — not financial advice.",
+  "ig_caption": "Your bank deposit triggers multiple waves of credit. Banks lend out the majority of deposited funds while keeping only a fraction in reserve. Send this to someone who needs to see how money really works.\n\n#banking #economics #finance #money #history\n\nEducational content only — not financial advice.",
+  "fb_caption": "Ancient goldsmiths discovered that depositors rarely redeem all notes at once, giving birth to modern credit. Does creating credit through fractional reserves strengthen or destabilize modern economies?\n\n#banking #economics #finance #money #history\n\nEducational content only — not financial advice.",
+  "hook_a": {
+    "hook_archetype": "hidden_object_secret",
+    "narration": "That paper receipt in your pocket represents a system where banks keep only a fraction of deposits.",
+    "pov_badge": "HIDDEN IN YOUR WALLET",
+    "stock_query": "paper receipt wallet"
+  },
+  "hook_b": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "Your single bank deposit instantly creates multiple waves of credit across the entire economy.",
+    "pov_badge": "MONEY MULTIPLIER SECRET",
+    "stock_query": "stack of cash"
+  },
+  "alt_hook": {
+    "hook_archetype": "shocking_outcome",
+    "narration": "Your single bank deposit instantly creates multiple waves of credit across the entire economy.",
+    "pov_badge": "MONEY MULTIPLIER SECRET",
+    "stock_query": "stack of cash"
+  },
+  "alt_hook_narration": "Your single bank deposit instantly creates multiple waves of credit across the entire economy.",
+  "alt_pov_badge": "MONEY MULTIPLIER SECRET",
+  "alt_stock_query": "stack of cash",
+  "beats": [
+    {
+      "narration": "That paper receipt in your pocket represents a system where banks keep only a fraction of deposits.",
+      "use_wiki_photo": false,
+      "stock_query": "paper receipt wallet",
+      "alt_stock_query": "cash banknote pocket",
+      "overlay_pill": "RESERVE RATIO",
+      "beat_role": "hook",
+      "visual_spec": {
+        "template": "stat_counter",
+        "title": "Liquid Reserve Share",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "start": 0.0,
+        "value": 10.0,
+        "prefix": "",
+        "unit": "%",
+        "label": "Kept in Reserve",
+        "decimals": 0
+      }
+    },
+    {
+      "narration": "Banks take public deposits and lend a large percentage out to eager borrowers.",
+      "use_wiki_photo": false,
+      "stock_query": "bank vault gold",
+      "alt_stock_query": "commercial bank building",
+      "overlay_pill": "DEPOSIT LIABILITIES",
+      "beat_role": "setup",
+      "visual_spec": {
+        "template": "bar_compare",
+        "title": "Deposit vs Loan Share",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "bars": [
+          {
+            "label": "Reserve",
+            "value": 10.0,
+            "highlight": false
+          },
+          {
+            "label": "Loaned",
+            "value": 90.0,
+            "highlight": true
+          }
+        ],
+        "unit": "%"
+      }
+    },
+    {
+      "narration": "This lending process allows the total money supply to grow far beyond base money.",
+      "use_wiki_photo": false,
+      "stock_query": "growth curve chart",
+      "alt_stock_query": "rising coins pile",
+      "overlay_pill": "MONEY SUPPLY",
+      "beat_role": "mechanism",
+      "visual_spec": {
+        "template": "growth_curve",
+        "title": "Credit Growth",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "points": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            1.0,
+            35.0
+          ],
+          [
+            2.0,
+            85.0
+          ]
+        ],
+        "x_label": "TIME",
+        "y_label": "CREDIT",
+        "milestone_label": "Expansion"
+      }
+    },
+    {
+      "narration": "Goldsmiths first sparked this cycle by noticing that savers rarely redeem notes simultaneously.",
+      "use_wiki_photo": false,
+      "stock_query": "historical gold coins",
+      "alt_stock_query": "ancient parchment notes",
+      "overlay_pill": "GOLDSMITH NOTES",
+      "beat_role": "reveal",
+      "visual_spec": {
+        "template": "timeline_steps",
+        "title": "Origin of Notes",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "events": [
+          {
+            "marker": "History",
+            "label": "Deposit Gold"
+          },
+          {
+            "marker": "Shift",
+            "label": "Circulating Notes"
+          }
+        ]
+      }
+    },
+    {
+      "narration": "Central banks regulate these ratios to ensure solvency and control economic inflation targets.",
+      "use_wiki_photo": false,
+      "stock_query": "central bank building",
+      "alt_stock_query": "monetary policy meeting",
+      "overlay_pill": "SOLVENCY RATIO",
+      "beat_role": "takeaway",
+      "visual_spec": {
+        "template": "callout_diagram",
+        "title": "Central Oversight",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "center_label": "CENTRAL BANK",
+        "labels": [
+          "RESERVES",
+          "INTEREST",
+          "SOLVENCY"
+        ]
+      }
+    },
+    {
+      "narration": "Because that paper receipt in your pocket represents a system where banks keep only a fraction.",
+      "use_wiki_photo": false,
+      "stock_query": "paper receipt wallet",
+      "alt_stock_query": "cash banknote pocket",
+      "overlay_pill": "FRACTIONAL RESERVE",
+      "beat_role": "loop",
+      "visual_spec": {
+        "template": "flow_chain",
+        "title": "Credit Loop",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "DEPOSIT",
+          "LEND",
+          "EXPAND"
+        ]
+      }
+    }
+  ],
+  "_needs_review": true,
+  "_validation_errors": [
+    "Word count 86 outside target bucket [48, 75]."
+  ],
+  "_fact_checked": false,
+  "_generated_date": "2027-01-02",
+  "_strategy_applied_at": "2027-01-01T17:11:44Z",
+  "_ai_generated": false,
+  "_strategy_version": "2026-W53",
+  "tag_cluster_id": "finance_a74ad8df",
+  "originality_elements": [
+    "grounded_claim:That paper receipt in your pocket represents a system where banks keep only a fr"
+  ],
+  "critic_score": {
+    "scores": {
+      "hook_punch": 3.0,
+      "curiosity_gap": 2.0,
+      "specificity": 4.0,
+      "reading_grade": 9.0,
+      "dm_shareability": 2.0,
+      "engagement_bait_risk": 1.0,
+      "originality_compliance": 5.0,
+      "ending_quality": 1.0
+    },
+    "total_score": 4.38,
+    "hard_flags": [],
+    "notes": "The script suffers from a weak, repetitive hook and a confusing, circular ending where the first and last sentences are nearly identical. It explains a known economic concept decently, but lacks punch, strong curiosity gaps, and shareability for short-form vertical video.",
+    "threshold": 7.0,
+    "passed": false
+  },
+  "_review_reasons": [
+    "critic_failed:4.38"
+  ],
+  "scorecard": {
+    "runtime_s": 29.3,
+    "qa_status": "PASS",
+    "mean_db": -19.2,
+    "sfx_cues": 7,
+    "broll_score": 7.5,
+    "sync_mode": "edge_word_boundary",
+    "lufs_target": -16.0,
+    "pre_preview_qa": {
+      "ok": true,
+      "video_ok": true,
+      "video_reason": "ok",
+      "vision_ok": true,
+      "vision_reason": "skipped",
+      "safe_zone_ok": true
+    }
+  },
+  "runtime_s": 29.3,
+  "qa_status": "PASS",
+  "mean_db": -19.2,
+  "sfx_cues": 7,
+  "broll_score": 7.5,
+  "sync_mode": "edge_word_boundary",
+  "lufs_target": -16.0,
+  "pre_preview_qa": {
+    "ok": true,
+    "video_ok": true,
+    "video_reason": "ok",
+    "vision_ok": true,
+    "vision_reason": "skipped",
+    "safe_zone_ok": true
+  },
+  "qa_report": {
+    "passed": true,
+    "duration_sec": 29.3,
+    "size_mb": 17.23,
+    "mean_volume_db": -19.2,
+    "lufs_target": -16.0,
+    "silence_gaps": 0,
+    "black_segments": 0,
+    "black_span": "",
+    "freeze_segments": 0,
+    "font_verified": true,
+    "sfx_active": true,
+    "sfx_cues": 7,
+    "broll_match_score": 7.5,
+    "word_sync_mode": "edge_word_boundary",
+    "visual_sources": [
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll",
+      "stock_broll"
+    ],
+    "cover_path": "fin_day8_en_cover.jpg"
+  },
+  "visual_sources": [
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll",
+    "stock_broll"
+  ],
+  "actual_duration_sec": 29.3
+}
