@@ -1,7 +1,7 @@
 {
-  "last_update_id": 302815836,
+  "last_update_id": 302815837,
   "pending_day": 8,
-  "preview_sent_at": "2027-01-02T07:56:25Z",
+  "preview_sent_at": "2027-01-02T15:34:41Z",
   "seen_comment_ids": [
     "yt:Ugz_zs4tWzgSNYFjpop4AaABAg"
   ],
@@ -336,16 +336,16 @@
       "meta_file": "fin_day8_en.json",
       "day": 8,
       "lang": "en",
-      "preview_sent_at": "2027-01-02T07:56:25Z",
-      "auto_publish_enabled": false,
+      "preview_sent_at": "2027-01-02T15:34:41Z",
+      "auto_publish_enabled": true,
       "auto_publish_hours": 0.75,
-      "publish_after": null,
+      "publish_after": "2027-01-02T16:19:41Z",
       "use_alt_hook": false,
       "quota_notified": false,
       "waiting_for_quota": false,
-      "preview_run_id": "53268629461",
-      "preview_artifact_name": "mrbot-finance_midday-53268629461",
-      "status": "blocked_review"
+      "preview_run_id": "53317591084",
+      "preview_artifact_name": "mrbot-poll_tg-53317591084",
+      "status": "pending"
     }
   }
 }

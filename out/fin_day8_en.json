@@ -17,17 +17,17 @@
   "hook_archetype_label": "Hidden Everyday Object Secret",
   "runtime_profile": "punchy_shocker",
   "target_duration_sec": 22,
-  "est_runtime_sec": 32.5,
-  "word_count": 86,
-  "cta_type": "economy enthusiast",
-  "debate_question": "Does creating credit through fractional reserves strengthen or destabilize modern economies?",
-  "pov_badge": "HIDDEN IN YOUR WALLET",
+  "est_runtime_sec": 28.3,
+  "word_count": 75,
+  "cta_type": "finance_enthusiasts",
+  "debate_question": "Should governments enforce stricter reserve requirements to curb credit expansion?",
+  "pov_badge": "SECRET IN WALLET",
   "verified_facts": [
-    "Banks keep only part of deposit liabilities in liquid assets as reserves and lend a percentage to borrowers.",
-    "Fractional-reserve banking permits the money supply to grow beyond underlying base money.",
-    "Historical goldsmith deposit notes circulated as early paper money while coins remained safely stored."
+    "Banks keep only part of deposits as liquid reserves and lend the rest, increasing the money supply.",
+    "The central bank may set a minimum reserve requirement, called the reserve ratio.",
+    "Fractional-reserve banking lets the money supply grow beyond the base money created by the central bank."
   ],
-  "yt_title": "How Fractional Reserve Banking Multiplies Money",
+  "yt_title": "Fractional Reserve Banking: How $100 Turns Into Millions of Credit",
   "yt_tags": [
     "fractional-reserve banking",
     "fractional reserve",
@@ -54,14 +54,14 @@
     "banking"
   ],
   "researched_hashtags": [
+    "#fractionalreserve",
+    "#moneycreation",
     "#banking",
     "#economics",
     "#finance",
-    "#money",
-    "#history",
-    "#sciencehistory",
-    "#everydayobjects",
-    "#didyouknow"
+    "#credit",
+    "#financialliteracy",
+    "#banking101"
   ],
   "ig_hashtags": [
     "#FractionalReserveBanking",
@@ -93,46 +93,73 @@
     "fractional reserve banking macroeconomics",
     "fractional reserve banking and money creation",
     "history of fractional reserve banking",
-    "fractional reserve banking system",
-    "fractional reserve banking explained"
+    "fractional reserve banking explained",
+    "fractional reserve banking system"
   ],
-  "title": "How Fractional Reserve Banking Multiplies Money",
-  "description": "Look at the cash in your wallet and realize most of it exists only as credit. Does creating credit through fractional reserves strengthen or destabilize modern economies?\n\n#Shorts #banking #economics #finance #money #history #sciencehistory #everydayobjects #didyouknow",
-  "yt_description": "Look at the cash in your wallet and realize most of it exists only as credit. Does creating credit through fractional reserves strengthen or destabilize modern economies?\n\n#Shorts #banking #economics #finance #money #history #sciencehistory #everydayobjects #didyouknow\nSource: https://en.wikipedia.org/wiki/Fractional-reserve_banking\n\nEducational content only — not financial advice.",
-  "ig_caption": "Your bank deposit triggers multiple waves of credit. Banks lend out the majority of deposited funds while keeping only a fraction in reserve. Send this to someone who needs to see how money really works.\n\n#banking #economics #finance #money #history\n\nEducational content only — not financial advice.",
-  "fb_caption": "Ancient goldsmiths discovered that depositors rarely redeem all notes at once, giving birth to modern credit. Does creating credit through fractional reserves strengthen or destabilize modern economies?\n\n#banking #economics #finance #money #history\n\nEducational content only — not financial advice.",
+  "title": "Fractional Reserve Banking: How $100 Turns Into Millions of Credit",
+  "description": "A single $100 deposit can generate millions in loans. That's why the banking system can expand money faster than governments print it. Should governments enforce stricter reserve requirements to curb credit expansion?\n\n#Shorts #fractionalreserve #moneycreation #banking #economics #finance #credit #financialliteracy #banking101",
+  "yt_description": "A single $100 deposit can generate millions in loans. That's why the banking system can expand money faster than governments print it. Should governments enforce stricter reserve requirements to curb credit expansion?\n\n#Shorts #fractionalreserve #moneycreation #banking #economics #finance #credit #financialliteracy #banking101\n\nEducational content only — not financial advice.",
+  "ig_caption": "Your wallet hides a secret: a $100 deposit can spawn millions of dollars in loans. Each round multiplies money, fueling huge credit. Send this to someone who thinks banks just hold your cash.\n\n#finance #money #banking #economics #mrbot\n\nEducational content only — not financial advice.",
+  "fb_caption": "I slipped a $100 bill into my wallet and watched it disappear into endless loans. The ripple effect shows how tiny deposits power massive credit. Should we limit how much banks can lend from each deposit?\n\n#finance #money #banking #economics #mrbot\n\nEducational content only — not financial advice.",
   "hook_a": {
     "hook_archetype": "hidden_object_secret",
-    "narration": "That paper receipt in your pocket represents a system where banks keep only a fraction of deposits.",
-    "pov_badge": "HIDDEN IN YOUR WALLET",
-    "stock_query": "paper receipt wallet"
+    "narration": "Your wallet hides a secret: a $100 deposit can spawn millions of dollars in loans.",
+    "pov_badge": "SECRET IN WALLET",
+    "stock_query": "wallet cash"
   },
   "hook_b": {
     "hook_archetype": "shocking_outcome",
-    "narration": "Your single bank deposit instantly creates multiple waves of credit across the entire economy.",
-    "pov_badge": "MONEY MULTIPLIER SECRET",
-    "stock_query": "stack of cash"
+    "narration": "That $100 you just spent could be backing a $10,000 loan you’ll never see.",
+    "pov_badge": "SHOCKING CREDIT",
+    "stock_query": "bank note loan"
   },
   "alt_hook": {
     "hook_archetype": "shocking_outcome",
-    "narration": "Your single bank deposit instantly creates multiple waves of credit across the entire economy.",
-    "pov_badge": "MONEY MULTIPLIER SECRET",
-    "stock_query": "stack of cash"
+    "narration": "That $100 you just spent could be backing a $10,000 loan you’ll never see.",
+    "pov_badge": "SHOCKING CREDIT",
+    "stock_query": "bank note loan"
   },
-  "alt_hook_narration": "Your single bank deposit instantly creates multiple waves of credit across the entire economy.",
-  "alt_pov_badge": "MONEY MULTIPLIER SECRET",
-  "alt_stock_query": "stack of cash",
+  "alt_hook_narration": "That $100 you just spent could be backing a $10,000 loan you’ll never see.",
+  "alt_pov_badge": "SHOCKING CREDIT",
+  "alt_stock_query": "bank note loan",
   "beats": [
     {
-      "narration": "That paper receipt in your pocket represents a system where banks keep only a fraction of deposits.",
+      "narration": "Your wallet hides a secret: a $100 deposit can spawn millions of dollars in loans.",
       "use_wiki_photo": false,
-      "stock_query": "paper receipt wallet",
-      "alt_stock_query": "cash banknote pocket",
-      "overlay_pill": "RESERVE RATIO",
+      "stock_query": "wallet cash",
+      "alt_stock_query": "purse bill",
+      "overlay_pill": "",
       "beat_role": "hook",
       "visual_spec": {
+        "template": "flow_chain",
+        "title": "Deposit to Credit Cycle",
+        "subtitle": "",
+        "pill": "MIDDAY MONEY",
+        "accent": "#FFB703",
+        "accent_secondary": "#10B981",
+        "bg": "#0A0F1E",
+        "surface": "#111A30",
+        "grid": "#1E2D4A",
+        "text_primary": "#F4F7FC",
+        "text_muted": "#9BAAC6",
+        "font": "Noto Sans",
+        "nodes": [
+          "Deposit",
+          "Reserve",
+          "Loan"
+        ]
+      }
+    },
+    {
+      "narration": "Banks keep only a fraction as reserves, the rest they lend out.",
+      "use_wiki_photo": false,
+      "stock_query": "bank vault",
+      "alt_stock_query": "reserve cash",
+      "overlay_pill": "",
+      "beat_role": "setup",
+      "visual_spec": {
         "template": "stat_counter",
-        "title": "Liquid Reserve Share",
+        "title": "Reserve Ratio",
         "subtitle": "",
         "pill": "MIDDAY MONEY",
         "accent": "#FFB703",
@@ -147,20 +174,20 @@
         "value": 10.0,
         "prefix": "",
         "unit": "%",
-        "label": "Kept in Reserve",
+        "label": "Reserve %",
         "decimals": 0
       }
     },
     {
-      "narration": "Banks take public deposits and lend a large percentage out to eager borrowers.",
-      "use_wiki_photo": false,
-      "stock_query": "bank vault gold",
-      "alt_stock_query": "commercial bank building",
-      "overlay_pill": "DEPOSIT LIABILITIES",
-      "beat_role": "setup",
+      "narration": "The reserve ratio, set by the central bank, might be 10%.",
+      "use_wiki_photo": true,
+      "stock_query": "central bank",
+      "alt_stock_query": "reserve policy",
+      "overlay_pill": "",
+      "beat_role": "mechanism",
       "visual_spec": {
         "template": "bar_compare",
-        "title": "Deposit vs Loan Share",
+        "title": "Reserve vs Loan",
         "subtitle": "",
         "pill": "MIDDAY MONEY",
         "accent": "#FFB703",
@@ -178,7 +205,7 @@
             "highlight": false
           },
           {
-            "label": "Loaned",
+            "label": "Loan",
             "value": 90.0,
             "highlight": true
           }
@@ -187,15 +214,15 @@
       }
     },
     {
-      "narration": "This lending process allows the total money supply to grow far beyond base money.",
-      "use_wiki_photo": false,
-      "stock_query": "growth curve chart",
-      "alt_stock_query": "rising coins pile",
-      "overlay_pill": "MONEY SUPPLY",
-      "beat_role": "mechanism",
+      "narration": "So $100 becomes $90 loaned, which deposits again, creating $81 more credit.",
+      "use_wiki_photo": true,
+      "stock_query": "loan document",
+      "alt_stock_query": "credit note",
+      "overlay_pill": "",
+      "beat_role": "reveal",
       "visual_spec": {
         "template": "growth_curve",
-        "title": "Credit Growth",
+        "title": "Money Multiplication",
         "subtitle": "",
         "pill": "MIDDAY MONEY",
         "accent": "#FFB703",
@@ -209,64 +236,32 @@
         "points": [
           [
             0.0,
-            10.0
+            100.0
           ],
           [
             1.0,
-            35.0
+            90.0
           ],
           [
             2.0,
-            85.0
+            81.0
           ]
         ],
-        "x_label": "TIME",
-        "y_label": "CREDIT",
-        "milestone_label": "Expansion"
+        "x_label": "Round",
+        "y_label": "Amount",
+        "milestone_label": "Credit"
       }
     },
     {
-      "narration": "Goldsmiths first sparked this cycle by noticing that savers rarely redeem notes simultaneously.",
-      "use_wiki_photo": false,
-      "stock_query": "historical gold coins",
-      "alt_stock_query": "ancient parchment notes",
-      "overlay_pill": "GOLDSMITH NOTES",
-      "beat_role": "reveal",
-      "visual_spec": {
-        "template": "timeline_steps",
-        "title": "Origin of Notes",
-        "subtitle": "",
-        "pill": "MIDDAY MONEY",
-        "accent": "#FFB703",
-        "accent_secondary": "#10B981",
-        "bg": "#0A0F1E",
-        "surface": "#111A30",
-        "grid": "#1E2D4A",
-        "text_primary": "#F4F7FC",
-        "text_muted": "#9BAAC6",
-        "font": "Noto Sans",
-        "events": [
-          {
-            "marker": "History",
-            "label": "Deposit Gold"
-          },
-          {
-            "marker": "Shift",
-            "label": "Circulating Notes"
-          }
-        ]
-      }
-    },
-    {
-      "narration": "Central banks regulate these ratios to ensure solvency and control economic inflation targets.",
-      "use_wiki_photo": false,
-      "stock_query": "central bank building",
-      "alt_stock_query": "monetary policy meeting",
-      "overlay_pill": "SOLVENCY RATIO",
+      "narration": "Each round multiplies money, explaining why a tiny deposit fuels huge credit.",
+      "use_wiki_photo": true,
+      "stock_query": "money stack",
+      "alt_stock_query": "cash pile",
+      "overlay_pill": "",
       "beat_role": "takeaway",
       "visual_spec": {
         "template": "callout_diagram",
-        "title": "Central Oversight",
+        "title": "Credit Multiplier",
         "subtitle": "",
         "pill": "MIDDAY MONEY",
         "accent": "#FFB703",
@@ -277,24 +272,24 @@
         "text_primary": "#F4F7FC",
         "text_muted": "#9BAAC6",
         "font": "Noto Sans",
-        "center_label": "CENTRAL BANK",
+        "center_label": "Money",
         "labels": [
-          "RESERVES",
-          "INTEREST",
-          "SOLVENCY"
+          "Deposit",
+          "Reserve",
+          "Loan"
         ]
       }
     },
     {
-      "narration": "Because that paper receipt in your pocket represents a system where banks keep only a fraction.",
-      "use_wiki_photo": false,
-      "stock_query": "paper receipt wallet",
-      "alt_stock_query": "cash banknote pocket",
-      "overlay_pill": "FRACTIONAL RESERVE",
+      "narration": "Next time you swipe, remember that one note powers a cascade of cash.",
+      "use_wiki_photo": true,
+      "stock_query": "credit card",
+      "alt_stock_query": "payment terminal",
+      "overlay_pill": "",
       "beat_role": "loop",
       "visual_spec": {
-        "template": "flow_chain",
-        "title": "Credit Loop",
+        "template": "stat_counter",
+        "title": "Cash Cascade",
         "subtitle": "",
         "pill": "MIDDAY MONEY",
         "accent": "#FFB703",
@@ -305,19 +300,18 @@
         "text_primary": "#F4F7FC",
         "text_muted": "#9BAAC6",
         "font": "Noto Sans",
-        "nodes": [
-          "DEPOSIT",
-          "LEND",
-          "EXPAND"
-        ]
+        "start": 0.0,
+        "value": 1000.0,
+        "prefix": "",
+        "unit": "$",
+        "label": "Total Credit",
+        "decimals": 0
       }
     }
   ],
   "_needs_review": true,
-  "_validation_errors": [
-    "Word count 86 outside target bucket [48, 75]."
-  ],
-  "_fact_checked": false,
+  "_validation_errors": [],
+  "_fact_checked": true,
   "_generated_date": "2027-01-02",
   "_strategy_applied_at": "2027-01-01T17:11:44Z",
   "_ai_generated": false,
@@ -344,14 +338,15 @@
     "passed": false
   },
   "_review_reasons": [
-    "critic_failed:4.38"
+    "critic_failed:4.38",
+    "Blocked investment advice/tip phrase: 'hold'"
   ],
   "scorecard": {
-    "runtime_s": 29.3,
+    "runtime_s": 24.74,
     "qa_status": "PASS",
-    "mean_db": -19.2,
-    "sfx_cues": 7,
-    "broll_score": 7.5,
+    "mean_db": -18.8,
+    "sfx_cues": 5,
+    "broll_score": 8.2,
     "sync_mode": "edge_word_boundary",
     "lufs_target": -16.0,
     "pre_preview_qa": {
@@ -363,11 +358,11 @@
       "safe_zone_ok": true
     }
   },
-  "runtime_s": 29.3,
+  "runtime_s": 24.74,
   "qa_status": "PASS",
-  "mean_db": -19.2,
-  "sfx_cues": 7,
-  "broll_score": 7.5,
+  "mean_db": -18.8,
+  "sfx_cues": 5,
+  "broll_score": 8.2,
   "sync_mode": "edge_word_boundary",
   "lufs_target": -16.0,
   "pre_preview_qa": {
@@ -380,9 +375,9 @@
   },
   "qa_report": {
     "passed": true,
-    "duration_sec": 29.3,
-    "size_mb": 17.23,
-    "mean_volume_db": -19.2,
+    "duration_sec": 24.74,
+    "size_mb": 14.34,
+    "mean_volume_db": -18.8,
     "lufs_target": -16.0,
     "silence_gaps": 0,
     "black_segments": 0,
@@ -390,8 +385,8 @@
     "freeze_segments": 0,
     "font_verified": true,
     "sfx_active": true,
-    "sfx_cues": 7,
-    "broll_match_score": 7.5,
+    "sfx_cues": 5,
+    "broll_match_score": 8.2,
     "word_sync_mode": "edge_word_boundary",
     "visual_sources": [
       "stock_broll",
@@ -411,5 +406,9 @@
     "stock_broll",
     "stock_broll"
   ],
-  "actual_duration_sec": 29.3
+  "actual_duration_sec": 24.74,
+  "_feedback": "music new auto",
+  "_revised": true,
+  "preview_run_id": "53317591084",
+  "preview_artifact_name": "mrbot-poll_tg-53317591084"
 }
