@@ -379,5 +379,46 @@
   "ig_media_id": "18150482020607234",
   "_published": true,
   "_48h_checked": true,
-  "_48h_algo_score": 136.24
+  "_48h_algo_score": 136.24,
+  "live_stats": {
+    "updated_at": "2027-01-02T16:59:00Z",
+    "age_days": 5.52,
+    "youtube": {
+      "views": 14,
+      "likes": 2,
+      "comments": 0,
+      "published_at": "2026-12-28T04:26:24Z",
+      "analytics_views": 14,
+      "engaged_views": 9,
+      "avg_view_duration": 10.0,
+      "avg_view_percentage": 31.13,
+      "shares": 0,
+      "engaged_ratio": 64.3
+    },
+    "instagram": {
+      "views": 11,
+      "reach": 11,
+      "shares": 0,
+      "saved": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 2.02,
+      "sends_per_reach_pct": 0.0,
+      "saves_per_reach_pct": 0.0,
+      "share_tier": "baseline",
+      "published_at": "2026-12-28T04:26:40+0000"
+    },
+    "facebook": {
+      "views": 0,
+      "blue_plays": 0,
+      "total_plays": 0,
+      "replays": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 0.0,
+      "published_at": "2026-12-28T04:26:03+0000"
+    },
+    "stats_skip_reason": ""
+  }
 }

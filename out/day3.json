@@ -105,5 +105,34 @@
   },
   "_week1_locked": true,
   "_48h_checked": true,
-  "_48h_algo_score": 137.38
+  "_48h_algo_score": 137.38,
+  "live_stats": {
+    "updated_at": "2027-01-02T16:59:00Z",
+    "age_days": 5.84,
+    "youtube": {
+      "views": 41,
+      "likes": 1,
+      "comments": 0,
+      "published_at": "2026-12-06T15:40:11Z",
+      "analytics_views": 41,
+      "engaged_views": 18,
+      "avg_view_duration": 25.0,
+      "avg_view_percentage": 43.19,
+      "shares": 0,
+      "engaged_ratio": 43.9
+    },
+    "instagram": null,
+    "facebook": {
+      "views": 0,
+      "blue_plays": 0,
+      "total_plays": 0,
+      "replays": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 0.0,
+      "published_at": "2026-12-06T15:39:45+0000"
+    },
+    "stats_skip_reason": ""
+  }
 }

@@ -179,5 +179,40 @@
   "fb_reel_id": "1724997412424071",
   "fb_video_id": "1724997412424071",
   "ig_media_id": "18607869715071481",
-  "_published": true
+  "_published": true,
+  "live_stats": {
+    "updated_at": "2027-01-02T16:59:00Z",
+    "age_days": 1.05,
+    "youtube": {
+      "views": 26,
+      "likes": 1,
+      "comments": 0,
+      "published_at": "2027-01-01T15:44:42Z"
+    },
+    "instagram": {
+      "views": 2,
+      "reach": 2,
+      "shares": 0,
+      "saved": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 4.19,
+      "sends_per_reach_pct": 0.0,
+      "saves_per_reach_pct": 0.0,
+      "share_tier": "baseline",
+      "published_at": "2027-01-01T15:45:12+0000"
+    },
+    "facebook": {
+      "views": 0,
+      "blue_plays": 0,
+      "total_plays": 0,
+      "replays": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "avg_watch_sec": 0.0,
+      "published_at": "2027-01-01T15:44:38+0000"
+    },
+    "stats_skip_reason": ""
+  }
 }

@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updated_at": "2027-01-01T17:11:53Z",
-  "last_daily_run_date": "2027-01-01",
+  "updated_at": "2027-01-02T17:03:25Z",
+  "last_daily_run_date": "2027-01-02",
   "hypotheses": [
     {
       "id": "h1",
       "claim": "Template loops negatively impact initial delivery metrics",
       "status": "ACTIVE",
-      "evidence": "Observed template_loop flags in recent science_morning pulse_24h videos.",
+      "evidence": "Observed template_loop flags in recent science_morning cohort videos.",
       "created_at": "2026-12-27T16:58:50Z",
-      "updated_at": "2026-12-31T17:12:41Z"
+      "updated_at": "2027-01-02T16:59:00Z"
     }
   ],
   "experiments": [
@@ -248,6 +248,14 @@
       "action": "Lock science_morning to English and move other languages to separate channels.",
       "status": "approved",
       "created_at": "2026-12-31T17:12:41Z"
+    },
+    {
+      "id": "PROP-6",
+      "title": "Limit main channel to EN only (found 8 langs)",
+      "reason": "Multi-language uploads on one small channel fragment audience seeding and lower subscriber conversion.",
+      "action": "Lock science_morning to English and move other languages to separate channels.",
+      "status": "pending",
+      "created_at": "2027-01-02T16:59:00Z"
     }
   ],
   "daily_log": [
@@ -306,6 +314,14 @@
       "rollbacks": [],
       "refresh_err": "",
       "brief": "Heuristic scan complete (no LLM response available). No automatic rule edits applied."
+    },
+    {
+      "date": "2027-01-02",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "applied": [],
+      "rollbacks": [],
+      "refresh_err": "",
+      "brief": "Processed daily retention metrics with multiple missing statistics and active template loop flags. Routine word range strategy patches applied while major structural multi-language changes remain queu"
     }
   ]
 }
