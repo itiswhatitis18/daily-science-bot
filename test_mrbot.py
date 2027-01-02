@@ -1529,6 +1529,210 @@ class TestMrBotV3(unittest.TestCase):
                 self.assertEqual(r_l, "lrc_attached")
                 self.assertIn("en_warm_1:hook.lrc", uploaded)
 
+    def test_59_peak_scheduler_and_publish_at(self):
+        from tools import peak_scheduler
+        import datetime
+        ref = datetime.datetime(2027, 1, 2, 12, 0, tzinfo=peak_scheduler.IST)
+        # Default fallback for finance -> 18:30 IST (6.5h away -> use_yt_publish_at=True)
+        res = peak_scheduler.resolve_peak_publish_window("finance", now_ist=ref, out_dir=Path(tempfile.gettempdir()) / "nonexistent_mrbot")
+        self.assertEqual(res["peak_source"], "default_fallback")
+        self.assertTrue(res["use_yt_publish_at"])
+        self.assertIn("18:30 IST", res["target_publish_ist"])
+        # Explicit override
+        res_ov = peak_scheduler.resolve_peak_publish_window("music", overrides={"fixed_peak_hour_ist": "12:10"}, now_ist=ref)
+        self.assertEqual(res_ov["peak_source"], "override_fixed_peak_hour_ist")
+        self.assertFalse(res_ov["use_yt_publish_at"])  # < 15 min away
+
+    def test_60_paid_placement_and_partial_upload_safeguard(self):
+        import publish_all
+        import music_publish
+        body = publish_all._build_yt_payload({"yt_title": "Test", "yt_description": "Desc"}, "en")
+        self.assertEqual(body.get("paidProductPlacementDetails"), {"hasPaidProductPlacement": False})
+        mbody = music_publish.build_music_yt_insert_body({"title": "Song", "caption": "Cap"}, publish_at_utc="2027-01-02T14:00:00Z")
+        self.assertEqual(mbody.get("paidProductPlacementDetails"), {"hasPaidProductPlacement": False})
+        self.assertEqual(mbody["status"]["privacyStatus"], "private")
+        self.assertEqual(mbody["status"]["publishAt"], "2027-01-02T14:00:00Z")
+        self.assertEqual(publish_all.compute_publish_state({"ig_media_id": "123", "fb_video_id": "456"}), "partial")
+        self.assertEqual(publish_all.compute_publish_state({"yt_video_id": "abc", "platform_mode": "yt_only"}), "yt_only_complete")
+
+    def test_61_science_dual_daily_en_and_regional_schema(self):
+        import channel_config
+        self.assertIn("science_evening", channel_config.CHANNEL_OVERRIDE_SCHEMA)
+        acc, rej = channel_config.validate_proposed_overrides(
+            "science_evening",
+            {"regional_languages": ["ta", "hi", "te", "ml"], "autopublish": True, "bogus_key": 1},
+        )
+        self.assertEqual(acc["regional_languages"], ["ta", "hi", "te", "ml"])
+        self.assertTrue(acc["autopublish"])
+        self.assertIn("bogus_key", rej)
+
+    def test_62_finance_yt_only_token_isolation(self):
+        import analytics_feedback as af
+        tok, reason = af.resolve_yt_refresh_token_for_item(
+            {"yt_account": "finance", "slot": "finance_midday"},
+            env={"YT_REFRESH_TOKEN": "default_tok", "MUSIC_YT_REFRESH_TOKEN": "music_tok"},
+        )
+        self.assertEqual(tok, "")
+        self.assertEqual(reason, "missing_finance_yt_token")
+        tok2, reason2 = af.resolve_yt_refresh_token_for_item(
+            {"yt_account": "finance", "slot": "finance_midday"},
+            env={"FINANCE_YT_REFRESH_TOKEN": "fin_tok"},
+        )
+        self.assertEqual(tok2, "fin_tok")
+        self.assertEqual(reason2, "ok")
+
+    def test_63_series_yt_isolation_and_title_clean(self):
+        import publish_all
+        import analytics_feedback as af
+        cleaned = publish_all.sanitize_series_yt_title("[Ep 6/31] The 17-Second Mirror Paradox | The Glass Meridian Ep 6")
+        self.assertFalse(cleaned.startswith("[Ep"))
+        self.assertIn("Ep 6/31", cleaned)
+        tok, reason = af.resolve_yt_refresh_token_for_item(
+            {"yt_account": "series", "slot": "night_series"},
+            env={"YT_REFRESH_TOKEN": "default_tok"},
+        )
+        self.assertEqual(tok, "")
+        self.assertEqual(reason, "missing_series_yt_token")
+
+    def test_64_music_daily_peak_isolation(self):
+        import music_publish
+        creds = music_publish.get_music_credentials(env={"YT_REFRESH_TOKEN": "default_tok", "META_ACCESS_TOKEN": "meta_tok"})
+        self.assertEqual(creds["yt_refresh_token"], "")
+        self.assertEqual(creds["meta_access_token"], "")
+
+    def test_65_analytics_untagged_legacy_uses_default_token(self):
+        import analytics_feedback as af
+        tok, reason = af.resolve_yt_refresh_token_for_item(
+            {"slot": "finance_midday"},
+            env={"YT_REFRESH_TOKEN": "legacy_default_tok"},
+        )
+        self.assertEqual(tok, "legacy_default_tok")
+        self.assertEqual(reason, "ok")
+
+    def test_66_batchgetstats_5video_digest_and_workflow_contract(self):
+        import re
+        import analytics_feedback as af
+        with tempfile.TemporaryDirectory() as td:
+            out_d = Path(td)
+            (out_d / "sci_day20_en.json").write_text(
+                json.dumps({"title": "Tiffin Lunchbox", "lang": "en", "ig_media_id": "111", "fb_video_id": "222", "_published_at": "2026-12-25T14:18:07Z"}),
+                encoding="utf-8",
+            )
+            (out_d / "fin_day1_en.json").write_text(
+                json.dumps({"title": "Rule of 72", "lang": "en", "yt_video_id": "vid1", "platform_mode": "yt_only", "_published_at": "2027-01-01T13:00:00Z"}),
+                encoding="utf-8",
+            )
+
+            class _Resp:
+                ok = True
+                status_code = 200
+                def json(self):
+                    return {"items": [{"id": "vid1", "statistics": {"viewCount": "250", "likeCount": "18", "commentCount": "2"}}]}
+
+            calls = []
+            def fake_get(url, **_kw):
+                calls.append(url)
+                return _Resp()
+
+            res = af.send_daily_5video_digest(out_dir=out_d, send_tg=False, api_key="dummy", getter=fake_get)
+            self.assertEqual(len(calls), 1)
+            self.assertIn("batchGetStats", calls[0])
+            self.assertEqual(res["stats_source"], "batchGetStats")
+            self.assertIn("PARTIAL: YT missing", res["text"])
+            self.assertIn("https://youtube.com/shorts/vid1", res["text"])
+            self.assertTrue((out_d / "daily_views_snapshot.json").exists())
+
+        wf = (Path(__file__).resolve().parent / ".github" / "workflows" / "daily_pipeline.yml").read_text(encoding="utf-8")
+        crons = re.findall(r"^\s*-\s*cron:\s*'[^']+'", wf, re.MULTILINE)
+        self.assertEqual(len(crons), 15)
+        self.assertNotIn("vars.", wf)
+        self.assertIn("science_evening", wf)
+        self.assertIn("FINANCE_YT_REFRESH_TOKEN", wf)
+        self.assertIn("daily_views_snapshot.json", wf)
+
+    def test_67_tg_persistent_keyboard_and_status_booleans(self):
+        import tg_bridge
+        kb = tg_bridge.build_persistent_keyboard()
+        self.assertTrue(kb["is_persistent"])
+        self.assertTrue(kb["resize_keyboard"])
+        self.assertFalse(kb["one_time_keyboard"])
+        flat_texts = [btn["text"] for row in kb["keyboard"] for btn in row]
+        for label in ("Edit Science AM", "Edit Science PM", "Edit Finance", "Edit Music", "Edit Night", "Edit All", "Views", "Status", "Undo"):
+            self.assertIn(label, flat_texts)
+
+        status_txt = tg_bridge.format_status_summary(env={"FINANCE_YT_REFRESH_TOKEN": "SUPER_SECRET_VALUE"})
+        self.assertIn("FINANCE_YT_REFRESH_TOKEN: set", status_txt)
+        self.assertIn("SERIES_YT_REFRESH_TOKEN: missing", status_txt)
+        self.assertNotIn("SUPER_SECRET_VALUE", status_txt)
+
+    def test_68_tg_persistent_button_routing_and_auth(self):
+        import tg_bridge
+        with tempfile.TemporaryDirectory() as td:
+            sp = Path(td) / "tg_change_state.json"
+            sent = []
+            with patch.object(tg_bridge, "send_message", side_effect=lambda m, **_kw: sent.append(m)):
+                ok_bad, reason_bad = tg_bridge.handle_persistent_button_text("Edit Music", chat_id="999", expected_chat="123", state_path=sp)
+                self.assertFalse(ok_bad)
+                self.assertEqual(reason_bad, "unauthorized")
+
+                ok_good, reason_good = tg_bridge.handle_persistent_button_text("Edit Science PM", chat_id="123", expected_chat="123", state_path=sp)
+                self.assertTrue(ok_good)
+                self.assertEqual(reason_good, "selected:science_evening")
+                saved = json.loads(sp.read_text(encoding="utf-8"))
+                self.assertEqual(saved["selected_channel"], "science_evening")
+                self.assertTrue(any("Science PM (Regional)" in m for m in sent))
+
+    def test_69_retuned_15_crons_and_yaml_contract(self):
+        import re
+        wf = (Path(__file__).resolve().parent / ".github" / "workflows" / "daily_pipeline.yml").read_text(encoding="utf-8")
+        crons = re.findall(r"^\s*-\s*cron:\s*'([^']+)'", wf, re.MULTILINE)
+        self.assertEqual(len(crons), 15)
+        self.assertIn("30 11 * * *", crons)
+        self.assertIn("0 16 * * *", crons)
+        self.assertIn("5 14 * * *", crons)
+        self.assertIn("PausedGate", wf)
+        self.assertNotIn("vars.", wf)
+
+    def test_70_publish_all_strict_finance_series_isolation(self):
+        import publish_all
+        # Missing FINANCE_YT_REFRESH_TOKEN must raise manual_only even with default/music/series tokens set
+        with patch.dict(os.environ, {"YT_REFRESH_TOKEN": "def", "MUSIC_YT_REFRESH_TOKEN": "mus", "SERIES_YT_REFRESH_TOKEN": "ser"}, clear=False):
+            os.environ.pop("FINANCE_YT_REFRESH_TOKEN", None)
+            with self.assertRaises(RuntimeError) as ctx:
+                publish_all._strict_yt_token_for_account("finance")
+            self.assertIn("manual_only: FINANCE_YT_REFRESH_TOKEN not configured", str(ctx.exception))
+        # Series Meta check requires ALL 3 SERIES_* vars
+        with patch.dict(os.environ, {"SERIES_IG_USER_ID": "1", "SERIES_META_PAGE_ID": "2"}, clear=False):
+            os.environ.pop("SERIES_META_ACCESS_TOKEN", None)
+            self.assertFalse(publish_all._series_meta_configured())
+
+    def test_71_make_script_and_video_overrides_and_sci_reg(self):
+        import make_script
+        import make_video
+        base = {"target_duration_s": 25}
+        self.assertEqual(make_script.apply_channel_overrides_to_script_cfg(base, {}), base)
+        updated = make_script.apply_channel_overrides_to_script_cfg(base, {"target_duration_s": 30, "hook_style": "mystery"})
+        self.assertEqual(updated["target_duration_s"], 30)
+        self.assertEqual(updated["hook_style"], "mystery")
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            n1, lang1, fname1 = make_script.next_sci_reg_day_and_lang(out_dir=d)
+            self.assertEqual((n1, lang1, fname1), (1, "ta", "sci_reg_day1_ta.json"))
+            (d / "sci_day1_en.json").write_text(json.dumps({"_generated_date": "2027-01-02", "topic": "Zipper"}), encoding="utf-8")
+            self.assertTrue(make_script.is_same_day_morning_topic("zipper", "2027-01-02", out_dir=d))
+        self.assertEqual(make_video.apply_video_pacing_overrides(2.5, "balanced", {}), (2.5, "balanced"))
+        self.assertEqual(make_video.apply_video_pacing_overrides(2.5, "balanced", {"cut_pace_s": 2.1, "pacing_style": "fast"}), (2.1, "fast"))
+
+    def test_72_music_publish_calls_build_body(self):
+        import music_publish
+        with tempfile.TemporaryDirectory() as td:
+            mp = Path(td) / "en_warm_1.json"
+            mp.write_text(json.dumps({"slug": "en_warm_1", "title": "Neon", "hard_qa_pass": True, "qa_score": 8.0, "published": {"yt": "", "ig": "", "fb": ""}}), encoding="utf-8")
+            res = music_publish.publish_music_track(mp, env={}, overrides={"autopublish": True, "min_qa_score": 7.0}, kill_switch_path=Path(td) / "ks.json")
+            self.assertTrue(res["ok"])
+            saved = json.loads(mp.read_text(encoding="utf-8"))
+            self.assertEqual(saved["_yt_insert_body_preview"]["paidProductPlacementDetails"], {"hasPaidProductPlacement": False})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

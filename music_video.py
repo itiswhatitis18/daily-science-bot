@@ -267,6 +267,28 @@ def render_music_drop(slug: str = "", out_dir: Path | None = None) -> dict[str, 
     else:
         meta_path, data = select_best_ready_track(queue_dir=qd, research=research, overrides=overrides)
         if not meta_path or not data:
+            import datetime
+            ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+            today_ist = datetime.datetime.now(ist).strftime("%Y-%m-%d")
+            research_path = target_out / "music_research" / "latest.json"
+            try:
+                if not research or research.get("generated_date_ist") != today_ist:
+                    research = music_trend_scout.run_music_research() or research
+            except Exception as exc:
+                print(f"[MusicVideo] Research refresh skipped: {exc}")
+            last_reminded = str((research or {}).get("last_empty_reminder_ist") or "")
+            if last_reminded != today_ist:
+                try:
+                    import tg_bridge
+                    tg_bridge.send_message(
+                        "Music queue empty (no_audio_ready). "
+                        "Upload an MP3/WAV with caption 'music <slug>' or attach via release tag music-ready-<slug>."
+                    )
+                    if isinstance(research, dict):
+                        research["last_empty_reminder_ist"] = today_ist
+                        music_writer._atomic_write_json(research_path, research)
+                except Exception as exc:
+                    print(f"[MusicVideo] Empty-queue reminder skipped: {exc}")
             return {"ok": True, "status": "no_audio_ready", "reason": "no_audio_ready"}
 
     track_slug = str(data.get("slug") or meta_path.stem)

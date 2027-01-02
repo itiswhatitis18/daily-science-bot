@@ -1519,6 +1519,65 @@ def _resolve_channel_languages(day: int, topic: str, angle: str, wiki: dict, exi
     return channel_mode, primary_lang, reg_profiles
 
 
+def apply_channel_overrides_to_script_cfg(cfg: dict, overrides: dict | None) -> dict:
+    """Apply validated channel_overrides (zero behavior change when overrides are empty)."""
+    out = dict(cfg or {})
+    if not isinstance(overrides, dict) or not overrides:
+        return out
+    if overrides.get("target_duration_s"):
+        out["target_duration_s"] = int(overrides["target_duration_s"])
+    if overrides.get("preferred_hook_archetypes"):
+        out["preferred_hook_archetypes"] = list(overrides["preferred_hook_archetypes"])
+    if overrides.get("hook_style"):
+        out["hook_style"] = str(overrides["hook_style"]).strip()
+    if overrides.get("share_trigger_style"):
+        out["share_trigger_style"] = str(overrides["share_trigger_style"]).strip()
+    if overrides.get("regional_languages"):
+        out["regional_languages"] = list(overrides["regional_languages"])
+    return out
+
+
+def next_sci_reg_day_and_lang(
+    out_dir: Path | None = None,
+    overrides: dict | None = None,
+) -> tuple[int, str, str]:
+    """Compute distinct science_evening counter, rotated regional lang, and filename prefix.
+
+    Never collides with morning EN `sci_day{N}_en.json`.
+    """
+    base = out_dir or OUT_DIR
+    ov = overrides if isinstance(overrides, dict) else {}
+    langs = list(ov.get("regional_languages") or ["ta", "hi", "te", "ml"])
+    langs = [str(l).strip().lower() for l in langs if str(l).strip()] or ["ta", "hi", "te", "ml"]
+
+    max_n = 0
+    for p in base.glob("sci_reg_day*_*.json"):
+        m = re.match(r"^sci_reg_day(\d+)_", p.stem)
+        if m:
+            max_n = max(max_n, int(m.group(1)))
+    next_n = max_n + 1
+    lang = langs[(next_n - 1) % len(langs)]
+    return next_n, lang, f"sci_reg_day{next_n}_{lang}.json"
+
+
+def is_same_day_morning_topic(topic: str, date_str: str, out_dir: Path | None = None) -> bool:
+    """Return True if topic matches a morning EN science video generated on date_str."""
+    t_norm = re.sub(r"\s+", " ", str(topic or "").strip().lower())
+    if not t_norm or not date_str:
+        return False
+    base = out_dir or OUT_DIR
+    for p in base.glob("sci_day*_en.json"):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if str(d.get("_generated_date") or "") == str(date_str):
+            other = re.sub(r"\s+", " ", str(d.get("topic") or "").strip().lower())
+            if other and other == t_norm:
+                return True
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--day", type=int, default=0, help="Day number (auto-resolved for v3 slots)")

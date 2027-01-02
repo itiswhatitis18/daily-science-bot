@@ -243,13 +243,107 @@ def _resolve_cover_path(mp4_path: Path, data: dict) -> Path | None:
     return None
 
 
-def _build_yt_payload(data: dict, lang: str, is_series: bool = False, include_paid_promo: bool = True) -> dict:
+def sanitize_series_yt_title(title: str) -> str:
+    """Move leading '[Ep X/Y]' or '[Ep X/Y | ...]' off the front of YouTube Shorts titles."""
+    t = str(title or "").strip()
+    m = re.match(r"^\s*\[(Ep\s*\d+(?:/\d+)?(?:\s*\|[^\]]*)?)\]\s*(.+)$", t, re.IGNORECASE)
+    if not m:
+        return t[:100]
+    ep_tag = m.group(1).strip()
+    rest = m.group(2).strip()
+    if ep_tag.lower() in rest.lower():
+        return rest[:100]
+    return f"{rest} | {ep_tag}"[:100]
+
+
+def compute_publish_state(data: dict) -> str:
+    """Compute unified publish_state from platform IDs."""
+    yt_id = str(data.get("yt_video_id") or "").strip()
+    ig_id = str(data.get("ig_media_id") or "").strip()
+    fb_id = str(data.get("fb_video_id") or data.get("fb_reel_id") or "").strip()
+    pmode = str(data.get("platform_mode") or "").strip().lower()
+    if pmode == "yt_only":
+        return "yt_only_complete" if yt_id else "unpublished"
+    if yt_id and ig_id and fb_id:
+        return "complete"
+    if yt_id or ig_id or fb_id:
+        return "partial"
+    return "unpublished"
+
+
+def check_yt_channel_id_lock(tok: str, expected_channel_id: str) -> bool:
+    """Verify the dedicated refresh token maps to expected_channel_id before uploading."""
+    exp = str(expected_channel_id or "").strip()
+    if not exp:
+        return True
+    r = requests.get(
+        "https://www.googleapis.com/youtube/v3/channels",
+        params={"part": "id", "mine": "true"},
+        headers={"Authorization": f"Bearer {tok}"},
+        timeout=20,
+    )
+    if not r.ok:
+        raise RuntimeError(f"Channel ID lock check failed ({r.status_code}): {r.text[:140]}")
+    items = r.json().get("items") or []
+    actual = str((items[0] or {}).get("id") or "").strip() if items else ""
+    if actual != exp:
+        raise RuntimeError(f"Channel ID lock mismatch: expected={exp}, actual={actual or 'none'}")
+    return True
+
+
+def find_existing_yt_video_by_title(tok: str, title: str, max_results: int = 15) -> tuple[str | None, str | None]:
+    """Check recent uploads via playlistItems.list (1 unit) for matching normalized title."""
+    norm_target = re.sub(r"\s+", " ", str(title or "").strip().lower())
+    if not norm_target:
+        return None, None
+    try:
+        ch = requests.get(
+            "https://www.googleapis.com/youtube/v3/channels",
+            params={"part": "contentDetails", "mine": "true"},
+            headers={"Authorization": f"Bearer {tok}"},
+            timeout=20,
+        )
+        if not ch.ok:
+            return None, f"channels_http_{ch.status_code}"
+        items = ch.json().get("items") or []
+        uploads_id = ((items[0].get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads", "") if items else ""
+        if not uploads_id:
+            return None, "missing_uploads_playlist"
+        pl = requests.get(
+            "https://www.googleapis.com/youtube/v3/playlistItems",
+            params={"part": "snippet,contentDetails", "playlistId": uploads_id, "maxResults": max_results},
+            headers={"Authorization": f"Bearer {tok}"},
+            timeout=20,
+        )
+        if not pl.ok:
+            return None, f"playlist_http_{pl.status_code}"
+        for it in pl.json().get("items") or []:
+            snip = it.get("snippet") or {}
+            cd = it.get("contentDetails") or {}
+            vid = str(cd.get("videoId") or (snip.get("resourceId") or {}).get("videoId") or "").strip()
+            t = re.sub(r"\s+", " ", str(snip.get("title") or "").strip().lower())
+            if vid and t == norm_target:
+                return vid, None
+        return None, None
+    except Exception as exc:
+        return None, str(exc)[:80]
+
+
+def _build_yt_payload(
+    data: dict,
+    lang: str,
+    is_series: bool = False,
+    include_paid_promo: bool = True,
+    publish_at_utc: str | None = None,
+) -> dict:
     privacy = (_opt_env("YT_PRIVACY", lang, "public", is_series=is_series) or "public").lower()
     if privacy not in {"public", "unlisted", "private"}:
         privacy = "public"
 
     raw_t = data.get("yt_title") or data.get("title") or data.get("topic")
     title = (raw_t or "Science Short")[:100]
+    if is_series:
+        title = sanitize_series_yt_title(title)
     desc = (data.get("yt_description") or data.get("description") or "").strip()
 
     related_id = (data.get("yt_related_video_id") or os.environ.get("YT_RELATED_VIDEO_ID", "")).strip()
@@ -275,6 +369,9 @@ def _build_yt_payload(data: dict, lang: str, is_series: bool = False, include_pa
         "privacyStatus": privacy,
         "selfDeclaredMadeForKids": False,
     }
+    if publish_at_utc:
+        status_obj["privacyStatus"] = "private"
+        status_obj["publishAt"] = str(publish_at_utc).strip()
     if data.get("_ai_generated") or data.get("_contains_synthetic_media") is True:
         status_obj["containsSyntheticMedia"] = True
     elif "_contains_synthetic_media" in data:
@@ -461,13 +558,113 @@ def _assign_series_playlist(vid: str, data: dict, tok: str) -> str | None:
     return None
 
 
+def _resolve_yt_account(data: dict, is_series: bool = False) -> str:
+    """Resolve strict 4-way account tag: 'finance', 'series', or 'science'."""
+    slot = str(data.get("slot") or "").strip().lower()
+    if slot == "finance_midday" or str(data.get("yt_account") or "").strip().lower() == "finance":
+        return "finance"
+    if is_series or slot == "night_series" or str(data.get("yt_account") or "").strip().lower() == "series":
+        return "series"
+    return "science"
+
+
+def _strict_yt_token_for_account(yt_account: str) -> tuple[str, str]:
+    """Strict 4-way YT refresh token lookup (ZERO cross-channel fallback).
+
+    Returns (refresh_token, expected_channel_id). Raises RuntimeError if missing.
+    """
+    if yt_account == "finance":
+        rtok = os.environ.get("FINANCE_YT_REFRESH_TOKEN", "").strip()
+        if not rtok:
+            raise RuntimeError("manual_only: FINANCE_YT_REFRESH_TOKEN not configured")
+        ch_id = os.environ.get("FINANCE_YT_CHANNEL_ID", "").strip()
+        return rtok, ch_id
+    if yt_account == "series":
+        rtok = os.environ.get("SERIES_YT_REFRESH_TOKEN", "").strip()
+        if not rtok:
+            raise RuntimeError("manual_only: SERIES_YT_REFRESH_TOKEN not configured")
+        ch_id = os.environ.get("SERIES_YT_CHANNEL_ID", "").strip()
+        return rtok, ch_id
+    rtok = os.environ.get("YT_REFRESH_TOKEN", "").strip()
+    if not rtok:
+        raise RuntimeError("Missing env var: YT_REFRESH_TOKEN")
+    return rtok, ""
+
+
+def _series_meta_configured() -> bool:
+    return all(
+        os.environ.get(k, "").strip()
+        for k in ("SERIES_IG_USER_ID", "SERIES_META_PAGE_ID", "SERIES_META_ACCESS_TOKEN")
+    )
+
+
+def _exchange_yt_access_token(refresh_token: str) -> str:
+    r = requests.post(
+        "https://oauth2.googleapis.com/token",
+        data={
+            "client_id": _env("YT_CLIENT_ID"),
+            "client_secret": _env("YT_CLIENT_SECRET"),
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        },
+        timeout=30,
+    )
+    if not r.ok:
+        raise RuntimeError(f"YT OAuth {r.status_code}: {r.text}")
+    tok = r.json().get("access_token")
+    if not tok:
+        raise RuntimeError(f"YT OAuth missing token: {r.text}")
+    return tok
+
+
 def publish_youtube(mp4_path: Path, data: dict, lang: str = "", dry_run: bool = False, is_series: bool = False) -> tuple[str, str]:
-    payload = _build_yt_payload(data, lang, is_series=is_series, include_paid_promo=True)
+    yt_account = _resolve_yt_account(data, is_series=is_series)
+    data["yt_account"] = yt_account
+
+    publish_at_utc = None
+    if yt_account == "finance":
+        try:
+            from tools import peak_scheduler
+            pw = peak_scheduler.resolve_peak_publish_window("finance")
+            if pw.get("use_yt_publish_at"):
+                publish_at_utc = pw.get("target_publish_utc")
+            data["peak_window_ist"] = pw.get("target_publish_ist")
+            data["peak_source"] = pw.get("peak_source")
+        except Exception as exc:
+            print(f"[YouTube] peak_scheduler fallback for finance: {exc}")
+
+    payload = _build_yt_payload(
+        data,
+        lang,
+        is_series=(is_series or yt_account == "series"),
+        include_paid_promo=True,
+        publish_at_utc=publish_at_utc,
+    )
     if dry_run:
-        print(f"[DryRun:YouTube] Would upload {mp4_path.name} -> title='{payload['snippet']['title']}' status={payload['status']}")
+        print(f"[DryRun:YouTube] Would upload {mp4_path.name} -> account={yt_account} title='{payload['snippet']['title']}' status={payload['status']}")
         return "dryrun_yt_id", "https://youtube.com/shorts/dryrun_yt_id"
 
-    tok = _yt_token(lang, is_series=is_series)
+    rtok, expected_ch_id = _strict_yt_token_for_account(yt_account)
+    tok = _exchange_yt_access_token(rtok)
+
+    # Pre-upload Channel-ID safety lock for dedicated accounts
+    if expected_ch_id:
+        if not check_yt_channel_id_lock(tok, expected_ch_id):
+            raise RuntimeError(f"Channel ID lock mismatch: expected={expected_ch_id}")
+
+    # Ambiguous retry guard: before re-uploading a missing yt_video_id, check recent 15 uploads via playlistItems.list
+    has_other_live = bool(data.get("ig_media_id") or data.get("fb_video_id") or data.get("fb_reel_id"))
+    if not data.get("yt_video_id") and (has_other_live or data.get("yt_upload_attempted_at")):
+        existing_vid, lookup_err = find_existing_yt_video_by_title(tok, payload["snippet"]["title"])
+        if existing_vid:
+            data["yt_retry_state"] = "backfilled_existing_yt_id"
+            print(f"[YouTube] backfilled_existing_yt_id={existing_vid}")
+            return existing_vid, f"https://youtube.com/shorts/{existing_vid}"
+        if lookup_err:
+            data["yt_retry_state"] = "partial_publish_needs_check"
+            raise RuntimeError(f"partial_publish_needs_check: {lookup_err}")
+
+    data["yt_upload_attempted_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     size = mp4_path.stat().st_size
 
     def _init_upload(body: dict, parts: str) -> requests.Response:
@@ -930,7 +1127,19 @@ def _publish_one(
 
     title = data.get("yt_title") or data.get("title") or label
     done, skipped, errs = [], [], []
+    yt_account = _resolve_yt_account(data, is_series=is_series)
+    data["yt_account"] = yt_account
     data["_yt_account_scope"] = scope
+
+    if yt_account == "finance":
+        data["platform_mode"] = "yt_only"
+        meta_skipped_reason = "skipped_yt_only"
+    elif yt_account == "series" and not _series_meta_configured():
+        data["platform_mode"] = "yt_only"
+        meta_skipped_reason = "skipped_yt_only"
+    else:
+        data["platform_mode"] = data.get("platform_mode") or "multi_platform"
+        meta_skipped_reason = ""
 
     # Per-platform idempotency: save each platform ID immediately upon success!
     if data.get("yt_video_id") and not force:
@@ -945,6 +1154,7 @@ def _publish_one(
                 data.pop("quota_blocked", None)
                 if not data.get("_published_at"):
                     data["_published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                data["publish_state"] = compute_publish_state(data)
                 _save()
             done.append(f"• YouTube Shorts: {url}")
             if data.get("_first_comment_posted"):
@@ -953,7 +1163,9 @@ def _publish_one(
             errs.append(f"YouTube: {exc}")
 
     fb_existing = data.get("fb_video_id") or data.get("fb_reel_id")
-    if fb_existing and not force:
+    if meta_skipped_reason:
+        skipped.append(f"• Facebook Reel ({meta_skipped_reason})")
+    elif fb_existing and not force:
         skipped.append(f"• Facebook Reel (already live): {fb_existing}")
     else:
         try:
@@ -961,28 +1173,33 @@ def _publish_one(
             if not dry_run:
                 data["fb_reel_id"] = fid
                 data["fb_video_id"] = fid
+                data["publish_state"] = compute_publish_state(data)
                 _save()
             done.append(f"• Facebook Reel ID: {fid}")
         except Exception as exc:
             errs.append(f"Facebook: {exc}")
 
-    if not dry_run:
+    if not dry_run and not meta_skipped_reason:
         time.sleep(3)
 
-    if data.get("ig_media_id") and not force:
+    if meta_skipped_reason:
+        skipped.append(f"• Instagram Reel ({meta_skipped_reason})")
+    elif data.get("ig_media_id") and not force:
         skipped.append(f"• Instagram Reel (already live): {data['ig_media_id']}")
     else:
         try:
             iid = publish_instagram_reel(mp4_path, data, lang=lang, dry_run=dry_run, is_series=is_series)
             if not dry_run:
                 data["ig_media_id"] = iid
+                data["publish_state"] = compute_publish_state(data)
                 _save()
             done.append(f"• Instagram Reel ID: {iid}")
         except Exception as exc:
             errs.append(f"Instagram: {exc}")
 
     if not dry_run:
-        all_live = bool(data.get("yt_video_id") and (data.get("fb_video_id") or data.get("fb_reel_id")) and data.get("ig_media_id"))
+        data["publish_state"] = compute_publish_state(data)
+        all_live = data["publish_state"] in {"complete", "yt_only_complete"}
         if all_live:
             data["_published"] = True
             if not data.get("_published_at"):

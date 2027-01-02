@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "channels": {
+    "science": {
+      "autopublish": true,
+      "language": "en",
+      "target_duration_s": 28,
+      "preferred_hook_archetypes": ["micro_mystery", "hidden_object_secret", "myth_buster"],
+      "cut_pace_s": 2.3
+    },
+    "science_evening": {
+      "autopublish": true,
+      "target_duration_s": 30,
+      "regional_languages": ["ta", "hi", "te", "ml"],
+      "preferred_hook_archetypes": ["hidden_object_secret", "micro_mystery", "myth_buster"],
+      "cut_pace_s": 2.4
+    },
+    "finance": {
+      "paused": false,
+      "autopublish": true,
+      "min_qa_score": 7.0,
+      "target_duration_s": 28
+    },
+    "music": {
+      "autopublish": true,
+      "min_qa_score": 7.0
+    },
+    "night": {
+      "paused": true
+    }
+  },
+  "history": []
+}

@@ -29,6 +29,7 @@ CHANGE_STATE_TTL_MINUTES = 30
 
 CANONICAL_CHANNELS: dict[str, str] = {
     "science": "science_morning",
+    "science_evening": "science_evening",
     "finance": "finance_midday",
     "night": "night_series",
     "music": "music_drop",
@@ -36,8 +37,9 @@ CANONICAL_CHANNELS: dict[str, str] = {
 }
 
 CHANNEL_DISPLAY_NAMES: dict[str, str] = {
-    "science": "Science (morning)",
-    "finance": "Finance (midday)",
+    "science": "Science AM (EN)",
+    "science_evening": "Science PM (Regional)",
+    "finance": "Finance (YT-only)",
     "night": "Night Series (The Glass Meridian)",
     "music": "Music (fun_with_music)",
     "all": "All Channels",
@@ -47,14 +49,19 @@ CHANNEL_DISPLAY_NAMES: dict[str, str] = {
 # Each spec is {"type": "bool"|"int"|"float"|"str"|"enum"|"list_str", ...}
 _COMMON_SCHEMA: dict[str, dict[str, Any]] = {
     "paused": {"type": "bool"},
+    "autopublish": {"type": "bool"},
+    "min_qa_score": {"type": "float", "min": 5.0, "max": 9.5},
     "topic_focus": {"type": "str", "max_len": 160},
     "avoid_topics": {"type": "list_str", "max_items": 10, "item_max_len": 60},
     "hook_style": {"type": "str", "max_len": 120},
+    "preferred_hook_archetypes": {"type": "list_str", "max_items": 8, "item_max_len": 48},
+    "share_trigger_style": {"type": "str", "max_len": 80},
     "tone": {"type": "str", "max_len": 100},
     "caption_style": {"type": "str", "max_len": 120},
     "hashtag_bias": {"type": "list_str", "max_items": 8, "item_max_len": 40},
     "target_duration_s": {"type": "int", "min": 15, "max": 90},
     "cut_pace_s": {"type": "float", "min": 1.5, "max": 6.0},
+    "fixed_peak_hour_ist": {"type": "str", "max_len": 5},
     "posting_note": {"type": "str", "max_len": 120},
 }
 
@@ -78,6 +85,7 @@ _MUSIC_ONLY_SCHEMA: dict[str, dict[str, Any]] = {
 _SFN_ONLY_SCHEMA: dict[str, dict[str, Any]] = {
     "stock_query_bias": {"type": "list_str", "max_items": 8, "item_max_len": 48},
     "language": {"type": "str", "max_len": 12},
+    "regional_languages": {"type": "list_str", "max_items": 10, "item_max_len": 12},
     "pacing_style": {"type": "enum", "choices": ("fast", "balanced", "cinematic")},
 }
 
@@ -85,6 +93,7 @@ _ALL_SAFE_KEYS = ("hook_style", "caption_style", "seo_bias")
 
 CHANNEL_OVERRIDE_SCHEMA: dict[str, dict[str, dict[str, Any]]] = {
     "science": {**_COMMON_SCHEMA, **_SFN_ONLY_SCHEMA},
+    "science_evening": {**_COMMON_SCHEMA, **_SFN_ONLY_SCHEMA},
     "finance": {**_COMMON_SCHEMA, **_SFN_ONLY_SCHEMA},
     "night": {**_COMMON_SCHEMA, **_SFN_ONLY_SCHEMA},
     "music": {**_COMMON_SCHEMA, **_MUSIC_ONLY_SCHEMA},
@@ -162,6 +171,8 @@ def _normalize_channel_key(channel: str | None) -> str | None:
         "sci": "science",
         "science_morning": "science",
         "science_midday": "science",
+        "science_evening": "science_evening",
+        "sci_reg": "science_evening",
         "finance": "finance",
         "fin": "finance",
         "money": "finance",

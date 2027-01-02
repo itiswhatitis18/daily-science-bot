@@ -43,6 +43,33 @@ def get_music_credentials(env: dict[str, str] | None = None) -> dict[str, str]:
     }
 
 
+def build_music_yt_insert_body(
+    data: dict[str, Any],
+    publish_at_utc: str | None = None,
+    include_paid_promo: bool = True,
+) -> dict[str, Any]:
+    """Build YouTube videos.insert body for music_drop with explicit hasPaidProductPlacement=False."""
+    title = str(data.get("yt_title") or data.get("title") or data.get("slug") or "Music Short")[:100]
+    desc = str(data.get("yt_description") or data.get("caption") or "").strip()[:4900]
+    status: dict[str, Any] = {
+        "privacyStatus": "private" if publish_at_utc else "public",
+        "selfDeclaredMadeForKids": False,
+    }
+    if publish_at_utc:
+        status["publishAt"] = str(publish_at_utc).strip()
+    body: dict[str, Any] = {
+        "snippet": {
+            "title": title,
+            "description": desc,
+            "categoryId": "10",
+        },
+        "status": status,
+    }
+    if include_paid_promo:
+        body["paidProductPlacementDetails"] = {"hasPaidProductPlacement": False}
+    return body
+
+
 def publish_music_track(
     meta_path: Path,
     force_manual: bool = False,
@@ -93,6 +120,20 @@ def publish_music_track(
     published = data.get("published") if isinstance(data.get("published"), dict) else {"yt": "", "ig": "", "fb": ""}
     results: dict[str, str] = {}
     skipped: list[str] = []
+
+    # Resolve peak IST window + build YT insert body with explicit hasPaidProductPlacement=False
+    publish_at_utc = None
+    try:
+        from tools import peak_scheduler
+        pw = peak_scheduler.resolve_peak_publish_window("music", overrides=overrides)
+        if pw.get("use_yt_publish_at"):
+            publish_at_utc = pw.get("target_publish_utc")
+        data["peak_window_ist"] = pw.get("target_publish_ist")
+        data["peak_source"] = pw.get("peak_source")
+    except Exception as exc:
+        print(f"[MusicPublish] peak_scheduler fallback: {exc}")
+    yt_insert_body = build_music_yt_insert_body(data, publish_at_utc=publish_at_utc)
+    data["_yt_insert_body_preview"] = yt_insert_body
 
     # YouTube (MUSIC_YT_REFRESH_TOKEN only)
     if published.get("yt"):
@@ -148,7 +189,7 @@ def publish_music_track(
     _atomic_write_json(meta_path, data)
     return {
         "ok": True,
-        "status": data["status"],
+        "status": data.get("status", "manual_only"),
         "slug": data.get("slug", meta_path.stem),
         "published": dict(published),
         "skipped": skipped,

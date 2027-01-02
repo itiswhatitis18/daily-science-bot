@@ -2,21 +2,21 @@ name: Daily Cloud Video Pipeline (v3 Peak Hours)
 
 on:
   schedule:
-    - cron: '5 3 * * *'     # 08:35 IST: science_morning preview (EN)
-    - cron: '25 3 * * *'    # 08:55 IST: Morning TG poll (light check)
-    - cron: '40 3 * * *'    # 09:10 IST: Morning TG poll (light check)
-    - cron: '50 3 * * *'    # 09:20 IST: Morning auto-publish (45m window)
-    - cron: '20 4 * * *'    # 09:50 IST: Morning follow-up / quota retry
-    - cron: '5 7 * * *'     # 12:35 IST: finance_midday preview (EN)
-    - cron: '50 7 * * *'    # 13:20 IST: Midday auto-publish (45m window)
-    - cron: '35 8 * * *'    # 14:05 IST: Afternoon TG poll (light check)
-    - cron: '5 10 * * *'    # 15:35 IST: Afternoon TG poll (light check)
-    - cron: '5 13 * * *'    # 18:35 IST: night_series preview (Ep X/N)
-    - cron: '35 13 * * *'   # 19:05 IST: Evening retry (only if no preview_sent_at) / TG poll
-    - cron: '5 14 * * *'    # 19:35 IST: Evening TG poll (light check)
-    - cron: '35 14 * * *'   # 20:05 IST: Evening auto-publish (90m window)
-    - cron: '5 15 * * *'    # 20:35 IST: Evening follow-up / quota retry
-    - cron: '30 16 * * *'   # 22:00 IST Daily: AI analysis (+ Sunday tag refresh)
+    - cron: '5 3 * * *'     # 08:35 IST: science_morning (EN)
+    - cron: '25 3 * * *'    # 08:55 IST: poll_tg (morning buttons/commands/uploads)
+    - cron: '50 3 * * *'    # 09:20 IST: science_morning follow-up / retry / poll_tg
+    - cron: '5 7 * * *'     # 12:35 IST: finance_midday (YT-only + publishAt peak IST)
+    - cron: '50 7 * * *'    # 13:20 IST: finance_midday follow-up / retry / poll_tg
+    - cron: '35 8 * * *'    # 14:05 IST: poll_tg
+    - cron: '5 10 * * *'    # 15:35 IST: poll_tg
+    - cron: '30 11 * * *'   # 17:00 IST: science_evening (Regional ta/hi/te/ml)
+    - cron: '5 13 * * *'    # 18:35 IST: night_series (isolated SERIES_YT_*)
+    - cron: '35 13 * * *'   # 19:05 IST: poll_tg (evening music uploads/taps)
+    - cron: '5 14 * * *'    # 19:35 IST: music_drop (daily peak IST YT+IG+FB)
+    - cron: '35 14 * * *'   # 20:05 IST: Evening follow-up / retry / poll_tg
+    - cron: '5 15 * * *'    # 20:35 IST: poll_tg
+    - cron: '0 16 * * *'    # 21:30 IST: digest (daily 5-video views scoreboard)
+    - cron: '30 16 * * *'   # 22:00 IST Daily: weekly_analysis (+ Sunday tag refresh)
   workflow_dispatch:
     inputs:
       slot:
@@ -26,11 +26,13 @@ on:
         type: choice
         options:
           - science_morning
+          - science_evening
           - finance_midday
           - science_midday
           - night_series
           - music_drop
           - poll_tg
+          - digest
           - weekly_analysis
           - week1_upgrade
           - dry_run_test
@@ -148,8 +150,8 @@ jobs:
         if: (needs.check.outputs.needs_render == 'GO' || needs.check.outputs.mode == 'poll_tg') && needs.check.outputs.mode != 'music_drop'
         run: pip install --upgrade manim
 
-      - name: Install Noto Fonts for music_drop only
-        if: needs.check.outputs.mode == 'music_drop'
+      - name: Install Noto Fonts for music_drop or science_evening
+        if: needs.check.outputs.mode == 'music_drop' || needs.check.outputs.mode == 'science_evening'
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-core
@@ -212,9 +214,14 @@ jobs:
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           SERIES_YT_REFRESH_TOKEN: ${{ secrets.SERIES_YT_REFRESH_TOKEN }}
+          SERIES_YT_CHANNEL_ID: ${{ secrets.SERIES_YT_CHANNEL_ID }}
+          SERIES_YT_PLAYLIST: ${{ secrets.SERIES_YT_PLAYLIST }}
           SERIES_IG_USER_ID: ${{ secrets.SERIES_IG_USER_ID }}
           SERIES_META_PAGE_ID: ${{ secrets.SERIES_META_PAGE_ID }}
           SERIES_META_ACCESS_TOKEN: ${{ secrets.SERIES_META_ACCESS_TOKEN }}
+          FINANCE_YT_REFRESH_TOKEN: ${{ secrets.FINANCE_YT_REFRESH_TOKEN }}
+          FINANCE_YT_CHANNEL_ID: ${{ secrets.FINANCE_YT_CHANNEL_ID }}
+          FINANCE_YT_PLAYLIST: ${{ secrets.FINANCE_YT_PLAYLIST }}
           MUSIC_YT_REFRESH_TOKEN: ${{ secrets.MUSIC_YT_REFRESH_TOKEN }}
           MUSIC_IG_USER_ID: ${{ secrets.MUSIC_IG_USER_ID }}
           MUSIC_META_PAGE_ID: ${{ secrets.MUSIC_META_PAGE_ID }}
@@ -230,12 +237,20 @@ jobs:
               exit 0
             fi
           fi
+          if [ "$MODE" = "preview" ] || [ "$MODE" = "music_drop" ]; then
+            if python -c "import sys, channel_config as cc; alias={'science_morning':'science','science_evening':'science_evening','finance_midday':'finance','night_series':'night','music_drop':'music'}.get('$SLOT',''); sys.exit(0 if (alias and cc.get_effective_overrides(alias).get('paused')) else 1)"; then
+              echo "[PausedGate] Channel $SLOT is paused in out/channel_overrides.json — skipping cleanly."
+              exit 0
+            fi
+          fi
           if [ "$MODE" = "poll_tg" ]; then
             python tg_bridge.py poll_updates
           elif [ "$MODE" = "metrics_snapshot" ]; then
             python -c "import analytics_feedback as af; af.check_token_health(); print('metrics_snapshot+token_health OK')"
           elif [ "$MODE" = "token_health" ]; then
             python -c "import analytics_feedback as af; print(af.check_token_health())"
+          elif [ "$MODE" = "digest" ]; then
+            python -c "import analytics_feedback as af; res = af.send_daily_5video_digest(); print('digest OK:', res.get('stats_source'))"
           elif [ "$MODE" = "publish_due" ] || [ "$MODE" = "publish" ]; then
             python tg_bridge.py publish_due --slot "$SLOT"
           elif [ "$MODE" = "weekly_analysis" ]; then
@@ -249,7 +264,7 @@ jobs:
               python -c "import json, os, pathlib, music_video as mv, music_publish as mp, tg_bridge as tb; res = mv.render_music_drop(os.environ.get('MUSIC_SLUG','')); print('render:', res); (res.get('ok') and res.get('meta_path')) and (lambda p: (pub := mp.publish_music_track(p), print('publish:', pub), tb.send_message(mp.format_music_publish_receipt(json.loads(p.read_text(encoding='utf-8')), pub))))(pathlib.Path(res['meta_path']))"
             fi
           elif [ "$MODE" = "dry_run_test" ]; then
-            python -m py_compile mrbot_utils.py tag_research.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py channel_config.py music_trend_scout.py music_writer.py music_video.py music_publish.py animator/*.py tools/*.py
+            python -m py_compile mrbot_utils.py tag_research.py make_script.py make_video.py publish_all.py tg_bridge.py analytics_feedback.py series_manager.py channel_config.py music_trend_scout.py music_writer.py music_video.py music_publish.py animator/*.py tools/*.py tools/peak_scheduler.py
             python test_mrbot.py
             if [ -n "$SEASON_MONTH_OVERRIDE" ]; then
               python make_script.py --slot night_series --season-month "$SEASON_MONTH_OVERRIDE" --episode "${EPISODE_OVERRIDE:-1}" --dry-run
@@ -372,6 +387,15 @@ jobs:
           fi
           if [ -f out/tg_change_state.json ]; then
             git add -- out/tg_change_state.json
+          fi
+          if [ -f out/daily_views_snapshot.json ]; then
+            git add -- out/daily_views_snapshot.json
+          fi
+          if compgen -G 'out/finance_research/*.json' > /dev/null; then
+            git add -- 'out/finance_research/*.json'
+          fi
+          if compgen -G 'out/sci_reg_*.json' > /dev/null; then
+            git add -- 'out/sci_reg_*.json'
           fi
           git diff --cached --quiet || git commit -m "chore: ${GITHUB_RUN_ID} (${{ needs.check.outputs.slot }}/${{ needs.check.outputs.mode }})"
           git pull --rebase origin main

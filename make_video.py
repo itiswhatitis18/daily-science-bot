@@ -2044,6 +2044,26 @@ def render_single_variant(meta_path: Path, shared_dir: Path, vq: dict, use_alt_h
     print(f"[Video] Rendered production Short -> {final_mp4}")
 
 
+def apply_video_pacing_overrides(base_cut_pace_s: float, base_pacing_style: str, overrides: dict | None) -> tuple[float, str]:
+    """Apply validated channel_overrides (cut_pace_s, pacing_style); zero change when empty."""
+    if not isinstance(overrides, dict) or not overrides:
+        return base_cut_pace_s, base_pacing_style
+    cut_pace = float(overrides["cut_pace_s"]) if overrides.get("cut_pace_s") else base_cut_pace_s
+    pacing_style = str(overrides.get("pacing_style") or base_pacing_style).strip().lower()
+    return cut_pace, pacing_style
+
+
+def guard_indic_font_for_slot(lang_code: str, slot: str = "science_evening") -> tuple[bool, str]:
+    """Check Indic font availability before rendering science_evening (prevents tofu boxes)."""
+    code = str(lang_code or "en").strip().lower()
+    if slot != "science_evening" or code in {"en", "es", "fr", "de", "pt", "it"}:
+        return True, "latin_ok"
+    if _check_target_font_installed(code):
+        return True, f"font_ok:{code}"
+    print(f"[FontGuard] Target Indic font missing for lang={code} ({slot}); falling back safely.")
+    return False, f"font_missing_fallback:{code}"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--day", type=int, default=0)

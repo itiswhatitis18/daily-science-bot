@@ -63,6 +63,9 @@ CRON_SERIES_RETRY = "35 13 * * *"       # 19:05 IST
 CRON_SERIES_POLL = "5 14 * * *"         # 19:35 IST
 CRON_SERIES_AUTOPUB = "35 14 * * *"     # 20:05 IST
 CRON_SERIES_FOLLOWUP = "5 15 * * *"     # 20:35 IST
+CRON_SCIENCE_EVENING = "30 11 * * *"    # 17:00 IST
+CRON_MUSIC_DROP = "5 14 * * *"          # 19:35 IST
+CRON_DAILY_DIGEST = "0 16 * * *"        # 21:30 IST
 CRON_WEEKLY_ANALYSIS = "30 16 * * *"    # 22:00 IST Daily (+ Sunday tags)
 
 # Legacy crons kept for anti-deadlock compatibility
@@ -344,6 +347,21 @@ def resolve_workflow_dict(env: dict | None = None) -> dict:
             slot = "night_series"
             mode = "publish_due"
             needs_heavy = _has_unread_tg_updates_stdlib(state["last_update_id"]) or _has_due_pending_items(state, slot_filter="night_series")
+        elif schedule_cron == CRON_SCIENCE_EVENING:
+            slot = "science_evening"
+            mode = "preview"
+            needs_heavy = True
+            needs_render = True
+        elif schedule_cron == CRON_MUSIC_DROP:
+            slot = "music_drop"
+            mode = "music_drop"
+            needs_heavy = True
+            needs_render = True
+        elif schedule_cron == CRON_DAILY_DIGEST:
+            slot = "digest"
+            mode = "digest"
+            needs_heavy = True
+            needs_render = False
         elif schedule_cron in {CRON_WEEKLY_ANALYSIS, "30 16 * * 0"}:
             slot = "weekly_analysis"
             mode = "weekly_analysis"
@@ -402,16 +420,131 @@ def _chat_id() -> str:
     return cid
 
 
+def build_persistent_keyboard() -> dict:
+    """Always-visible bottom ReplyKeyboardMarkup for owner Telegram chat (no parse_mode)."""
+    return {
+        "keyboard": [
+            [{"text": "Edit Science AM"}, {"text": "Edit Science PM"}],
+            [{"text": "Edit Finance"}, {"text": "Edit Music"}],
+            [{"text": "Edit Night"}, {"text": "Edit All"}],
+            [{"text": "Views"}, {"text": "Status"}, {"text": "Undo"}],
+        ],
+        "resize_keyboard": True,
+        "is_persistent": True,
+        "one_time_keyboard": False,
+    }
+
+
+def sync_tg_menu_commands() -> bool:
+    """Non-fatal helper registering Telegram slash commands via setMyCommands."""
+    import requests
+    commands = [
+        {"command": "change", "description": "Edit channel overrides"},
+        {"command": "views", "description": "Daily 5-video views scoreboard"},
+        {"command": "status", "description": "Channel token & pause status"},
+        {"command": "music", "description": "Music queue status"},
+        {"command": "undo", "description": "Undo last channel override"},
+    ]
+    try:
+        r = requests.post(
+            f"{_tg_base()}/setMyCommands",
+            json={"commands": commands},
+            timeout=15,
+        )
+        return bool(r.ok)
+    except Exception as exc:
+        print(f"[TG] setMyCommands warning: {exc}")
+        return False
+
+
+def format_status_summary(env: dict | None = None) -> str:
+    """Plain-text status showing boolean set/missing ONLY (never secret values)."""
+    e = env if env is not None else os.environ
+
+    def _state(key: str) -> str:
+        return "set" if str(e.get(key) or "").strip() else "missing"
+
+    lines = [
+        "Mr.bot Status (booleans only)",
+        f"FINANCE_YT_REFRESH_TOKEN: {_state('FINANCE_YT_REFRESH_TOKEN')}",
+        f"FINANCE_YT_CHANNEL_ID: {_state('FINANCE_YT_CHANNEL_ID')}",
+        f"SERIES_YT_REFRESH_TOKEN: {_state('SERIES_YT_REFRESH_TOKEN')}",
+        f"SERIES_YT_CHANNEL_ID: {_state('SERIES_YT_CHANNEL_ID')}",
+        f"MUSIC_YT_REFRESH_TOKEN: {_state('MUSIC_YT_REFRESH_TOKEN')}",
+        f"MUSIC_IG_USER_ID: {_state('MUSIC_IG_USER_ID')}",
+        f"MUSIC_META_PAGE_ID: {_state('MUSIC_META_PAGE_ID')}",
+        f"MUSIC_META_ACCESS_TOKEN: {_state('MUSIC_META_ACCESS_TOKEN')}",
+    ]
+    try:
+        import channel_config
+        paused_parts = []
+        for ch in ("science", "science_evening", "finance", "music", "night"):
+            ov = channel_config.get_effective_overrides(ch)
+            paused_parts.append(f"{ch}={'paused' if ov.get('paused') else 'active'}")
+        lines.append("Channels: " + ", ".join(paused_parts))
+    except Exception as exc:
+        lines.append(f"Channels: unavailable ({str(exc)[:40]})")
+    return "\n".join(lines)[:3900]
+
+
+def handle_persistent_button_text(
+    text: str,
+    chat_id: str,
+    expected_chat: str | None = None,
+    state_path: Path | None = None,
+) -> tuple[bool, str]:
+    """Handle always-visible bottom keyboard button taps with owner chat_id verification."""
+    exp = str(expected_chat if expected_chat is not None else _chat_id()).strip()
+    if str(chat_id).strip() != exp:
+        print(f"[TG] Rejected unauthorized button tap from chat_id={chat_id}")
+        return False, "unauthorized"
+
+    t = (text or "").strip()
+    edit_map = {
+        "Edit Science AM": ("science", "Science AM (EN)"),
+        "Edit Science PM": ("science_evening", "Science PM (Regional)"),
+        "Edit Finance": ("finance", "Finance (YT-only)"),
+        "Edit Music": ("music", "Music (fun_with_music)"),
+        "Edit Night": ("night", "Night Series"),
+        "Edit All": ("all", "All Channels"),
+    }
+    if t in edit_map:
+        ch_key, ch_label = edit_map[t]
+        import channel_config
+        channel_config.save_tg_change_state(chat_id=chat_id, selected_channel=ch_key, path=state_path)
+        send_message(
+            f"Selected: {ch_label}. Send your change command now "
+            "(I'll research it, apply safe overrides, and report the exact diff). "
+            "Tap Undo anytime to revert."
+        )
+        return True, f"selected:{ch_key}"
+    if t == "Undo":
+        import channel_config
+        ok, msg, _ = channel_config.revert_last_change()
+        send_message(msg)
+        return True, "undo" if ok else "undo_empty"
+    if t in {"Views", "views", "digest"}:
+        import analytics_feedback as af
+        res = af.send_daily_5video_digest(send_tg=False)
+        send_message(res.get("text") or "No digest data.")
+        return True, "views"
+    if t in {"Status", "status"}:
+        send_message(format_status_summary())
+        return True, "status"
+    return False, "unhandled"
+
+
 def send_message(text: str, reply_markup: dict | None = None):
     """Plain-text Telegram message (NO parse_mode so underscores/regional tags are always safe)."""
     import requests
     clean = (text or "").replace("*", "")
     chunks = [clean[i:i + MAX_TG_MSG] for i in range(0, len(clean), MAX_TG_MSG)] or [""]
+    effective_markup = reply_markup if reply_markup is not None else build_persistent_keyboard()
     for idx, chunk in enumerate(chunks):
         try:
             data = {"chat_id": _chat_id(), "text": chunk, "disable_web_page_preview": "true"}
-            if reply_markup and idx == len(chunks) - 1:
-                data["reply_markup"] = json.dumps(reply_markup)
+            if effective_markup and idx == len(chunks) - 1:
+                data["reply_markup"] = json.dumps(effective_markup)
             r = requests.post(
                 f"{_tg_base()}/sendMessage",
                 data=data,

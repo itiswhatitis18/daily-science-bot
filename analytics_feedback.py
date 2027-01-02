@@ -1354,6 +1354,24 @@ def run_week1_cycle(mode: str = "auto", dry_run: bool = False) -> dict:
                 elif total_views < 60 and total_likes <= 1:
                     early_flops.append(f"{label}({hook_arch})")
 
+            # Persist live stats for maturing videos (24h to <168h) without waiting for 7d lock.
+            if not dry_run:
+                if age_days >= 1.0 and (live_yt is not None or live_ig is not None or live_fb is not None):
+                    pmode = str(d.get("platform_mode") or "").strip().lower()
+                    d["live_stats"] = {
+                        "updated_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "age_days": age_days,
+                        "youtube": live_yt,
+                        "instagram": "skipped_yt_only" if pmode == "yt_only" else live_ig,
+                        "facebook": "skipped_yt_only" if pmode == "yt_only" else live_fb,
+                        "stats_skip_reason": "" if live_yt is not None else "yt_stats_unavailable",
+                    }
+                    p.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+                elif age_days < 1.0:
+                    d["stats_skip_reason"] = "under_24h"
+                elif not (yt_id or ig_id or fb_id):
+                    d["stats_skip_reason"] = "missing_platform_ids"
+
             maturing_records.append({
                 "cohort": item_meta_by_path[p]["cohort"],
                 "item_label": item_meta_by_path[p]["label"],
@@ -1940,6 +1958,218 @@ def check_token_health(out_path: Path | None = None) -> dict[str, Any]:
         os.fsync(f.fileno())
     os.replace(tmp, target)
     return report
+
+
+def resolve_yt_refresh_token_for_item(item: dict, env: dict[str, str] | None = None) -> tuple[str, str]:
+    """Strict 4-way YouTube refresh token routing (zero cross-channel fallback).
+
+    Returns (token, reason).
+    """
+    e = env if env is not None else os.environ
+    acct = str(item.get("yt_account") or "").strip().lower()
+    if acct == "finance":
+        tok = str(e.get("FINANCE_YT_REFRESH_TOKEN") or "").strip()
+        return (tok, "ok") if tok else ("", "missing_finance_yt_token")
+    if acct == "series":
+        tok = str(e.get("SERIES_YT_REFRESH_TOKEN") or "").strip()
+        return (tok, "ok") if tok else ("", "missing_series_yt_token")
+    if acct == "music" or str(item.get("slot") or "").strip().lower() == "music_drop":
+        tok = str(e.get("MUSIC_YT_REFRESH_TOKEN") or "").strip()
+        return (tok, "ok") if tok else ("", "missing_music_yt_token")
+    tok = str(e.get("YT_REFRESH_TOKEN") or "").strip()
+    return (tok, "ok") if tok else ("", "missing_default_yt_token")
+
+
+def fetch_yt_batch_stats(
+    video_ids: list[str],
+    api_key: str = "",
+    getter=None,
+) -> tuple[dict[str, dict[str, int]], str]:
+    """Fetch live YouTube stats in 1 call via videos.batchGetStats (fallback to videos.list)."""
+    ids = [str(v).strip() for v in video_ids if str(v).strip()]
+    # Deduplicate preserving order, max 50
+    seen: set[str] = set()
+    uniq: list[str] = []
+    for vid in ids:
+        if vid not in seen:
+            seen.add(vid)
+            uniq.append(vid)
+    uniq = uniq[:50]
+    if not uniq:
+        return {}, "none"
+
+    key = (api_key or os.environ.get("YOUTUBE_API_KEY") or "").strip()
+    http_get = getter or requests.get
+    out: dict[str, dict[str, int]] = {}
+
+    if not key:
+        return {}, "missing_youtube_api_key"
+
+    try:
+        r = http_get(
+            "https://www.googleapis.com/youtube/v3/videos/batchGetStats",
+            params={"id": ",".join(uniq), "key": key},
+            timeout=20,
+        )
+        if r.ok:
+            payload = r.json() or {}
+            items = payload.get("items") or []
+            for it in items:
+                vid = str(it.get("id") or it.get("videoId") or "").strip()
+                st = it.get("statistics") if isinstance(it.get("statistics"), dict) else it
+                if vid:
+                    out[vid] = {
+                        "views": int(st.get("viewCount") or 0),
+                        "likes": int(st.get("likeCount") or 0),
+                        "comments": int(st.get("commentCount") or 0),
+                    }
+            return out, "batchGetStats"
+        print(f"[Digest] videos.batchGetStats failed ({r.status_code}); falling back to videos.list.")
+    except Exception as exc:
+        print(f"[Digest] videos.batchGetStats error ({exc}); falling back to videos.list.")
+
+    try:
+        r2 = http_get(
+            "https://www.googleapis.com/youtube/v3/videos",
+            params={"part": "statistics", "id": ",".join(uniq), "key": key},
+            timeout=20,
+        )
+        if r2.ok:
+            for it in (r2.json() or {}).get("items") or []:
+                vid = str(it.get("id") or "").strip()
+                st = it.get("statistics") or {}
+                if vid:
+                    out[vid] = {
+                        "views": int(st.get("viewCount") or 0),
+                        "likes": int(st.get("likeCount") or 0),
+                        "comments": int(st.get("commentCount") or 0),
+                    }
+            return out, "videos.list_fallback"
+        print(f"[Digest] videos.list fallback failed ({r2.status_code}).")
+    except Exception as exc:
+        print(f"[Digest] videos.list fallback error: {exc}")
+    return {}, "unavailable"
+
+
+def _extract_digest_ids(data: dict) -> dict[str, str]:
+    pub = data.get("published") if isinstance(data.get("published"), dict) else {}
+    yt_id = str(data.get("yt_video_id") or pub.get("yt") or "").strip()
+    ig_id = str(data.get("ig_media_id") or pub.get("ig") or "").strip()
+    fb_id = str(data.get("fb_video_id") or data.get("fb_reel_id") or data.get("fb_post_id") or pub.get("fb") or "").strip()
+    return {"yt": yt_id, "ig": ig_id, "fb": fb_id}
+
+
+def send_daily_5video_digest(
+    out_dir: Path | None = None,
+    send_tg: bool = True,
+    api_key: str = "",
+    getter=None,
+) -> dict[str, Any]:
+    """Build and send the plain-text daily 5-video Telegram views scoreboard (NO parse_mode)."""
+    base = out_dir or OUT_DIR
+    snap_path = base / "daily_views_snapshot.json"
+    prev_snap: dict[str, int] = {}
+    if snap_path.exists():
+        try:
+            raw = json.loads(snap_path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                prev_snap = {str(k): int(v or 0) for k, v in (raw.get("yt_views") or {}).items()}
+        except Exception as exc:
+            print(f"[Digest] Failed to load snapshot: {exc}")
+
+    stream_defs = [
+        ("Science AM", "sci_*.json", "science_morning", False),
+        ("Science PM", "sci_reg_*.json", "science_evening", False),
+        ("Finance", "fin_*.json", "finance_midday", True),
+        ("Music", "music_queue/*.json", "music_drop", False),
+        ("Night", "series_*.json", "night_series", True),
+    ]
+
+    latest_by_stream: dict[str, dict[str, Any] | None] = {}
+    yt_ids: list[str] = []
+
+    for label, pattern, _slot, _default_yt_only in stream_defs:
+        matches = sorted(base.glob(pattern))
+        if pattern == "sci_*.json":
+            matches = [m for m in matches if not m.name.startswith("sci_reg_")]
+        chosen: dict[str, Any] | None = None
+        for p in reversed(matches):
+            d = read_json(p)
+            if not d:
+                continue
+            ids = _extract_digest_ids(d)
+            if ids["yt"] or ids["ig"] or ids["fb"] or d.get("_published_at") or d.get("published_at"):
+                chosen = {"path": p, "data": d, "ids": ids}
+                if ids["yt"]:
+                    yt_ids.append(ids["yt"])
+                break
+        latest_by_stream[label] = chosen
+
+    yt_stats, stats_source = fetch_yt_batch_stats(yt_ids, api_key=api_key, getter=getter)
+
+    lines = ["Daily 5-Video Views Scoreboard"]
+    new_snap: dict[str, int] = {}
+    total_views = 0
+    total_delta = 0
+
+    for label, _pattern, _slot, default_yt_only in stream_defs:
+        entry = latest_by_stream.get(label)
+        if not entry:
+            lines.append(f"[{label}] none | no published video found")
+            continue
+        d = entry["data"]
+        ids = entry["ids"]
+        title = str(d.get("yt_title") or d.get("title") or d.get("slug") or entry["path"].stem)[:42]
+        lang = str(d.get("lang") or d.get("language") or "en")
+        pmode = str(d.get("platform_mode") or "").strip().lower()
+        is_yt_only = pmode == "yt_only" or default_yt_only and not (ids["ig"] or ids["fb"])
+
+        if ids["yt"]:
+            st = yt_stats.get(ids["yt"]) or {}
+            views = int(st.get("views") or 0)
+            likes = int(st.get("likes") or 0)
+            prev_v = prev_snap.get(ids["yt"], views)
+            delta = views - prev_v
+            new_snap[ids["yt"]] = views
+            total_views += views
+            total_delta += delta
+            yt_part = f"https://youtube.com/shorts/{ids['yt']} | YT: {views} (+{delta})"
+            likes_part = f"Likes: {likes}"
+        else:
+            yt_part = "YT: missing"
+            likes_part = "Likes: -"
+
+        ig_part = "yt_only" if is_yt_only else (ids["ig"] if ids["ig"] else "-")
+        fb_part = "yt_only" if is_yt_only else (ids["fb"] if ids["fb"] else "-")
+        partial_note = " | PARTIAL: YT missing" if (not ids["yt"] and (ids["ig"] or ids["fb"])) else ""
+
+        lines.append(
+            f"[{label}] {title} | {lang} | {yt_part} | IG: {ig_part} | FB: {fb_part} | {likes_part}{partial_note}"
+        )
+
+    lines.append(f"Total YT Views: {total_views} (+{total_delta}) | Stats source: {stats_source}")
+    text = "\n".join(lines)[:3950]
+
+    # Save snapshot atomically
+    snap_payload = {
+        "updated_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "yt_views": new_snap,
+    }
+    snap_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = snap_path.with_suffix(".json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(snap_payload, indent=2, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, snap_path)
+
+    if send_tg:
+        try:
+            _send_telegram(text)
+        except Exception as exc:
+            print(f"[Digest] Telegram send warning: {exc}")
+
+    return {"text": text, "stats_source": stats_source, "total_views": total_views, "total_delta": total_delta}
 
 
 if __name__ == "__main__":
